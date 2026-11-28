@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { gardenAdd } from '@/components/garden/store';
 import { SectionChips } from '@/components/SectionChips';
 import { BeadTasbih, BEAD_STYLES, type BeadStyle } from '@/components/TasbeehBeads';
+import { TallyCounter } from '@/components/TasbeehClicker';
 
 type Item = { label: string; text: string; source?: string };
 type Group = { id: string; title: string; note?: string; items: Item[] };
@@ -83,7 +84,7 @@ function Tasbeeh({ mode = 'plain' }: { mode?: 'plain' | 'multi' }) {
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [rounds, setRounds] = useState<Record<string, number>>({});
   const [auto, setAuto] = useState(true);
-  const [view, setView] = useState<'beads' | 'ring'>('beads');
+  const [view, setView] = useState<'beads' | 'ring' | 'tally'>('beads');
   const [bstyle, setBstyle] = useState<BeadStyle>('amber');
   const [taps, setTaps] = useState(0);
 
@@ -94,7 +95,7 @@ function Tasbeeh({ mode = 'plain' }: { mode?: 'plain' | 'multi' }) {
       const t = localStorage.getItem('tasbeeh_target' + sfx);
       if (t !== null) setTarget(Number(t));
       if (localStorage.getItem('tasbeeh_auto') === '0') setAuto(false);
-      if (localStorage.getItem('tasbeeh_view') === 'ring') setView('ring');
+      { const sv = localStorage.getItem('tasbeeh_view'); if (sv === 'ring' || sv === 'tally') setView(sv); }
       const bs = localStorage.getItem('tasbeeh_beads');
       if (BEAD_STYLES.some((x) => x.id === bs)) setBstyle(bs as BeadStyle);
       if (multi) {
@@ -155,7 +156,7 @@ function Tasbeeh({ mode = 'plain' }: { mode?: 'plain' | 'multi' }) {
     }
   }
 
-  function pickView(v: 'beads' | 'ring') {
+  function pickView(v: 'beads' | 'ring' | 'tally') {
     setView(v);
     try { localStorage.setItem('tasbeeh_view', v); } catch {}
   }
@@ -249,6 +250,7 @@ function Tasbeeh({ mode = 'plain' }: { mode?: 'plain' | 'multi' }) {
         <div className="tb-chips" style={{ marginBottom: 6 }}>
           <button type="button" className={view === 'beads' ? 'tb-chip tb-on' : 'tb-chip'} onClick={() => pickView('beads')}>📿 مسبحة</button>
           <button type="button" className={view === 'ring' ? 'tb-chip tb-on' : 'tb-chip'} onClick={() => pickView('ring')}>⭕ عدّاد</button>
+          <button type="button" className={view === 'tally' ? 'tb-chip tb-on' : 'tb-chip'} onClick={() => pickView('tally')}>🔢 عدّاد يدوي</button>
         </div>
 
         {view === 'beads' && (
@@ -269,6 +271,13 @@ function Tasbeeh({ mode = 'plain' }: { mode?: 'plain' | 'multi' }) {
               ))}
             </div>
             <p className="tb-source" style={{ opacity: 0.7, fontSize: '.8rem' }}>المس الحبّات أو اسحب بإبهامك لأعلى وأسفل لتمرير حبّة</p>
+          </>
+        )}
+
+        {view === 'tally' && (
+          <>
+            <TallyCounter c={c} name={name} of={target > 0 ? `من ${n(target)}` : 'بلا حد ∞'} onTap={tap} />
+            <p className="tb-source" style={{ opacity: 0.7, fontSize: '.8rem' }}>اضغط الزرّ الذهبي بإبهامك، وتدور عجلات الأرقام</p>
           </>
         )}
 
