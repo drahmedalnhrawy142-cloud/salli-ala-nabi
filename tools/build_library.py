@@ -179,10 +179,13 @@ BOOKS = [
   dict(id='talbis', cat='العلم وآدابه', title='تلبيس إبليس', author='ابن الجوزي (ت ٥٩٧هـ)',
        sub='مداخل الشيطان على الناس · تراثي: فيه روايات ضعيفة، للاطلاع', src='RELEASE/data/0597IbnJawzi/0597IbnJawzi.TalbisIblis/*Shamela0011438-ara1.mARkdown', via='المكتبة الشاملة'),
 ]
+from clean_markers import cm
+
+
 def clean(t):
     t = re.sub(r'PageV\d+P\d+', '', t); t = re.sub(r'\s*ms\d+\b', '', t)
     t = re.sub(r'^\$\s*', '', t.replace(' $ ', ' '))
-    return re.sub(r'\s+', ' ', t).strip()
+    return cm(re.sub(r'\s+', ' ', t).strip())
 def build(b):
     f = glob.glob(os.path.join(R, b['src']))[0]
     lines = open(f, encoding='utf-8').read().split('\n')
