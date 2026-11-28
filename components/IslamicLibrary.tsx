@@ -160,7 +160,7 @@ export function IslamicLibrary() {
             </button>
           )}
           {pick && (
-            <button type="button" className="lib-fc" onClick={() => setSheet(pick)}>
+            <button type="button" className="lib-fc" onClick={() => open(pick)}>
               <span className="lib-mini" style={{ background: grad(pick) }}>✨</span>
               <span><small>كتاب اليوم</small><b>{pick.title}</b><em>{pick.author}</em></span>
             </button>
@@ -180,7 +180,7 @@ export function IslamicLibrary() {
       {view === 'cards' && (
         <div className="lib-cards">
           {shown.map((b) => (
-            <button key={b.id} type="button" className="lib-card" onClick={() => setSheet(b)}>
+            <button key={b.id} type="button" className="lib-card" onClick={() => open(b)}>
               <span className="lib-mini" style={{ background: grad(b) }}>{b.title.slice(0, 1)}</span>
               <span className="lib-ct"><b>{b.title}</b><em>{b.author}</em><small>{b.sub}</small><i>{b.cat}</i></span>
             </button>
@@ -213,7 +213,7 @@ export function IslamicLibrary() {
                             type="button"
                             className={`lib-bk${op?.b.id === b.id ? ' out' : ''}${lean ? ' lean' : ''}`}
                             style={{ height: ht, width: w, background: `linear-gradient(90deg,${c1},${c2} 40%,${c1} 85%,rgba(0,0,0,.5))` }}
-                            onClick={() => setSheet(b)}
+                            onClick={() => open(b)}
                             aria-label={`${b.title} — ${b.author}`}
                           >
                             <span className="lib-band" style={{ top: 7 }} />
