@@ -40,6 +40,7 @@ import { IslamicLibrary } from '@/components/IslamicLibrary';
 import { ProphetStats, bumpHistory } from '@/components/ProphetStats';
 import { WeeklyStats } from '@/components/WeeklyStats';
 import { FridayBanner } from '@/components/FridayBanner';
+import { Odometer } from '@/components/Odometer';
 import { GlobalKhatma } from '@/components/GlobalKhatma';
 import { AsmaAllah } from '@/components/AsmaAllah';
 import { DailyHadith } from '@/components/DailyHadith';
@@ -1527,13 +1528,43 @@ export function PrayerExperience() {
         }
 
         .goal-bar {
-          height: 10px;
-          background: rgba(255, 255, 255, 0.08);
+          position: relative;
+          height: 24px;
+          border-radius: 999px;
+          overflow: hidden;
+          background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03) 45%, rgba(0, 0, 0, 0.45));
+          border: 2px solid #b98a2c;
+          box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.75), 0 2px 5px rgba(0, 0, 0, 0.65), 0 0 0 1px #3a2606;
         }
 
         .goal-bar-fill {
-          background: linear-gradient(90deg, #b98a2c, #ffe9b0);
+          height: 100%;
+          border-radius: 999px;
+          background: linear-gradient(180deg, #fff0b8, #e8b84a 45%, #9a6a10);
           box-shadow: 0 0 14px rgba(233, 189, 90, 0.55);
+          transition: width 0.6s cubic-bezier(0.3, 1.2, 0.5, 1);
+        }
+
+        .goal-bar::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          z-index: 1;
+          pointer-events: none;
+          background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(0, 0, 0, 0.4) calc(10% - 1px) 10%);
+        }
+
+        .goal-bar::after {
+          content: '';
+          position: absolute;
+          z-index: 2;
+          left: 8px;
+          right: 8px;
+          top: 3px;
+          height: 5px;
+          border-radius: 5px;
+          pointer-events: none;
+          background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
         }
 
         .goal-chip,
@@ -1819,31 +1850,10 @@ export function PrayerExperience() {
         <section className="content-card" id="s-counts">
           <h2 className="section-title">عدادات الصلوات</h2>
 
-          <div className="stats-grid">
-            <div className="stat-card">
-              <span className="stat-number">
-                {count.toLocaleString('ar-EG')}
-              </span>
-              <span className="stat-label">إجمالي صلواتك</span>
-            </div>
-
-            <div className="stat-card">
-              <span className="stat-number">
-                {todayCount.toLocaleString('ar-EG')}
-              </span>
-              <span className="stat-label">صلواتك اليوم</span>
-            </div>
-
-            <div className="stat-card global-stat">
-              <span className="stat-number">
-                {globalLoading
-                  ? '...'
-                  : globalCount.toLocaleString('ar-EG')}
-              </span>
-                            <span className="stat-label">
-                إجمالي صلوات جميع زوار الموقع
-              </span>
-            </div>
+          <div style={{ display: 'grid', gap: 14, marginTop: 6 }}>
+            <Odometer value={count} label="إجمالي صلواتك" />
+            <Odometer value={todayCount} label="صلواتك اليوم" />
+            <Odometer value={globalLoading ? 0 : globalCount} label="إجمالي صلوات جميع زوار الموقع" min={6} note={globalLoading ? 'جارٍ التحميل…' : undefined} />
           </div>
         </section>
             ) },
