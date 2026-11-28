@@ -307,7 +307,7 @@ export function IslamicLibrary() {
         .lib-ladder { font-size: 34px; filter: drop-shadow(0 3px 3px #000); }
         .lib-rug { width: 55%; height: 26px; border-radius: 4px; background: repeating-linear-gradient(90deg,#6a1622 0 10px,#8a2433 10px 14px,#c99a2e 14px 16px); border: 2px solid #c99a2e; opacity: .9; }
         .lib-note { text-align: center; font-size: 11.5px; color: rgba(255,241,196,.5); line-height: 1.8; margin-top: 12px; }
-        .lib-ov { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.82); display: flex; align-items: center; justify-content: center; perspective: 1100px; animation: lib-fd .3s both; }
+        .lib-ov { position: fixed; inset: 0; z-index: 99990; background: rgba(0,0,0,.82); display: flex; align-items: center; justify-content: center; perspective: 1100px; animation: lib-fd .3s both; }
         @keyframes lib-fd { from { opacity: 0 } to { opacity: 1 } }
         .lib-3d { position: relative; width: 210px; height: 290px; transform-style: preserve-3d; animation: lib-zoom .95s ease-in-out both; }
         .lib-pages { position: absolute; inset: 4px 0 4px 6px; background: repeating-linear-gradient(180deg,#f3e9c6 0 3px,#d9c98f 3px 4px); border-radius: 3px; box-shadow: 0 10px 30px rgba(0,0,0,.8); }
@@ -320,7 +320,7 @@ export function IslamicLibrary() {
         .lib-fc, .lib-card { display: flex; gap: 12px; align-items: center; text-align: start; padding: 10px 12px; border-radius: 16px; border: 1px solid rgba(232,194,90,.3); background: linear-gradient(135deg, rgba(40,28,10,.9), rgba(18,15,8,.9)); color: #fff1c4; font-family: inherit; }
         .lib-fc small { display: block; color: #7fe0c0; font-size: 11px; } .lib-fc b { display: block; font-size: 15px; color: #f1d77a; font-weight: 600; } .lib-fc em { font-style: normal; font-size: 12px; opacity: .75; }
         .lib-mini { flex: none; width: 46px; height: 62px; border-radius: 4px 8px 8px 4px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; color: #f7e7a6; border: 1px solid rgba(241,215,122,.55); box-shadow: inset -3px 0 5px rgba(0,0,0,.45), 2px 3px 8px rgba(0,0,0,.6); }
-        .lib-mini.big { width: 84px; height: 116px; font-size: 40px; margin: 0 auto 10px; }
+        .lib-mini.big { width: 70px; height: 96px; font-size: 40px; margin: 0 auto 10px; }
         .lib-chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; }
         .lib-chips button { flex: none; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(232,194,90,.3); background: transparent; color: #e8c25a; font-family: inherit; font-size: 12.5px; white-space: nowrap; }
         .lib-chips button.on { background: rgba(232,194,90,.25); border-color: #e8c25a; color: #fff1c4; } .lib-chips i { font-style: normal; opacity: .6; font-size: 11px; margin-inline-start: 3px; }
@@ -329,8 +329,8 @@ export function IslamicLibrary() {
         .lib-cards { display: grid; gap: 8px; }
         .lib-ct { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .lib-ct b { font-size: 14.5px; color: #f1d77a; font-weight: 600; } .lib-ct em { font-style: normal; font-size: 12px; opacity: .8; } .lib-ct small { font-size: 11.5px; opacity: .6; line-height: 1.6; }
         .lib-ct i, .lib-cat { font-style: normal; align-self: flex-start; font-size: 11px; padding: 2px 9px; border-radius: 999px; background: rgba(127,224,192,.14); color: #7fe0c0; }
-        .lib-sh { position: fixed; inset: 0; z-index: 55; background: rgba(0,0,0,.7); display: flex; align-items: flex-end; justify-content: center; animation: lib-fd .2s both; }
-        .lib-sc { width: 100%; max-width: 480px; box-sizing: border-box; padding: 20px 18px 24px; border-radius: 22px 22px 0 0; background: linear-gradient(180deg,#1c1409,#0d0905); border: 1px solid rgba(232,194,90,.4); border-bottom: 0; text-align: center; }
+        .lib-sh { position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,.75); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; animation: lib-fd .2s both; }
+        .lib-sc { width: 100%; max-width: 440px; max-height: 86vh; overflow-y: auto; box-sizing: border-box; padding: 20px 18px 20px; border-radius: 22px; background: linear-gradient(180deg,#1c1409,#0d0905); border: 1px solid rgba(232,194,90,.5); text-align: center; }
         .lib-sc h3 { margin: 0 0 4px; font-size: 19px; color: #f1d77a; } .lib-sc em { font-style: normal; font-size: 13px; color: #ffe9a8; } .lib-sc p { font-size: 13px; line-height: 1.8; opacity: .8; margin: 8px 0; }
         .lib-sb { display: flex; gap: 8px; margin-top: 14px; } .lib-sb button { flex: 1; padding: 11px; border-radius: 14px; border: 1px solid rgba(232,194,90,.4); background: transparent; color: #f1d77a; font-family: inherit; font-size: 14px; } .lib-sb .go { flex: 2; background: rgba(232,194,90,.25); border-color: #e8c25a; color: #fff1c4; }
       `}</style>
