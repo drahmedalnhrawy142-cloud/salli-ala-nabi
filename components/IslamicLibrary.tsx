@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { BookReader } from '@/components/BookReader';
 import { IlmTools } from '@/components/ilm/IlmTools';
 import { EXTRA_SHELF } from '@/components/ilm/books';
@@ -55,6 +55,57 @@ function Tour() {
 }
 const TABS: [string, string][] = [['shelves', '🏛️ الرفوف'], ['search', '🔎 بحث شامل'], ['last', '🔖 أكمل القراءة'], ['fav', '⭐ المفضلة'], ['tools', '🧰 مراجع']];
 const CATS = ['العقيدة', 'علوم القرآن', 'الحديث وعلومه', 'السيرة والتراجم', 'الفقه والعبادات', 'الفقه المقارن', 'أصول الفقه', 'القواعد الفقهية', 'العلم وآدابه', 'اللغة العربية'];
+
+/** مشاهد تفصل بين الخزائن لتبدو القاعة مكتبة حقيقية: نافذة مقوّسة، مكتب قراءة بمصباح، ساعة وسلّم */
+function Nook({ k }: { k: number }) {
+  const wood = '#6a4620', brass = '#c99a2e';
+  return (
+    <div className="lib-nook" aria-hidden="true">
+      <svg viewBox="0 0 320 124" width="100%">
+        <defs>
+          <linearGradient id={`nk-sky${k}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0b1530" /><stop offset="1" stopColor="#2b2a52" /></linearGradient>
+          <radialGradient id={`nk-gl${k}`}><stop offset="0" stopColor="#ffd98a" stopOpacity=".95" /><stop offset="1" stopColor="#ffd98a" stopOpacity="0" /></radialGradient>
+          <linearGradient id={`nk-bm${k}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffe9a8" stopOpacity=".28" /><stop offset="1" stopColor="#ffe9a8" stopOpacity="0" /></linearGradient>
+        </defs>
+        <rect width="320" height="124" fill="#1a0e08" />
+        <rect y="96" width="320" height="28" fill="#3a2210" />
+        {[...Array(20)].map((_, i) => <path key={i} d={`M${i * 16 + 4} 96 L${i * 16 - 6} 124`} stroke="#25150a" strokeWidth="1.4" />)}
+        {k === 0 && (
+          <g>
+            <path d="M112 100 V48 a48 48 0 0 1 96 0 V100 Z" fill={`url(#nk-sky${k})`} stroke={brass} strokeWidth="4" />
+            <path d="M160 0 V100 M112 56 H208" stroke={brass} strokeWidth="2.2" />
+            <circle cx="186" cy="34" r="9" fill="#fff4c8" /><circle cx="191" cy="31" r="8" fill="#2a2850" />
+            {[[130, 30], [140, 66], [176, 62], [196, 78], [126, 80]].map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r="1.4" fill="#fff"><animate attributeName="opacity" values=".3;1;.3" dur={`${2 + i * 0.4}s`} repeatCount="indefinite" /></circle>)}
+            <path d="M100 40 Q112 70 104 104 L88 104 Q92 60 86 36 Z" fill="#6a1622" /><path d="M220 40 Q208 70 216 104 L232 104 Q228 60 234 36 Z" fill="#6a1622" />
+            <path d="M120 100 H200 L250 124 H70 Z" fill={`url(#nk-bm${k})`} />
+          </g>
+        )}
+        {k === 1 && (
+          <g>
+            <rect x="60" y="76" width="200" height="9" rx="2" fill={wood} /><rect x="68" y="85" width="7" height="30" fill="#4a2c12" /><rect x="245" y="85" width="7" height="30" fill="#4a2c12" />
+            <path d="M138 76 L158 70 L182 76 L182 69 L158 63 L138 69 Z" fill="#f3ead2" /><path d="M160 63 V76" stroke="#bda774" strokeWidth="1" />
+            <rect x="214" y="64" width="34" height="6" fill="#7a1f2c" /><rect x="217" y="58" width="30" height="6" fill="#1f4a6a" /><rect x="212" y="70" width="38" height="6" fill="#3a6a3a" />
+            <circle cx="104" cy="56" r="34" fill={`url(#nk-gl${k})`}><animate attributeName="opacity" values=".8;1;.7;1;.85" dur="3.2s" repeatCount="indefinite" /></circle>
+            <ellipse cx="104" cy="75" rx="13" ry="3.2" fill={brass} /><path d="M104 74 V54" stroke={brass} strokeWidth="3" /><path d="M90 56 L118 56 L112 40 L96 40 Z" fill="#0f6a4a" stroke={brass} strokeWidth="1.5" />
+            <circle cx="218" cy="42" r="0" />
+          </g>
+        )}
+        {k === 2 && (
+          <g>
+            <rect x="124" y="22" width="44" height="92" rx="5" fill="#5a3818" stroke="#a87438" strokeWidth="2" />
+            <circle cx="146" cy="42" r="15" fill="#f3ead2" stroke={brass} strokeWidth="2" />
+            <path d="M146 42 V32 M146 42 L153 46" stroke="#2a1809" strokeWidth="2" strokeLinecap="round" />
+            <rect x="132" y="62" width="28" height="44" rx="3" fill="#2a170a" />
+            <line x1="146" y1="64" x2="146" y2="98" stroke={brass} strokeWidth="2"><animateTransform attributeName="transform" type="rotate" values="-9 146 64;9 146 64;-9 146 64" dur="2s" repeatCount="indefinite" /></line>
+            <circle cx="146" cy="100" r="5" fill={brass}><animateTransform attributeName="transform" type="rotate" values="-9 146 64;9 146 64;-9 146 64" dur="2s" repeatCount="indefinite" /></circle>
+            <path d="M214 112 L236 20 M246 112 L262 24" stroke="#8a5a28" strokeWidth="4" strokeLinecap="round" />
+            {[96, 78, 60, 42].map((y, i) => <path key={i} d={`M${218 + (112 - y) * 0.11} ${y} L${247 + (112 - y) * 0.1} ${y - 2}`} stroke="#a87438" strokeWidth="3" />)}
+          </g>
+        )}
+      </svg>
+    </div>
+  );
+}
 
 export function IslamicLibrary() {
   const [list, setList] = useState<B[] | null>(null);
@@ -147,6 +198,7 @@ export function IslamicLibrary() {
       {tab === 'shelves' && (<>
       <div className="lib-hall">
         <div className="lib-arch"><span className="lib-chand">🕯️</span></div>
+        {[...Array(9)].map((_, i) => <span key={i} className="lib-mote" style={{ left: `${8 + i * 10}%`, animationDelay: `${i * 0.7}s`, animationDuration: `${6 + (i % 4)}s` }} />)}
         <b>المكتبة العامة</b>
         <small>{list.length} كتابًا · {nAuth} مؤلفًا · {cats.filter((c) => catCount(c)).length} فنًّا</small>
       </div>
@@ -193,7 +245,8 @@ export function IslamicLibrary() {
           const bs = shown.filter((b) => b.cat === c);
           if (!bs.length) return null;
           return (
-            <section key={c} className="lib-cab">
+            <Fragment key={c}>
+            <section className="lib-cab">
               <div className="lib-crown"><h3 className="lib-plq">{c}</h3></div>
               <div className="lib-inner">
                 <i className="lib-pil l" />
@@ -224,6 +277,11 @@ export function IslamicLibrary() {
                           </button>
                         );
                       })}
+                      {r.length < 5 && (ci + ri) % 2 === 0 && (
+                        <span className="lib-stack">
+                          {[0, 1, 2].map((i) => { const [a1, a2] = PAL[hash(c + ri + i) % PAL.length]; return <i key={i} style={{ width: 52 - i * 6, background: `linear-gradient(180deg,${a1},${a2})` }} />; })}
+                        </span>
+                      )}
                       {r.length < 4 && <span className="lib-deco">{['🏺', '🕯️', '📜', '🪔'][(ci + ri) % 4]}</span>}
                     </div>
                     <div className="lib-board" />
@@ -232,6 +290,8 @@ export function IslamicLibrary() {
               </div>
               <div className="lib-base" />
             </section>
+            {ci % 2 === 1 && ci < cats.length - 1 && <Nook k={Math.floor(ci / 2) % 3} />}
+            </Fragment>
           );
         })}
         {!shown.length && <p style={{ textAlign: 'center', opacity: 0.7, padding: 20 }}>لا يوجد كتاب بهذا الاسم.</p>}
@@ -284,7 +344,19 @@ export function IslamicLibrary() {
         .lib-hall b { display: block; font-size: 20px; color: #f1d77a; text-shadow: 0 2px 8px #000; position: relative; }
         .lib-hall small { color: #7fe0c0; font-size: 11.5px; position: relative; }
         .lib-q { width: 100%; box-sizing: border-box; padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(232,194,90,.4); background: rgba(18,15,8,.85); color: #fff1c4; font-family: inherit; font-size: 14px; margin-bottom: 10px; }
-        .lib-room { padding: 14px 8px 0; border-radius: 6px; background: repeating-linear-gradient(90deg,#1a0f07 0 28px,#150c06 28px 30px); box-shadow: inset 0 0 40px rgba(0,0,0,.85); }
+        .lib-room { padding: 14px 8px 0; border-radius: 6px; background: radial-gradient(ellipse at 50% 0, rgba(255,190,90,.10), transparent 55%), linear-gradient(45deg, rgba(0,0,0,.18) 25%, transparent 25% 75%, rgba(0,0,0,.18) 75%) 0 0 / 22px 22px, linear-gradient(135deg, rgba(0,0,0,.18) 25%, transparent 25% 75%, rgba(0,0,0,.18) 75%) 0 0 / 22px 22px, #3a1218; box-shadow: inset 0 0 40px rgba(0,0,0,.85); }
+        .lib-nook { margin: 0 -8px 20px; border-top: 6px solid #5a3818; border-bottom: 6px solid #3a2210; box-shadow: 0 6px 12px rgba(0,0,0,.6), inset 0 0 20px rgba(0,0,0,.7); background: #1a0e08; overflow: hidden; }
+        .lib-nook svg { display: block; }
+        .lib-stack { display: flex; flex-direction: column-reverse; gap: 1px; align-self: flex-end; margin: 0 6px 1px; }
+        .lib-stack i { display: block; height: 11px; border-radius: 2px; box-shadow: inset 0 -2px 3px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.25), 0 2px 3px rgba(0,0,0,.6); border-right: 3px solid #f1d77a55; }
+        .lib-mote { position: absolute; top: 40px; width: 3px; height: 3px; border-radius: 50%; background: #ffe9a8; opacity: 0; animation: lib-mote 7s linear infinite; pointer-events: none; }
+        @keyframes lib-mote { 0% { transform: translateY(0) translateX(0); opacity: 0 } 20% { opacity: .7 } 100% { transform: translateY(70px) translateX(14px); opacity: 0 } }
+        .lib-chand { animation: lib-sw 4s ease-in-out infinite; transform-origin: top center; }
+        @keyframes lib-sw { 0%,100% { transform: translateX(-50%) rotate(-5deg) } 50% { transform: translateX(-50%) rotate(5deg) } }
+        .lib-crown::after { content: ''; position: absolute; left: 0; right: 0; bottom: -7px; height: 6px; background: repeating-linear-gradient(90deg,#a87438 0 6px,#5a3818 6px 9px); }
+        .lib-inner::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(ellipse at 50% -10%, rgba(255,205,120,.22), transparent 60%); }
+        .lib-floor { background: repeating-linear-gradient(45deg,#4a2c12 0 14px,#3a2210 14px 16px), #4a2c12; }
+        .lib-bk::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(255,255,255,.16), transparent 22%, transparent 70%, rgba(0,0,0,.28)); }
         .lib-cab { margin-bottom: 22px; filter: drop-shadow(0 8px 10px rgba(0,0,0,.7)); }
         .lib-crown { position: relative; padding: 8px 0 6px; border-radius: 6px 6px 0 0; background: linear-gradient(180deg,#8a5a28,#5a3818 55%,#3a2210); border-bottom: 3px solid #25150a; box-shadow: 0 -3px 0 #a87438 inset; }
         .lib-plq { margin: 0 auto; width: fit-content; max-width: 86%; padding: 3px 18px; font-size: 13.5px; font-weight: 600; color: #2a1809; background: linear-gradient(180deg,#f6e08a,#c99a2e 60%,#a67a1c); border-radius: 5px; border: 1px solid #6a4a10; box-shadow: 0 2px 5px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.5); text-align: center; }
@@ -303,7 +375,7 @@ export function IslamicLibrary() {
         .lib-deco { font-size: 30px; align-self: flex-end; margin: 0 8px 2px; filter: drop-shadow(0 3px 3px rgba(0,0,0,.7)); }
         .lib-board { height: 14px; margin: 0 -16px; background: linear-gradient(180deg,#9a6830,#5a3818 40%,#2e1a0b); box-shadow: 0 6px 8px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,220,150,.35); }
         .lib-base { height: 16px; background: linear-gradient(180deg,#5a3818,#2a170a); border-radius: 0 0 4px 4px; box-shadow: 0 3px 0 #120a04; }
-        .lib-floor { position: relative; height: 54px; margin: 0 -8px; background: repeating-linear-gradient(90deg,#4a2c12 0 36px,#3e2410 36px 38px); border-top: 4px solid #25150a; display: flex; align-items: center; justify-content: space-around; }
+        .lib-floor { position: relative; height: 54px; margin: 0 -8px; background: repeating-linear-gradient(45deg,#4a2c12 0 14px,#3a2210 14px 16px), #4a2c12; border-top: 4px solid #25150a; display: flex; align-items: center; justify-content: space-around; }
         .lib-ladder { font-size: 34px; filter: drop-shadow(0 3px 3px #000); }
         .lib-rug { width: 55%; height: 26px; border-radius: 4px; background: repeating-linear-gradient(90deg,#6a1622 0 10px,#8a2433 10px 14px,#c99a2e 14px 16px); border: 2px solid #c99a2e; opacity: .9; }
         .lib-note { text-align: center; font-size: 11.5px; color: rgba(255,241,196,.5); line-height: 1.8; margin-top: 12px; }
