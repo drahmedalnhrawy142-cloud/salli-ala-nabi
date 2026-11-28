@@ -22,15 +22,56 @@ function normMap(s: string) {
   return { out, idx };
 }
 
+const QUOTES = /["\u201c\u201d\u00ab\u00bb]/;
+
+/** يوسّع المقطع إلى جملة كاملة (من بداية الجملة إلى نهايتها)، ولا يترك علامة الحذف إلا عند الاقتطاع الطويل جدًا. */
 export function excerpt(text: string, phrase: string, len = 170) {
   const a = normMap(text);
   const p = normMap(phrase).out;
   const at = a.out.indexOf(p);
   if (at < 0) return null;
-  const start = a.idx[at];
-  let end = Math.min(text.length, start + len + phrase.length);
-  while (end < text.length && !/\s/.test(text[end])) end++;
-  return (start > 0 ? '… ' : '') + text.slice(start, end).trim() + (end < text.length ? ' …' : '');
+  const s0 = a.idx[at];
+  const e0 = a.idx[Math.min(a.idx.length - 1, at + p.length - 1)] + 1;
+  // بداية الجملة: بعد آخر نقطة أو علامة اقتباس قبل العبارة
+  let start = s0;
+  for (let i = s0 - 1; i >= 0; i--) {
+    if (text[i] === '.' || QUOTES.test(text[i])) { start = i + 1; break; }
+  }
+  // إن كانت الجملة تبدأ بسند طويل قبل العبارة فنبدأ من العبارة نفسها
+  if (s0 - start > 160) start = s0;
+  // نهاية الجملة: أول نقطة أو إغلاق اقتباس بعد العبارة
+  let end = text.length;
+  for (let i = e0; i < text.length; i++) {
+    if (text[i] === '.' || QUOTES.test(text[i])) { end = text[i] === '.' ? i + 1 : i; break; }
+  }
+  // لا نترك مقطعًا أقصر من المطلوب: نمدّه إلى الجملة التي تليه
+  const min = Math.max(80, Math.min(len, 170));
+  while (end - start < min && end < text.length) {
+    let nx = text.length;
+    for (let i = end + 1; i < text.length; i++) {
+      if (text[i] === '.' || QUOTES.test(text[i])) { nx = text[i] === '.' ? i + 1 : i; break; }
+    }
+    end = nx;
+  }
+  const CAP = 620;
+  let cut = false;
+  if (end - start > CAP) {
+    let e = start + CAP;
+    while (e < end && !/\s/.test(text[e])) e++;
+    end = e;
+    cut = true;
+  }
+  const body = text.slice(start, end).replace(QUOTES, '').replace(/\s+/g, ' ').trim();
+  return body + (cut ? ' …' : '');
+}
+
+/** متن الحديث كاملًا (بلا السند): من أول علامة اقتباس، وإلا فمن موضع العبارة */
+export function fullMatn(text: string, phrase: string) {
+  const q = text.search(QUOTES);
+  const a = normMap(text);
+  const at = a.out.indexOf(normMap(phrase).out);
+  const from = q >= 0 && (at < 0 || q <= a.idx[at]) ? q : at >= 0 ? a.idx[at] : 0;
+  return text.slice(from).replace(QUOTES, '').replace(/\s+/g, ' ').trim();
 }
 
 const cache: Record<string, Promise<[string, string][]>> = {};
@@ -45,6 +86,7 @@ function load(coll: string, file: number) {
 const EV_CSS = `
         .ev { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.28); border-right: 3px solid #e8c25a; background: rgba(232,194,90,.07); }
         .ev-t { font-family: var(--f-amiri), var(--font-ruqaa), serif; font-size: 1.12rem; line-height: 2; color: #fff1c4; }
+        .ev-more { margin-top: 4px; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(232,194,90,.4); background: transparent; color: #e8c25a; font-family: var(--font-kufi), sans-serif; font-size: .78rem; }
         .ev cite { display: block; margin-top: 4px; font-family: var(--font-kufi), sans-serif; font-style: normal; font-size: .78rem; color: #c9a24a; }
 `;
 
@@ -52,6 +94,8 @@ export type Ev = { coll: 'bukhari' | 'muslim'; file: number; num: string; phrase
 
 export function Evidence({ ev }: { ev: Ev }) {
   const [t, setT] = useState<string | null>(null);
+  const [full, setFull] = useState<string | null>(null);
+  const [all, setAll] = useState(false);
   const [err, setErr] = useState(false);
   useEffect(() => {
     let live = true;
@@ -59,7 +103,9 @@ export function Evidence({ ev }: { ev: Ev }) {
       .then((d) => {
         const h = d.find((x) => String(x[0]) === ev.num);
         const ex = h ? excerpt(h[1], ev.phrase, ev.len) : null;
-        if (live) { if (ex) setT(ex); else setErr(true); }
+        if (live) {
+          if (ex) { setT(ex); if (h) setFull(fullMatn(h[1], ev.phrase)); } else setErr(true);
+        }
       })
       .catch(() => live && setErr(true));
     return () => { live = false; };
@@ -67,7 +113,10 @@ export function Evidence({ ev }: { ev: Ev }) {
   if (err) return null;
   return (
     <blockquote className="ev">
-      <div className="ev-t">{t ?? '…'}</div>
+      <div className="ev-t">{all && full ? full : t ?? '…'}</div>
+      {full && t && full.length > t.length + 12 && (
+        <button type="button" className="ev-more" onClick={() => setAll((v) => !v)}>{all ? 'إخفاء' : 'عرض الحديث كاملًا'}</button>
+      )}
       <cite>{ev.coll === 'bukhari' ? 'صحيح البخاري' : 'صحيح مسلم'} — حديث رقم {ev.num}</cite>
       <style>{EV_CSS}</style>
     </blockquote>
