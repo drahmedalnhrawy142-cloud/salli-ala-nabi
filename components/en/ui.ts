@@ -1906,4 +1906,5 @@ export const UI_EN: Record<string, string> = {
  "🏛️ رفوف": "🏛️ Shelves",
  "🗂️ بطاقات": "🗂️ Cards",
  "📖 افتح الكتاب": "📖 Open the book",
+ "🔢 عدّاد يدوي": "🔢 Hand counter",
 };
