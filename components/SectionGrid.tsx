@@ -2,6 +2,62 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
+/**
+ * إدارة سجل الرجوع: ندفع مدخلًا بنفس state الحالية بالظبط (علشان Next.js ما يشوفش حاجة غريبة ويعمل reload)،
+ * ونتتبّع الأقسام المفتوحة في مكدّس خاص بنا بدل ما نكتب فيها.
+ */
+const live = new Map<string, () => void>(); // gid -> يقفل القسم
+const stack: string[] = []; // gid لكل مدخل دفعناه
+let skip = 0; // عدد أحداث popstate المتوقعة من رجوع برمجي
+let wired = false;
+
+function wire() {
+  if (wired || typeof window === 'undefined') return;
+  wired = true;
+  window.addEventListener('popstate', () => {
+    if (skip > 0) {
+      skip--;
+      return;
+    }
+    const top = stack.pop();
+    if (!top) return;
+    const close = live.get(top);
+    if (close) {
+      close();
+      try {
+        window.scrollTo({ top: 0 });
+      } catch {}
+      return;
+    }
+    // مدخل ليتيم (الشبكة اتشالت): نكمل رجوع لحد أقرب قسم حي
+    try {
+      history.back();
+    } catch {}
+  });
+}
+
+function pushEntry(gid: string) {
+  wire();
+  try {
+    history.pushState(history.state, '');
+    stack.push(gid);
+  } catch {}
+}
+
+/** يقفل مداخل القسم (وأي أقسام داخله) من السجل مرة واحدة. */
+function dropEntries(gid: string) {
+  const idx = stack.lastIndexOf(gid);
+  if (idx < 0) return;
+  const k = stack.length - idx;
+  stack.splice(idx);
+  skip += 1;
+  try {
+    history.go(-k);
+  } catch {
+    skip = Math.max(0, skip - 1);
+  }
+}
+
 export type Sec = {
   id: string;
   label: string;
@@ -43,29 +99,12 @@ export function SectionGrid({
     setOpen(id);
     cb.current?.(id);
   }, []);
-  // true أثناء الرجوع بزر القسم: لو فضلت مداخل تاريخ لقسمي (مثلًا من شبكة داخلية اتقفلت) نرجع لحد ما تخلص
-  const closing = useRef(false);
-
-  // زر الرجوع بالجهاز / المتصفح
+  // سجّل القسم علشان رجوع الجهاز يقدر يقفله
   useEffect(() => {
-    function onPop(e: PopStateEvent) {
-      const st = (e.state || {}) as Record<string, string>;
-      if (closing.current) {
-        if (st[gid]) {
-          try {
-            history.back();
-          } catch {}
-          return;
-        }
-        closing.current = false;
-      }
-      set(st[gid] ?? null);
-      try {
-        window.scrollTo({ top: 0 });
-      } catch {}
-    }
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
+    live.set(gid, () => set(null));
+    return () => {
+      live.delete(gid);
+    };
   }, [gid, set]);
 
   const lastCmd = useRef(0);
@@ -78,9 +117,7 @@ export function SectionGrid({
   }, [command]);
 
   function openSec(id: string) {
-    try {
-      history.pushState({ ...(history.state || {}), [gid]: id }, '');
-    } catch {}
+    if (open === null) pushEntry(gid);
     set(id);
     try {
       window.scrollTo({ top: 0 });
@@ -88,19 +125,11 @@ export function SectionGrid({
   }
 
   function back() {
-    let pushed = false;
-    try {
-      pushed = !!(history.state && (history.state as Record<string, string>)[gid]);
-    } catch {}
     set(null);
     try {
       window.scrollTo({ top: 0 });
     } catch {}
-    if (pushed) {
-      closing.current = true;
-      setTimeout(() => (closing.current = false), 1500);
-      history.back();
-    }
+    dropEntries(gid);
   }
 
   const visible = secs.filter((s) => !s.hidden);
