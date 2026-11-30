@@ -194,6 +194,7 @@ export function PrayerExperience() {
 
   // شاشة افتتاحية بلوجو كبير: تظهر فورًا ثم تتلاشى
   const [tab, setTab] = useState<Tab>('home');
+  const [homeCmd, setHomeCmd] = useState<{ id: string; n: number } | null>(null);
   const [bootPhase, setBootPhase] = useState<'show' | 'fade' | 'gone'>('show');
 
   useEffect(() => {
@@ -1861,8 +1862,9 @@ export function PrayerExperience() {
         <Suspense fallback={null}>
           <AyahOnOpen />
         </Suspense>
-        <FridayBanner onGo={() => goTab('wird')} />
+        <FridayBanner onGo={() => { setHomeCmd({ id: 'counts', n: Date.now() }); try { window.scrollTo({ top: 0 }); } catch {} }} />
         <SectionGrid
+          command={homeCmd}
           groupOrder={['الصلاة على النبي ﷺ', 'مواقيت الصلاة']}
           secs={[
             { id: 'counts', group: 'الصلاة على النبي ﷺ', label: 'العدادات', icon: '🔢', render: () => (

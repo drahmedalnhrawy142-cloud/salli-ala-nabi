@@ -32,7 +32,7 @@ export function FridayBanner({ onGo }: { onGo: () => void }) {
         {mode === 'day' ? 'رواه أبو داود وصححه الألباني' : 'جعلنا الله ممن يكثرون من الصلاة عليه ﷺ'}
       </p>
       <button type="button" className="fr-btn" onClick={onGo}>
-        اذهب إلى وردك
+        صلِّ على النبي ﷺ الآن
       </button>
       <style>{`
         .friday { border-color: rgba(232, 194, 90, 0.7); background: linear-gradient(160deg, rgba(232,194,90,.12), rgba(232,194,90,.03)); }
