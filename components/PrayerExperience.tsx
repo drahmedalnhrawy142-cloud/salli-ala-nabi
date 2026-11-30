@@ -1680,6 +1680,18 @@ export function PrayerExperience() {
           padding: 20px 0 calc(104px + env(safe-area-inset-bottom, 0px));
         }
         .tab-pane[hidden] { display: none; }
+        /* ألواح خشب ملوّنة لبطاقات الأطفال */
+        .kids-pane .sg-tile:nth-child(4n+1) { background: repeating-linear-gradient(94deg, rgba(120,70,20,.16) 0 2px, transparent 2px 7px), linear-gradient(160deg, #f0c987, #d79d4a 55%, #b87a2e); border-color: #5a3a14; box-shadow: 0 6px 0 #5a3a14, 0 10px 12px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.5), inset 0 -3px 5px rgba(0,0,0,.18); }
+        .kids-pane .sg-tile:nth-child(4n+2) { background: repeating-linear-gradient(94deg, rgba(10,60,50,.18) 0 2px, transparent 2px 7px), linear-gradient(160deg, #7fd8bf, #2fae92 55%, #1a7a66); border-color: #0e4a3c; box-shadow: 0 6px 0 #0e4a3c, 0 10px 12px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.5), inset 0 -3px 5px rgba(0,0,0,.18); }
+        .kids-pane .sg-tile:nth-child(4n+3) { background: repeating-linear-gradient(94deg, rgba(90,10,20,.18) 0 2px, transparent 2px 7px), linear-gradient(160deg, #f59a9a, #d9535c 55%, #a8303a); border-color: #6a141c; box-shadow: 0 6px 0 #6a141c, 0 10px 12px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.5), inset 0 -3px 5px rgba(0,0,0,.18); }
+        .kids-pane .sg-tile:nth-child(4n) { background: repeating-linear-gradient(94deg, rgba(10,30,90,.18) 0 2px, transparent 2px 7px), linear-gradient(160deg, #9ab8ff, #4f7be0 55%, #2b4fa8); border-color: #14286a; box-shadow: 0 6px 0 #14286a, 0 10px 12px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.5), inset 0 -3px 5px rgba(0,0,0,.18); }
+        .kids-pane .sg-tile { color: #3a220a; border-width: 1px; border-radius: 16px; }
+        .kids-pane .sg-tile::before, .kids-pane .sg-tile::after { display: none; }
+        .kids-pane .sg-tile:active { transform: translateY(5px); }
+        .kids-pane .sg-ico { background: radial-gradient(circle at 35% 28%, #fffaf0, #f3dfb8); border: 2px solid rgba(255,255,255,.7); box-shadow: 0 2px 4px rgba(0,0,0,.35), inset 0 -2px 4px rgba(120,70,20,.25); }
+        .kids-pane .sg-lbl { font-family: var(--font-kufi), sans-serif; font-size: 14.5px; text-shadow: 0 1px 0 rgba(255,255,255,.4); }
+        .kids-pane .sg-hint { color: rgba(58,34,10,.75); }
+        .kids-pane .sg-gh { color: #f3d77a; }
         /* خلفية ملكية للصفحات الداخلية (ما عدا الرئيسية بمشهد الضريح) */
         .tab-pane + .tab-pane {
           background:
@@ -2095,7 +2107,7 @@ export function PrayerExperience() {
         </div>
 
         {/* ===== الأطفال ===== */}
-        <div className="tab-pane" hidden={tab !== 'kids'}>
+        <div className="tab-pane kids-pane" hidden={tab !== 'kids'}>
           <header className="tab-head">
             <h1>الأطفال</h1>
             <p>العب وتعلّم واجمع النجوم 🌟</p>
