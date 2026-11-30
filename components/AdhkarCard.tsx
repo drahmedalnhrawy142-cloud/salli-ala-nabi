@@ -151,7 +151,7 @@ function AdhkarCard() {
         .ad-on { background: linear-gradient(180deg, #e8c25a, #b8902f); color: #2a0610; text-shadow: 0 1px 0 rgba(255,240,184,.5); box-shadow: 0 0 10px rgba(232,194,90,.45), inset 0 1px 0 #fff0b8; }
         .ad-progress { font-family: var(--font-ruqaa), serif; font-size: 17px; color: #f3d77a; margin: 6px 0 12px; }
         .ad-item { position: relative; display: block; width: 100%; text-align: center; margin-bottom: 14px; padding: 20px 16px 16px; border-radius: 18px; border: 1.5px solid #c9a032; background: radial-gradient(120% 70% at 50% 0%, rgba(150,38,58,.4), transparent 70%), repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 2px, transparent 2px 5px), linear-gradient(180deg, #34091a, #1a050b); box-shadow: inset 0 0 0 3px #260711, inset 0 0 0 4px rgba(232,194,90,.4), 0 5px 12px rgba(0,0,0,.5); color: #fff1c4; cursor: pointer; }
-        .ad-item::before { content: '❖'; position: absolute; top: 3px; left: 50%; transform: translateX(-50%); font-size: 11px; line-height: 1; color: #e8c25a; background: #260711; padding: 0 8px; }
+        .ad-item::before { content: ''; position: absolute; top: -9px; left: 50%; width: 20px; height: 20px; transform: translateX(-50%) rotate(-20deg); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e8c25a' d='M15.5 3.2A9 9 0 1 0 20.8 15 7.2 7.2 0 0 1 15.5 3.2z'/%3E%3C/svg%3E") center/contain no-repeat; filter: drop-shadow(0 0 3px rgba(232,194,90,.6)); }
         .ad-item:active { transform: scale(.99); }
         .ad-done { opacity: .6; border-color: #fff0b8; }
         .ad-text { display: block; white-space: pre-line; font-family: var(--font-ruqaa), serif; font-size: 1.25rem; line-height: 2.2; }
