@@ -78,6 +78,7 @@ export const UI_EN: Record<string, string> = {
  "عادي": "Normal",
  "كبير": "Large",
  "اذهب إلى وردك": "Go to your wird",
+ "صلِّ على النبي ﷺ الآن": "Send blessings upon the Prophet ﷺ now",
  "جعلنا الله ممن يكثرون من الصلاة عليه ﷺ": "May Allah make us among those who send abundant blessings upon him ﷺ",
  "رواه أبو داود وصححه الألباني": "Narrated by Abu Dawud, graded authentic by al-Albani",
  "غدًا الجمعة، ومن السنة الإكثار من الصلاة على النبي ﷺ يوم الجمعة.": "Tomorrow is Friday, and it is Sunnah to send abundant blessings upon the Prophet ﷺ on Fridays.",
