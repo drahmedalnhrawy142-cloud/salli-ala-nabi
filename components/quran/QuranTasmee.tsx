@@ -267,7 +267,7 @@ function Style() {
   return (
     <style>{`
       .qt { display: flex; flex-direction: column; gap: 12px; }
-      .qt-card { padding: 16px; border-radius: 22px; border: 1px solid rgba(232,194,90,.35); background: rgba(18,15,8,.82); }
+      .qt-card { padding: 16px; border-radius: 22px; border: 1px solid rgba(232,194,90,.35); background: rgba(42,9,21,.82); }
       .qt-center { text-align: center; }
       .qt-h { margin: 0 0 10px; font-family: var(--font-kufi), sans-serif; font-size: 18px; color: #f1d77a; text-align: center; }
       .qt-big { margin: 8px 0; font-family: var(--font-kufi), sans-serif; font-size: 30px; color: #fff1c4; }

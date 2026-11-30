@@ -23,7 +23,7 @@ export function FiqhMadhahib() {
           key={b.id}
           type="button"
           onClick={() => setBk(b)}
-          style={{ width: '100%', display: 'block', textAlign: 'right', padding: 14, marginBottom: 10, borderRadius: 16, border: '1px solid rgba(232,194,90,.35)', background: 'rgba(18,15,8,.82)', color: '#fff1c4', fontFamily: 'inherit', fontSize: 15 }}
+          style={{ width: '100%', display: 'block', textAlign: 'right', padding: 14, marginBottom: 10, borderRadius: 16, border: '1px solid rgba(232,194,90,.35)', background: 'rgba(42,9,21,.82)', color: '#fff1c4', fontFamily: 'inherit', fontSize: 15 }}
         >
           {b.title}
           <small style={{ display: 'block', color: '#7fe0c0', fontSize: 12, marginTop: 2 }}>{b.sub}</small>

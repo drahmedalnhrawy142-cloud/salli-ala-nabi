@@ -83,14 +83,14 @@ export function QuranEncyclopedia() {
       .qe-s { display: flex; gap: 6px; margin-bottom: 10px; }
       .qe-s input { flex: 1; min-width: 0; padding: 10px; border-radius: 12px; border: 1px solid rgba(232,194,90,.4); background: #1a1409; color: #fff1c4; font-family: inherit; font-size: 14px; }
       .qe-s button { padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(232,194,90,.4); background: rgba(232,194,90,.15); color: #f1d77a; font-family: inherit; }
-      button.qe-t { width: 100%; display: flex; gap: 10px; align-items: baseline; text-align: right; padding: 12px; margin-bottom: 8px; border-radius: 14px; border: 1px solid rgba(232,194,90,.28); background: rgba(18,15,8,.82); color: #fff1c4; font-family: inherit; font-size: 14.5px; line-height: 1.6; }
+      button.qe-t { width: 100%; display: flex; gap: 10px; align-items: baseline; text-align: right; padding: 12px; margin-bottom: 8px; border-radius: 14px; border: 1px solid rgba(232,194,90,.28); background: rgba(42,9,21,.82); color: #fff1c4; font-family: inherit; font-size: 14.5px; line-height: 1.6; }
       button.qe-t i { font-style: normal; flex: none; min-width: 26px; text-align: center; color: #e8c25a; font-size: 13px; }
       .qe-back { background: none; border: 0; color: #f1d77a; font-family: inherit; font-size: 14px; padding: 6px 0 10px; }
       .qe-h { margin: 0 0 10px; color: #e8c25a; font-size: 16px; line-height: 1.7; }
       .qe-p { font-family: var(--font-ruqaa), serif; font-size: 18.5px; line-height: 2.15; text-align: justify; margin: 0 0 12px; }
       .qe-more { width: 100%; padding: 12px; border-radius: 14px; border: 1px solid rgba(232,194,90,.4); background: transparent; color: #f1d77a; font-family: inherit; }
       .qe-g { margin: 14px 0 6px; font-size: 13px; color: #7fe0c0; }
-      .qe-r { padding: 10px; border-radius: 12px; border: 1px solid rgba(232,194,90,.22); background: rgba(18,15,8,.82); margin-bottom: 8px; }
+      .qe-r { padding: 10px; border-radius: 12px; border: 1px solid rgba(232,194,90,.22); background: rgba(42,9,21,.82); margin-bottom: 8px; }
       .qe-r small { display: block; color: #e8c25a; font-size: 12px; margin-bottom: 2px; }
       .qe-r p { margin: 0; font-family: var(--font-ruqaa), serif; font-size: 17px; line-height: 2; text-align: justify; }
     `}</style>

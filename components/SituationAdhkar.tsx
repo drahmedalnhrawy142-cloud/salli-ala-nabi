@@ -64,7 +64,7 @@ export function SituationAdhkar() {
       <SectionGrid secs={secs} />
       <style>{`
         .sa { display: flex; flex-direction: column; gap: 12px; }
-        .sa-card { padding: 14px; border-radius: 18px; border: 1px solid rgba(232,194,90,.3); background: rgba(18,15,8,.82); }
+        .sa-card { padding: 14px; border-radius: 18px; border: 1px solid rgba(232,194,90,.3); background: rgba(42,9,21,.82); }
         .sa-card h3 { margin: 0 0 8px; font-family: var(--font-kufi), sans-serif; font-size: 15px; color: #e8c25a; }
         .sa-it { padding: 8px 0; border-top: 1px dashed rgba(232,194,90,.2); }
         .sa-it:first-of-type { border-top: 0; }

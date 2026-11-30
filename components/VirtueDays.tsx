@@ -167,7 +167,7 @@ export function VirtueDays() {
         .vd-today { padding: 10px; border-radius: 16px; border: 1px solid #e8c25a; background: rgba(232,194,90,.12); margin-bottom: 12px; }
         .vd-today > b { color: #f1d77a; font-size: 13px; }
         .vd-h3 { margin: 14px 0 6px; font-size: 14px; color: #e8c25a; }
-        .vd-r { border: 1px solid rgba(232,194,90,.28); background: rgba(18,15,8,.82); border-radius: 14px; margin-bottom: 8px; overflow: hidden; }
+        .vd-r { border: 1px solid rgba(232,194,90,.28); background: rgba(42,9,21,.82); border-radius: 14px; margin-bottom: 8px; overflow: hidden; }
         .vd-r > button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px; background: none; border: 0; color: #fff1c4; font-family: inherit; text-align: right; }
         .vd-r > button span { font-size: 12px; color: #7fe0c0; }
         .vd-h { padding: 0 12px 12px; }

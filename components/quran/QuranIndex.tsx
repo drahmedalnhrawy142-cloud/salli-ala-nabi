@@ -83,7 +83,7 @@ export function QuranIndex({
         .qi-tabs { display: flex; gap: 8px; margin: 0 0 12px; }
         .qi-tabs button {
           flex: 1; padding: 11px; border-radius: 14px; border: 1px solid rgba(232,194,90,.3);
-          background: rgba(18,15,8,.7); color: rgba(241,215,122,.7); font-family: var(--font-kufi), sans-serif; font-size: 15px;
+          background: rgba(42,9,21,.7); color: rgba(241,215,122,.7); font-family: var(--font-kufi), sans-serif; font-size: 15px;
         }
         .qi-tabs button.on { background: rgba(232,194,90,.2); color: #f1d77a; border-color: rgba(232,194,90,.7); }
         .qi-search {
@@ -94,7 +94,7 @@ export function QuranIndex({
         .qi-list { display: flex; flex-direction: column; gap: 8px; }
         .qi-row {
           display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px;
-          border: 1px solid rgba(232,194,90,.22); background: rgba(18,15,8,.78); color: #f1d77a; text-align: right;
+          border: 1px solid rgba(232,194,90,.22); background: rgba(42,9,21,.78); color: #f1d77a; text-align: right;
         }
         .qi-row:active { background: rgba(232,194,90,.16); }
         .qi-n {

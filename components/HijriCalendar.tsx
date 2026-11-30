@@ -167,14 +167,14 @@ export function HijriCalendar() {
       <p className="mu">التقويم بنظام أم القرى وقد يختلف يومًا عن رؤية الهلال في بلدك؛ فاعتمد ما تعلنه الجهة الرسمية. المواقيت حساب تقريبي.</p>
       <style>{`
         .hc { font-family: var(--font-kufi), sans-serif; color: #fff1c4; display: flex; flex-direction: column; gap: 10px; }
-        .hc-top { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 18px; border: 1px solid rgba(232,194,90,.4); background: rgba(18,15,8,.85); }
+        .hc-top { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 18px; border: 1px solid rgba(232,194,90,.4); background: rgba(42,9,21,.85); }
         .hc-top div { text-align: center; display: flex; flex-direction: column; }
         .hc-top b { font-size: 19px; color: #f1d77a; }
         .hc-top small { font-size: 12px; color: rgba(255,241,196,.6); }
         .hc-top button { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(232,194,90,.45); background: rgba(232,194,90,.1); color: #f1d77a; font-size: 22px; }
         .hc-g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
         .hc-w { text-align: center; font-size: 11px; color: rgba(255,241,196,.55); padding: 4px 0; }
-        .hc-d { aspect-ratio: 1; border-radius: 12px; border: 1px solid rgba(232,194,90,.18); background: rgba(18,15,8,.7); color: #fff1c4; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: inherit; padding: 0; }
+        .hc-d { aspect-ratio: 1; border-radius: 12px; border: 1px solid rgba(232,194,90,.18); background: rgba(42,9,21,.7); color: #fff1c4; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: inherit; padding: 0; }
         .hc-d b { font-size: 16px; }
         .hc-d small { font-size: 9.5px; color: rgba(255,241,196,.45); }
         .hc-d.kf { border-color: rgba(127,224,192,.5); }
@@ -186,13 +186,13 @@ export function HijriCalendar() {
         .hc-leg { display: flex; gap: 14px; justify-content: center; font-size: 11.5px; color: rgba(255,241,196,.65); }
         .hc-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 4px; }
         .kf { background: rgba(127,224,192,.8); } .kn { background: #e8c25a; } .ke { background: rgba(255,120,120,.85); }
-        .hc-sel { padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.3); background: rgba(18,15,8,.8); display: flex; flex-direction: column; gap: 3px; }
+        .hc-sel { padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.3); background: rgba(42,9,21,.8); display: flex; flex-direction: column; gap: 3px; }
         .hc-sel b { color: #f1d77a; font-size: 16px; }
         .hc-sel small { font-size: 12px; color: rgba(255,241,196,.55); }
         .hc-sel p { margin: 4px 0 0; font-size: 14px; line-height: 1.9; }
         .mu { color: rgba(255,241,196,.55) !important; font-size: 11.5px !important; text-align: center; margin: 0; line-height: 1.9; }
         .hc-r h3 { margin: 4px 2px 8px; font-size: 15px; color: #e8c25a; }
-        .hc-rt { border-radius: 16px; border: 1px solid rgba(232,194,90,.3); overflow: hidden; background: rgba(18,15,8,.8); }
+        .hc-rt { border-radius: 16px; border: 1px solid rgba(232,194,90,.3); overflow: hidden; background: rgba(42,9,21,.8); }
         .hc-rt { display: flex; flex-direction: column; }
         .hc-rt > div { display: grid; grid-template-columns: 1.2fr 1fr 1fr; }
         .hc-rt .hh { background: rgba(232,194,90,.15); color: #f1d77a; font-size: 12px; }

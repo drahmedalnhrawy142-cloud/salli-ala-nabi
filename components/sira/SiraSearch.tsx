@@ -96,10 +96,10 @@ export function SiraSearch({ ix, onGo }: { ix: SiraIndex; onGo: (c: number, k: n
         ))}
       </div>
       <style>{`
-        .ss-in { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.35); background: rgba(18,15,8,.85); color: #f7ebc1; font-family: var(--font-ruqaa), serif; font-size: 16px; margin: 0 0 10px; }
+        .ss-in { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.35); background: rgba(42,9,21,.85); color: #f7ebc1; font-family: var(--font-ruqaa), serif; font-size: 16px; margin: 0 0 10px; }
         .ss-note { font-family: var(--font-kufi), sans-serif; font-size: 13px; color: rgba(255,241,196,.6); margin: 0 0 8px; }
         .ss-list { display: flex; flex-direction: column; gap: 8px; }
-        .ss-row { display: flex; flex-direction: column; gap: 6px; text-align: right; padding: 12px; border-radius: 16px; border: 1px solid rgba(232,194,90,.22); background: rgba(18,15,8,.75); cursor: pointer; }
+        .ss-row { display: flex; flex-direction: column; gap: 6px; text-align: right; padding: 12px; border-radius: 16px; border: 1px solid rgba(232,194,90,.22); background: rgba(42,9,21,.75); cursor: pointer; }
         .ss-t { font-family: var(--font-ruqaa), serif; font-size: 16px; line-height: 1.9; color: #f7ebc1; }
         .ss-s { font-family: var(--font-kufi), sans-serif; font-size: 12px; color: #e8c25a; }
       `}</style>

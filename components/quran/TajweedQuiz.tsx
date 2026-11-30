@@ -107,7 +107,7 @@ export function TajweedQuiz({ data }: { data: QData }) {
       <style>{`
         .tq { display:flex; flex-direction:column; gap:10px; font-family: var(--font-kufi), sans-serif; color:#fff1c4; }
         .tq-p { margin:0; text-align:center; font-family: var(--font-ruqaa), serif; font-size:17px; line-height:1.9; color:rgba(255,241,196,.8); }
-        .tq-sec { padding:14px; border-radius:18px; border:1px solid rgba(232,194,90,.3); background:rgba(18,15,8,.82); color:#fff1c4; font-family:inherit; font-size:15px; }
+        .tq-sec { padding:14px; border-radius:18px; border:1px solid rgba(232,194,90,.3); background:rgba(42,9,21,.82); color:#fff1c4; font-family:inherit; font-size:15px; }
         .tq-box { display:flex; flex-direction:column; gap:10px; }
         .tq-top { display:flex; justify-content:space-between; align-items:center; color:#e8c25a; font-size:13px; }
         .tq-back { background:none; border:0; color:#e8c25a; font-family:inherit; font-size:14px; align-self:flex-start; }

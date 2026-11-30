@@ -55,7 +55,7 @@ function HadithBody({ h }: { h: Item }) {
       </div>
       {msg && <div className="hq-toast">{msg}</div>}
       <style>{`
-        .hq-card { padding: 16px; border-radius: 20px; border: 1px solid rgba(232,194,90,.3); background: rgba(18,15,8,.82); }
+        .hq-card { padding: 16px; border-radius: 20px; border: 1px solid rgba(232,194,90,.3); background: rgba(42,9,21,.82); }
         .hq-lead { margin: 0 0 8px; font-family: var(--font-kufi), sans-serif; font-size: 13px; color: #e8c25a; }
         .hq-head { margin: 0 0 10px; font-family: var(--font-ruqaa), serif; font-size: 15.5px; line-height: 2; color: rgba(255,241,196,.72); }
         .hq-text { margin: 0 0 12px; font-family: var(--font-ruqaa), serif; font-size: 21px; line-height: 2.2; color: #fff1c4; text-align: justify; }

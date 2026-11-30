@@ -90,7 +90,7 @@ export function KidsQuiz() {
       {msg && <div className="kq-m">{msg}</div>}
       <button type="button" className="kq-n" onClick={next}>{ok ? 'السؤال التالي ›' : 'تخطّي'}</button>
       <style>{`
-        .kq { font-family: var(--font-kufi), sans-serif; color: #fff1c4; padding: 16px; border-radius: 22px; border: 1px solid rgba(232,194,90,.35); background: rgba(18,15,8,.85); display: flex; flex-direction: column; gap: 14px; }
+        .kq { font-family: var(--font-kufi), sans-serif; color: #fff1c4; padding: 16px; border-radius: 22px; border: 1px solid rgba(232,194,90,.35); background: rgba(42,9,21,.85); display: flex; flex-direction: column; gap: 14px; }
         .kq-q { margin: 0; font-size: 20px; line-height: 2; text-align: center; color: #f1d77a; }
         .kq-o { display: flex; flex-direction: column; gap: 10px; }
         .kq-o button { padding: 14px; border-radius: 16px; border: 2px solid rgba(232,194,90,.5); background: rgba(232,194,90,.12); color: #fff1c4; font-family: inherit; font-size: 19px; }

@@ -148,12 +148,12 @@ export function DailyHadith() {
       )}
       <style>{`
         .dh { font-family: var(--font-kufi), sans-serif; color: #fff1c4; }
-        .dh-c { padding: 16px; border-radius: 18px; border: 1px solid rgba(232,194,90,.4); background: rgba(18,15,8,.85); margin-bottom: 12px; }
+        .dh-c { padding: 16px; border-radius: 18px; border: 1px solid rgba(232,194,90,.4); background: rgba(42,9,21,.85); margin-bottom: 12px; }
         .dh-c p { margin: 8px 0 12px; font-family: var(--font-ruqaa), serif; font-size: 20px; line-height: 2.2; text-align: justify; }
         .dh-n { font-size: 12.5px; color: #e8c25a; }
         .dh-a { display: flex; flex-wrap: wrap; gap: 8px; }
         .dh-a button { padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(232,194,90,.4); background: rgba(232,194,90,.1); color: #f1d77a; font-family: inherit; font-size: 13px; }
-        .dh-r { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.28); background: rgba(18,15,8,.7); font-size: 14px; }
+        .dh-r { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.28); background: rgba(42,9,21,.7); font-size: 14px; }
         .dh-r select { padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(232,194,90,.4); background: #1a1409; color: #fff1c4; font-family: inherit; }
         .dh-note { font-size: 11.5px; text-align: center; color: rgba(255,241,196,.5); margin: 10px 0 0; }
       `}</style>

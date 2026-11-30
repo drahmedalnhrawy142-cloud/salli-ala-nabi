@@ -168,7 +168,7 @@ export function KidsFly() {
       <style>{`
         .kf { display:flex; flex-direction:column; gap:10px; font-family: var(--font-kufi), sans-serif; color:#fff1c4; align-items:center; }
         .kf-menu { display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%; }
-        .kf-menu button { display:flex; flex-direction:column; align-items:center; gap:6px; padding:18px 8px; border-radius:18px; border:1px solid rgba(232,194,90,.3); background:rgba(18,15,8,.82); color:#fff1c4; font-family:inherit; font-size:15px; }
+        .kf-menu button { display:flex; flex-direction:column; align-items:center; gap:6px; padding:18px 8px; border-radius:18px; border:1px solid rgba(232,194,90,.3); background:rgba(42,9,21,.82); color:#fff1c4; font-family:inherit; font-size:15px; }
         .kf-menu b { font-size:34px; }
         .kf-back { align-self:flex-start; background:none; border:0; color:#e8c25a; font-family:inherit; font-size:14px; }
         .kf-ch { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; width:100%; }

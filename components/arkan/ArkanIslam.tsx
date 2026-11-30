@@ -165,11 +165,11 @@ export function ArkanIslam() {
   const css = (
     <style>{`
       .ar { font-family: var(--font-kufi), sans-serif; color: #fff1c4; }
-      .ar-top { padding: 14px; border-radius: 18px; border: 1px solid rgba(232,194,90,.4); background: rgba(18,15,8,.85); margin-bottom: 12px; }
+      .ar-top { padding: 14px; border-radius: 18px; border: 1px solid rgba(232,194,90,.4); background: rgba(42,9,21,.85); margin-bottom: 12px; }
       .ar-top small { color: #e8c25a; font-size: 12px; }
       .ar-top p { margin: 6px 0 0; font-family: var(--font-ruqaa), serif; font-size: 17px; line-height: 2.1; text-align: justify; }
       .ar-g { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-      .ar-c { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 8px 12px; border-radius: 18px; border: 1px solid rgba(232,194,90,.3); background: rgba(18,15,8,.75); color: #fff1c4; font-family: inherit; text-align: center; }
+      .ar-c { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 8px 12px; border-radius: 18px; border: 1px solid rgba(232,194,90,.3); background: rgba(42,9,21,.75); color: #fff1c4; font-family: inherit; text-align: center; }
       .ar-c:last-child:nth-child(odd) { grid-column: 1 / -1; }
       .ar-c b { font-size: 17px; color: #f1d77a; }
       .ar-c small { font-size: 11.5px; opacity: .75; line-height: 1.7; }
@@ -181,13 +181,13 @@ export function ArkanIslam() {
       .ar-t button { flex: 1; padding: 9px 4px; border-radius: 12px; border: 1px solid rgba(232,194,90,.3); background: transparent; color: #e8c25a; font-family: inherit; font-size: 14px; }
       .ar-t button.on { background: rgba(232,194,90,.18); color: #f6e49c; border-color: rgba(232,194,90,.7); }
       .ar-l { display: flex; flex-direction: column; gap: 6px; }
-      .ar-l button { display: flex; justify-content: space-between; gap: 8px; padding: 11px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.22); background: rgba(18,15,8,.7); color: #fff1c4; font-family: var(--font-ruqaa), serif; font-size: 15px; text-align: right; line-height: 1.7; }
+      .ar-l button { display: flex; justify-content: space-between; gap: 8px; padding: 11px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.22); background: rgba(42,9,21,.7); color: #fff1c4; font-family: var(--font-ruqaa), serif; font-size: 15px; text-align: right; line-height: 1.7; }
       .ar-l button span { color: #e8c25a; font-size: 12px; font-family: var(--font-kufi), sans-serif; white-space: nowrap; }
       .ar-all { width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 14px; border: 1px solid rgba(127,224,192,.5); background: rgba(127,224,192,.1); color: #7fe0c0; font-family: inherit; font-size: 15px; }
       .ar-s { display: flex; gap: 6px; margin-bottom: 10px; }
       .ar-s input { flex: 1; min-width: 0; padding: 10px; border-radius: 12px; border: 1px solid rgba(232,194,90,.4); background: #1a1409; color: #fff1c4; font-family: inherit; font-size: 15px; }
       .ar-s button { padding: 10px 16px; border-radius: 12px; border: 1px solid rgba(232,194,90,.4); background: rgba(232,194,90,.15); color: #f1d77a; font-family: inherit; }
-      .ar-r { padding: 12px; border-radius: 14px; border: 1px solid rgba(232,194,90,.25); background: rgba(18,15,8,.8); margin-bottom: 8px; }
+      .ar-r { padding: 12px; border-radius: 14px; border: 1px solid rgba(232,194,90,.25); background: rgba(42,9,21,.8); margin-bottom: 8px; }
       .ar-r small { color: #e8c25a; font-size: 11.5px; display: block; }
       .ar-r p { margin: 6px 0; font-family: var(--font-ruqaa), serif; font-size: 16px; line-height: 2; text-align: justify; max-height: 11em; overflow: hidden; }
       .ar-r div { display: flex; gap: 8px; }

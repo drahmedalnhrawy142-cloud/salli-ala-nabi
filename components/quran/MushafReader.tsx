@@ -635,7 +635,7 @@ export function MushafReader({
         .tj-g { color: #16a37f; } .tj-k { color: #e08a1e; } .tj-i { color: #12a4b8; } .tj-n { color: #7f8c9a; }
         .tj-q { color: #a855d9; } .tj-l { color: #3b82e6; } .tj-m2 { color: #e0605f; } .tj-m4 { color: #d94a8c; }
         .tj-m5 { color: #e8672a; } .tj-m6 { color: #c81d25; } .tj-s { color: #8a93a0; }
-.mr-fonts { display: flex; flex-direction: column; gap: 6px; margin: 0 0 8px; padding: 8px; border-radius: 14px; border: 1px solid rgba(232,194,90,.3); background: rgba(18,15,8,.9); }
+.mr-fonts { display: flex; flex-direction: column; gap: 6px; margin: 0 0 8px; padding: 8px; border-radius: 14px; border: 1px solid rgba(232,194,90,.3); background: rgba(42,9,21,.9); }
 .mr-rw { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
         .mr-rw button { flex: 0 1 auto; padding: 6px 10px; font-family: var(--font-kufi), sans-serif; font-size: 12.5px; }
         .mr-fonts button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px; border-radius: 12px; border: 1px solid rgba(232,194,90,.25); background: transparent; color: #fff1c4; }
@@ -723,7 +723,7 @@ export function MushafReader({
         .qa-n[data-l="3"] { font-size: .42em; min-width: 1.9em; }
         .mr-sheet {
           position: fixed; left: 12px; right: 12px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 30;
-          padding: 12px; border-radius: 20px; background: rgba(18,15,8,.97);
+          padding: 12px; border-radius: 20px; background: rgba(42,9,21,.97);
           border: 1px solid rgba(232,194,90,.5); box-shadow: 0 8px 30px rgba(0,0,0,.6);
         }
         .mr-sheet-ref { text-align: center; font-family: var(--font-kufi), sans-serif; color: #f1d77a; margin: 0 0 10px; font-size: 14px; }

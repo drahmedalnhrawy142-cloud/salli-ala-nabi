@@ -65,11 +65,11 @@ export function KidsHome() {
       <style>{`
         .kh { font-family: var(--font-kufi), sans-serif; color: #fff1c4; display: flex; flex-direction: column; gap: 10px; }
         .kh h3 { margin: 8px 2px 0; font-size: 15px; color: #e8c25a; }
-        .kh-lv { padding: 16px; border-radius: 20px; border: 1px solid rgba(232,194,90,.4); background: radial-gradient(120% 90% at 50% 0%, rgba(232,194,90,.16), rgba(18,15,8,.85) 70%); text-align: center; display: flex; flex-direction: column; gap: 4px; }
+        .kh-lv { padding: 16px; border-radius: 20px; border: 1px solid rgba(232,194,90,.4); background: radial-gradient(120% 90% at 50% 0%, rgba(232,194,90,.16), rgba(42,9,21,.85) 70%); text-align: center; display: flex; flex-direction: column; gap: 4px; }
         .kh-lv b { font-size: 28px; color: #f1d77a; }
         .kh-lv span { font-size: 14px; }
         .kh-lv small { font-size: 12px; color: rgba(255,241,196,.6); }
-        .kh-m { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.28); background: rgba(18,15,8,.8); }
+        .kh-m { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.28); background: rgba(42,9,21,.8); }
         .kh-m.ok { border-color: #7fe0c0; }
         .kh-m > div { flex: 1; display: flex; flex-direction: column; gap: 5px; font-size: 14px; }
         .kh-m small { font-size: 11.5px; color: rgba(255,241,196,.6); }
@@ -80,7 +80,7 @@ export function KidsHome() {
         .kh-garden { min-height: 70px; padding: 12px; border-radius: 18px; border: 1px solid rgba(127,224,192,.3); background: rgba(127,224,192,.06); display: flex; flex-wrap: wrap; gap: 4px; font-size: 26px; justify-content: center; }
         .kh-garden em { font-size: 13px; font-style: normal; color: rgba(255,241,196,.6); align-self: center; }
         .kh-b { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-        .kh-b div { padding: 10px 4px; border-radius: 14px; border: 1px solid rgba(232,194,90,.2); background: rgba(18,15,8,.7); text-align: center; display: flex; flex-direction: column; gap: 2px; opacity: .55; }
+        .kh-b div { padding: 10px 4px; border-radius: 14px; border: 1px solid rgba(232,194,90,.2); background: rgba(42,9,21,.7); text-align: center; display: flex; flex-direction: column; gap: 2px; opacity: .55; }
         .kh-b div.on { opacity: 1; border-color: rgba(232,194,90,.6); }
         .kh-b b { font-size: 28px; }
         .kh-b span { font-size: 12.5px; }
@@ -127,8 +127,8 @@ export function KidsTasbih() {
       <div className="kt-m">{msg || 'اضغط الدائرة مع كل تسبيحة 🤍'}</div>
       <style>{`
         .kt { font-family: var(--font-kufi), sans-serif; color: #fff1c4; display: flex; flex-direction: column; align-items: center; gap: 14px; }
-        .kt-s { padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(232,194,90,.4); background: rgba(18,15,8,.85); font-size: 14px; color: #f1d77a; }
-        .kt-b { width: 230px; height: 230px; border-radius: 50%; border: 4px solid rgba(232,194,90,.6); background: radial-gradient(circle at 50% 30%, rgba(241,215,122,.35), rgba(18,15,8,.9) 70%); color: #fff1c4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 0 40px rgba(232,194,90,.25); }
+        .kt-s { padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(232,194,90,.4); background: rgba(42,9,21,.85); font-size: 14px; color: #f1d77a; }
+        .kt-b { width: 230px; height: 230px; border-radius: 50%; border: 4px solid rgba(232,194,90,.6); background: radial-gradient(circle at 50% 30%, rgba(241,215,122,.35), rgba(42,9,21,.9) 70%); color: #fff1c4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 0 40px rgba(232,194,90,.25); }
         .kt-b:active { transform: scale(.96); }
         .kt-b span { font-family: var(--font-ruqaa), serif; font-size: 34px; }
         .kt-b b { font-size: 22px; color: #f1d77a; }

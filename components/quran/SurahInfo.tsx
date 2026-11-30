@@ -181,9 +181,9 @@ export function SurahInfo() {
 
 const css = `
   .si { font-family: var(--font-kufi), sans-serif; color: #fff1c4; display: flex; flex-direction: column; gap: 10px; }
-  .si-q { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(232,194,90,.45); background: rgba(18,15,8,.9); color: #fff1c4; font-family: inherit; font-size: 15px; }
+  .si-q { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(232,194,90,.45); background: rgba(42,9,21,.9); color: #fff1c4; font-family: inherit; font-size: 15px; }
   .si-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
-  .si-g button { position: relative; padding: 14px 6px 10px; border-radius: 14px; border: 1px solid rgba(232,194,90,.28); background: rgba(18,15,8,.8); color: #fff1c4; font-family: inherit; font-size: 14px; display: flex; flex-direction: column; gap: 3px; align-items: center; }
+  .si-g button { position: relative; padding: 14px 6px 10px; border-radius: 14px; border: 1px solid rgba(232,194,90,.28); background: rgba(42,9,21,.8); color: #fff1c4; font-family: inherit; font-size: 14px; display: flex; flex-direction: column; gap: 3px; align-items: center; }
   .si-g button span { position: absolute; top: 4px; inset-inline-start: 7px; font-size: 10.5px; color: #e8c25a; }
   .si-g small { font-size: 10.5px; color: rgba(255,241,196,.5); }
   .si-b { align-self: flex-start; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(232,194,90,.4); background: rgba(232,194,90,.1); color: #f1d77a; font-family: inherit; font-size: 13px; }
@@ -191,11 +191,11 @@ const css = `
   .si-t h2 { margin: 0; color: #e8c25a; font-size: 24px; }
   .si-t span { padding: 4px 12px; border-radius: 999px; font-size: 12.5px; border: 1px solid rgba(232,194,90,.4); }
   .si-s { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .si-s div { padding: 10px 4px; border-radius: 14px; border: 1px solid rgba(232,194,90,.28); background: rgba(18,15,8,.8); text-align: center; display: flex; flex-direction: column; gap: 2px; }
+  .si-s div { padding: 10px 4px; border-radius: 14px; border: 1px solid rgba(232,194,90,.28); background: rgba(42,9,21,.8); text-align: center; display: flex; flex-direction: column; gap: 2px; }
   .si-s b { font-size: 19px; color: #f1d77a; }
   .si-s span { font-size: 11px; color: rgba(255,241,196,.6); }
   .si h3 { margin: 6px 0 0; font-size: 15px; color: #e8c25a; }
-  .si-h { padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(232,194,90,.25); background: rgba(18,15,8,.8); }
+  .si-h { padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(232,194,90,.25); background: rgba(42,9,21,.8); }
   .si-w { font-size: 12px; color: #e8c25a; }
   .si-h p { margin: 6px 0 0; font-size: 16px; line-height: 2; }
   .si-h small { color: rgba(255,241,196,.5); font-size: 11px; }

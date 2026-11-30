@@ -85,12 +85,12 @@ export function WordDictionary() {
       )}
       <style>{`
         .wd { font-family: var(--font-kufi), sans-serif; color: #fff1c4; display: flex; flex-direction: column; gap: 10px; }
-        .wd-q { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(232,194,90,.45); background: rgba(18,15,8,.9); color: #fff1c4; font-family: inherit; font-size: 15px; }
+        .wd-q { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(232,194,90,.45); background: rgba(42,9,21,.9); color: #fff1c4; font-family: inherit; font-size: 15px; }
         .wd-l { display: flex; flex-wrap: wrap; gap: 6px; }
         .wd-l button { min-width: 34px; padding: 5px 9px; border-radius: 999px; border: 1px solid rgba(232,194,90,.3); background: rgba(232,194,90,.06); color: #f1d77a; font-family: inherit; font-size: 13px; }
         .wd-l button.on { background: #e8c25a; color: #1a1409; }
         .wd-c { font-size: 12px; color: rgba(255,241,196,.6); }
-        .wd-e { padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(232,194,90,.25); background: rgba(18,15,8,.8); }
+        .wd-e { padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(232,194,90,.25); background: rgba(42,9,21,.8); }
         .wd-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; color: #e8c25a; font-size: 17px; font-weight: 700; }
         .wd-h span { font-size: 11px; font-weight: 400; color: rgba(255,241,196,.45); }
         .wd-e p { margin: 6px 0 0; font-size: 16px; line-height: 2; }

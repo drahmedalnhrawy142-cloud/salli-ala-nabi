@@ -242,14 +242,14 @@ export function KidsNoor() {
       <style>{`
         .kn { font-family: var(--font-kufi), sans-serif; color: #fff1c4; display: flex; flex-direction: column; align-items: center; }
         .kn-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
-        .kn-menu button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 8px; border-radius: 18px; border: 1px solid rgba(232,194,90,.3); background: rgba(18,15,8,.82); color: #fff1c4; font-family: inherit; font-size: 14px; }
+        .kn-menu button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 8px; border-radius: 18px; border: 1px solid rgba(232,194,90,.3); background: rgba(42,9,21,.82); color: #fff1c4; font-family: inherit; font-size: 14px; }
         .kn-menu b { font-size: 34px; } .kn-menu small { color: #7fe0c0; font-size: 11.5px; }
         .kn-box { display: flex; flex-direction: column; gap: 10px; align-items: center; width: 100%; }
         .kn-back { align-self: flex-start; background: none; border: 0; color: #e8c25a; font-family: inherit; font-size: 14px; }
         .kn-hud { display: flex; justify-content: space-between; width: 300px; max-width: 100%; font-size: 15px; color: #f1d77a; }
         .kn-say { min-height: 30px; font-size: 20px; color: #fff1c4; text-align: center; }
         .kn-lamps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 300px; max-width: 100%; }
-        .kn-lamp { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 6px; border-radius: 18px; border: 2px solid var(--c); background: rgba(18,15,8,.85); color: #fff1c4; font-family: inherit; font-size: 14px; opacity: .55; transition: .15s; }
+        .kn-lamp { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 6px; border-radius: 18px; border: 2px solid var(--c); background: rgba(42,9,21,.85); color: #fff1c4; font-family: inherit; font-size: 14px; opacity: .55; transition: .15s; }
         .kn-lamp i { font-style: normal; font-size: 44px; filter: grayscale(.8); }
         .kn-lamp.on { opacity: 1; background: color-mix(in srgb, var(--c) 35%, #120f08); box-shadow: 0 0 26px var(--c); transform: scale(1.06); }
         .kn-lamp.on i { filter: none; }

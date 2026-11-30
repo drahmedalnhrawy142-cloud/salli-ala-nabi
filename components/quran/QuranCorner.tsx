@@ -130,7 +130,7 @@ export function QuranCorner() {
                   <style>{`
                     .qm { display: flex; flex-direction: column; gap: 8px; }
                     .qm-row { display: flex; gap: 8px; align-items: stretch; }
-                    .qm-main { flex: 1; display: flex; flex-direction: column; gap: 6px; text-align: right; padding: 12px; border-radius: 16px; border: 1px solid rgba(232,194,90,.25); background: rgba(18,15,8,.78); }
+                    .qm-main { flex: 1; display: flex; flex-direction: column; gap: 6px; text-align: right; padding: 12px; border-radius: 16px; border: 1px solid rgba(232,194,90,.25); background: rgba(42,9,21,.78); }
                     .qm-text { font-family: 'KFGQPC Hafs', serif; font-size: 20px; line-height: 2; color: #f7ebc1; direction: rtl; }
                     .qm-ref { font-family: var(--font-kufi), sans-serif; font-size: 12.5px; color: #e8c25a; }
                     .qm-del { width: 44px; border-radius: 14px; border: 1px solid rgba(232,194,90,.3); background: rgba(232,194,90,.08); color: #f1d77a; }

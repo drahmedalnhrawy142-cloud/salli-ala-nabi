@@ -183,13 +183,13 @@ export function GhazawatMap() {
         @keyframes gm-p { from { transform: scale(.3); opacity: .9; } to { transform: scale(1.1); opacity: 0; } }
         @media (prefers-reduced-motion: reduce) { .gm-route, .gm-pulse i { animation: none; } }
         .gm-off { font-size: 12.5px; color: #ffd9a0; text-align: center; margin: 0 0 8px; }
-        .gm-sel { padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.4); background: rgba(18,15,8,.85); margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; }
+        .gm-sel { padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.4); background: rgba(42,9,21,.85); margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; }
         .gm-sel b { font-size: 16px; color: #f1d77a; }
         .gm-sel span { font-size: 12.5px; color: #7fe0c0; }
         .gm-b { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
         .gm-b button, .gm-b a { padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(232,194,90,.4); background: rgba(232,194,90,.12); color: #f1d77a; font-family: inherit; font-size: 13px; text-decoration: none; }
         .gm-l { display: flex; flex-direction: column; gap: 6px; }
-        .gm-l button { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.22); background: rgba(18,15,8,.7); color: #fff1c4; font-family: inherit; font-size: 14px; text-align: right; }
+        .gm-l button { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.22); background: rgba(42,9,21,.7); color: #fff1c4; font-family: inherit; font-size: 14px; text-align: right; }
         .gm-l button.on { border-color: #7fe0c0; background: rgba(127,224,192,.1); }
         .gm-l small { color: #e8c25a; font-size: 11.5px; }
         .gm-n { font-size: 11.5px; text-align: center; color: rgba(255,241,196,.5); margin: 12px 0 0; line-height: 1.8; }

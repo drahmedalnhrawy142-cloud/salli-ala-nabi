@@ -236,7 +236,7 @@ export function AyahPlayer({
       {msg && <div className="ap-msg">{msg}</div>}
       <div className="ap-n">التلاوات من everyayah.com — حقوقها لأصحابها.</div>
       <style>{`
-        .ap { position: fixed; left: 8px; right: 8px; bottom: 76px; z-index: 28; padding: 10px 12px; border-radius: 18px; border: 1px solid rgba(232,194,90,.5); background: rgba(18,15,8,.97); box-shadow: 0 8px 30px rgba(0,0,0,.6); font-family: var(--font-kufi), sans-serif; color: #f7ebc1; }
+        .ap { position: fixed; left: 8px; right: 8px; bottom: 76px; z-index: 28; padding: 10px 12px; border-radius: 18px; border: 1px solid rgba(232,194,90,.5); background: rgba(42,9,21,.97); box-shadow: 0 8px 30px rgba(0,0,0,.6); font-family: var(--font-kufi), sans-serif; color: #f7ebc1; }
         .ap-top { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #f1d77a; }
         .ap-top em { font-style: normal; color: #7fe0c0; }
         .ap-x { background: none; border: 0; color: #f1d77a; font-size: 16px; padding: 4px 8px; }

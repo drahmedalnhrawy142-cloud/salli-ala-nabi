@@ -89,7 +89,7 @@ export function OfflineManager() {
       <style>{`
         .om { font-family: var(--font-kufi), sans-serif; color: #fff1c4; display: flex; flex-direction: column; gap: 10px; }
         .om-n { margin: 0; font-size: 12.5px; line-height: 2; text-align: center; color: rgba(255,241,196,.65); }
-        .om-p { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.28); background: rgba(18,15,8,.82); }
+        .om-p { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.28); background: rgba(42,9,21,.82); }
         .om-p.ok { border-color: rgba(127,224,192,.55); }
         .om-p > div { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
         .om-p b { font-size: 14.5px; color: #f1d77a; }
