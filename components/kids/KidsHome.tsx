@@ -65,17 +65,17 @@ export function KidsHome() {
       <style>{`
         .kh { font-family: var(--font-kufi), sans-serif; color: #fff1c4; display: flex; flex-direction: column; gap: 10px; }
         .kh h3 { margin: 8px 2px 0; font-size: 15px; color: #e8c25a; }
-        .kh-lv { padding: 16px; border-radius: 18px; border: 1px solid #5a3a14; background: repeating-linear-gradient(94deg, rgba(0,0,0,.12) 0 2px, transparent 2px 9px), linear-gradient(180deg, #8a5a22, #6a4216); box-shadow: 0 6px 0 #3a220a, 0 10px 14px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.2); text-align: center; display: flex; flex-direction: column; gap: 4px; }
+        .kh-lv { padding: 16px; border-radius: 20px; border: 1px solid rgba(232,194,90,.4); background: radial-gradient(120% 90% at 50% 0%, rgba(232,194,90,.16), rgba(42,9,21,.85) 70%); text-align: center; display: flex; flex-direction: column; gap: 4px; }
         .kh-lv b { font-size: 28px; color: #f1d77a; }
         .kh-lv span { font-size: 14px; }
         .kh-lv small { font-size: 12px; color: rgba(255,241,196,.6); }
-        .kh-m { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid #5a3a14; color: #3a220a; background: repeating-linear-gradient(94deg, rgba(120,70,20,.16) 0 2px, transparent 2px 7px), linear-gradient(160deg, #f0c987, #d79d4a 60%, #b87a2e); box-shadow: 0 4px 0 #7a4a14, 0 7px 9px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,255,255,.5); }
+        .kh-m { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.28); background: rgba(42,9,21,.8); }
         .kh-m.ok { border-color: #7fe0c0; }
         .kh-m > div { flex: 1; display: flex; flex-direction: column; gap: 5px; font-size: 14px; }
-        .kh-m small { font-size: 11.5px; color: rgba(58,34,10,.7); }
+        .kh-m small { font-size: 11.5px; color: rgba(255,241,196,.6); }
         .kh-bar { height: 8px; border-radius: 8px; background: rgba(232,194,90,.15); overflow: hidden; }
         .kh-bar i { display: block; height: 100%; background: linear-gradient(90deg, #e8c25a, #7fe0c0); }
-        .kh-m button { padding: 9px 12px; border-radius: 12px; border: 1px solid #0e4a3c; background: linear-gradient(160deg, #7fd8bf, #2fae92 60%, #1a7a66); box-shadow: 0 3px 0 #0e4a3c, inset 0 2px 0 rgba(255,255,255,.5); color: #0b2e26; font-weight: 700; font-family: inherit; font-size: 13px; white-space: nowrap; }
+        .kh-m button { padding: 9px 12px; border-radius: 14px; border: 1px solid rgba(232,194,90,.5); background: rgba(232,194,90,.2); color: #f1d77a; font-family: inherit; font-size: 13px; white-space: nowrap; }
         .kh-m button:disabled { opacity: .45; }
         .kh-garden { min-height: 70px; padding: 12px; border-radius: 18px; border: 1px solid rgba(127,224,192,.3); background: rgba(127,224,192,.06); display: flex; flex-wrap: wrap; gap: 4px; font-size: 26px; justify-content: center; }
         .kh-garden em { font-size: 13px; font-style: normal; color: rgba(255,241,196,.6); align-self: center; }
@@ -128,10 +128,10 @@ export function KidsTasbih() {
       <style>{`
         .kt { font-family: var(--font-kufi), sans-serif; color: #fff1c4; display: flex; flex-direction: column; align-items: center; gap: 14px; }
         .kt-s { padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(232,194,90,.4); background: rgba(42,9,21,.85); font-size: 14px; color: #f1d77a; }
-        .kt-b { width: 230px; height: 230px; border-radius: 50%; border: 6px solid #c9a032; background: repeating-conic-gradient(from 0deg, rgba(120,70,20,.14) 0 6deg, transparent 6deg 14deg), radial-gradient(circle at 38% 28%, #f6d9a0, #d79d4a 55%, #8a5a22); box-shadow: 0 10px 0 #5a3a14, 0 16px 20px rgba(0,0,0,.65), inset 0 4px 8px rgba(255,255,255,.45), inset 0 -8px 14px rgba(60,30,5,.45); color: #3a220a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-family: inherit; cursor: pointer; transition: transform .12s, box-shadow .12s; }
-        .kt-b:active { transform: translateY(8px); box-shadow: 0 2px 0 #5a3a14, 0 6px 8px rgba(0,0,0,.6), inset 0 4px 8px rgba(255,255,255,.4); }
+        .kt-b { width: 230px; height: 230px; border-radius: 50%; border: 4px solid rgba(232,194,90,.6); background: radial-gradient(circle at 50% 30%, rgba(241,215,122,.35), rgba(42,9,21,.9) 70%); color: #fff1c4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 0 40px rgba(232,194,90,.25); }
+        .kt-b:active { transform: scale(.96); }
         .kt-b span { font-family: var(--font-ruqaa), serif; font-size: 34px; }
-        .kt-b b { font-size: 22px; color: #5a2a05; }
+        .kt-b b { font-size: 22px; color: #f1d77a; }
         .kt-m { min-height: 24px; font-size: 16px; color: #7fe0c0; }
         .kt-n { margin: 0; font-size: 11.5px; color: rgba(255,241,196,.5); text-align: center; }
       `}</style>
