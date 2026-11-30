@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { V } from '@/components/quran/verses';
 import { QuranText } from '@/components/quran/QuranText';
 import { WAKING } from '@/components/adhkarWaking';
+import { HISN, type HisnItem } from '@/components/adhkarHisn';
 
 type Item = { id: string; text: string; count: number; source: string; quran?: boolean };
 
@@ -13,29 +14,21 @@ const KURSI = V.KURSI;
 
 const SURAS = [V.IKHLAS, V.FALAQ, V.NAS].join('\n');
 
-const SAYYID =
-  'اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك عليّ، وأبوء بذنبي فاغفر لي، فإنه لا يغفر الذنوب إلا أنت';
-
-const COMMON: Item[] = [
-  { id: 'kursi', text: KURSI, quran: true, count: 1, source: 'آية الكرسي — رواه الحاكم والنسائي في الكبرى وصححه الألباني' },
-  { id: 'suras', text: SURAS, quran: true, count: 3, source: 'الإخلاص والفلق والناس — رواه أبو داود والترمذي وحسّنه الألباني' },
-  { id: 'sayyid', text: SAYYID, count: 1, source: 'سيد الاستغفار — رواه البخاري' },
-  { id: 'bismillah', text: 'بسم الله الذي لا يضرّ مع اسمه شيءٌ في الأرض ولا في السماء وهو السميع العليم', count: 3, source: 'رواه أبو داود والترمذي وصححه الألباني' },
-  { id: 'radeet', text: 'رضيتُ بالله ربًّا، وبالإسلام دينًا، وبمحمدٍ ﷺ نبيًّا', count: 3, source: 'رواه أبو داود وأحمد وحسّنه الألباني' },
-  { id: 'subhan', text: 'سبحان الله وبحمده', count: 100, source: 'رواه مسلم' },
-  { id: 'salat', text: 'اللهم صلِّ وسلِّم وبارك على سيدنا محمد', count: 10, source: 'الصلاة على النبي ﷺ مستحبة في كل وقت' },
-];
-
-const MORNING: Item[] = [
-  { id: 'bika', text: 'اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور', count: 1, source: 'رواه أبو داود والترمذي وحسّنه الألباني' },
-  ...COMMON,
-];
-const EVENING: Item[] = [
-  { id: 'bika', text: 'اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير', count: 1, source: 'رواه أبو داود والترمذي وحسّنه الألباني' },
-  ...COMMON,
-];
-
 const BAQARA_END = V.BAQARA_END;
+
+const QMAP = { KURSI, SURAS, BAQARA: BAQARA_END } as const;
+function fromHisn(arr: HisnItem[], over: Record<string, string> = {}): Item[] {
+  return arr.map((h) => ({
+    id: h.id,
+    count: h.count,
+    source: over[h.id] || h.source,
+    ...(h.q ? { text: QMAP[h.q], quran: true } : { text: h.text || '' }),
+  }));
+}
+
+// الصباح والمساء: القائمة كاملة كما في «حصن المسلم»، وصيغة المساء مذكورة بين قوسين في الذكر نفسه.
+const MORNING: Item[] = fromHisn(HISN.MS);
+const EVENING: Item[] = MORNING;
 
 const AFTER_PRAYER: Item[] = [
   { id: 'istighfar', text: 'أستغفر الله', count: 3, source: 'ثلاثًا بعد السلام — رواه مسلم' },
@@ -47,18 +40,12 @@ const AFTER_PRAYER: Item[] = [
   { id: 'tamam', text: 'لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير', count: 1, source: 'تمام المائة — رواه مسلم' },
   { id: 'kursi', text: KURSI, quran: true, count: 1, source: 'آية الكرسي دبر كل صلاة — رواه النسائي في الكبرى وصححه الألباني' },
   { id: 'suras', text: SURAS, quran: true, count: 1, source: 'المعوذات دبر كل صلاة — رواه أبو داود والترمذي وصححه الألباني' },
+  ...fromHisn(HISN.AP),
 ];
 
-const SLEEP: Item[] = [
-  { id: 'kursi', text: KURSI, quran: true, count: 1, source: 'آية الكرسي عند النوم — رواه البخاري' },
-  { id: 'baqara', text: BAQARA_END, quran: true, count: 1, source: 'آخر آيتين من سورة البقرة — رواه البخاري ومسلم' },
-  { id: 'suras', text: SURAS, quran: true, count: 3, source: 'يقرؤها وينفث في كفيه ويمسح بهما جسده، ثلاث مرات — رواه البخاري' },
-  { id: 'bismika', text: 'باسمك ربي وضعتُ جنبي وبك أرفعه، فإن أمسكتَ نفسي فارحمها، وإن أرسلتَها فاحفظها بما تحفظ به عبادك الصالحين', count: 1, source: 'رواه البخاري ومسلم' },
-  { id: 'amut', text: 'باسمك اللهم أموت وأحيا', count: 1, source: 'رواه البخاري' },
-  { id: 'sub33', text: 'سبحان الله', count: 33, source: 'التسبيح عند النوم — رواه البخاري ومسلم' },
-  { id: 'ham33', text: 'الحمد لله', count: 33, source: 'رواه البخاري ومسلم' },
-  { id: 'akb34', text: 'الله أكبر', count: 34, source: 'رواه البخاري ومسلم' },
-];
+const SLEEP: Item[] = fromHisn(HISN.SL, {
+  sl0: 'حصن المسلم — أذكار النوم: يجمع كفّيه ثم ينفث فيهما ويقرأ المعوّذات، ثم يمسح بهما ما استطاع من جسده، ثلاث مرات',
+});
 
 type Period = 'm' | 'e' | 'p' | 's' | 'w';
 
