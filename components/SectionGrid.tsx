@@ -202,52 +202,65 @@ export function SectionGrid({
         }
         .sg-sec { margin: 0 0 18px; }
         .sg-gh {
-          display: flex; align-items: center; gap: 10px; margin: 6px 2px 10px;
-          font-family: var(--font-kufi), sans-serif; font-weight: 700; font-size: 15px; color: #e8c25a;
+          display: flex; align-items: center; gap: 10px; margin: 8px 2px 12px;
+          font-family: var(--font-ruqaa), serif; font-weight: 700; font-size: 20px; color: #f3d77a;
+          text-shadow: 0 1px 2px rgba(0,0,0,.8);
         }
-        .sg-gh::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(232,194,90,.45), transparent); }
+        .sg-gh::before, .sg-gh::after { content: ''; flex: 1; height: 8px; opacity: .85;
+          background: linear-gradient(90deg, transparent, #d9ae3c); clip-path: polygon(0 50%, 100% 0, 100% 100%); }
+        .sg-gh::before { order: 2; transform: scaleX(-1); }
+        .sg-gh span { order: 1; }
+        .sg-gh::after { order: 0; }
         .sg-tile {
+          position: relative;
           display: flex;
           flex-direction: column;
           align-items: center;
           justify-content: flex-start;
-          gap: 9px;
+          gap: 8px;
           padding: 16px 6px 13px;
-          min-height: 118px;
-          border-radius: 22px;
-          border: 1px solid rgba(232, 194, 90, 0.34);
+          min-height: 122px;
+          border-radius: 18px;
+          border: 1.5px solid #c9a032;
           background:
-            radial-gradient(120% 90% at 50% 0%, rgba(232, 194, 90, 0.14), rgba(232, 194, 90, 0.03) 70%),
-            rgba(18, 15, 8, 0.78);
-          color: #f1d77a;
+            radial-gradient(120% 90% at 50% 0%, rgba(150, 38, 58, .55), rgba(60, 10, 24, .0) 70%),
+            repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 2px, transparent 2px 5px),
+            linear-gradient(180deg, #3d0b19, #1d050c);
+          box-shadow: inset 0 0 0 3px #260711, inset 0 0 0 4px rgba(232,194,90,.45), inset 0 -14px 22px rgba(0,0,0,.45), 0 5px 12px rgba(0,0,0,.5);
+          color: #f3d77a;
           cursor: pointer;
           -webkit-tap-highlight-color: transparent;
           transition: transform 0.12s ease, border-color 0.2s ease;
         }
-        .sg-tile:active { transform: scale(0.95); border-color: rgba(232, 194, 90, 0.7); }
+        .sg-tile::before, .sg-tile::after { content: ''; position: absolute; width: 11px; height: 11px; border: 1.5px solid #e8c25a; opacity: .8; pointer-events: none; }
+        .sg-tile::before { top: 7px; left: 7px; border-right: 0; border-bottom: 0; border-top-left-radius: 6px; }
+        .sg-tile::after { bottom: 7px; right: 7px; border-left: 0; border-top: 0; border-bottom-right-radius: 6px; }
+        .sg-tile:active { transform: scale(0.95); border-color: #fff0b8; }
         .sg-ico {
           display: grid;
           place-items: center;
           width: 54px;
           height: 54px;
           border-radius: 50%;
-          background: rgba(232, 194, 90, 0.14);
-          border: 1px solid rgba(232, 194, 90, 0.28);
+          background: radial-gradient(circle at 35% 28%, #5a1424, #1d050c 75%);
+          border: 2px solid #d9ae3c;
+          box-shadow: 0 0 0 2px #1d050c, 0 0 0 3px rgba(232,194,90,.5), inset 0 2px 6px rgba(0,0,0,.7), 0 2px 5px rgba(0,0,0,.6);
           font-size: 26px;
           line-height: 1;
         }
         .sg-lbl {
-          font-family: var(--font-kufi), sans-serif;
+          font-family: var(--font-ruqaa), var(--font-kufi), serif;
           font-weight: 700;
-          font-size: 14.5px;
-          line-height: 1.35;
+          font-size: 16px;
+          line-height: 1.4;
           text-align: center;
+          text-shadow: 0 1px 2px rgba(0,0,0,.8);
         }
         .sg-hint {
-          font-family: var(--font-ruqaa), serif;
-          font-size: 12.5px;
+          font-family: var(--font-kufi), sans-serif;
+          font-size: 11.5px;
           line-height: 1.4;
-          color: rgba(255, 241, 196, 0.6);
+          color: rgba(255, 233, 170, 0.62);
           text-align: center;
         }
         .sg-bar {
@@ -255,10 +268,11 @@ export function SectionGrid({
           align-items: center;
           gap: 10px;
           margin: 0 0 14px;
-          padding: 8px 10px;
-          border-radius: 18px;
-          border: 1px solid rgba(232, 194, 90, 0.28);
-          background: rgba(18, 15, 8, 0.97);
+          padding: 8px 12px;
+          border-radius: 16px;
+          border: 1.5px solid #c9a032;
+          background: linear-gradient(180deg, #4a0e1e, #240610);
+          box-shadow: inset 0 0 0 3px #240610, inset 0 0 0 4px rgba(232,194,90,.4), 0 6px 14px rgba(0,0,0,.55);
           position: sticky;
           top: 8px;
           z-index: 6;
@@ -269,17 +283,19 @@ export function SectionGrid({
           width: 38px;
           height: 38px;
           border-radius: 50%;
-          border: 1px solid rgba(232, 194, 90, 0.4);
-          background: rgba(232, 194, 90, 0.12);
-          color: #f1d77a;
+          border: 2px solid #d9ae3c;
+          background: radial-gradient(circle at 35% 28%, #6a1a2c, #240610 75%);
+          box-shadow: inset 0 2px 5px rgba(0,0,0,.6);
+          color: #f3d77a;
           cursor: pointer;
         }
         .sg-bar-ico { font-size: 20px; }
         .sg-bar-title {
-          font-family: var(--font-kufi), sans-serif;
+          font-family: var(--font-ruqaa), var(--font-kufi), serif;
           font-weight: 700;
-          font-size: 17px;
-          color: #f1d77a;
+          font-size: 20px;
+          color: #f3d77a;
+          text-shadow: 0 1px 2px rgba(0,0,0,.8);
         }
         .sg-body[hidden] { display: none; }
       `}</style>
