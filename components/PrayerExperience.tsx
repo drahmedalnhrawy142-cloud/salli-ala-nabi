@@ -1680,6 +1680,13 @@ export function PrayerExperience() {
           padding: 20px 0 calc(104px + env(safe-area-inset-bottom, 0px));
         }
         .tab-pane[hidden] { display: none; }
+        /* خلفية ملكية للصفحات الداخلية (ما عدا الرئيسية بمشهد الضريح) */
+        .tab-pane + .tab-pane {
+          background:
+            radial-gradient(90% 40% at 50% 0%, rgba(120, 22, 44, .38), transparent 75%),
+            repeating-linear-gradient(45deg, rgba(232,194,90,.035) 0 1px, transparent 1px 14px),
+            repeating-linear-gradient(-45deg, rgba(232,194,90,.035) 0 1px, transparent 1px 14px);
+        }
         .tab-head {
           text-align: center;
           padding: 18px 0 20px;

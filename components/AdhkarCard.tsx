@@ -147,15 +147,16 @@ function AdhkarCard() {
 
       <style>{`
         .ad-tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 10px; }
-        .ad-tab { font-family: var(--font-kufi), sans-serif; font-weight: 700; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(232,194,90,.4); background: transparent; color: #e8c25a; cursor: pointer; }
-        .ad-on { background: rgba(232,194,90,.2); color: #f6e49c; }
-        .ad-progress { font-family: var(--font-kufi), sans-serif; color: #e8c25a; margin: 6px 0 12px; }
-        .ad-item { display: block; width: 100%; text-align: center; margin-bottom: 10px; padding: 16px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.3); background: rgba(232,194,90,.05); color: #fff1c4; cursor: pointer; }
+        .ad-tab { font-family: var(--font-ruqaa), var(--font-kufi), serif; font-size: 16px; font-weight: 700; padding: 7px 16px; border-radius: 12px; border: 1.5px solid #c9a032; background: linear-gradient(180deg, #3d0b19, #1d050c); color: #e8c25a; cursor: pointer; box-shadow: inset 0 0 0 2px #260711, inset 0 0 0 3px rgba(232,194,90,.35); }
+        .ad-on { background: linear-gradient(180deg, #e8c25a, #b8902f); color: #2a0610; text-shadow: 0 1px 0 rgba(255,240,184,.5); box-shadow: 0 0 10px rgba(232,194,90,.45), inset 0 1px 0 #fff0b8; }
+        .ad-progress { font-family: var(--font-ruqaa), serif; font-size: 17px; color: #f3d77a; margin: 6px 0 12px; }
+        .ad-item { position: relative; display: block; width: 100%; text-align: center; margin-bottom: 14px; padding: 20px 16px 16px; border-radius: 18px; border: 1.5px solid #c9a032; background: radial-gradient(120% 70% at 50% 0%, rgba(150,38,58,.4), transparent 70%), repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 2px, transparent 2px 5px), linear-gradient(180deg, #34091a, #1a050b); box-shadow: inset 0 0 0 3px #260711, inset 0 0 0 4px rgba(232,194,90,.4), 0 5px 12px rgba(0,0,0,.5); color: #fff1c4; cursor: pointer; }
+        .ad-item::before { content: '❖'; position: absolute; top: 3px; left: 50%; transform: translateX(-50%); font-size: 11px; line-height: 1; color: #e8c25a; background: #260711; padding: 0 8px; }
         .ad-item:active { transform: scale(.99); }
-        .ad-done { opacity: .5; border-color: rgba(232,194,90,.7); }
-        .ad-text { display: block; white-space: pre-line; font-family: var(--font-ruqaa), serif; font-size: 1.2rem; line-height: 2.1; }
-        .ad-source { display: block; margin-top: 8px; font-family: var(--font-ruqaa), serif; font-size: .9rem; color: #c9a24a; line-height: 1.8; }
-        .ad-count { display: inline-block; margin-top: 10px; padding: 4px 16px; border-radius: 999px; background: rgba(232,194,90,.15); font-family: var(--font-kufi), sans-serif; font-weight: 700; color: #f1d77a; }
+        .ad-done { opacity: .6; border-color: #fff0b8; }
+        .ad-text { display: block; white-space: pre-line; font-family: var(--font-ruqaa), serif; font-size: 1.25rem; line-height: 2.2; }
+        .ad-source { display: block; margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(232,194,90,.35); font-family: var(--font-ruqaa), serif; font-size: .9rem; color: #c9a24a; line-height: 1.8; }
+        .ad-count { display: inline-block; margin-top: 10px; padding: 4px 18px; border-radius: 999px; border: 1.5px solid #d9ae3c; background: radial-gradient(circle at 35% 28%, #5a1424, #1d050c 80%); font-family: var(--font-kufi), sans-serif; font-weight: 700; color: #f3d77a; box-shadow: inset 0 2px 5px rgba(0,0,0,.6); }
         .ad-note { font-family: var(--font-ruqaa), serif; opacity: .65; margin: 4px 0 0; }
       `}</style>
     </section>
