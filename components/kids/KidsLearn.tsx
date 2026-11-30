@@ -63,7 +63,7 @@ function Order({ set, onBack }: { set: (typeof SETS)[number]; onBack: () => void
       </ol>
       {!won && (
         <div className="kl-pool">
-          {pool.map((t, i) => <button key={t} type="button" className={bad === t ? 'bad' : ''} style={{ transform: bad === t ? undefined : `rotate(${[-2.2, 1.6, -1, 2.4, -1.8, 1][i % 6]}deg)` }} onClick={() => pick(t)}>{t}</button>)}
+          {pool.map((t) => <button key={t} type="button" className={bad === t ? 'bad' : ''} onClick={() => pick(t)}>{t}</button>)}
         </div>
       )}
       {won && <button type="button" className="kl-go" onClick={again}>مرة أخرى</button>}
@@ -122,20 +122,9 @@ function Color({ onBack }: { onBack: () => void }) {
       <div className="kl-tabs">
         {PICS.map((p, i) => <button key={p.id} type="button" className={i === pi ? 'on' : ''} onClick={() => { setPi(i); doneStar.current = false; }}>{p.t}</button>)}
       </div>
-      <svg viewBox="0 0 300 340" width="300" className="kl-sheet">
-        <defs>
-          <pattern id="kl-cray" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
-            <path d="M0 1 H7 M0 4.5 H7" stroke="#fff" strokeWidth="1.3" opacity=".34" />
-            <path d="M0 3 H7 M0 6.5 H7" stroke="#000" strokeWidth=".9" opacity=".12" />
-          </pattern>
-          <pattern id="kl-paper" width="180" height="180" patternUnits="userSpaceOnUse"><rect width="180" height="180" fill="#f6ecd0" /></pattern>
-        </defs>
-        <rect width="300" height="340" fill="#f6ecd0" />
+      <svg viewBox="0 0 300 340" width="300" style={{ maxWidth: '100%', background: 'rgba(42,9,21,.7)', border: '1px solid rgba(232,194,90,.35)', borderRadius: 16 }}>
         {pic.parts.map((p, i) => (
-          <g key={i} onClick={() => paint(i)} style={{ cursor: 'pointer' }}>
-            <path d={p.d} fill={fills[pic.id + i] || 'transparent'} stroke="#3a2a14" strokeWidth="3.2" strokeLinejoin="round" strokeLinecap="round" />
-            {fills[pic.id + i] && <path d={p.d} fill="url(#kl-cray)" pointerEvents="none" />}
-          </g>
+          <path key={i} d={p.d} fill={fills[pic.id + i] || 'transparent'} stroke="#e8c25a" strokeWidth="3" strokeLinejoin="round" onClick={() => paint(i)} style={{ cursor: 'pointer' }} />
         ))}
       </svg>
       <div className="kl-pal">
@@ -163,44 +152,24 @@ export function KidsLearn() {
       {m === 'color' && <Color onBack={() => setM('menu')} />}
       <style>{`
         .kl { font-family: var(--font-kufi), sans-serif; color: #fff1c4; }
-        .kl-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-        /* مكعّبات خشبية ملوّنة */
-        .kl-menu button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 8px 14px; border-radius: 14px; border: 1px solid #5a3a14; color: #3a220a; font-family: inherit; font-size: 14px; font-weight: 700;
-          background: repeating-linear-gradient(94deg, rgba(120,70,20,.16) 0 2px, transparent 2px 7px), linear-gradient(160deg, #f0c987, #d79d4a 55%, #b87a2e);
-          box-shadow: 0 6px 0 #7a4a14, 0 10px 12px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.55), inset 0 -3px 5px rgba(90,50,10,.35); transition: transform .08s, box-shadow .08s; }
-        .kl-menu button:nth-child(4n+2) { background: repeating-linear-gradient(94deg, rgba(10,60,50,.18) 0 2px, transparent 2px 7px), linear-gradient(160deg, #7fd8bf, #2fae92 55%, #1a7a66); border-color: #0e4a3c; box-shadow: 0 6px 0 #0e4a3c, 0 10px 12px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.5), inset 0 -3px 5px rgba(0,50,40,.4); color: #06302a; }
-        .kl-menu button:nth-child(4n+3) { background: repeating-linear-gradient(94deg, rgba(90,10,20,.18) 0 2px, transparent 2px 7px), linear-gradient(160deg, #f59a9a, #d9535c 55%, #a8303a); border-color: #6a141c; box-shadow: 0 6px 0 #6a141c, 0 10px 12px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.45), inset 0 -3px 5px rgba(80,0,10,.4); color: #3a060c; }
-        .kl-menu button:nth-child(4n) { background: repeating-linear-gradient(94deg, rgba(10,30,90,.18) 0 2px, transparent 2px 7px), linear-gradient(160deg, #9ab8ff, #4f7be0 55%, #2b4fa8); border-color: #14286a; box-shadow: 0 6px 0 #14286a, 0 10px 12px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.5), inset 0 -3px 5px rgba(0,10,80,.4); color: #08143a; }
-        .kl-menu button:active { transform: translateY(5px); box-shadow: 0 1px 0 #7a4a14, 0 3px 5px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.4); }
-        .kl-menu b { font-size: 32px; filter: drop-shadow(0 2px 1px rgba(0,0,0,.35)); } .kl-menu small { color: inherit; opacity: .8; font-size: 11.5px; text-align: center; font-weight: 400; }
+        .kl-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .kl-menu button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 8px; border-radius: 18px; border: 1px solid rgba(232,194,90,.3); background: rgba(42,9,21,.82); color: #fff1c4; font-family: inherit; font-size: 14px; }
+        .kl-menu b { font-size: 32px; } .kl-menu small { color: #7fe0c0; font-size: 11.5px; text-align: center; }
         .kl-box { display: flex; flex-direction: column; align-items: center; gap: 10px; }
         .kl-back { align-self: flex-start; background: none; border: 0; color: #e8c25a; font-family: inherit; font-size: 14px; }
         .kl-h { margin: 0; color: #f1d77a; font-size: 18px; } .kl-p { margin: 0; font-size: 14px; text-align: center; min-height: 22px; }
-        /* صينية خشبية بأخاديد */
-        .kl-got { list-style: none; padding: 12px; margin: 0; display: flex; flex-direction: column; gap: 8px; width: 290px; max-width: 100%; box-sizing: border-box; border-radius: 16px; border: 2px solid #3a220a;
-          background: repeating-linear-gradient(94deg, rgba(0,0,0,.12) 0 2px, transparent 2px 9px), linear-gradient(180deg, #8a5a22, #6a4216); box-shadow: 0 8px 14px rgba(0,0,0,.65), inset 0 2px 0 rgba(255,255,255,.18); }
-        .kl-got li { padding: 10px 12px; border-radius: 10px; background: #2f1b08; box-shadow: inset 0 3px 6px #000, 0 1px 0 rgba(255,220,150,.35); color: rgba(255,225,170,.5); text-align: center; font-size: 14px; }
-        .kl-got li.on { background: repeating-linear-gradient(94deg, rgba(120,70,20,.16) 0 2px, transparent 2px 7px), linear-gradient(160deg, #f0c987, #d79d4a); box-shadow: 0 3px 0 #7a4a14, 0 5px 6px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.55); color: #3a220a; font-weight: 700; }
-        .kl-pool { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 320px; padding: 6px; }
-        .kl-pool button { padding: 10px 16px; border-radius: 10px; border: 1px solid #5a3a14; color: #3a220a; font-weight: 700; font-family: inherit; font-size: 14px; transition: transform .12s;
-          background: repeating-linear-gradient(94deg, rgba(120,70,20,.16) 0 2px, transparent 2px 7px), linear-gradient(160deg, #f0c987, #d79d4a 60%, #b87a2e);
-          box-shadow: 0 4px 0 #7a4a14, 0 7px 8px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.55); }
-        .kl-pool button:active { transform: translateY(3px) !important; box-shadow: 0 1px 0 #7a4a14, inset 0 2px 0 rgba(255,255,255,.4); }
-        .kl-pool button.bad { background: linear-gradient(160deg, #f59a9a, #d9535c); color: #3a060c; transform: translateX(5px) !important; }
-        .kl-go { padding: 11px 24px; border-radius: 12px; border: 1px solid #5a3a14; color: #3a220a; font-weight: 700; font-family: inherit; font-size: 15px;
-          background: linear-gradient(160deg, #f0c987, #d79d4a 60%, #b87a2e); box-shadow: 0 4px 0 #7a4a14, 0 7px 8px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.55); }
-        .kl-go:active { transform: translateY(3px); box-shadow: 0 1px 0 #7a4a14; }
+        .kl-got { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; width: 290px; max-width: 100%; }
+        .kl-got li { padding: 9px 12px; border-radius: 12px; border: 1px dashed rgba(232,194,90,.35); color: rgba(255,241,196,.45); text-align: center; font-size: 14px; }
+        .kl-got li.on { border: 1px solid #7fe0c0; background: rgba(127,224,192,.14); color: #fff1c4; }
+        .kl-pool { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 320px; }
+        .kl-pool button { padding: 9px 14px; border-radius: 999px; border: 1px solid #e8c25a; background: rgba(232,194,90,.16); color: #f1d77a; font-family: inherit; font-size: 14px; }
+        .kl-pool button.bad { border-color: #ff9a7a; color: #ff9a7a; transform: translateX(4px); }
+        .kl-go { padding: 10px 22px; border-radius: 14px; border: 1px solid #e8c25a; background: rgba(232,194,90,.22); color: #f1d77a; font-family: inherit; font-size: 15px; }
         .kl-tabs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
-        .kl-tabs button { padding: 6px 14px; border-radius: 8px 8px 0 0; border: 1px solid #5a3a14; border-bottom: 0; background: linear-gradient(180deg, #b87a2e, #8a5a22); color: #fff1c4; font-family: inherit; font-size: 13px; }
-        .kl-tabs button.on { background: linear-gradient(180deg, #f0c987, #d79d4a); color: #3a220a; font-weight: 700; }
-        /* ورقة رسم في إطار خشبي */
-        .kl-sheet { max-width: 100%; width: 300px; background: #f6ecd0; border: 10px solid #7a4a14; border-image: none; border-radius: 6px; box-shadow: 0 0 0 2px #3a220a, 0 10px 18px rgba(0,0,0,.7), inset 0 0 18px rgba(120,80,20,.35); }
-        /* أقلام شمعية */
-        .kl-pal { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-items: flex-end; padding-top: 10px; }
-        .kl-pal button { position: relative; width: 24px; height: 70px; border: 0; border-radius: 3px 3px 5px 5px; margin-top: 12px; box-shadow: inset -4px 0 5px rgba(0,0,0,.28), inset 3px 0 4px rgba(255,255,255,.35), 0 3px 4px rgba(0,0,0,.55); transition: transform .12s; }
-        .kl-pal button::before { content: ''; position: absolute; left: 0; right: 0; top: -12px; height: 13px; background: inherit; clip-path: polygon(0 100%, 50% 0, 100% 100%); filter: brightness(.9); }
-        .kl-pal button::after { content: ''; position: absolute; left: 0; right: 0; top: 18px; height: 22px; background: repeating-linear-gradient(0deg, rgba(255,255,255,.88) 0 3px, rgba(255,255,255,.7) 3px 4px); border-top: 1px solid rgba(0,0,0,.25); border-bottom: 1px solid rgba(0,0,0,.25); mix-blend-mode: soft-light; }
-        .kl-pal button.on { transform: translateY(-12px); }
+        .kl-tabs button { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(232,194,90,.4); background: transparent; color: #e8c25a; font-family: inherit; font-size: 13px; }
+        .kl-tabs button.on { background: rgba(232,194,90,.22); }
+        .kl-pal { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+        .kl-pal button { width: 32px; height: 32px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); } .kl-pal button.on { border-color: #fff; transform: scale(1.18); }
       `}</style>
     </div>
   );
