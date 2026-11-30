@@ -75,7 +75,7 @@ export function SiraCorner() {
         .sc-about b { color: #f1d77a; font-family: var(--font-kufi), sans-serif; }
         .sc-about p { margin: 0 0 12px; }
         .sc-mark { display: flex; gap: 8px; align-items: stretch; margin: 0 0 8px; }
-        .sc-mark-main { flex: 1; display: flex; flex-direction: column; gap: 6px; text-align: right; padding: 12px; border-radius: 16px; border: 1px solid rgba(232,194,90,.25); background: rgba(18,15,8,.78); cursor: pointer; }
+        .sc-mark-main { flex: 1; display: flex; flex-direction: column; gap: 6px; text-align: right; padding: 12px; border-radius: 16px; border: 1px solid rgba(232,194,90,.25); background: rgba(42,9,21,.78); cursor: pointer; }
         .sc-mark-t { font-family: var(--font-ruqaa), serif; font-size: 16px; line-height: 1.9; color: #f7ebc1; }
         .sc-mark-r { font-family: var(--font-kufi), sans-serif; font-size: 12px; color: #e8c25a; }
         .sc-mark-del { width: 44px; border-radius: 14px; border: 1px solid rgba(232,194,90,.3); background: rgba(232,194,90,.08); color: #f1d77a; }

@@ -261,7 +261,7 @@ function Css() {
       .gk-a button { padding: 10px 18px; border-radius: 999px; border: 1px solid rgba(232,194,90,.45); background: rgba(232,194,90,.15); color: #f1d77a; font-family: inherit; font-size: 14px; }
       .gk-a .gk-d { border-color: rgba(255,140,120,.5); color: #ff9f8f; background: transparent; }
       .gk-h { color: #f1d77a; font-size: 16px; margin: 14px 0 6px; }
-      .gk-r { display: flex; justify-content: space-between; width: 100%; padding: 12px 14px; margin-bottom: 8px; border-radius: 14px; border: 1px solid rgba(232,194,90,.3); background: rgba(18,15,8,.8); color: #fff1c4; font-family: inherit; text-align: right; }
+      .gk-r { display: flex; justify-content: space-between; width: 100%; padding: 12px 14px; margin-bottom: 8px; border-radius: 14px; border: 1px solid rgba(232,194,90,.3); background: rgba(42,9,21,.8); color: #fff1c4; font-family: inherit; text-align: right; }
       .gk-r small { color: #7fe0c0; font-size: 12px; }
       .gk-code { font-size: 13px; color: #7fe0c0; margin: 2px 0 8px; }
       .gk-code b { letter-spacing: 2px; color: #f1d77a; user-select: all; }
@@ -275,7 +275,7 @@ function Css() {
       .gk-me { display: flex; gap: 8px; align-items: center; font-size: 14px; margin-bottom: 10px; }
       .gk-me select { padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(232,194,90,.4); background: #1a1409; color: #fff1c4; font-family: inherit; }
       .gk-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-      .gk-j { position: relative; padding: 10px 4px; border-radius: 12px; border: 1px solid rgba(232,194,90,.2); background: rgba(18,15,8,.75); color: #fff1c4; font-family: inherit; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+      .gk-j { position: relative; padding: 10px 4px; border-radius: 12px; border: 1px solid rgba(232,194,90,.2); background: rgba(42,9,21,.75); color: #fff1c4; font-family: inherit; display: flex; flex-direction: column; align-items: center; gap: 2px; }
       .gk-j b { font-size: 16px; color: #e8c25a; }
       .gk-j small { font-size: 11px; opacity: .85; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .gk-j.me { border-color: #e8c25a; border-width: 2px; }

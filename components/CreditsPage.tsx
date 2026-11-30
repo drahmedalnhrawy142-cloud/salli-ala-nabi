@@ -61,7 +61,7 @@ export function CreditsPage() {
   return (
     <div style={{ fontFamily: 'var(--font-kufi), sans-serif', color: '#fff1c4', lineHeight: 1.9, fontSize: 13.5 }}>
       {GROUPS.map((g) => (
-        <section key={g.h} style={{ marginBottom: 14, padding: 14, borderRadius: 16, border: '1px solid rgba(232,194,90,.28)', background: 'rgba(18,15,8,.82)' }}>
+        <section key={g.h} style={{ marginBottom: 14, padding: 14, borderRadius: 16, border: '1px solid rgba(232,194,90,.28)', background: 'rgba(42,9,21,.82)' }}>
           <h3 style={{ margin: '0 0 6px', color: '#e8c25a', fontSize: 14.5 }}>{g.h}</h3>
           <ul style={{ margin: 0, paddingInlineStart: 18 }}>
             {g.items.map((t, i) => (

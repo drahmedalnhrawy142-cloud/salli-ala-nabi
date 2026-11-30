@@ -104,7 +104,7 @@ function Style() {
     <style>{`
       .tf { display: flex; flex-direction: column; gap: 10px; }
       .tf-n { margin: 0; text-align: center; font-family: var(--font-ruqaa), serif; font-size: 16px; line-height: 1.9; color: rgba(255,241,196,.75); }
-      .tf-sec { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 18px; border: 1px solid rgba(232,194,90,.3); background: rgba(18,15,8,.82); color: #fff1c4; font-family: var(--font-kufi), sans-serif; font-size: 15px; text-align: right; }
+      .tf-sec { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 18px; border: 1px solid rgba(232,194,90,.3); background: rgba(42,9,21,.82); color: #fff1c4; font-family: var(--font-kufi), sans-serif; font-size: 15px; text-align: right; }
       .tf-c { font-size: 12px; color: #e8c25a; }
       .tf-back { align-self: flex-start; background: none; border: 0; color: #e8c25a; font-family: var(--font-kufi), sans-serif; font-size: 14px; }
       .tf-h { margin: 0; text-align: center; font-family: var(--font-kufi), sans-serif; color: #f1d77a; }

@@ -247,17 +247,17 @@ function DhikrGame({ pool, onWin }: { pool: string[]; onWin: () => void }) {
 
 const css = `
   .kg { font-family: var(--font-kufi), sans-serif; color: #fff1c4; display: flex; flex-direction: column; gap: 12px; }
-  .kg-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.4); background: rgba(18,15,8,.85); font-size: 16px; color: #f1d77a; }
+  .kg-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.4); background: rgba(42,9,21,.85); font-size: 16px; color: #f1d77a; }
   .kg-g { font-size: 16px; letter-spacing: 2px; }
   .kg-p { margin: 0; font-size: 14px; line-height: 2; text-align: center; }
   .kg-menu { display: grid; grid-template-columns: 1fr; gap: 12px; }
-  .kg-menu button { display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: 22px; border: 1px solid rgba(232,194,90,.45); background: radial-gradient(120% 90% at 50% 0%, rgba(232,194,90,.16), rgba(232,194,90,.04) 70%), rgba(18,15,8,.8); color: #f1d77a; font-family: inherit; font-size: 18px; font-weight: 700; text-align: start; }
+  .kg-menu button { display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: 22px; border: 1px solid rgba(232,194,90,.45); background: radial-gradient(120% 90% at 50% 0%, rgba(232,194,90,.16), rgba(232,194,90,.04) 70%), rgba(42,9,21,.8); color: #f1d77a; font-family: inherit; font-size: 18px; font-weight: 700; text-align: start; }
   .kg-menu button:disabled { opacity: .4; }
   .kg-menu b { font-size: 34px; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; background: rgba(232,194,90,.14); }
   .kg-bar { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
   .kg-bar button, .kg-act button { padding: 9px 18px; border-radius: 999px; border: 1px solid rgba(232,194,90,.45); background: rgba(232,194,90,.12); color: #f1d77a; font-family: inherit; font-size: 15px; }
   .kg-bar select { padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.4); background: #1a1409; color: #fff1c4; font-family: inherit; font-size: 15px; }
-  .kg-box { padding: 16px; border-radius: 22px; border: 1px solid rgba(232,194,90,.35); background: rgba(18,15,8,.85); display: flex; flex-direction: column; gap: 14px; }
+  .kg-box { padding: 16px; border-radius: 22px; border: 1px solid rgba(232,194,90,.35); background: rgba(42,9,21,.85); display: flex; flex-direction: column; gap: 14px; }
   .kg-q { margin: 0; font-size: 15px; color: #e8c25a; }
   .kg-line { min-height: 64px; padding: 14px; border-radius: 16px; background: rgba(232,194,90,.07); border: 1px dashed rgba(232,194,90,.35); font-family: var(--font-ruqaa), serif; font-size: 26px; line-height: 2.1; text-align: center; }
   .kg-line u { text-decoration: none; color: #e8c25a; }

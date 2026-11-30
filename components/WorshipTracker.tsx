@@ -307,11 +307,11 @@ export function WorshipTracker() {
 
       <style>{`
         .wt { font-family: var(--font-kufi), sans-serif; color: #fff1c4; }
-        .wt-sum { padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.35); background: rgba(18,15,8,.85); margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+        .wt-sum { padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.35); background: rgba(42,9,21,.85); margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
         .wt-sum b { font-size: 18px; color: #f1d77a; }
         .wt-sum span { font-size: 13px; opacity: .8; }
         .wt-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-        .wt-stats > div { padding: 10px 6px; border-radius: 14px; border: 1px solid rgba(232,194,90,.3); background: rgba(18,15,8,.8); text-align: center; display: flex; flex-direction: column; gap: 2px; }
+        .wt-stats > div { padding: 10px 6px; border-radius: 14px; border: 1px solid rgba(232,194,90,.3); background: rgba(42,9,21,.8); text-align: center; display: flex; flex-direction: column; gap: 2px; }
         .wt-stats b { font-size: 22px; color: #f1d77a; }
         .wt-stats span { font-size: 11.5px; color: rgba(255,241,196,.65); }
         .wt-stats p { grid-column: 1 / -1; margin: 2px 0 0; font-size: 13px; line-height: 1.9; text-align: center; color: #fff1c4; }
@@ -322,7 +322,7 @@ export function WorshipTracker() {
         .wt-nav button { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(232,194,90,.35); background: transparent; color: #f1d77a; font-family: inherit; font-size: 12.5px; }
         .wt-nav button:disabled { opacity: .35; }
         .wt-scroll { overflow-x: auto; border-radius: 14px; border: 1px solid rgba(232,194,90,.25); }
-        .wt-t { border-collapse: collapse; width: 100%; min-width: 420px; background: rgba(18,15,8,.7); }
+        .wt-t { border-collapse: collapse; width: 100%; min-width: 420px; background: rgba(42,9,21,.7); }
         .wt-t th, .wt-t td { padding: 4px 2px; text-align: center; border-bottom: 1px solid rgba(232,194,90,.12); font-size: 13px; }
         .wt-t th small { display: block; font-size: 9.5px; color: #e8c25a; font-weight: 400; }
         .wt-l { text-align: right !important; position: sticky; right: 0; background: #14110a; min-width: 130px; padding-right: 8px !important; z-index: 1; }

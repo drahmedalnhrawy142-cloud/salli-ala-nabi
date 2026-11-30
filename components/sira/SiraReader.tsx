@@ -205,7 +205,7 @@ export function SiraReader({
         .sr-tools button:disabled { opacity: .4; }
         .sr-title { font-family: var(--font-kufi), sans-serif; font-weight: 700; font-size: 20px; line-height: 1.7; color: #f1d77a; margin: 4px 0 4px; }
         .sr-pg { font-family: var(--font-kufi), sans-serif; font-size: 12.5px; color: rgba(255,241,196,.55); margin: 0 0 14px; }
-        .sr-subs { display: flex; flex-direction: column; gap: 6px; margin: 0 0 16px; padding: 10px; border-radius: 16px; border: 1px solid rgba(232,194,90,.25); background: rgba(18,15,8,.85); max-height: 46vh; overflow: auto; }
+        .sr-subs { display: flex; flex-direction: column; gap: 6px; margin: 0 0 16px; padding: 10px; border-radius: 16px; border: 1px solid rgba(232,194,90,.25); background: rgba(42,9,21,.85); max-height: 46vh; overflow: auto; }
         .sr-subs button { text-align: right; padding: 9px 10px; border-radius: 10px; border: 0; background: transparent; color: #f7ebc1; font-family: var(--font-ruqaa), serif; font-size: 16px; line-height: 1.6; border-bottom: 1px solid rgba(232,194,90,.12); }
         .sr-msg { text-align: center; color: #f1d77a; font-family: var(--font-ruqaa), serif; font-size: 18px; padding: 24px 0; }
         .sr-body { direction: rtl; }
@@ -218,7 +218,7 @@ export function SiraReader({
         .sr-nav { display: flex; gap: 10px; margin: 20px 0 6px; }
         .sr-nav button { flex: 1; padding: 13px 8px; border-radius: 16px; border: 1px solid rgba(232,194,90,.4); background: rgba(232,194,90,.12); color: #f1d77a; font-family: var(--font-kufi), sans-serif; font-size: 14.5px; cursor: pointer; }
         .sr-nav button:disabled { opacity: .35; }
-        .sr-toast { position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); padding: 10px 18px; border-radius: 20px; background: rgba(18,15,8,.95); border: 1px solid rgba(232,194,90,.5); color: #f1d77a; font-family: var(--font-kufi), sans-serif; font-size: 14px; z-index: 30; }
+        .sr-toast { position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); padding: 10px 18px; border-radius: 20px; background: rgba(42,9,21,.95); border: 1px solid rgba(232,194,90,.5); color: #f1d77a; font-family: var(--font-kufi), sans-serif; font-size: 14px; z-index: 30; }
       `}</style>
     </div>
   );

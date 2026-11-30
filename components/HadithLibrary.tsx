@@ -107,13 +107,13 @@ export function HadithLibrary() {
   const style = (
     <style>{`
       .hl { font-family: var(--font-kufi), sans-serif; color: #fff1c4; }
-      .hl button.hl-b { width: 100%; display: block; text-align: right; padding: 14px; margin-bottom: 10px; border-radius: 16px; border: 1px solid rgba(232,194,90,.35); background: rgba(18,15,8,.82); color: #fff1c4; font-family: inherit; font-size: 15px; }
+      .hl button.hl-b { width: 100%; display: block; text-align: right; padding: 14px; margin-bottom: 10px; border-radius: 16px; border: 1px solid rgba(232,194,90,.35); background: rgba(42,9,21,.82); color: #fff1c4; font-family: inherit; font-size: 15px; }
       .hl button.hl-b small { display: block; color: #7fe0c0; font-size: 12px; margin-top: 2px; }
       .hl-back { background: none; border: 0; color: #f1d77a; font-family: inherit; font-size: 14px; padding: 6px 0 10px; }
       .hl-s { display: flex; gap: 6px; margin-bottom: 10px; }
       .hl-s input { flex: 1; min-width: 0; padding: 10px; border-radius: 12px; border: 1px solid rgba(232,194,90,.4); background: #1a1409; color: #fff1c4; font-family: inherit; font-size: 14px; }
       .hl-s button { padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(232,194,90,.4); background: rgba(232,194,90,.15); color: #f1d77a; font-family: inherit; }
-      .hl-c { padding: 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.28); background: rgba(18,15,8,.82); margin-bottom: 10px; }
+      .hl-c { padding: 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.28); background: rgba(42,9,21,.82); margin-bottom: 10px; }
       .hl-c p { margin: 6px 0; font-family: var(--font-ruqaa), serif; font-size: 19px; line-height: 2.1; text-align: justify; }
       .hl-n { font-size: 12px; color: #e8c25a; }
       .hl-f { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: #f1d77a; }

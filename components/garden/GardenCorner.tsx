@@ -250,33 +250,33 @@ function GardenView() {
         .gd-chip b { font-size: 16px; }
         .gd-chip span { font-size: 12px; color: rgba(255,241,196,.8); }
         .gd-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
-        .gd-stats div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border-radius: 16px; border: 1px solid rgba(232,194,90,.3); background: rgba(18,15,8,.78); }
+        .gd-stats div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border-radius: 16px; border: 1px solid rgba(232,194,90,.3); background: rgba(42,9,21,.78); }
         .gd-stats b { font-family: var(--font-kufi), sans-serif; font-size: 20px; color: #f1d77a; }
         .gd-stats span { font-family: var(--font-kufi), sans-serif; font-size: 11.5px; color: rgba(255,241,196,.7); text-align: center; }
-        .gd-next { padding: 12px; border-radius: 16px; border: 1px solid rgba(232,194,90,.25); background: rgba(18,15,8,.7); }
+        .gd-next { padding: 12px; border-radius: 16px; border: 1px solid rgba(232,194,90,.25); background: rgba(42,9,21,.7); }
         .gd-next-t { font-family: var(--font-ruqaa), serif; font-size: 16px; line-height: 1.8; color: #f7ebc1; }
         .gd-next-t b { color: #f1d77a; font-family: var(--font-kufi), sans-serif; }
         .gd-bar { height: 8px; border-radius: 6px; background: rgba(232,194,90,.15); margin-top: 8px; overflow: hidden; }
         .gd-bar i { display: block; height: 100%; background: linear-gradient(90deg, #8a5a12, #f1d77a); border-radius: 6px; transition: width .3s; }
         .gd-h { font-family: var(--font-kufi), sans-serif; font-size: 16px; color: #f1d77a; margin: 18px 0 8px; }
         .gd-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-        .gd-c { padding: 8px 13px; border-radius: 999px; border: 1px solid rgba(232,194,90,.35); background: rgba(18,15,8,.78); color: #f7ebc1; font-family: var(--font-ruqaa), serif; font-size: 15px; cursor: pointer; }
+        .gd-c { padding: 8px 13px; border-radius: 999px; border: 1px solid rgba(232,194,90,.35); background: rgba(42,9,21,.78); color: #f7ebc1; font-family: var(--font-ruqaa), serif; font-size: 15px; cursor: pointer; }
         .gd-c.on { background: rgba(232,194,90,.24); border-color: #f1d77a; color: #fff1c4; }
         .gd-miss { display: flex; flex-direction: column; gap: 4px; margin: 0 0 10px; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(232,150,90,.5); background: rgba(60,28,10,.55); color: #ffd9b0; font-family: var(--font-ruqaa), serif; font-size: 15px; line-height: 1.8; }
         .gd-miss b { font-family: var(--font-kufi), sans-serif; font-size: 14px; color: #ffb877; }
-        .gd-rem { margin-top: 12px; padding: 12px; border-radius: 16px; border: 1px solid rgba(232,194,90,.3); background: rgba(18,15,8,.7); display: flex; flex-direction: column; gap: 8px; font-family: var(--font-kufi), sans-serif; color: #f7ebc1; font-size: 13.5px; }
+        .gd-rem { margin-top: 12px; padding: 12px; border-radius: 16px; border: 1px solid rgba(232,194,90,.3); background: rgba(42,9,21,.7); display: flex; flex-direction: column; gap: 8px; font-family: var(--font-kufi), sans-serif; color: #f7ebc1; font-size: 13.5px; }
         .gd-rem button { padding: 10px; border-radius: 14px; border: 1px solid rgba(232,194,90,.4); background: transparent; color: #f7ebc1; font-family: var(--font-kufi), sans-serif; font-size: 14px; }
         .gd-rem button.on { background: rgba(232,194,90,.2); color: #f1d77a; border-color: #f1d77a; }
         .gd-rem input { margin-inline-start: 8px; background: #1a1409; color: #f1d77a; border: 1px solid rgba(232,194,90,.4); border-radius: 8px; padding: 4px 8px; }
         .gd-rem p { margin: 0; font-family: var(--font-ruqaa), serif; font-size: 13px; color: rgba(255,241,196,.55); }
         .gd-eff { font-family: var(--font-ruqaa), serif; font-size: 14px; color: rgba(255,241,196,.65); margin: 8px 0 12px; }
-        .gd-tap { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 10px; padding: 12px 10px; border-radius: 22px; border: 1.5px solid rgba(232,194,90,.6); background: radial-gradient(120% 100% at 50% 0%, rgba(232,194,90,.22), rgba(18,15,8,.9) 70%); color: #f1d77a; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
+        .gd-tap { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 10px; padding: 12px 10px; border-radius: 22px; border: 1.5px solid rgba(232,194,90,.6); background: radial-gradient(120% 100% at 50% 0%, rgba(232,194,90,.22), rgba(42,9,21,.9) 70%); color: #f1d77a; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
         .gd-tap:active { transform: scale(.97); }
         .gd-tap-n { font-family: var(--font-kufi), sans-serif; font-weight: 700; font-size: 36px; line-height: 1; animation: gdpop .25s ease-out; }
         @keyframes gdpop { from { transform: scale(1.25); } to { transform: scale(1); } }
         .gd-tap-t { font-family: var(--font-ruqaa), serif; font-size: 18px; color: #fff1c4; }
         .gd-tap-s { font-family: var(--font-kufi), sans-serif; font-size: 12.5px; color: rgba(255,241,196,.65); }
-        .gd-house { width: 100%; margin-top: 10px; padding: 12px; border-radius: 16px; border: 1px solid rgba(232,194,90,.35); background: rgba(18,15,8,.78); color: #f7ebc1; font-family: var(--font-kufi), sans-serif; font-size: 14px; cursor: pointer; }
+        .gd-house { width: 100%; margin-top: 10px; padding: 12px; border-radius: 16px; border: 1px solid rgba(232,194,90,.35); background: rgba(42,9,21,.78); color: #f7ebc1; font-family: var(--font-kufi), sans-serif; font-size: 14px; cursor: pointer; }
         .gd-house.on { background: rgba(232,194,90,.2); border-color: #f1d77a; color: #f1d77a; }
         .gd-note { font-family: var(--font-ruqaa), serif; font-size: 13.5px; line-height: 1.9; color: rgba(255,241,196,.55); margin: 14px 0 0; }
       `}</style>
@@ -299,7 +299,7 @@ function Ahadith() {
         </article>
       ))}
       <style>{`
-        .gh-c { margin: 0 0 12px; padding: 14px; border-radius: 18px; border: 1px solid rgba(232,194,90,.3); background: rgba(18,15,8,.78); }
+        .gh-c { margin: 0 0 12px; padding: 14px; border-radius: 18px; border: 1px solid rgba(232,194,90,.3); background: rgba(42,9,21,.78); }
         .gh-t { font-family: var(--font-ruqaa), serif; font-size: 18px; line-height: 2.1; color: #f7ebc1; margin: 0 0 8px; }
         .gh-n { font-family: var(--font-ruqaa), serif; font-size: 14px; line-height: 1.9; color: rgba(255,241,196,.65); margin: 0 0 8px; }
         .gh-m { display: flex; flex-wrap: wrap; gap: 8px; font-family: var(--font-kufi), sans-serif; font-size: 12px; color: rgba(255,241,196,.7); }
@@ -339,7 +339,7 @@ function About() {
       <p className="ga-n">التصوير رمزي لا يُراد به وصف الجنة الحقيقية. وصورة النبي ﷺ لا تُرسم في التطبيق.</p>
       <style>{`
         .ga p { font-family: var(--font-ruqaa), serif; font-size: 16.5px; line-height: 2; color: #f7ebc1; margin: 0 0 12px; }
-        .ga-q { padding: 14px; border-radius: 18px; border: 1px solid rgba(232,194,90,.3); background: rgba(18,15,8,.78); text-align: center; font-size: 20px !important; }
+        .ga-q { padding: 14px; border-radius: 18px; border: 1px solid rgba(232,194,90,.3); background: rgba(42,9,21,.78); text-align: center; font-size: 20px !important; }
         .ga-r { display: block; font-family: var(--font-kufi), sans-serif; font-size: 12px; color: #e8c25a; margin-top: 6px; }
         .ga-n { font-size: 13.5px !important; color: rgba(255,241,196,.55) !important; }
       `}</style>

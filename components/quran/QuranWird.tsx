@@ -150,14 +150,14 @@ export function QuranWird({
       </div>
 
       <style>{`
-        .qw-fin { margin: 0 0 14px; padding: 16px; text-align: center; border-radius: 20px; border: 1px solid rgba(232,194,90,.6); background: radial-gradient(circle at 50% 0%, rgba(232,194,90,.25), rgba(18,15,8,.9)); }
+        .qw-fin { margin: 0 0 14px; padding: 16px; text-align: center; border-radius: 20px; border: 1px solid rgba(232,194,90,.6); background: radial-gradient(circle at 50% 0%, rgba(232,194,90,.25), rgba(42,9,21,.9)); }
         .qw-fin-b { font-size: 44px; }
         .qw-fin h3 { margin: 6px 0; color: #f1d77a; font-family: var(--font-kufi), sans-serif; font-size: 17px; }
         .qw-fin p { margin: 6px 0; color: #fff1c4; font-family: var(--font-ruqaa), serif; font-size: 16px; line-height: 1.9; }
         .qw-fin .qw-fin-n { font-size: 12.5px; color: rgba(255,241,196,.55); }
         .qw-fin button { margin-top: 8px; padding: 8px 26px; border-radius: 999px; border: 1px solid rgba(232,194,90,.5); background: rgba(232,194,90,.15); color: #f1d77a; font-family: var(--font-kufi), sans-serif; }
         .qw { display: flex; flex-direction: column; gap: 14px; }
-        .qw-card { padding: 18px 16px; border-radius: 22px; border: 1px solid rgba(232,194,90,.35); background: rgba(18,15,8,.82); text-align: center; }
+        .qw-card { padding: 18px 16px; border-radius: 22px; border: 1px solid rgba(232,194,90,.35); background: rgba(42,9,21,.82); text-align: center; }
         .qw-top { display: flex; justify-content: space-between; margin: 0 0 10px; }
         .qw-streak { font-family: var(--font-kufi), sans-serif; font-size: 13px; color: #f1d77a; padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(232,194,90,.35); background: rgba(232,194,90,.08); }
         .qw-h { margin: 6px 0 4px; font-family: var(--font-kufi), sans-serif; font-size: 18px; color: #f1d77a; }

@@ -21,7 +21,7 @@ const css = `
   .it-s input { flex: 1; min-width: 0; padding: 10px; border-radius: 12px; border: 1px solid rgba(232,194,90,.4); background: #1a1409; color: #fff1c4; font-family: inherit; font-size: 14px; }
   .it-s button, .it select { padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(232,194,90,.4); background: rgba(232,194,90,.15); color: #f1d77a; font-family: inherit; font-size: 14px; }
   .it select { width: 100%; margin-bottom: 8px; background: #1a1409; }
-  .it-c { padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.28); background: rgba(18,15,8,.82); margin-bottom: 10px; }
+  .it-c { padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.28); background: rgba(42,9,21,.82); margin-bottom: 10px; }
   .it-c p { margin: 4px 0 8px; font-family: var(--font-ruqaa), serif; font-size: 18px; line-height: 2.05; text-align: justify; }
   .it-n { font-size: 12px; color: #e8c25a; }
   .it-a { display: flex; gap: 8px; }

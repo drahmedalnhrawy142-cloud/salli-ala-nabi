@@ -74,13 +74,13 @@ export function SiraIndex({ ix, onGo }: { ix: IX; onGo: (c: number, k: number | 
         ))}
 
       <style>{`
-        .si-in { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.35); background: rgba(18,15,8,.85); color: #f7ebc1; font-family: var(--font-ruqaa), serif; font-size: 16px; margin: 0 0 12px; }
+        .si-in { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.35); background: rgba(42,9,21,.85); color: #f7ebc1; font-family: var(--font-ruqaa), serif; font-size: 16px; margin: 0 0 12px; }
         .si-note { font-family: var(--font-kufi), sans-serif; font-size: 13px; color: rgba(255,241,196,.6); margin: 0 0 8px; }
         .si-g { margin: 0 0 10px; }
-        .si-gh { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px; border-radius: 18px; border: 1px solid rgba(232,194,90,.34); background: radial-gradient(120% 90% at 50% 0%, rgba(232,194,90,.12), rgba(232,194,90,.03) 70%), rgba(18,15,8,.78); color: #f1d77a; font-family: var(--font-kufi), sans-serif; font-weight: 700; font-size: 15px; cursor: pointer; }
+        .si-gh { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px; border-radius: 18px; border: 1px solid rgba(232,194,90,.34); background: radial-gradient(120% 90% at 50% 0%, rgba(232,194,90,.12), rgba(232,194,90,.03) 70%), rgba(42,9,21,.78); color: #f1d77a; font-family: var(--font-kufi), sans-serif; font-weight: 700; font-size: 15px; cursor: pointer; }
         .si-cnt { font-weight: 400; font-size: 12.5px; color: rgba(255,241,196,.6); }
         .si-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 4px; }
-        .si-row { display: flex; align-items: center; gap: 10px; text-align: right; padding: 11px 12px; border-radius: 14px; border: 1px solid rgba(232,194,90,.2); background: rgba(18,15,8,.7); color: #f7ebc1; cursor: pointer; }
+        .si-row { display: flex; align-items: center; gap: 10px; text-align: right; padding: 11px 12px; border-radius: 14px; border: 1px solid rgba(232,194,90,.2); background: rgba(42,9,21,.7); color: #f7ebc1; cursor: pointer; }
         .si-n { flex: 0 0 34px; text-align: center; font-family: var(--font-kufi), sans-serif; font-size: 12.5px; color: #e8c25a; }
         .si-t { flex: 1; font-family: var(--font-ruqaa), serif; font-size: 16px; line-height: 1.6; }
         .si-s { display: block; font-family: var(--font-kufi), sans-serif; font-size: 12px; color: rgba(255,241,196,.55); }

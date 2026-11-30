@@ -71,7 +71,7 @@ export function WeeklyStats() {
       })}
       <p className="ws-n">النسبة مقارنة بالأسبوع الذي قبله. الأرقام مخزّنة على جهازك فقط، وأذكار الأيقونة العايمة الخضراء لا تدخل فيها بعد.</p>
       <style>{`
-        .ws { font-family: var(--font-kufi), sans-serif; color: #fff1c4; padding: 14px; border-radius: 18px; border: 1px solid rgba(232,194,90,.3); background: rgba(18,15,8,.82); margin-bottom: 14px; }
+        .ws { font-family: var(--font-kufi), sans-serif; color: #fff1c4; padding: 14px; border-radius: 18px; border: 1px solid rgba(232,194,90,.3); background: rgba(42,9,21,.82); margin-bottom: 14px; }
         .ws h3 { margin: 0 0 4px; color: #f1d77a; font-size: 16px; }
         .ws-s { margin: 0 0 10px; font-size: 12.5px; color: rgba(255,241,196,.7); }
         .ws-r { margin-bottom: 12px; }

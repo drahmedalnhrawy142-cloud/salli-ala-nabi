@@ -211,7 +211,7 @@ export function KidsRace() {
         .kr-cv { width:100%; border-radius:16px; border:1px solid rgba(232,194,90,.4); touch-action:manipulation; display:block; }
         .kr-ov { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:rgba(0,0,0,.55); border-radius:16px; text-align:center; font-size:16px; }
         .kr-btns { direction:ltr; display:flex; gap:10px; width:100%; max-width:300px; }
-        .kr-btns button { flex:1; padding:14px; border-radius:16px; border:1px solid rgba(232,194,90,.4); background:rgba(18,15,8,.9); color:#fff1c4; font-family:inherit; font-size:16px; }
+        .kr-btns button { flex:1; padding:14px; border-radius:16px; border:1px solid rgba(232,194,90,.4); background:rgba(42,9,21,.9); color:#fff1c4; font-family:inherit; font-size:16px; }
         .kr-btns .go { background:#e8c25a; color:#1a1409; border:0; }
         .kr-n { margin:0; font-size:12px; opacity:.65; text-align:center; }
       `}</style>

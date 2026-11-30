@@ -106,11 +106,11 @@ export function TalabIlm() {
 const css = (
   <style>{`
     .ti { font-family: var(--font-kufi), sans-serif; color: #fff1c4; display: flex; flex-direction: column; gap: 10px; }
-    .ti-sum { padding: 14px; border-radius: 18px; border: 1px solid rgba(232,194,90,.4); background: rgba(18,15,8,.85); display: flex; flex-direction: column; gap: 8px; text-align: center; }
+    .ti-sum { padding: 14px; border-radius: 18px; border: 1px solid rgba(232,194,90,.4); background: rgba(42,9,21,.85); display: flex; flex-direction: column; gap: 8px; text-align: center; }
     .ti-sum b { color: #f1d77a; font-size: 16px; }
     .ti-bar, .ti-b2 { height: 8px; border-radius: 8px; background: rgba(232,194,90,.15); overflow: hidden; display: block; }
     .ti-bar i, .ti-b2 i { display: block; height: 100%; background: linear-gradient(90deg, #e8c25a, #7fe0c0); }
-    .ti-l { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 20px; border: 1px solid rgba(232,194,90,.32); background: radial-gradient(120% 90% at 100% 0%, rgba(232,194,90,.12), rgba(18,15,8,.85) 70%); color: #fff1c4; font-family: inherit; text-align: start; }
+    .ti-l { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 20px; border: 1px solid rgba(232,194,90,.32); background: radial-gradient(120% 90% at 100% 0%, rgba(232,194,90,.12), rgba(42,9,21,.85) 70%); color: #fff1c4; font-family: inherit; text-align: start; }
     .ti-l.ok { border-color: #7fe0c0; }
     .ti-i { font-size: 30px; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: rgba(232,194,90,.12); flex: none; }
     .ti-t { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -119,11 +119,11 @@ const css = (
     .ti-l em { font-style: normal; font-size: 13px; color: rgba(255,241,196,.7); }
     .ti-n { margin: 4px 0 0; font-size: 12px; line-height: 2; text-align: center; color: rgba(255,241,196,.55); }
     .ti-back { align-self: flex-start; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(232,194,90,.4); background: rgba(232,194,90,.1); color: #f1d77a; font-family: inherit; font-size: 13px; }
-    .ti-h { text-align: center; padding: 12px; border-radius: 20px; border: 1px solid rgba(232,194,90,.3); background: rgba(18,15,8,.8); }
+    .ti-h { text-align: center; padding: 12px; border-radius: 20px; border: 1px solid rgba(232,194,90,.3); background: rgba(42,9,21,.8); }
     .ti-h span { font-size: 34px; }
     .ti-h h2 { margin: 4px 0; font-size: 20px; color: #e8c25a; }
     .ti-h p { margin: 0; font-size: 13.5px; line-height: 2; color: rgba(255,241,196,.8); }
-    .ti-c { padding: 14px; border-radius: 18px; border: 1px solid rgba(232,194,90,.28); background: rgba(18,15,8,.82); display: flex; flex-direction: column; gap: 8px; }
+    .ti-c { padding: 14px; border-radius: 18px; border: 1px solid rgba(232,194,90,.28); background: rgba(42,9,21,.82); display: flex; flex-direction: column; gap: 8px; }
     .ti-c.ok { border-color: rgba(127,224,192,.6); }
     .ti-ct { display: flex; gap: 10px; align-items: center; }
     .ti-ct b { display: block; font-size: 16px; color: #f1d77a; }

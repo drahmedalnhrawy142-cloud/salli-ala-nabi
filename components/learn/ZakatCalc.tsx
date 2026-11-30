@@ -208,7 +208,7 @@ export function ZakatCalc() {
       </section>
       <style>{`
         .zc { font-family: var(--font-kufi), sans-serif; color: #fff1c4; }
-        .zc-card { padding: 12px; border-radius: 18px; border: 1px solid rgba(232,194,90,.28); background: rgba(18,15,8,.82); }
+        .zc-card { padding: 12px; border-radius: 18px; border: 1px solid rgba(232,194,90,.28); background: rgba(42,9,21,.82); }
         .zc-card h2 { margin: 0 0 6px; color: #f1d77a; font-family: var(--font-ruqaa), serif; font-size: 1.2rem; }
         .zc-p { margin: 0 0 10px; font-size: .88rem; opacity: .8; line-height: 1.8; }
         .zc-tabs, .zc-basis { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 8px 0; }

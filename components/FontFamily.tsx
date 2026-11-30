@@ -116,7 +116,7 @@ export function FontFamily() {
         .ff-note { font-family: var(--font-ruqaa), serif; font-size: 15px; line-height: 1.9; color: rgba(255,241,196,.75); margin: 0 0 12px; }
         .ff-h { font-family: var(--font-kufi), sans-serif; font-size: 15px; color: #f1d77a; margin: 14px 0 8px; }
         .ff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .ff-opt { display: flex; flex-direction: column; gap: 6px; align-items: center; padding: 12px 6px; border-radius: 16px; border: 1px solid rgba(232,194,90,.25); background: rgba(18,15,8,.78); color: #f7ebc1; cursor: pointer; }
+        .ff-opt { display: flex; flex-direction: column; gap: 6px; align-items: center; padding: 12px 6px; border-radius: 16px; border: 1px solid rgba(232,194,90,.25); background: rgba(42,9,21,.78); color: #f7ebc1; cursor: pointer; }
         .ff-opt.on { border-color: #f1d77a; background: rgba(232,194,90,.18); }
         .ff-sample { font-size: 17px; line-height: 1.8; text-align: center; }
         .ff-name { font-family: var(--font-kufi), sans-serif; font-size: 12px; color: #e8c25a; }

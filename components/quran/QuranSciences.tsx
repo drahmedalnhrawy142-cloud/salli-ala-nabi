@@ -102,13 +102,13 @@ export function QuranSciences({ data }: { data: QData }) {
         .qs-tabs .on, .qs-chips .on { background: rgba(232,194,90,.25); color: #f1d77a; }
         .qs-sum { text-align: center; color: #f1d77a; margin-bottom: 10px; font-size: 15px; }
         .qs-sum small { display: block; font-size: 11.5px; opacity: .6; margin-top: 2px; }
-        .qs-r { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.22); background: rgba(18,15,8,.82); margin-bottom: 6px; }
+        .qs-r { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.22); background: rgba(42,9,21,.82); margin-bottom: 6px; }
         .qs-r small { grid-column: 1 / -1; font-size: 12px; color: rgba(255,241,196,.65); }
         .qs-r span { font-size: 12px; padding: 1px 10px; border-radius: 999px; }
         .qs-r .mk { background: rgba(232,194,90,.2); color: #f1d77a; }
         .qs-r .md { background: rgba(127,224,192,.18); color: #7fe0c0; }
         .qs-n { font-size: 12px; color: rgba(255,241,196,.55); line-height: 1.8; }
-        .qs-a { border: 1px solid rgba(232,194,90,.28); background: rgba(18,15,8,.82); border-radius: 14px; margin-bottom: 8px; overflow: hidden; }
+        .qs-a { border: 1px solid rgba(232,194,90,.28); background: rgba(42,9,21,.82); border-radius: 14px; margin-bottom: 8px; overflow: hidden; }
         .qs-a > button { width: 100%; display: flex; justify-content: space-between; padding: 12px; background: none; border: 0; color: #fff1c4; font-family: inherit; font-size: 14px; }
         .qs-a > button span { color: #7fe0c0; font-size: 12px; }
         .qs-b { padding: 0 12px 12px; }

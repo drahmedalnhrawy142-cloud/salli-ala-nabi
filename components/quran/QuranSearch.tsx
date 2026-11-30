@@ -94,7 +94,7 @@ export function QuranSearch({
         .qs-list { display: flex; flex-direction: column; gap: 8px; }
         .qs-row {
           display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 16px; text-align: right;
-          border: 1px solid rgba(232,194,90,.22); background: rgba(18,15,8,.78);
+          border: 1px solid rgba(232,194,90,.22); background: rgba(42,9,21,.78);
         }
         .qs-text { font-family: 'KFGQPC Hafs', serif; font-size: 21px; line-height: 2; color: #f7ebc1; direction: rtl; }
         .qs-ref { font-family: var(--font-kufi), sans-serif; font-size: 12.5px; color: #e8c25a; }

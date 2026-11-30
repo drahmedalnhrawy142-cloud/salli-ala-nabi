@@ -137,12 +137,12 @@ export function QuranHifz({ data, onGo }: { data: QData; onGo?: (page: number, a
       <style>{`
         .hf { font-family: var(--font-kufi), sans-serif; color: #fff1c4; display: flex; flex-direction: column; gap: 10px; }
         .hf h3 { margin: 8px 2px 0; font-size: 15px; color: #e8c25a; }
-        .hf-sum { padding: 14px; border-radius: 18px; border: 1px solid rgba(232,194,90,.4); background: rgba(18,15,8,.85); text-align: center; display: flex; flex-direction: column; gap: 6px; }
+        .hf-sum { padding: 14px; border-radius: 18px; border: 1px solid rgba(232,194,90,.4); background: rgba(42,9,21,.85); text-align: center; display: flex; flex-direction: column; gap: 6px; }
         .hf-sum b { font-size: 22px; color: #f1d77a; }
         .hf-bar { height: 8px; border-radius: 8px; background: rgba(232,194,90,.15); overflow: hidden; }
         .hf-bar i { display: block; height: 100%; background: linear-gradient(90deg, #e8c25a, #7fe0c0); }
         .hf-n { margin: 0; font-size: 12.5px; text-align: center; color: rgba(255,241,196,.65); }
-        .hf-r { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(232,194,90,.28); background: rgba(18,15,8,.8); }
+        .hf-r { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(232,194,90,.28); background: rgba(42,9,21,.8); }
         .hf-r > div { display: flex; gap: 6px; }
         .hf-r button { padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(127,224,192,.5); background: rgba(127,224,192,.1); color: #7fe0c0; font-family: inherit; font-size: 13px; }
         .hf-r button.no { border-color: rgba(255,170,140,.5); background: rgba(255,170,140,.08); color: #ffb59c; }
@@ -151,7 +151,7 @@ export function QuranHifz({ data, onGo }: { data: QData; onGo?: (page: number, a
         .hf-f { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .hf-f select { grid-column: 1 / -1; padding: 10px; border-radius: 12px; border: 1px solid rgba(232,194,90,.4); background: #1a1409; color: #fff1c4; font-family: inherit; font-size: 15px; }
         .hf-f label { font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
-        .hf-f input { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 12px; border: 1px solid rgba(232,194,90,.4); background: rgba(18,15,8,.9); color: #fff1c4; font-family: inherit; font-size: 15px; }
+        .hf-f input { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 12px; border: 1px solid rgba(232,194,90,.4); background: rgba(42,9,21,.9); color: #fff1c4; font-family: inherit; font-size: 15px; }
         .hf-add { grid-column: 1 / -1; padding: 11px; border-radius: 14px; border: 1px solid rgba(232,194,90,.5); background: rgba(232,194,90,.2); color: #f1d77a; font-family: inherit; font-size: 15px; font-weight: 700; }
         .hf-g { display: flex; gap: 8px; align-items: center; justify-content: center; font-size: 13px; }
         .hf-g button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(232,194,90,.4); background: transparent; color: #f1d77a; font-family: inherit; }

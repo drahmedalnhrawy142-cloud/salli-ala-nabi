@@ -41,7 +41,7 @@ function Tour() {
     <div>
       <p style={{ fontSize: 12.5, lineHeight: 1.9, opacity: 0.8, margin: '0 0 10px' }}>مقاطع مرئية لمشاريع سعودية تعيد تصوير بيت النبي ﷺ ومسجده كما كانا. تفتح في المتصفح أو تطبيق يوتيوب، وتحتاج اتصالًا بالإنترنت.</p>
       {L.map(([i, t, h], k) => (
-        <a key={t} href={yt(Q[k])} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', gap: 12, alignItems: 'center', padding: 14, marginBottom: 10, borderRadius: 16, border: '1px solid rgba(232,194,90,.35)', background: 'rgba(18,15,8,.82)', color: '#fff1c4', textDecoration: 'none', fontFamily: 'inherit' }}>
+        <a key={t} href={yt(Q[k])} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', gap: 12, alignItems: 'center', padding: 14, marginBottom: 10, borderRadius: 16, border: '1px solid rgba(232,194,90,.35)', background: 'rgba(42,9,21,.82)', color: '#fff1c4', textDecoration: 'none', fontFamily: 'inherit' }}>
           <span style={{ fontSize: 30 }}>{i}</span>
           <span>
             <b style={{ display: 'block', fontSize: 15, fontWeight: 500 }}>{t}</b>
@@ -331,10 +331,10 @@ export function IslamicLibrary() {
       )}
       <style>{`
         .lib-tabs { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 10px; padding-bottom: 4px; scrollbar-width: none; }
-        .lib-tabs button { flex: none; padding: 8px 13px; border-radius: 999px; border: 1px solid rgba(232,194,90,.35); background: rgba(18,15,8,.85); color: #f1d77a; font-family: inherit; font-size: 13px; white-space: nowrap; }
+        .lib-tabs button { flex: none; padding: 8px 13px; border-radius: 999px; border: 1px solid rgba(232,194,90,.35); background: rgba(42,9,21,.85); color: #f1d77a; font-family: inherit; font-size: 13px; white-space: nowrap; }
         .lib-tabs button.on { background: rgba(232,194,90,.25); border-color: #e8c25a; }
         .lib-tl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .lib-tl button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 8px; border-radius: 16px; border: 1px solid rgba(232,194,90,.3); background: rgba(18,15,8,.82); color: #fff1c4; font-family: inherit; }
+        .lib-tl button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 8px; border-radius: 16px; border: 1px solid rgba(232,194,90,.3); background: rgba(42,9,21,.82); color: #fff1c4; font-family: inherit; }
         .lib-tl i { font-style: normal; font-size: 28px; } .lib-tl b { font-size: 14px; font-weight: 500; } .lib-tl small { color: #7fe0c0; font-size: 11px; text-align: center; }
         .lib-bkb { background: none; border: 0; color: #f1d77a; font-family: inherit; font-size: 14px; padding: 6px 0 10px; }
         .lib { font-family: var(--font-kufi), sans-serif; color: #fff1c4; }
@@ -343,7 +343,7 @@ export function IslamicLibrary() {
         .lib-chand { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); font-size: 22px; filter: drop-shadow(0 0 8px #ffc860); }
         .lib-hall b { display: block; font-size: 20px; color: #f1d77a; text-shadow: 0 2px 8px #000; position: relative; }
         .lib-hall small { color: #7fe0c0; font-size: 11.5px; position: relative; }
-        .lib-q { width: 100%; box-sizing: border-box; padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(232,194,90,.4); background: rgba(18,15,8,.85); color: #fff1c4; font-family: inherit; font-size: 14px; margin-bottom: 10px; }
+        .lib-q { width: 100%; box-sizing: border-box; padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(232,194,90,.4); background: rgba(42,9,21,.85); color: #fff1c4; font-family: inherit; font-size: 14px; margin-bottom: 10px; }
         .lib-room { padding: 14px 8px 0; border-radius: 6px; background: radial-gradient(ellipse at 50% 0, rgba(255,190,90,.10), transparent 55%), linear-gradient(45deg, rgba(0,0,0,.18) 25%, transparent 25% 75%, rgba(0,0,0,.18) 75%) 0 0 / 22px 22px, linear-gradient(135deg, rgba(0,0,0,.18) 25%, transparent 25% 75%, rgba(0,0,0,.18) 75%) 0 0 / 22px 22px, #3a1218; box-shadow: inset 0 0 40px rgba(0,0,0,.85); }
         .lib-nook { margin: 0 -8px 20px; border-top: 6px solid #5a3818; border-bottom: 6px solid #3a2210; box-shadow: 0 6px 12px rgba(0,0,0,.6), inset 0 0 20px rgba(0,0,0,.7); background: #1a0e08; overflow: hidden; }
         .lib-nook svg { display: block; }
@@ -389,7 +389,7 @@ export function IslamicLibrary() {
         @keyframes lib-zoom { 0% { transform: scale(.35) rotateY(0) } 45% { transform: scale(1) rotateY(-12deg) } 100% { transform: scale(1.35) rotateY(-12deg) } }
         @keyframes lib-open { 0%, 45% { transform: rotateY(0) } 100% { transform: rotateY(160deg) } }
         .lib-feat { display: grid; gap: 8px; margin-bottom: 10px; }
-        .lib-fc, .lib-card { display: flex; gap: 12px; align-items: center; text-align: start; padding: 10px 12px; border-radius: 16px; border: 1px solid rgba(232,194,90,.3); background: linear-gradient(135deg, rgba(40,28,10,.9), rgba(18,15,8,.9)); color: #fff1c4; font-family: inherit; }
+        .lib-fc, .lib-card { display: flex; gap: 12px; align-items: center; text-align: start; padding: 10px 12px; border-radius: 16px; border: 1px solid rgba(232,194,90,.3); background: linear-gradient(135deg, rgba(40,28,10,.9), rgba(42,9,21,.9)); color: #fff1c4; font-family: inherit; }
         .lib-fc small { display: block; color: #7fe0c0; font-size: 11px; } .lib-fc b { display: block; font-size: 15px; color: #f1d77a; font-weight: 600; } .lib-fc em { font-style: normal; font-size: 12px; opacity: .75; }
         .lib-mini { flex: none; width: 46px; height: 62px; border-radius: 4px 8px 8px 4px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; color: #f7e7a6; border: 1px solid rgba(241,215,122,.55); box-shadow: inset -3px 0 5px rgba(0,0,0,.45), 2px 3px 8px rgba(0,0,0,.6); }
         .lib-mini.big { width: 70px; height: 96px; font-size: 40px; margin: 0 auto 10px; }
@@ -397,7 +397,7 @@ export function IslamicLibrary() {
         .lib-chips button { flex: none; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(232,194,90,.3); background: transparent; color: #e8c25a; font-family: inherit; font-size: 12.5px; white-space: nowrap; }
         .lib-chips button.on { background: rgba(232,194,90,.25); border-color: #e8c25a; color: #fff1c4; } .lib-chips i { font-style: normal; opacity: .6; font-size: 11px; margin-inline-start: 3px; }
         .lib-vt { display: flex; gap: 6px; margin-bottom: 10px; }
-        .lib-vt button { flex: 1; padding: 7px; border-radius: 12px; border: 1px solid rgba(232,194,90,.3); background: rgba(18,15,8,.8); color: #f1d77a; font-family: inherit; font-size: 13px; } .lib-vt button.on { background: rgba(232,194,90,.22); border-color: #e8c25a; }
+        .lib-vt button { flex: 1; padding: 7px; border-radius: 12px; border: 1px solid rgba(232,194,90,.3); background: rgba(42,9,21,.8); color: #f1d77a; font-family: inherit; font-size: 13px; } .lib-vt button.on { background: rgba(232,194,90,.22); border-color: #e8c25a; }
         .lib-cards { display: grid; gap: 8px; }
         .lib-ct { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .lib-ct b { font-size: 14.5px; color: #f1d77a; font-weight: 600; } .lib-ct em { font-style: normal; font-size: 12px; opacity: .8; } .lib-ct small { font-size: 11.5px; opacity: .6; line-height: 1.6; }
         .lib-ct i, .lib-cat { font-style: normal; align-self: flex-start; font-size: 11px; padding: 2px 9px; border-radius: 999px; background: rgba(127,224,192,.14); color: #7fe0c0; }

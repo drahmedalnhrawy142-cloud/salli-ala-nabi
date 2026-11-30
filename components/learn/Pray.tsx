@@ -100,14 +100,14 @@ export function PrayGuide() {
 
       <style>{`
         .pg { font-family: var(--font-kufi), sans-serif; color: #fff1c4; display: flex; flex-direction: column; gap: 14px; }
-        .pg-hero { text-align: center; padding: 12px; border-radius: 18px; border: 1px solid rgba(232,194,90,.3); background: rgba(18,15,8,.82); }
+        .pg-hero { text-align: center; padding: 12px; border-radius: 18px; border: 1px solid rgba(232,194,90,.3); background: rgba(42,9,21,.82); }
         .pg-hero h2 { margin: 0 0 8px; font-size: 1.15rem; color: #f1d77a; font-family: var(--font-ruqaa), serif; }
         .pg-stage { max-width: 330px; margin: 10px auto 4px; }
         .pg-cap { min-height: 28px; font-size: 1.05rem; color: #7fe0c0; }
         .pg-play { margin-top: 6px; padding: 10px 22px; border-radius: 14px; border: 1px solid #e8c25a; background: rgba(232,194,90,.22); color: #f1d77a; font-family: inherit; font-size: 15px; }
         .pg-note { margin: 8px 0 0; font-size: .75rem; opacity: .6; }
         .pg-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-        .pg-step { border-radius: 16px; border: 1px solid rgba(232,194,90,.25); background: rgba(18,15,8,.78); overflow: hidden; }
+        .pg-step { border-radius: 16px; border: 1px solid rgba(232,194,90,.25); background: rgba(42,9,21,.78); overflow: hidden; }
         .pg-step.on { border-color: rgba(232,194,90,.6); }
         .pg-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px; background: none; border: 0; color: #fff1c4; font-family: inherit; font-size: 1rem; text-align: start; }
         .pg-n { width: 30px; height: 30px; border-radius: 50%; background: #e8c25a; color: #1a1408; display: grid; place-items: center; font-weight: 700; flex: none; }
@@ -115,7 +115,7 @@ export function PrayGuide() {
         .pg-body { padding: 0 12px 14px; }
         .pg-d { font-size: 1rem; line-height: 1.9; margin: 8px 0 4px; }
         .pg-say { display: inline-block; padding: 4px 12px; border-radius: 999px; background: rgba(127,224,192,.14); border: 1px solid #7fe0c0; color: #bff3e1; font-family: var(--font-ruqaa), serif; font-size: 1.05rem; }
-        .pg-rak { padding: 12px; border-radius: 18px; border: 1px solid rgba(232,194,90,.25); background: rgba(18,15,8,.78); }
+        .pg-rak { padding: 12px; border-radius: 18px; border: 1px solid rgba(232,194,90,.25); background: rgba(42,9,21,.78); }
         .pg-rak h3 { margin: 0 0 10px; font-size: 1rem; color: #f1d77a; }
         .pg-bars { display: flex; justify-content: space-around; align-items: flex-end; height: 110px; }
         .pg-bar { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .8rem; }

@@ -87,14 +87,14 @@ export function HajjGuide() {
       <p className="hj-n">للفتوى في حالتك الخاصة راجع أهل العلم.</p>
       <style>{`
         .hj { font-family: var(--font-kufi), sans-serif; color: #fff1c4; display: flex; flex-direction: column; gap: 10px; }
-        .hj-sum { padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.35); background: rgba(18,15,8,.85); display: flex; flex-direction: column; gap: 8px; }
+        .hj-sum { padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.35); background: rgba(42,9,21,.85); display: flex; flex-direction: column; gap: 8px; }
         .hj-bar { height: 8px; border-radius: 8px; background: rgba(232,194,90,.15); overflow: hidden; }
         .hj-bar i { display: block; height: 100%; background: linear-gradient(90deg, #e8c25a, #f1d77a); }
         .hj h3 { margin: 6px 2px; font-size: 15px; color: #e8c25a; }
         .hj-s { display: flex; gap: 10px; align-items: stretch; margin-bottom: 8px; }
         .hj-c { flex: none; width: 44px; border-radius: 14px; border: 1px solid rgba(232,194,90,.4); background: rgba(232,194,90,.08); color: #1a1409; font-size: 20px; font-weight: 700; }
         .hj-s.ok .hj-c { background: #e8c25a; }
-        .hj-o { flex: 1; text-align: start; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(232,194,90,.28); background: rgba(18,15,8,.8); color: #fff1c4; font-family: inherit; display: flex; flex-direction: column; gap: 3px; }
+        .hj-o { flex: 1; text-align: start; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(232,194,90,.28); background: rgba(42,9,21,.8); color: #fff1c4; font-family: inherit; display: flex; flex-direction: column; gap: 3px; }
         .hj-o b { color: #f1d77a; font-size: 14.5px; }
         .hj-o span { font-size: 12.5px; color: rgba(255,241,196,.62); line-height: 1.7; }
         .hj-n { font-size: 11.5px; text-align: center; color: rgba(255,241,196,.5); margin: 4px 0 0; }

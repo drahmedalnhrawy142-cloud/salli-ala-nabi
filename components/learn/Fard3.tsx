@@ -11,7 +11,7 @@ const B = (file: number, num: string, phrase: string, len = 60): Ev => ({ coll: 
 const M = (file: number, num: string, phrase: string, len = 60): Ev => ({ coll: 'muslim', file, num, phrase, len });
 const css = `
   .f3 { font-family: var(--font-kufi), sans-serif; color: #fff1c4; display: flex; flex-direction: column; gap: 14px; }
-  .f3-card { padding: 12px; border-radius: 18px; border: 1px solid rgba(232,194,90,.28); background: rgba(18,15,8,.82); }
+  .f3-card { padding: 12px; border-radius: 18px; border: 1px solid rgba(232,194,90,.28); background: rgba(42,9,21,.82); }
   .f3-card h2, .f3-card h3 { margin: 0 0 8px; color: #f1d77a; font-family: var(--font-ruqaa), serif; font-size: 1.15rem; }
   .f3-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 8px 0; }
   .f3-chip { padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(232,194,90,.4); background: transparent; color: #e8c25a; font-family: inherit; font-size: 13px; }

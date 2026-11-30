@@ -337,7 +337,7 @@ export function TasmeeSheikh({ data }: { data: QData }) {
       <style>{`
         .ts { font-family: var(--font-kufi), sans-serif; color: #f7ebc1; }
         .ts-lead { text-align: center; font-family: var(--font-ruqaa), serif; font-size: 16px; line-height: 1.9; color: rgba(255,241,196,.8); margin: 0 0 12px; }
-        .ts-set { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 20px; border: 1px solid rgba(232,194,90,.3); background: rgba(18,15,8,.8); }
+        .ts-set { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 20px; border: 1px solid rgba(232,194,90,.3); background: rgba(42,9,21,.8); }
         .ts-set label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #f1d77a; }
         .ts-set select, .ts-set input { padding: 11px; border-radius: 12px; border: 1px solid rgba(232,194,90,.35); background: #1a1409; color: #fff1c4; font-family: inherit; font-size: 15px; }
         .ts-go { padding: 14px; border-radius: 16px; border: 1px solid #f1d77a; background: linear-gradient(180deg, rgba(232,194,90,.4), rgba(232,194,90,.15)); color: #fff1c4; font-family: inherit; font-size: 17px; }
@@ -347,7 +347,7 @@ export function TasmeeSheikh({ data }: { data: QData }) {
         .ts-go:disabled { opacity: .4; }
         .ts-n, .ts-msg { margin: 0; text-align: center; font-size: 12.5px; line-height: 1.8; color: rgba(255,241,196,.55); font-family: var(--font-ruqaa), serif; }
         .ts-msg { color: #ffd9a0; font-size: 14px; margin-top: 10px; }
-        .ts-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(232,194,90,.3); background: rgba(18,15,8,.9); font-size: 13.5px; color: #f1d77a; }
+        .ts-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(232,194,90,.3); background: rgba(42,9,21,.9); font-size: 13.5px; color: #f1d77a; }
         .ts-mic { display: inline-flex; align-items: center; gap: 6px; color: #7fe0c0; min-width: 0; }
         .ts-mic em { font-style: normal; color: rgba(255,241,196,.55); max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
         .ts-mic i { width: 10px; height: 10px; border-radius: 50%; background: #3fe0a8; animation: tsp 1.1s infinite; }
@@ -365,7 +365,7 @@ export function TasmeeSheikh({ data }: { data: QData }) {
         .ts-tip b { font-family: 'KFGQPC Hafs', serif; font-size: 20px; color: #fff1c4; font-weight: 400; }
         .ts-ctl { display: flex; gap: 8px; margin-top: 12px; }
         .ts-ctl button { flex: 1; padding: 13px; border-radius: 14px; border: 1px solid rgba(232,194,90,.4); background: rgba(232,194,90,.12); color: #f1d77a; font-family: inherit; font-size: 15px; }
-        .ts-sum { margin-top: 12px; padding: 14px; border-radius: 20px; border: 1px solid rgba(232,194,90,.5); background: rgba(18,15,8,.92); text-align: center; }
+        .ts-sum { margin-top: 12px; padding: 14px; border-radius: 20px; border: 1px solid rgba(232,194,90,.5); background: rgba(42,9,21,.92); text-align: center; }
         .ts-sum h3 { margin: 0 0 10px; color: #f1d77a; font-size: 16px; }
         .ts-sum p { margin: 10px 0; font-family: var(--font-ruqaa), serif; font-size: 17px; }
         .ts-sum-g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: 11.5px; color: rgba(255,241,196,.7); }

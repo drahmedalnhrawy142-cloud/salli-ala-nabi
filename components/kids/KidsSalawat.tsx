@@ -216,7 +216,7 @@ export function KidsSalawat() {
       <style>{`
         .ks { font-family: var(--font-kufi), sans-serif; color: #fff1c4; display: flex; flex-direction: column; align-items: center; }
         .ks-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
-        .ks-menu button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 8px; border-radius: 18px; border: 1px solid rgba(232,194,90,.3); background: rgba(18,15,8,.82); color: #fff1c4; font-family: inherit; font-size: 14.5px; }
+        .ks-menu button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 8px; border-radius: 18px; border: 1px solid rgba(232,194,90,.3); background: rgba(42,9,21,.82); color: #fff1c4; font-family: inherit; font-size: 14.5px; }
         .ks-menu b { font-size: 34px; } .ks-menu small { color: #7fe0c0; font-size: 11.5px; }
         .ks-box { display: flex; flex-direction: column; gap: 10px; align-items: center; width: 100%; }
         .ks-back { align-self: flex-start; background: none; border: 0; color: #e8c25a; font-family: inherit; font-size: 14px; }

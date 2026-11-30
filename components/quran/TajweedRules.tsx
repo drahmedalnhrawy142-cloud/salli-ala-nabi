@@ -81,7 +81,7 @@ export function TajweedRules({
         .tj-modes .on { background: rgba(232,194,90,.22); border-color: #e8c25a; color: #f1d77a; }
         .tj-list { display: flex; flex-direction: column; gap: 12px; }
         .tj-intro { margin: 0; font-family: var(--font-ruqaa), serif; font-size: 17px; line-height: 1.9; color: rgba(255,241,196,.8); }
-        .tj-card { padding: 14px; border-radius: 20px; border: 1px solid rgba(232,194,90,.3); background: rgba(18,15,8,.82); }
+        .tj-card { padding: 14px; border-radius: 20px; border: 1px solid rgba(232,194,90,.3); background: rgba(42,9,21,.82); }
         .tj-name { margin: 0 0 6px; font-family: var(--font-kufi), sans-serif; font-size: 16px; color: #f1d77a; }
         .tj-rule { margin: 0 0 10px; font-family: var(--font-ruqaa), serif; font-size: 17px; line-height: 1.9; color: #fff1c4; }
         .tj-ex { display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 10px 12px; margin-top: 6px; text-align: right; border-radius: 14px; border: 1px solid rgba(232,194,90,.22); background: rgba(232,194,90,.06); }
