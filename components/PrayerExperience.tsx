@@ -1718,8 +1718,11 @@ export function PrayerExperience() {
           display: flex;
           justify-content: space-around;
           padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
-          background: rgba(8, 7, 5, 0.97);
-          border-top: 1px solid rgba(232, 194, 90, 0.28);
+          background:
+            repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 2px, transparent 2px 5px),
+            linear-gradient(180deg, #3d0b19, #1a050b);
+          border-top: 2px solid #c9a032;
+          box-shadow: 0 -1px 0 #260711, 0 -3px 0 rgba(232,194,90,.35), 0 -8px 18px rgba(0,0,0,.6);
         }
         .nav-item {
           position: relative;
@@ -1732,25 +1735,34 @@ export function PrayerExperience() {
           padding: 6px 0 2px;
           border: 0;
           background: none;
-          color: rgba(255, 241, 196, 0.5);
-          font-family: var(--font-kufi), sans-serif;
-          font-size: 11px;
+          color: rgba(255, 233, 170, 0.55);
+          font-family: var(--font-ruqaa), var(--font-kufi), serif;
+          font-size: 13px;
           font-weight: 700;
           cursor: pointer;
           -webkit-tap-highlight-color: transparent;
           transition: color 0.2s ease;
         }
         .nav-item svg { width: 24px; height: 24px; }
-        .nav-on { color: #f1d77a; }
+        .nav-on { color: #fff0b8; }
+        .nav-on svg { filter: drop-shadow(0 0 5px rgba(232, 194, 90, 0.85)); }
         .nav-on::before {
           content: '';
           position: absolute;
-          top: -9px;
-          width: 28px;
-          height: 3px;
-          border-radius: 0 0 4px 4px;
-          background: linear-gradient(90deg, #b8902f, #f1d77a);
-          box-shadow: 0 0 10px rgba(232, 194, 90, 0.7);
+          top: -10px;
+          width: 34px;
+          height: 5px;
+          border-radius: 0 0 8px 8px;
+          background: linear-gradient(90deg, #9a6f12, #fff0b8, #9a6f12);
+          box-shadow: 0 0 12px rgba(232, 194, 90, 0.8);
+        }
+        .nav-on::after {
+          content: '';
+          position: absolute;
+          inset: 0 6px -2px;
+          border-radius: 12px;
+          background: radial-gradient(80% 90% at 50% 0%, rgba(232,194,90,.2), transparent 75%);
+          pointer-events: none;
         }
         @media (min-width: 700px) {
           .sky-scene { min-height: 700px; }
