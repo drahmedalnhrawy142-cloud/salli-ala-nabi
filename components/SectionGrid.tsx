@@ -43,11 +43,22 @@ export function SectionGrid({
     setOpen(id);
     cb.current?.(id);
   }, []);
+  // true أثناء الرجوع بزر القسم: لو فضلت مداخل تاريخ لقسمي (مثلًا من شبكة داخلية اتقفلت) نرجع لحد ما تخلص
+  const closing = useRef(false);
 
   // زر الرجوع بالجهاز / المتصفح
   useEffect(() => {
     function onPop(e: PopStateEvent) {
       const st = (e.state || {}) as Record<string, string>;
+      if (closing.current) {
+        if (st[gid]) {
+          try {
+            history.back();
+          } catch {}
+          return;
+        }
+        closing.current = false;
+      }
       set(st[gid] ?? null);
       try {
         window.scrollTo({ top: 0 });
@@ -81,8 +92,15 @@ export function SectionGrid({
     try {
       pushed = !!(history.state && (history.state as Record<string, string>)[gid]);
     } catch {}
-    if (pushed) history.back();
-    else set(null);
+    set(null);
+    try {
+      window.scrollTo({ top: 0 });
+    } catch {}
+    if (pushed) {
+      closing.current = true;
+      setTimeout(() => (closing.current = false), 1500);
+      history.back();
+    }
   }
 
   const visible = secs.filter((s) => !s.hidden);
