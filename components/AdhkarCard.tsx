@@ -26,9 +26,9 @@ function fromHisn(arr: HisnItem[], over: Record<string, string> = {}): Item[] {
   }));
 }
 
-// الصباح والمساء: القائمة كاملة كما في «حصن المسلم»، وصيغة المساء مذكورة بين قوسين في الذكر نفسه.
-const MORNING: Item[] = fromHisn(HISN.MS);
-const EVENING: Item[] = MORNING;
+// الصباح والمساء: القائمة كاملة من «حصن المسلم»؛ كل وقت بصيغته فقط (صيغة المساء من إشارات الكتاب نفسه).
+const MORNING: Item[] = fromHisn(HISN.MS.filter((h) => h.only !== 'e'));
+const EVENING: Item[] = fromHisn(HISN.MS.filter((h) => h.only !== 'm').map((h) => (h.te ? { ...h, text: h.te } : h)));
 
 const AFTER_PRAYER: Item[] = [
   { id: 'istighfar', text: 'أستغفر الله', count: 3, source: 'ثلاثًا بعد السلام — رواه مسلم' },
