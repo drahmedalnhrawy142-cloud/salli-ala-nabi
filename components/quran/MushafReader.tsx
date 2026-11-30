@@ -659,11 +659,29 @@ export function MushafReader({
           background: rgba(0,0,0,.4); color: #f1d77a; font-family: var(--font-kufi), sans-serif; font-size: 14px;
         }
         .mr-page {
-          border-radius: 22px; padding: 14px 14px 18px; border: 2px solid rgba(232,194,90,.5);
-          box-shadow: 0 0 0 5px rgba(232,194,90,.08) inset; user-select: none; -webkit-user-select: none;
+          position: relative; border-radius: 6px 14px 14px 6px; padding: 24px 28px 24px 24px; border: 0;
+          user-select: none; -webkit-user-select: none;
+          box-shadow: -2px 2px 0 #e9dcb4, -3px 3px 0 #b9a36c, -4px 4px 0 #ecdfb8, -5px 5px 0 #b9a36c, -6px 6px 0 #e9dcb4, -7px 7px 0 #b9a36c, 0 18px 26px rgba(0,0,0,.65);
         }
-        .mr-night .mr-page { background: linear-gradient(180deg, rgba(20,17,8,.96), rgba(10,8,3,.98)); color: #f7ebc1; }
-        .mr-paper .mr-page { background: #fbf3dc; color: #1c1405; border-color: #b8923a; }
+        /* الإطار المزخرف: خط ذهبي خارجي وخط أخضر داخلي كما في المصاحف المطبوعة */
+        .mr-page::before {
+          content: ''; position: absolute; inset: 7px 7px 7px 9px; border-radius: 4px 10px 10px 4px; pointer-events: none;
+          border: 2px solid #b8923a; box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 4px #1f6a55, inset 0 0 0 7px transparent, inset 0 0 0 8px rgba(184,146,58,.7);
+        }
+        /* ظلّ كعب الكتاب على جهة التجليد (اليمين) وتقوّس الورق */
+        .mr-page::after {
+          content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+          background: linear-gradient(270deg, rgba(0,0,0,.28), rgba(0,0,0,.05) 9%, transparent 22%), linear-gradient(90deg, rgba(0,0,0,.12), transparent 8%);
+        }
+        .mr-night .mr-page {
+          background: radial-gradient(ellipse at 50% 30%, rgba(48,38,14,.5), transparent 70%), linear-gradient(180deg, #17120a, #0c0905); color: #f7ebc1;
+        }
+        .mr-paper .mr-page {
+          color: #1c1405;
+          background-color: #f7edcf;
+          background-image: radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.55), transparent 70%), url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .34  0 0 0 0 .12  0 0 0 .13 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
+        }
+        .mr-paper .mr-page::before { border-color: #a07a22; }
         .mr-head, .mr-foot {
           display: flex; justify-content: space-between; align-items: center;
           font-family: var(--font-kufi), sans-serif; font-size: 13px; opacity: .75; padding: 0 4px 8px;
@@ -673,19 +691,21 @@ export function MushafReader({
         .mr-foot { justify-content: center; padding: 10px 0 0; }
         .mr-pn {
           display: inline-grid; place-items: center; min-width: 38px; height: 28px; padding: 0 10px;
-          border: 1px solid currentColor; border-radius: 999px; font-size: 14px;
+          border: 1.5px solid #b8923a; outline: 1.5px solid #1f6a55; outline-offset: 2px; border-radius: 999px; font-size: 14px;
         }
         .mr-text {
           font-family: 'KFGQPC Hafs', 'Aref Ruqaa', serif;
           direction: rtl; text-align: justify; text-align-last: center; line-height: 2.05; word-spacing: .04em;
         }
         .q-sura {
-          display: block; margin: 12px 0 6px; padding: 7px 0; text-align: center;
+          position: relative; display: block; margin: 14px 0 8px; padding: 8px 0; text-align: center;
           font-family: var(--font-kufi), sans-serif; font-weight: 700; font-size: 18px;
-          border-radius: 12px; border: 1.5px solid rgba(232,194,90,.7);
-          background: linear-gradient(90deg, rgba(232,194,90,.05), rgba(232,194,90,.22), rgba(232,194,90,.05));
+          border-radius: 6px; border: 1.5px solid #b8923a; outline: 1.5px solid #1f6a55; outline-offset: 2px;
+          background: linear-gradient(90deg, rgba(31,106,85,.12), rgba(232,194,90,.3) 50%, rgba(31,106,85,.12));
           text-align-last: center;
         }
+        .q-sura::before, .q-sura::after { content: '❖'; position: absolute; top: 50%; transform: translateY(-50%); font-size: 14px; color: #b8923a; }
+        .q-sura::before { right: 10px; } .q-sura::after { left: 10px; }
         .mr-night .q-sura { color: #f1d77a; }
         .mr-paper .q-sura { color: #5b4208; }
         .q-basmala { display: block; text-align: center; text-align-last: center; margin: 4px 0 8px; }
@@ -697,6 +717,7 @@ export function MushafReader({
         .qa-n {
           display: inline-grid; place-items: center; box-sizing: border-box; min-width: 1.6em; height: 1.6em; padding: 0 .2em; margin: 0 .15em; white-space: nowrap;
           border: 1.5px solid #c9a24a; border-radius: 50%; font-family: var(--font-kufi), sans-serif;
+          box-shadow: 0 0 0 1.5px rgba(31,106,85,.55), inset 0 0 0 1px rgba(201,162,74,.35); background: radial-gradient(circle, rgba(232,194,90,.18), transparent 70%);
           font-size: .5em; line-height: 1; vertical-align: .3em; color: inherit;
         }
         .qa-n[data-l="3"] { font-size: .42em; min-width: 1.9em; }
