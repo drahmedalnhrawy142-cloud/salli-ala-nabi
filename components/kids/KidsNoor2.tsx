@@ -5,9 +5,8 @@ import { toAr } from '@/components/quran/data';
 import { addStars, bump } from './store';
 
 /**
- * ثلاث ألعاب أخرى للذكر والصلاة على النبي ﷺ:
+ * لعبتان أخريان للذكر والصلاة على النبي ﷺ:
  * «بيانو الذكر»: مفاتيح عليها أذكار تنزل، المسها قبل أن تصل للأسفل (إيقاع).
- * «قافلة الذكر»: حرّك القافلة بين ثلاثة مسارات والتقط الذكر المطلوب (حركة وتركيز).
  * «ارسم بنجوم الصلاة»: وصّل النجوم بالترتيب فيظهر رسم مسجد وهلال ونجمة (هدوء وترتيب).
  * الألفاظ هنا أذكار معروفة متفق عليها فقط، بلا فضائل ولا روايات.
  */
@@ -87,91 +86,6 @@ function Piano({ onBack }: { onBack: () => void }) {
   );
 }
 
-function Caravan({ onBack }: { onBack: () => void }) {
-  const [run, setRun] = useState<'idle' | 'run' | 'over'>('idle');
-  const [score, setScore] = useState(0);
-  const [left, setLeft] = useState(40);
-  const [lane, setLane] = useState(1);
-  const [target, setTarget] = useState(0);
-  const [items, setItems] = useState<Item[]>([]);
-  const g = useRef({ id: 0, next: 0, t0: 0, last: 0, raf: 0, it: [] as Item[], score: 0, lane: 1, target: 0, tchg: 0 });
-  function start() {
-    bump('plays');
-    cancelAnimationFrame(g.current.raf);
-    const n = performance.now();
-    const tg = Math.floor(Math.random() * 4);
-    g.current = { id: 0, next: 0, t0: n, last: n, raf: 0, it: [], score: 0, lane: 1, target: tg, tchg: n };
-    setScore(0); setLeft(40); setLane(1); setTarget(tg); setItems([]); setRun('run');
-    const loop = (now: number) => {
-      const s = g.current;
-      const dt = Math.min(0.05, (now - s.last) / 1000);
-      s.last = now;
-      const el = (now - s.t0) / 1000;
-      if (el >= 40) {
-        setRun('over');
-        if (s.score > 0) addStars(Math.min(6, Math.ceil(s.score / 3)));
-        return;
-      }
-      if (now - s.tchg > 10000) {
-        s.tchg = now;
-        s.target = (s.target + 1 + Math.floor(Math.random() * 3)) % 4;
-        setTarget(s.target);
-      }
-      if (now > s.next) {
-        s.next = now + 800;
-        s.it.push({ id: ++s.id, lane: Math.floor(Math.random() * 3), y: -30, v: 95 + el * 2, k: Math.random() < 0.45 ? s.target : Math.floor(Math.random() * 4) });
-      }
-      s.it = s.it.map((x) => ({ ...x, y: x.y + x.v * dt })).filter((x) => {
-        if (x.y > H - 80 && x.y < H - 20 && x.lane === s.lane) {
-          s.score = x.k === s.target ? s.score + 1 : Math.max(0, s.score - 1);
-          setScore(s.score);
-          return false;
-        }
-        return x.y < H + 10;
-      });
-      setItems(s.it.slice());
-      setLeft(Math.max(0, Math.ceil(40 - el)));
-      s.raf = requestAnimationFrame(loop);
-    };
-    g.current.raf = requestAnimationFrame(loop);
-  }
-  useEffect(() => () => cancelAnimationFrame(g.current.raf), []);
-  function move(d: number) {
-    const l = Math.max(0, Math.min(2, g.current.lane + d));
-    g.current.lane = l;
-    setLane(l);
-  }
-  const LW = W / 3;
-  return (
-    <div className="kn-box">
-      <button type="button" className="kn-back" onClick={() => { cancelAnimationFrame(g.current.raf); onBack(); }}>→ رجوع</button>
-      <div className="kn-hud"><span>النقاط: {toAr(score)}</span><span>⏱ {toAr(left)}</span></div>
-      <div className="kn-say">التقط: <b style={{ color: '#ffd24a' }}>{DH[target].t}</b></div>
-      <div className="kn-sky" style={{ width: W, height: H }}>
-        {[1, 2].map((i) => <i key={i} className="kn-gl" style={{ left: LW * i }} />)}
-        {items.map((x) => (
-          <span key={x.id} className="kn-it" style={{ left: x.lane * LW + 6, top: x.y, width: LW - 12, borderColor: DH[x.k].c, color: DH[x.k].c }}>{DH[x.k].t}</span>
-        ))}
-        <span className="kn-cam" style={{ left: lane * LW + LW / 2 - 24, top: H - 70 }}>🐪</span>
-        {run === 'run' && (
-          <>
-            <button type="button" className="kn-half" style={{ left: 0 }} onPointerDown={() => move(-1)} aria-label="يسار" />
-            <button type="button" className="kn-half" style={{ right: 0 }} onPointerDown={() => move(1)} aria-label="يمين" />
-          </>
-        )}
-        {run !== 'run' && (
-          <div className="kn-ov">
-            <h3>{run === 'over' ? `التقطت ${toAr(score)}` : 'قافلة الذكر'}</h3>
-            <p>المس يمين الشاشة أو يسارها لتنقل القافلة بين المسارات. التقط الذكر المطلوب فقط.</p>
-            <button type="button" onClick={start}>{run === 'over' ? 'مرة أخرى' : 'ابدأ'}</button>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/* رسوم النجوم: نقاط بالترتيب على لوحة 300×400 */
 const SHAPES: { n: string; p: [number, number][] }[] = [
   { n: 'مسجد', p: [[30, 330], [30, 170], [50, 110], [70, 170], [70, 252], [108, 252], [108, 212], [150, 150], [192, 212], [192, 252], [230, 252], [230, 170], [250, 110], [270, 170], [270, 330]] },
   { n: 'هلال', p: [[190, 80], [130, 100], [95, 155], [90, 220], [120, 280], [170, 315], [225, 320], [180, 285], [150, 235], [148, 180], [165, 125], [210, 95]] },
@@ -223,18 +137,16 @@ function Dots({ onBack }: { onBack: () => void }) {
 }
 
 export function KidsNoor2() {
-  const [m, setM] = useState<'menu' | 'piano' | 'car' | 'dots'>('menu');
+  const [m, setM] = useState<'menu' | 'piano' | 'dots'>('menu');
   return (
     <div className="kn">
       {m === 'menu' && (
         <div className="kn-menu">
           <button type="button" onClick={() => setM('piano')}><b>🎹</b><span>بيانو الذكر</span><small>المس المفاتيح الساقطة</small></button>
-          <button type="button" onClick={() => setM('car')}><b>🐪</b><span>قافلة الذكر</span><small>انقل القافلة والتقط الذكر</small></button>
           <button type="button" onClick={() => setM('dots')}><b>✨</b><span>ارسم بنجوم الصلاة</span><small>وصّل النجوم فيظهر الرسم</small></button>
         </div>
       )}
       {m === 'piano' && <Piano onBack={() => setM('menu')} />}
-      {m === 'car' && <Caravan onBack={() => setM('menu')} />}
       {m === 'dots' && <Dots onBack={() => setM('menu')} />}
       <style>{`
         .kn { font-family: var(--font-kufi), sans-serif; color: #fff1c4; display: flex; flex-direction: column; align-items: center; }
@@ -245,12 +157,6 @@ export function KidsNoor2() {
         .kn-back { align-self: flex-start; background: none; border: 0; color: #e8c25a; font-family: inherit; font-size: 14px; }
         .kn-hud { display: flex; justify-content: space-between; width: 300px; max-width: 100%; font-size: 15px; color: #f1d77a; }
         .kn-say { min-height: 30px; font-size: 20px; color: #fff1c4; text-align: center; }
-        .kn-lamps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 300px; max-width: 100%; }
-        .kn-lamp { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 6px; border-radius: 18px; border: 2px solid var(--c); background: rgba(42,9,21,.85); color: #fff1c4; font-family: inherit; font-size: 14px; opacity: .55; transition: .15s; }
-        .kn-lamp i { font-style: normal; font-size: 44px; filter: grayscale(.8); }
-        .kn-lamp.on { opacity: 1; background: color-mix(in srgb, var(--c) 35%, #120f08); box-shadow: 0 0 26px var(--c); transform: scale(1.06); }
-        .kn-lamp.on i { filter: none; }
-        .kn-lamp:not(:disabled) { opacity: .9; }
         .kn-go, .kn-ov button { padding: 11px 24px; border-radius: 14px; border: 1px solid #e8c25a; background: rgba(232,194,90,.25); color: #f1d77a; font-family: inherit; font-size: 16px; }
         .kn-sky { position: relative; overflow: hidden; width: 300px; height: 400px; border-radius: 18px; border: 1px solid rgba(232,194,90,.4); background: radial-gradient(ellipse at 50% 100%, #1b2748, #070b18 75%); touch-action: manipulation; user-select: none; }
         .kn-bal { position: absolute; width: 72px; height: 84px; border-radius: 50% 50% 48% 48%; border: 0; color: #1a1408; font-family: inherit; font-size: 12.5px; font-weight: 700; line-height: 1.3; padding: 6px; box-shadow: inset -6px -8px 14px rgba(0,0,0,.18); }
