@@ -166,6 +166,8 @@ export const UI_EN: Record<string, string> = {
  "عليك": "upon you",
  "عن التطبيق": "About the app",
  "فضل الصلاة": "Virtue of blessings",
+ "الجمعة والجنازة": "Friday and funeral",
+ "أحاديث الصحيحين": "Hadith from the Sahihayn",
  "فعّل إذن الإشعارات للتطبيق من إعدادات الموبايل علشان التذكير يظهر.": "Enable notification permission for the app in your phone settings so the reminder can appear.",
  "كل قد إيه؟": "How many times?",
  "م": "PM",

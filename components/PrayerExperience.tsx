@@ -12,6 +12,7 @@ import { DailyWird } from '@/components/DailyWird';
 import { ShareCard } from '@/components/ShareCard';
 import { ProphetNames } from '@/components/ProphetNames';
 import { HadithFadl } from '@/components/HadithFadl';
+import { JumuaJanaza } from '@/components/learn/JumuaJanaza';
 import { AdhkarCard } from '@/components/AdhkarCard';
 import { VirtueDays } from '@/components/VirtueDays';
 import { SituationAdhkar } from '@/components/SituationAdhkar';
@@ -2091,6 +2092,7 @@ export function PrayerExperience() {
               { id: 'virtue', group: 'مناسبات وفضائل', label: 'أيام الفضل', icon: '🌙', hint: 'عرفة وعاشوراء والبيض…', render: () => <VirtueDays /> },
               { id: 'hijri', group: 'مناسبات وفضائل', label: 'التقويم الهجري ورمضان', icon: '🗓️', hint: 'المناسبات وإمساكية رمضان', render: () => <HijriCalendar /> },
               { id: 'fadl', group: 'مناسبات وفضائل', label: 'فضل الصلاة', icon: '📖', render: () => <HadithFadl /> },
+              { id: 'jumua', group: 'مناسبات وفضائل', label: 'الجمعة والجنازة', icon: '🕌', hint: 'أحاديث الصحيحين', render: () => <JumuaJanaza /> },
               ]}
             />
           )}
