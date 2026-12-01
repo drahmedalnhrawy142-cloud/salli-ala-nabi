@@ -1682,6 +1682,18 @@ export function PrayerExperience() {
           padding: 20px 0 calc(104px + env(safe-area-inset-bottom, 0px));
         }
         .tab-pane[hidden] { display: none; }
+        /* ألعاب الأطفال: مخمل عنّابي وذهب */
+        .kids-pane :is(.kn-menu,.kf-menu,.ks-menu,.kg-menu) button { position: relative; color: #f3d77a; border: 1.5px solid #c9a032; border-radius: 18px;
+          background: radial-gradient(120% 90% at 50% 0%, rgba(150,38,58,.5), transparent 70%), repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 2px, transparent 2px 5px), linear-gradient(180deg, #3d0b19, #1d050c);
+          box-shadow: inset 0 0 0 3px #260711, inset 0 0 0 4px rgba(232,194,90,.45), 0 5px 12px rgba(0,0,0,.5); text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+        .kids-pane :is(.kn-menu,.kf-menu,.ks-menu,.kg-menu) button small, .kids-pane :is(.kn-menu,.kf-menu,.ks-menu,.kg-menu) button i { color: rgba(255,233,170,.65); }
+        .kids-pane :is(.kn-menu,.kf-menu,.ks-menu,.kg-menu) button:active { transform: scale(.96); }
+        .kids-pane :is(.kq-o button, .kq-n, .kn-go, .kn-ov button, .ks-ov button, .kg-bar button, .kg-act button, .kg-words button, .kr-btns button, .kf-tap, .tf-ok, .kf-go, .tf-modes button, .kf-ch button) { background: linear-gradient(180deg, #4a0e1e, #240610); border: 1.5px solid #c9a032; color: #f3d77a; font-weight: 700;
+          box-shadow: inset 0 0 0 2px #240610, inset 0 0 0 3px rgba(232,194,90,.4), 0 4px 8px rgba(0,0,0,.5); text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+        .kids-pane :is(.kq-o button, .kq-n, .kn-go, .kn-ov button, .ks-ov button, .kg-bar button, .kg-act button, .kg-words button, .kr-btns button, .kf-tap, .tf-ok, .kf-go, .tf-modes button, .kf-ch button):active { transform: scale(.97); }
+        .kids-pane :is(.kr-btns .go, .tf-modes .on, .kf-ch .on) { background: linear-gradient(180deg, #e8c25a, #b8902f); color: #2a0610; text-shadow: 0 1px 0 rgba(255,240,184,.5); }
+        .kids-pane :is(.kq, .kg-box, .kg-top, .tf-sec) { border: 1.5px solid #c9a032; border-radius: 18px; background: radial-gradient(120% 70% at 50% 0%, rgba(150,38,58,.38), transparent 70%), linear-gradient(180deg, #34091a, #1a050b);
+          box-shadow: inset 0 0 0 3px #260711, inset 0 0 0 4px rgba(232,194,90,.35), 0 5px 12px rgba(0,0,0,.5); color: #fff1c4; }
         /* خلفية ملكية للصفحات الداخلية (ما عدا الرئيسية بمشهد الضريح) */
         .tab-pane + .tab-pane {
           background:
