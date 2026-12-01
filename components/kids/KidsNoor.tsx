@@ -5,8 +5,7 @@ import { toAr } from '@/components/quran/data';
 import { addStars, bump } from './store';
 
 /**
- * ثلاث ألعاب للذكر، لا خسارة قاسية فيها:
- * «فوانيس الذكر»: فوانيس تضيء بالترتيب ويُنطق ذكرها، كرّر الترتيب (ذاكرة).
+ * لعبتان للذكر، لا خسارة قاسية فيهما:
  * «بالونات النور»: بالونات عليها أذكار تطير، اصطد الذكر المطلوب فقط (تركيز).
  * «بطاقات الأذكار»: اقلب البطاقات وطابق الذكر مع مثله (مطابقة).
  * نصوص الأذكار هنا ألفاظ الأذكار المعروفة المتفق عليها فقط، بلا أي فضائل أو روايات.
@@ -18,89 +17,6 @@ const LAMP = [
   { t: 'لا إله إلا الله', c: '#ff9a7a' },
   { t: 'الله أكبر', c: '#9ab8ff' },
 ];
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-function Lamps({ onBack }: { onBack: () => void }) {
-  const [seq, setSeq] = useState<number[]>([]);
-  const [lit, setLit] = useState<number | null>(null);
-  const [phase, setPhase] = useState<'idle' | 'show' | 'you' | 'over'>('idle');
-  const [say, setSay] = useState('');
-  const [best, setBest] = useState(0);
-  const pos = useRef(0);
-  const alive = useRef(true);
-  useEffect(() => () => { alive.current = false; }, []);
-
-  async function play(s: number[]) {
-    setPhase('show');
-    await sleep(600);
-    for (const k of s) {
-      if (!alive.current) return;
-      setLit(k);
-      setSay(LAMP[k].t);
-      await sleep(650);
-      setLit(null);
-      await sleep(220);
-    }
-    pos.current = 0;
-    setSay('دورك!');
-    setPhase('you');
-  }
-  function start() {
-    bump('plays');
-    const s = [Math.floor(Math.random() * 4)];
-    setSeq(s);
-    play(s);
-  }
-  async function tap(k: number) {
-    if (phase !== 'you') return;
-    setLit(k);
-    setSay(LAMP[k].t);
-    setTimeout(() => setLit(null), 250);
-    if (seq[pos.current] !== k) {
-      setPhase('over');
-      setBest((b) => Math.max(b, seq.length - 1));
-      const got = Math.max(0, seq.length - 1);
-      if (got > 0) addStars(Math.min(5, Math.ceil(got / 2)));
-      return;
-    }
-    pos.current += 1;
-    if (pos.current === seq.length) {
-      const s = [...seq, Math.floor(Math.random() * 4)];
-      setSeq(s);
-      setPhase('show');
-      await sleep(500);
-      play(s);
-    }
-  }
-  return (
-    <div className="kn-box">
-      <button type="button" className="kn-back" onClick={onBack}>→ رجوع</button>
-      <div className="kn-hud"><span>الطول: {toAr(Math.max(0, seq.length - (phase === 'over' ? 1 : 0)))}</span><span>أفضل: {toAr(best)}</span></div>
-      <div className="kn-say">{say || 'احفظ ترتيب الفوانيس'}</div>
-      <div className="kn-lamps">
-        {LAMP.map((l, k) => (
-          <button
-            key={k}
-            type="button"
-            className={lit === k ? 'kn-lamp on' : 'kn-lamp'}
-            style={{ ['--c' as string]: l.c }}
-            onClick={() => tap(k)}
-            disabled={phase !== 'you'}
-            aria-label={l.t}
-          >
-            <i>🏮</i>
-            <span>{l.t}</span>
-          </button>
-        ))}
-      </div>
-      {(phase === 'idle' || phase === 'over') && (
-        <button type="button" className="kn-go" onClick={start}>
-          {phase === 'over' ? `انتهت — ${toAr(Math.max(0, seq.length - 1))} · العب مرة أخرى` : 'ابدأ'}
-        </button>
-      )}
-    </div>
-  );
-}
 
 type Bal = { id: number; x: number; y: number; v: number; k: number; c: string };
 const BC = ['#7fe0c0', '#ffd24a', '#ff9a7a', '#9ab8ff', '#e6a8ff', '#ffb3c7'];
@@ -226,17 +142,15 @@ function Cards({ onBack }: { onBack: () => void }) {
 }
 
 export function KidsNoor() {
-  const [m, setM] = useState<'menu' | 'lamps' | 'bal' | 'cards'>('menu');
+  const [m, setM] = useState<'menu' | 'bal' | 'cards'>('menu');
   return (
     <div className="kn">
       {m === 'menu' && (
         <div className="kn-menu">
-          <button type="button" onClick={() => setM('lamps')}><b>🏮</b><span>فوانيس الذكر</span><small>كرّر ترتيب الفوانيس</small></button>
           <button type="button" onClick={() => setM('bal')}><b>🎈</b><span>بالونات النور</span><small>اصطد الذكر المطلوب</small></button>
           <button type="button" onClick={() => setM('cards')}><b>🃏</b><span>بطاقات الأذكار</span><small>طابق كل ذكر مع مثله</small></button>
         </div>
       )}
-      {m === 'lamps' && <Lamps onBack={() => setM('menu')} />}
       {m === 'bal' && <Balloons onBack={() => setM('menu')} />}
       {m === 'cards' && <Cards onBack={() => setM('menu')} />}
       <style>{`
@@ -248,12 +162,6 @@ export function KidsNoor() {
         .kn-back { align-self: flex-start; background: none; border: 0; color: #e8c25a; font-family: inherit; font-size: 14px; }
         .kn-hud { display: flex; justify-content: space-between; width: 300px; max-width: 100%; font-size: 15px; color: #f1d77a; }
         .kn-say { min-height: 30px; font-size: 20px; color: #fff1c4; text-align: center; }
-        .kn-lamps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 300px; max-width: 100%; }
-        .kn-lamp { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 6px; border-radius: 18px; border: 2px solid var(--c); background: rgba(42,9,21,.85); color: #fff1c4; font-family: inherit; font-size: 14px; opacity: .55; transition: .15s; }
-        .kn-lamp i { font-style: normal; font-size: 44px; filter: grayscale(.8); }
-        .kn-lamp.on { opacity: 1; background: color-mix(in srgb, var(--c) 35%, #120f08); box-shadow: 0 0 26px var(--c); transform: scale(1.06); }
-        .kn-lamp.on i { filter: none; }
-        .kn-lamp:not(:disabled) { opacity: .9; }
         .kn-go, .kn-ov button { padding: 11px 24px; border-radius: 14px; border: 1px solid #e8c25a; background: rgba(232,194,90,.25); color: #f1d77a; font-family: inherit; font-size: 16px; }
         .kn-sky { position: relative; overflow: hidden; width: 300px; height: 400px; border-radius: 18px; border: 1px solid rgba(232,194,90,.4); background: radial-gradient(ellipse at 50% 100%, #1b2748, #070b18 75%); touch-action: manipulation; user-select: none; }
         .kn-bal { position: absolute; width: 72px; height: 84px; border-radius: 50% 50% 48% 48%; border: 0; color: #1a1408; font-family: inherit; font-size: 12.5px; font-weight: 700; line-height: 1.3; padding: 6px; box-shadow: inset -6px -8px 14px rgba(0,0,0,.18); }
