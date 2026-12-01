@@ -55,33 +55,29 @@ jobs:
       - name: Add native Android code
         run: python3 native/patch_android.py
 
-      - name: Prepare upload keystore (if secrets exist)
+      - name: Prepare your signing key
         env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASS: ${{ secrets.SIGNING_PASSPHRASE }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.keystore"
-            echo "KEYSTORE_PATH=$RUNNER_TEMP/upload.keystore" >> "$GITHUB_ENV"
-          else
-            echo "No signing key yet. Run the workflow 'Create signing key (run once)' first."
-            exit 1
+          if [ ! -f native/release.jks.enc ]; then
+            git fetch -q origin feature/arabic-frontend
+            git show origin/feature/arabic-frontend:native/release.jks.enc > native/release.jks.enc 2>/dev/null || { echo "No signing key yet. Run 'Create signing key (run once)' first."; exit 1; }
           fi
+          test -n "$PASS" || { echo "Missing secret SIGNING_PASSPHRASE."; exit 1; }
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in native/release.jks.enc -out "$RUNNER_TEMP/upload.keystore" -pass env:PASS
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/upload.keystore" >> "$GITHUB_ENV"
+          echo "KEYSTORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
+          echo "KEY_ALIAS=salli" >> "$GITHUB_ENV"
+          echo "KEY_PASSWORD=$PASS" >> "$GITHUB_ENV"
 
       - name: Set version and signing
         env:
           VERSION_CODE: ${{ github.run_number }}
           VERSION_NAME: 1.0.${{ github.run_number }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: python3 native/patch_release.py
 
       - name: Build release bundle
         working-directory: android
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew bundleRelease assembleRelease
 
       - name: Upload AAB (Google Play)
