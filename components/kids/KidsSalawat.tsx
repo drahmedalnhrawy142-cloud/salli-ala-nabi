@@ -106,8 +106,8 @@ function Stars({ onBack }: { onBack: () => void }) {
   );
 }
 
-export function KidsSalawat() {
-  const [m, setM] = useState<'menu' | 'stars'>('menu');
+export function KidsSalawat({ start }: { start?: 'stars' } = {}) {
+  const [m, setM] = useState<'menu' | 'stars'>(start ?? 'menu');
   return (
     <div className="ks">
       {m === 'menu' && (

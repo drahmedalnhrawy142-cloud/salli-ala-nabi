@@ -136,8 +136,8 @@ function Dots({ onBack }: { onBack: () => void }) {
   );
 }
 
-export function KidsNoor2() {
-  const [m, setM] = useState<'menu' | 'piano' | 'dots'>('menu');
+export function KidsNoor2({ start }: { start?: 'piano' | 'dots' } = {}) {
+  const [m, setM] = useState<'menu' | 'piano' | 'dots'>(start ?? 'menu');
   return (
     <div className="kn">
       {m === 'menu' && (

@@ -1683,6 +1683,7 @@ export function PrayerExperience() {
         }
         .tab-pane[hidden] { display: none; }
         /* ألعاب الأطفال: مخمل عنّابي وذهب */
+        .solo-game :is(.kg-back,.k2-back,.kf-back,.kn-back,.ks-back,.kg-bar > button:first-child) { display: none !important; }
         .kids-pane :is(.kn-menu,.kf-menu,.ks-menu,.kg-menu) button { position: relative; color: #f3d77a; border: 1.5px solid #c9a032; border-radius: 18px;
           background: radial-gradient(120% 90% at 50% 0%, rgba(150,38,58,.5), transparent 70%), repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 2px, transparent 2px 5px), linear-gradient(180deg, #3d0b19, #1d050c);
           box-shadow: inset 0 0 0 3px #260711, inset 0 0 0 4px rgba(232,194,90,.45), 0 5px 12px rgba(0,0,0,.5); text-shadow: 0 1px 2px rgba(0,0,0,.8); }
@@ -2120,24 +2121,32 @@ export function PrayerExperience() {
             <SectionGrid
               groupOrder={['العب', 'تعلّم', 'رحلتك']}
               secs={[
-                { id: 'kplay', group: 'العب', label: 'الألعاب', icon: '🎮', hint: 'كل الألعاب والبستان في مكان واحد', render: () => (
+                { id: 'kplay', group: 'العب', label: 'الألعاب', icon: '🎮', hint: 'اختر لعبتك من هنا', render: () => (
                   <SectionGrid
-                    groupOrder={['معلومات ومسابقات', 'ذكر وصلاة على النبي ﷺ', 'القرآن']}
+                    groupOrder={['ذكر وصلاة على النبي ﷺ', 'حركة وسباق', 'القرآن', 'معلومات ومسابقات']}
                     secs={[
-                      { id: 'kasma', group: 'معلومات ومسابقات', label: 'أسماء الله الحسنى', icon: '🌙', hint: 'معانيها وأدلتها واحفظها', render: () => <AsmaAllah /> },
-                      { id: 'ksal', group: 'ذكر وصلاة على النبي ﷺ', label: 'نجوم الصلاة', icon: '🌟', hint: 'المس النجوم وصلِّ عليه ﷺ', render: () => <KidsSalawat /> },
-                      { id: 'knoor', group: 'ذكر وصلاة على النبي ﷺ', label: 'بالونات وبطاقات الذكر', icon: '🏮', hint: 'ذاكرة وتركيز ومطابقة بالأذكار', render: () => <KidsNoor /> },
-                      { id: 'knoor2', group: 'ذكر وصلاة على النبي ﷺ', label: 'بيانو ونجوم الرسم', icon: '🎹', hint: 'إيقاع وحركة ورسم بالنجوم', render: () => <KidsNoor2 /> },
-                      { id: 'kfly', group: 'ذكر وصلاة على النبي ﷺ', label: 'الطير المسبّح ونطّ وسبّح', icon: '🐦', hint: 'سبّح ليطير ويقفز', render: () => <KidsFly /> },
-                      { id: 'garden', group: 'ذكر وصلاة على النبي ﷺ', label: 'بستانك', icon: '🌴', hint: 'يكبر مع كل ذكر', render: () => (
+                      { id: 'g1', group: 'ذكر وصلاة على النبي ﷺ', label: 'نجوم الصلاة', icon: '🌟', hint: 'المس النجوم وصلِّ عليه ﷺ', render: () => <div className="solo-game"><KidsSalawat start="stars" /></div> },
+                      { id: 'g2', group: 'ذكر وصلاة على النبي ﷺ', label: 'بالونات النور', icon: '🎈', hint: 'فقّع البالونات واذكر الله', render: () => <div className="solo-game"><KidsNoor start="bal" /></div> },
+                      { id: 'g3', group: 'ذكر وصلاة على النبي ﷺ', label: 'بطاقات الأذكار', icon: '🏮', hint: 'ذاكرة ومطابقة بالأذكار', render: () => <div className="solo-game"><KidsNoor start="cards" /></div> },
+                      { id: 'g4', group: 'ذكر وصلاة على النبي ﷺ', label: 'بيانو الذكر', icon: '🎹', hint: 'إيقاع ونغمات هادئة', render: () => <div className="solo-game"><KidsNoor2 start="piano" /></div> },
+                      { id: 'g5', group: 'ذكر وصلاة على النبي ﷺ', label: 'ارسم بنجوم الصلاة', icon: '✨', hint: 'وصّل النجوم وارسم', render: () => <div className="solo-game"><KidsNoor2 start="dots" /></div> },
+                      { id: 'g6', group: 'حركة وسباق', label: 'الطير المسبّح', icon: '🐦', hint: 'سبّح ليطير', render: () => <div className="solo-game"><KidsFly start="bird" /></div> },
+                      { id: 'g7', group: 'حركة وسباق', label: 'نطّ وسبّح', icon: '🦘', hint: 'سبّح ليقفز', render: () => <div className="solo-game"><KidsFly start="jump" /></div> },
+                      { id: 'g8', group: 'حركة وسباق', label: 'سباق السيارة والقرآن', icon: '🚗', hint: 'تقود فيسمع القرآن', render: () => <div className="solo-game"><KidsRace /></div> },
+                      { id: 'g9', group: 'القرآن', label: 'رتّب كلمات الآية', icon: '🧩', hint: 'رتّب الكلمات صح', render: () => <div className="solo-game"><KidsGames start="order" /></div> },
+                      { id: 'g10', group: 'القرآن', label: 'أكمل الآية', icon: '📖', hint: 'اختر الكلمة الناقصة', render: () => <div className="solo-game"><KidsGames start="complete" /></div> },
+                      { id: 'g11', group: 'القرآن', label: 'أكمل الذكر', icon: '📿', hint: 'أكمل الذكر الناقص', render: () => <div className="solo-game"><KidsGames start="dhikr" /></div> },
+                      { id: 'g12', group: 'القرآن', label: 'أي سورة؟', icon: '❔', hint: 'خمّن اسم السورة', render: () => <div className="solo-game"><KidsGames2 start="which" /></div> },
+                      { id: 'g13', group: 'القرآن', label: 'ذاكرة السور', icon: '🃏', hint: 'اقلب البطاقات وطابق', render: () => <div className="solo-game"><KidsGames2 start="memory" /></div> },
+                      { id: 'g14', group: 'القرآن', label: 'الحروف الهجائية', icon: '🔤', hint: 'تعلّم الحروف باللعب', render: () => <div className="solo-game"><KidsGames2 start="letters" /></div> },
+                      { id: 'g15', group: 'القرآن', label: 'معنى الكلمة', icon: '💡', hint: 'اختر المعنى الصحيح', render: () => <div className="solo-game"><KidsGames2 start="meaning" /></div> },
+                      { id: 'g16', group: 'معلومات ومسابقات', label: 'مسابقة المصحف', icon: '❓', hint: 'أسئلة عن السور والآيات', render: () => <div className="solo-game"><KidsQuiz /></div> },
+                      { id: 'g17', group: 'معلومات ومسابقات', label: 'أسماء الله الحسنى', icon: '🌙', hint: 'معانيها وأدلتها', render: () => <div className="solo-game"><AsmaAllah /></div> },
+                      { id: 'garden', group: 'حركة وسباق', label: 'بستانك', icon: '🌴', hint: 'يكبر مع كل ذكر', render: () => (
                         <Suspense fallback={null}>
                           <GardenCorner />
                         </Suspense>
                       ) },
-                      { id: 'krace', group: 'القرآن', label: 'سباق السيارة والقرآن', icon: '🚗', hint: 'تقود فيسمع القرآن', render: () => <KidsRace /> },
-                      { id: 'games', group: 'القرآن', label: 'ألعاب الحفظ', icon: '🧩', hint: 'رتّب وأكمل الآيات والأذكار', render: () => <KidsGames /> },
-                      { id: 'kgames2', group: 'القرآن', label: 'ألعاب جديدة', icon: '🎲', hint: 'أي سورة؟ · ذاكرة · حروف · معاني', render: () => <KidsGames2 /> },
-                      { id: 'kquiz', group: 'معلومات ومسابقات', label: 'مسابقة المصحف', icon: '❓', hint: 'أسئلة عن السور والآيات', render: () => <KidsQuiz /> },
                     ]}
                   />
                 ) },

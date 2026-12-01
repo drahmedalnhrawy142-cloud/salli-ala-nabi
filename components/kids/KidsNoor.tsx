@@ -141,8 +141,8 @@ function Cards({ onBack }: { onBack: () => void }) {
   );
 }
 
-export function KidsNoor() {
-  const [m, setM] = useState<'menu' | 'bal' | 'cards'>('menu');
+export function KidsNoor({ start }: { start?: 'bal' | 'cards' } = {}) {
+  const [m, setM] = useState<'menu' | 'bal' | 'cards'>(start ?? 'menu');
   return (
     <div className="kn">
       {m === 'menu' && (
