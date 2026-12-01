@@ -1,0 +1,64 @@
+name: Create signing key (run once)
+
+# يُنشئ مفتاح توقيع التطبيق الخاص بك مرة واحدة ويحفظه كأسرار في المستودع.
+# كلمات المرور تُولَّد عشوائيًا داخل التشغيل ولا يراها أحد (ولا تظهر في السجل).
+# يحتاج سرًّا واحدًا تضيفه أنت: ADMIN_PAT (توكن GitHub شخصي، صلاحية Secrets: Read and write لهذا المستودع فقط).
+on:
+  workflow_dispatch:
+    inputs:
+      overwrite:
+        description: 'اكتب YES فقط لو تريد استبدال مفتاح موجود (يمنع تحديث النسخ المثبّتة)'
+        required: false
+        default: 'NO'
+
+permissions:
+  contents: read
+
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Create the key and store it as repository secrets
+        env:
+          GH_TOKEN: ${{ secrets.ADMIN_PAT }}
+          REPO: ${{ github.repository }}
+          OVERWRITE: ${{ github.event.inputs.overwrite }}
+        run: |
+          test -n "$GH_TOKEN" || { echo "Missing secret ADMIN_PAT. Add it first (see HANDOVER.md)."; exit 1; }
+          if gh secret list -R "$REPO" | grep -q '^ANDROID_KEYSTORE_BASE64'; then
+            if [ "$OVERWRITE" != "YES" ]; then
+              echo "A signing key already exists. Replacing it would stop updates for installed apps. Run again with overwrite=YES only if you are sure."
+              exit 1
+            fi
+          fi
+          PW=$(openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | head -c 28)
+          echo "::add-mask::$PW"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/release.jks" -alias salli -keyalg RSA -keysize 4096 \
+            -validity 36500 -storepass "$PW" -keypass "$PW" \
+            -dname "CN=Salli Ala Nabi, O=Salli Ala Nabi, C=EG" >/dev/null 2>&1
+          base64 -w0 "$RUNNER_TEMP/release.jks" | gh secret set ANDROID_KEYSTORE_BASE64 -R "$REPO"
+          gh secret set ANDROID_KEYSTORE_PASSWORD -R "$REPO" --body "$PW"
+          gh secret set ANDROID_KEY_ALIAS -R "$REPO" --body "salli"
+          gh secret set ANDROID_KEY_PASSWORD -R "$REPO" --body "$PW"
+          echo "Done: the four signing secrets are now stored in the repository settings."
+          if [ "${{ github.event.repository.private }}" = "true" ]; then
+            mkdir -p "$RUNNER_TEMP/backup"
+            cp "$RUNNER_TEMP/release.jks" "$RUNNER_TEMP/backup/"
+            printf 'alias=salli\npassword=%s\n' "$PW" > "$RUNNER_TEMP/backup/passwords.txt"
+            echo "BACKUP_DIR=$RUNNER_TEMP/backup" >> "$GITHUB_ENV"
+          else
+            echo "The repository is public, so no backup file is produced (it would be visible to others)."
+          fi
+
+      - name: Private backup (only when the repository is private)
+        if: env.BACKUP_DIR != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: signing-key-backup-delete-after-download
+          path: ${{ env.BACKUP_DIR }}
+          retention-days: 3

@@ -4,9 +4,10 @@ on:
   push:
     branches:
       - release
+  workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   aab:
@@ -62,7 +63,8 @@ jobs:
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.keystore"
             echo "KEYSTORE_PATH=$RUNNER_TEMP/upload.keystore" >> "$GITHUB_ENV"
           else
-            echo "No ANDROID_KEYSTORE_BASE64 secret: the bundle will be UNSIGNED."
+            echo "No signing key yet. Run the workflow 'Create signing key (run once)' first."
+            exit 1
           fi
 
       - name: Set version and signing
@@ -95,3 +97,11 @@ jobs:
           name: salli-ala-nabi-release-apk
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+
+      - name: Publish the signed APK to the download page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/*.apk salli-ala-nabi.apk
+          gh release view latest-apk >/dev/null 2>&1 || gh release create latest-apk --title "أحدث نسخة" --notes "أحدث نسخة من التطبيق" --prerelease
+          gh release upload latest-apk salli-ala-nabi.apk --clobber

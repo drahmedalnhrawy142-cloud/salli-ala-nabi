@@ -7,7 +7,7 @@ on:
       - floating-button
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   apk:
@@ -70,12 +70,3 @@ jobs:
           name: salli-ala-nabi-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-
-      - name: Publish to the download page (rolling release)
-        if: github.ref == 'refs/heads/floating-button'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk salli-ala-nabi.apk
-          gh release view latest-apk >/dev/null 2>&1 || gh release create latest-apk --title "أحدث نسخة" --notes "أحدث نسخة تجريبية من التطبيق" --prerelease
-          gh release upload latest-apk salli-ala-nabi.apk --clobber
