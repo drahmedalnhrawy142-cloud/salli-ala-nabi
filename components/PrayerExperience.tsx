@@ -3,7 +3,7 @@
 
 import { AyahOnOpenSettings } from '@/components/quran/AyahOnOpen';
 import { OpenVoiceSetting, playOpenVoice } from '@/components/openVoice';
-import { Fragment, Suspense, lazy, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { supabase } from '@/lib/supabase';
 import { ProphetLineage } from '@/components/ProphetLineage';
 import { ProphetDescription } from '@/components/ProphetDescription';
@@ -190,6 +190,27 @@ export function PrayerExperience() {
   const nextId = useRef(0);
   const lastCelebrationAt = useRef(0);
   const chamberLightRef = useRef<HTMLDivElement | null>(null);
+  const skyRef = useRef<HTMLElement | null>(null);
+  const sceneRef = useRef<HTMLDivElement | null>(null);
+  const [plaque, setPlaque] = useState<{ l: number; t: number; w: number; h: number } | null>(null);
+  // اللوحة الخضراء جزء من صورة الخلفية (736×725): نحسب مكانها بنفس حساب cover
+  useLayoutEffect(() => {
+    const calc = () => {
+      const sky = skyRef.current, sc = sceneRef.current;
+      if (!sky || !sc || !sc.offsetWidth) return;
+      const W = sc.offsetWidth, H = sc.offsetHeight;
+      const k = Math.max(W / 736, H / 725);
+      const py = parseFloat(getComputedStyle(sc).backgroundPositionY) / 100 || 0.38;
+      const ox = (W - 736 * k) / 2, oy = (H - 725 * k) * py;
+      const top0 = sky.offsetHeight - H;
+      setPlaque({ l: ox + 398 * k, t: top0 + oy + 128 * k, w: 302 * k, h: 232 * k });
+    };
+    calc();
+    window.addEventListener('resize', calc);
+    const ro = typeof ResizeObserver !== 'undefined' && skyRef.current ? new ResizeObserver(calc) : null;
+    if (ro && skyRef.current) ro.observe(skyRef.current);
+    return () => { window.removeEventListener('resize', calc); ro?.disconnect(); };
+  }, [tab]);
   // نخبّي الصفحة لحد ما التنسيقات تتحمّل، علشان ما تظهرش مفككة لثواني عند فتح التطبيق
   const [ready, setReady] = useState(false);
 
@@ -855,6 +876,23 @@ export function PrayerExperience() {
 
         .prayer-button:active {
           transform: scale(0.97);
+        }
+
+        .plaque-tap {
+          position: absolute;
+          z-index: 5;
+          border: 0;
+          padding: 0;
+          border-radius: 42% 42% 40% 40% / 38%;
+          background: transparent;
+          cursor: pointer;
+          -webkit-tap-highlight-color: transparent;
+          touch-action: manipulation;
+          transition: background 0.2s ease, box-shadow 0.2s ease;
+        }
+        .plaque-tap:active {
+          background: rgba(255, 226, 140, 0.18);
+          box-shadow: 0 0 28px rgba(255, 214, 110, 0.55);
         }
 
         .celebration {
@@ -1812,13 +1850,14 @@ export function PrayerExperience() {
 
       <section
         className="sky-scene"
+        ref={skyRef}
         aria-label="سماء الصلاة على النبي"
         style={tab === 'home' ? undefined : { display: 'none' }}
       >
         <div className="sky-glow" />
         <span className="shooting-star" />
         <span className="shooting-star second" />
-        <div className="scene-image" />
+        <div className="scene-image" ref={sceneRef} />
         <div className="chamber-light" ref={chamberLightRef} />
 
         {celebrations.map((item) => (
@@ -1861,13 +1900,15 @@ export function PrayerExperience() {
           </Fragment>
         ))}
 
-        <button
-          type="button"
-          className="prayer-button"
-          onClick={addPrayer}
-        >
-          هنا الصلاة والسلام على رسول الله ﷺ
-        </button>
+        {plaque && (
+          <button
+            type="button"
+            className="plaque-tap"
+            aria-label="صلِّ على النبي ﷺ"
+            onClick={addPrayer}
+            style={{ left: plaque.l, top: plaque.t, width: plaque.w, height: plaque.h }}
+          />
+        )}
       </section>
 
       <div className="content-area">
