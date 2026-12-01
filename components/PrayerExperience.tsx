@@ -2126,8 +2126,8 @@ export function PrayerExperience() {
                     secs={[
                       { id: 'kasma', group: 'معلومات ومسابقات', label: 'أسماء الله الحسنى', icon: '🌙', hint: 'معانيها وأدلتها واحفظها', render: () => <AsmaAllah /> },
                       { id: 'ksal', group: 'ذكر وصلاة على النبي ﷺ', label: 'نجوم الصلاة', icon: '🌟', hint: 'المس النجوم وصلِّ عليه ﷺ', render: () => <KidsSalawat /> },
-                      { id: 'knoor', group: 'ذكر وصلاة على النبي ﷺ', label: 'فوانيس وبالونات وبطاقات الذكر', icon: '🏮', hint: 'ذاكرة وتركيز ومطابقة بالأذكار', render: () => <KidsNoor /> },
-                      { id: 'knoor2', group: 'ذكر وصلاة على النبي ﷺ', label: 'بيانو وقافلة ونجوم الرسم', icon: '🎹', hint: 'إيقاع وحركة ورسم بالنجوم', render: () => <KidsNoor2 /> },
+                      { id: 'knoor', group: 'ذكر وصلاة على النبي ﷺ', label: 'بالونات وبطاقات الذكر', icon: '🏮', hint: 'ذاكرة وتركيز ومطابقة بالأذكار', render: () => <KidsNoor /> },
+                      { id: 'knoor2', group: 'ذكر وصلاة على النبي ﷺ', label: 'بيانو ونجوم الرسم', icon: '🎹', hint: 'إيقاع وحركة ورسم بالنجوم', render: () => <KidsNoor2 /> },
                       { id: 'kfly', group: 'ذكر وصلاة على النبي ﷺ', label: 'الطير المسبّح ونطّ وسبّح', icon: '🐦', hint: 'سبّح ليطير ويقفز', render: () => <KidsFly /> },
                       { id: 'garden', group: 'ذكر وصلاة على النبي ﷺ', label: 'بستانك', icon: '🌴', hint: 'يكبر مع كل ذكر', render: () => (
                         <Suspense fallback={null}>
