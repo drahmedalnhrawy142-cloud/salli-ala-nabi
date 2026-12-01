@@ -148,8 +148,8 @@ function Game({ mode, dhikr }: { mode: Mode; dhikr: number }) {
   );
 }
 
-export function KidsFly() {
-  const [mode, setMode] = useState<Mode | null>(null);
+export function KidsFly({ start }: { start?: Mode } = {}) {
+  const [mode, setMode] = useState<Mode | null>(start ?? null);
   const [d, setD] = useState(0);
   return (
     <div className="kf">

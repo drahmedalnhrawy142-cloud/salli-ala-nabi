@@ -23,9 +23,9 @@ const TRY = ['حاول مرة أخرى 💛', 'قريب! جرّب ثانية �
 
 type Game = 'order' | 'complete' | 'dhikr';
 
-export function KidsGames() {
+export function KidsGames({ start }: { start?: Game } = {}) {
   const { data } = useQuran();
-  const [game, setGame] = useState<Game | null>(null);
+  const [game, setGame] = useState<Game | null>(start ?? null);
   const kid = useKids();
   const stars = kid.stars;
   const [surah, setSurah] = useState(112);
@@ -88,7 +88,7 @@ export function KidsGames() {
           </div>
           {game === 'order' && <OrderGame key={surah} pool={pool} onWin={addStar} />}
           {game === 'complete' && <CompleteGame key={surah} pool={pool} onWin={addStar} />}
-          {game === 'dhikr' && <DhikrGame pool={dhikr} onWin={addStar} />}
+          {game === 'dhikr' && dhikr.length > 0 && <DhikrGame pool={dhikr} onWin={addStar} />}
         </>
       )}
       <p className="kg-n">النجوم محفوظة على جهازك فقط.</p>

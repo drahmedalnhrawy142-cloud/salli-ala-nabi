@@ -26,8 +26,8 @@ function useWin() {
   };
 }
 
-export function KidsGames2() {
-  const [g, setG] = useState<G | null>(null);
+export function KidsGames2({ start }: { start?: G } = {}) {
+  const [g, setG] = useState<G | null>(start ?? null);
   const kid = useKids();
   const win = useWin();
   return (
