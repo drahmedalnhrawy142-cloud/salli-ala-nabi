@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState, type MouseEvent as RMouseEvent, type ReactNode, type TouchEvent as RTouchEvent } from 'react';
 import { AyahPlayer } from './AyahPlayer';
+import { noteMushafPage } from '@/components/autoTrack';
 import { BASMALA, RIWAYAT, loadRiwaya, loadAudioMap, loadAsbab, type AsbabData, loadQiraat, loadTajweed, loadTafsir, loadSaadi, loadGharib, loadGharibIndex, type TJ, lsGet, lsSet, pageAyas, toAr, type QData, type QV } from './data';
 import { VerseShare } from './VerseShare';
 
@@ -55,6 +56,7 @@ export function MushafReader({
   marks: number[];
   toggleMark: (i: number) => void;
 }) {
+  useEffect(() => { noteMushafPage(page); }, [page]);
   const [rw, setRw] = useState<string>(() => String(lsGet('quran_riwaya', 'hafs')));
   const [rdata, setRdata] = useState<{ id: string; d: QData } | null>(null);
   const [rerr, setRerr] = useState(false);

@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { toAr } from '@/components/quran/data';
 import { CrescentDoodle } from '@/components/Doodles';
+import { AUTO_IDS, readAuto } from '@/components/autoTrack';
 
 /**
  * جدول العبادات اليومية: صفوف عبادات، وأعمدة آخر ٧ أيام، تعلّم فيها ما فعلته وتصحّح ما فاتك.
@@ -60,12 +61,24 @@ export function WorshipTracker() {
   const [edit, setEdit] = useState<string | null>(null);
   const [add, setAdd] = useState('');
   const [native, setNative] = useState(false);
+  const [auto, setAuto] = useState<Record<string, string[]>>({});
   const [off, setOff] = useState(0); // 0 = اليوم، والأيام السابقة بالسالب (إزاحة الأسبوع المعروض)
 
   useEffect(() => {
     setSt(load());
     setNative(!!fp()?.eventsSet);
+    const ra = () => setAuto(readAuto());
+    ra();
+    window.addEventListener('wt-auto', ra);
+    window.addEventListener('focus', ra);
+    document.addEventListener('visibilitychange', ra);
+    return () => {
+      window.removeEventListener('wt-auto', ra);
+      window.removeEventListener('focus', ra);
+      document.removeEventListener('visibilitychange', ra);
+    };
   }, []);
+  const isOn = (k: string, id: string) => (st?.days[k] || []).includes(id) || (auto[k] || []).includes(id);
 
   const days = useMemo(() => {
     const out: Date[] = [];
@@ -104,14 +117,14 @@ export function WorshipTracker() {
           const at = new Date(d);
           at.setHours(r.r.h, r.r.m, 0, 0);
           if (at.getTime() <= Date.now() + 5000) continue;
-          if (st.days[k]?.includes(r.id)) continue;
+          if (isOn(k, r.id)) continue;
           items.push({ at: at.getTime(), title: 'تذكير بعبادتك', text: r.t, tone: r.r.tone });
         }
       }
       items.sort((a, b) => a.at - b.at);
     }
     f.eventsSet({ group: 'track', items: items.slice(0, 60) })?.catch?.(() => {});
-  }, [st]);
+  }, [st, auto]);
 
   if (!st) return null;
 
@@ -120,7 +133,7 @@ export function WorshipTracker() {
     const nx = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
     save({ ...st, days: { ...st.days, [k]: nx } });
   };
-  const doneToday = (st.days[today] || []).filter((id) => st.rows.some((r) => r.id === id)).length;
+  const doneToday = st.rows.filter((r) => isOn(today, r.id)).length;
   const pct = st.rows.length ? Math.round((doneToday / st.rows.length) * 100) : 0;
 
   function addRow() {
@@ -149,7 +162,7 @@ export function WorshipTracker() {
   // إحصائيات: نسبة الالتزام = المنجَز ÷ (عدد البنود × عدد الأيام). اليوم «ناجح» إن أُنجز نصف بنوده فأكثر.
   function dayPct(k: string) {
     if (!st!.rows.length) return 0;
-    const n = (st!.days[k] || []).filter((id) => st!.rows.some((r) => r.id === id)).length;
+    const n = st!.rows.filter((r) => isOn(k, r.id)).length;
     return n / st!.rows.length;
   }
   function span(nd: number) {
@@ -199,6 +212,8 @@ export function WorshipTracker() {
         <small>اليوم المحسوب: ما أُنجز فيه نصف البنود فأكثر. الحديث بمعناه في الصحيحين.</small>
       </div>
 
+      <p className="wt-auto-note">الأذكار وورد القرآن والصلاة على النبي ﷺ تُسجَّل تلقائيًا من استخدامك للتطبيق. أما الصلوات والصيام فعلّمها بنفسك؛ فالتطبيق لا يعرف إن كنت صلّيت أو صمت.</p>
+
       <div className="wt-nav">
         <button type="button" onClick={() => setOff(off - 7)}>‹ أسبوع أسبق</button>
         {off !== 0 && <button type="button" onClick={() => setOff(0)}>اليوم</button>}
@@ -225,16 +240,18 @@ export function WorshipTracker() {
                   <td className="wt-l">
                     <button type="button" className="wt-name" onClick={() => setEdit(edit === r.id ? null : r.id)} aria-expanded={edit === r.id}>
                       {r.t}
+                      {AUTO_IDS.includes(r.id) && <em> · تلقائي</em>}
                       {r.r && <em> ⏰ {pad(r.r.h)}:{pad(r.r.m)}</em>}
                     </button>
                   </td>
                   {days.map((d) => {
                     const k = dkey(d);
-                    const on = (st.days[k] || []).includes(r.id);
+                    const on = isOn(k, r.id);
+                    const au = AUTO_IDS.includes(r.id);
                     const future = k > today;
                     return (
                       <td key={k} className={k === today ? 'wt-today' : ''}>
-                        <button type="button" className={on ? 'wt-c on' : 'wt-c'} disabled={future} aria-label={`${r.t} ${k}`} aria-pressed={on} onClick={() => toggle(r.id, k)}>
+                        <button type="button" className={on ? 'wt-c on' : 'wt-c'} disabled={future || au} aria-label={`${r.t} ${k}`} aria-pressed={on} onClick={() => toggle(r.id, k)}>
                           {on ? '✓' : ''}
                         </button>
                       </td>
@@ -318,6 +335,7 @@ export function WorshipTracker() {
         .wt-stats small { grid-column: 1 / -1; text-align: center; font-size: 10.5px; color: rgba(255,241,196,.45); }
         .wt-bar { flex: 1 1 100%; height: 8px; border-radius: 8px; background: rgba(232,194,90,.15); overflow: hidden; }
         .wt-bar i { display: block; height: 100%; background: linear-gradient(90deg, #e8c25a, #7fe0c0); }
+        .wt-auto-note { margin: 0 0 10px; font-size: .85rem; line-height: 1.8; opacity: .75; text-align: center; }
         .wt-nav { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
         .wt-nav button { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(232,194,90,.35); background: transparent; color: #f1d77a; font-family: inherit; font-size: 12.5px; }
         .wt-nav button:disabled { opacity: .35; }

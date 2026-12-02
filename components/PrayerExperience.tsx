@@ -3,6 +3,7 @@
 
 import { AyahOnOpenSettings } from '@/components/quran/AyahOnOpen';
 import { OpenVoiceSetting, playOpenVoice } from '@/components/openVoice';
+import { autoMark } from '@/components/autoTrack';
 import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { supabase } from '@/lib/supabase';
 import { ProphetLineage } from '@/components/ProphetLineage';
@@ -547,6 +548,7 @@ export function PrayerExperience() {
   }, []);
 
   function addPrayer() {
+    autoMark('salawat');
     const nextCount = count + 1;
     const today = new Date().toLocaleDateString('en-CA');
     const savedDate = localStorage.getItem('prayer_count_date');
