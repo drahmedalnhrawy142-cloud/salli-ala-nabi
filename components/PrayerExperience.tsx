@@ -45,6 +45,7 @@ import { FridayBanner } from '@/components/FridayBanner';
 import { Odometer } from '@/components/Odometer';
 import { GlobalKhatma } from '@/components/GlobalKhatma';
 import { AsmaAllah } from '@/components/AsmaAllah';
+import { AsmaSifatBooks } from '@/components/AsmaSifatBooks';
 import { DailyHadith } from '@/components/DailyHadith';
 import { ProphetMoments } from '@/components/ProphetMoments';
 import { Backup } from '@/components/Backup';
@@ -2086,6 +2087,7 @@ export function PrayerExperience() {
               groupOrder={['الأسماء']}
               secs={[
                 { id: 'asma99', group: 'الأسماء', label: 'الأسماء الحسنى', icon: '🌙', hint: 'التسعة والتسعون بمعانيها المبسّطة', render: () => <AsmaAllah /> },
+                { id: 'asmabooks', group: 'الأسماء', label: 'قواعد الأسماء والصفات', icon: '📖', hint: 'من كتب السلف: الواسطية والتدمرية وغيرها', render: () => <AsmaSifatBooks /> },
               ]}
             />
           )}
