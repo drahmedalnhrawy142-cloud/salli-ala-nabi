@@ -147,7 +147,7 @@ function getFloating(): FloatingPlugin | null {
 }
 
 // 0 = بلا حد (∞)
-type Tab = 'home' | 'quran' | 'wird' | 'names' | 'kids' | 'more';
+type Tab = 'home' | 'quran' | 'wird' | 'asma' | 'names' | 'kids' | 'more';
 
 const goalOptions = [10, 33, 100, 300, 1000, 0];
 
@@ -1806,6 +1806,8 @@ export function PrayerExperience() {
           transition: color 0.2s ease;
         }
         .nav-item svg { width: 24px; height: 24px; }
+        @media (max-width: 430px) { .nav-item { font-size: 11.5px; letter-spacing: -.1px; } .nav-item svg { width: 22px; height: 22px; } .app-nav { padding-left: 4px; padding-right: 4px; } }
+        @media (max-width: 380px) { .nav-item { font-size: 10.5px; } }
         .nav-on { color: #fff0b8; }
         .nav-on svg { filter: drop-shadow(0 0 5px rgba(232, 194, 90, 0.85)); }
         .nav-on::before {
@@ -2071,6 +2073,22 @@ export function PrayerExperience() {
               ) },
             ]}
           />
+        </div>
+
+        {/* ===== أسماء الله الحسنى ===== */}
+        <div className="tab-pane" hidden={tab !== 'asma'}>
+          <header className="tab-head">
+            <h1>أسماء الله الحسنى</h1>
+            <p>معانيها وأدلتها</p>
+          </header>
+          {seen.asma && (
+            <SectionGrid
+              groupOrder={['الأسماء']}
+              secs={[
+                { id: 'asma99', group: 'الأسماء', label: 'الأسماء الحسنى', icon: '🌙', hint: 'التسعة والتسعون بمعانيها المبسّطة', render: () => <AsmaAllah /> },
+              ]}
+            />
+          )}
         </div>
 
         {/* ===== أسماء الله والأحاديث القدسية ===== */}
@@ -2449,6 +2467,7 @@ export function PrayerExperience() {
             ['home', 'الصلاة', <path key="a" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />],
             ['quran', 'القرآن', <g key="q"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z" /><path d="M12 6v13.5" /><path d="M7 9.5h2.2M14.8 9.5H17" /></g>],
             ['wird', 'وردي', <g key="t"><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="2.2" fill="currentColor" /><path d="M12 3.5V6" /></g>],
+            ['asma', 'الأسماء', <g key="s"><path d="M12 2.8l2.1 4.4 4.8.6-3.5 3.4.9 4.8L12 13.7l-4.3 2.3.9-4.8L5.1 7.8l4.8-.6z" /><path d="M7 20.5h10" /></g>],
             ['names', 'طلب العلم', <g key="m"><path d="M12 3l2.4 5.6L20 9.3l-4.3 3.8L17 19l-5-3-5 3 1.3-5.9L4 9.3l5.6-.7z" /></g>],
             ['kids', 'الأطفال', <g key="c"><circle cx="12" cy="8" r="3.2" /><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" /><path d="M4 6l1.2 1.2M20 6l-1.2 1.2" /></g>],
             ['more', 'المزيد', <g key="d" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="19" cy="12" r="1.7" /></g>],

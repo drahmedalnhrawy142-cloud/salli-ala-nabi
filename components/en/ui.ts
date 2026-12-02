@@ -1743,6 +1743,8 @@ export const UI_EN: Record<string, string> = {
  "تعلّم الحروف باللعب": "Learn letters by playing",
  "اختر المعنى الصحيح": "Choose the right meaning",
  "معانيها وأدلتها": "Meanings and evidence",
+ "التسعة والتسعون بمعانيها المبسّطة": "The ninety-nine names with simple meanings",
+ "الأسماء الحسنى": "The Beautiful Names",
  "بيانو ونجوم الرسم": "Piano and star drawing",
  "إيقاع وحركة ورسم بالنجوم": "Rhythm, movement and drawing with stars",
  "📿 مسبحة": "📿 Beads",
