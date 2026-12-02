@@ -210,7 +210,7 @@ export function PrayerExperience() {
     const ro = typeof ResizeObserver !== 'undefined' && skyRef.current ? new ResizeObserver(calc) : null;
     if (ro && skyRef.current) ro.observe(skyRef.current);
     return () => { window.removeEventListener('resize', calc); ro?.disconnect(); };
-  }, [tab]);
+  }, []);
   // نخبّي الصفحة لحد ما التنسيقات تتحمّل، علشان ما تظهرش مفككة لثواني عند فتح التطبيق
   const [ready, setReady] = useState(false);
 
