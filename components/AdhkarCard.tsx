@@ -3,6 +3,7 @@
 import { gardenAdd } from '@/components/garden/store';
 import { memo as __memo } from 'react';
 import { useEffect, useState } from 'react';
+import { autoMark } from '@/components/autoTrack';
 import { V } from '@/components/quran/verses';
 import { QuranText } from '@/components/quran/QuranText';
 import { WAKING } from '@/components/adhkarWaking';
@@ -90,6 +91,10 @@ function AdhkarCard() {
     try {
       localStorage.setItem(key, JSON.stringify(next));
       if (cur + 1 === it.count && navigator.vibrate) navigator.vibrate(30);
+      if (items.every((x) => (next[x.id] || 0) >= x.count)) {
+        const id = ({ m: 'morning', e: 'evening', p: 'afterp', s: 'sleep' } as Record<string, string>)[period];
+        if (id) autoMark(id);
+      }
     } catch {}
   }
 
