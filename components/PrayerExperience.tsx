@@ -46,6 +46,7 @@ import { Odometer } from '@/components/Odometer';
 import { GlobalKhatma } from '@/components/GlobalKhatma';
 import { AsmaAllah } from '@/components/AsmaAllah';
 import { AsmaSifatBooks } from '@/components/AsmaSifatBooks';
+import { RoadRush } from '@/components/RoadRush';
 import { DailyHadith } from '@/components/DailyHadith';
 import { ProphetMoments } from '@/components/ProphetMoments';
 import { Backup } from '@/components/Backup';
@@ -2231,8 +2232,9 @@ export function PrayerExperience() {
           </header>
           {seen.more && (
             <SectionGrid
-              groupOrder={['متابعتك', 'التنبيهات والتحكم', 'التخصيص', 'التطبيق']}
+              groupOrder={['متابعتك', 'استراحة', 'التنبيهات والتحكم', 'التخصيص', 'التطبيق']}
               secs={[
+              { id: 'roadrush', group: 'استراحة', label: 'سباق الطريق', icon: '🏎️', hint: 'تجاوز السيارات واجمع النجوم', render: () => <RoadRush /> },
               { id: 'tracker', group: 'متابعتك', label: 'جدول عباداتك', icon: '✅', hint: 'صلواتك وأذكارك وصيامك + تذكير', render: () => <WorshipTracker /> },
               { id: 'stats', group: 'متابعتك', label: 'إحصائياتك', icon: '📊', render: () => (
                 <>
