@@ -194,6 +194,10 @@ export function PrayerExperience() {
   const lastCelebrationAt = useRef(0);
   const chamberLightRef = useRef<HTMLDivElement | null>(null);
   const skyRef = useRef<HTMLElement | null>(null);
+  const [isWeb, setIsWeb] = useState(false);
+  useEffect(() => {
+    setIsWeb(!(window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.());
+  }, []);
   const sceneRef = useRef<HTMLDivElement | null>(null);
   const [plaque, setPlaque] = useState<{ l: number; t: number; w: number; h: number } | null>(null);
   // اللوحة الخضراء جزء من صورة الخلفية (736×725): نحسب مكانها بنفس حساب cover
@@ -2448,6 +2452,20 @@ export function PrayerExperience() {
                   ]}
                 />
                 ) },
+                ...(isWeb
+                  ? [{
+                      id: 'dlapp', group: 'التطبيق', label: 'تنزيل التطبيق', icon: '📲', hint: 'نسخة الأندرويد مجانًا بلا إعلانات',
+                      render: () => (
+                        <section className="content-card" style={{ textAlign: 'center' }}>
+                          <h2 className="section-title">تنزيل التطبيق</h2>
+                          <p style={{ lineHeight: 1.9 }}>تطبيق أندرويد مجاني بلا إعلانات. اضغط الزر لفتح صفحة التنزيل وطريقة التثبيت.</p>
+                          <a href="/download" style={{ display: 'inline-block', marginTop: 8, padding: '12px 30px', borderRadius: 999, border: '1.5px solid #ffe08a', background: 'linear-gradient(180deg,#a3243d,#5e1021)', color: '#ffe9a8', fontWeight: 800, textDecoration: 'none' }}>
+                            صفحة التنزيل
+                          </a>
+                        </section>
+                      ),
+                    }]
+                  : []),
                 { id: 'offline', group: 'التطبيق', label: 'التحميل بدون إنترنت', icon: '⬇️', hint: 'حمّل الكتب والتفاسير مرة واحدة', render: () => <OfflineManager /> },
                 { id: 'backup', group: 'التطبيق', label: 'نسخة احتياطية', icon: '💾', render: () => <Backup /> },
                 { id: 'credits', group: 'التطبيق', label: 'المصادر والتراخيص', icon: '📜', hint: 'من أين أخذنا كل نص', render: () => <CreditsPage /> },
