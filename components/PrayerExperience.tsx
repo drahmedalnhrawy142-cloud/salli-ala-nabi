@@ -47,6 +47,7 @@ import { GlobalKhatma } from '@/components/GlobalKhatma';
 import { AsmaAllah } from '@/components/AsmaAllah';
 import { AsmaSifatBooks } from '@/components/AsmaSifatBooks';
 import { RoadRush } from '@/components/RoadRush';
+import { SahihCollection } from '@/components/SahihCollection';
 import { DailyHadith } from '@/components/DailyHadith';
 import { ProphetMoments } from '@/components/ProphetMoments';
 import { Backup } from '@/components/Backup';
@@ -2171,6 +2172,7 @@ export function PrayerExperience() {
           </div>
         </section>
             ) },
+              { id: 'sahih', group: 'عن النبي ﷺ', label: 'الأحاديث الصحيحة', icon: '📚', hint: 'بلا تكرار، مع الأسانيد والفروق', render: () => <SahihCollection /> },
               { id: 'virtue', group: 'مناسبات وفضائل', label: 'أيام الفضل', icon: '🌙', hint: 'عرفة وعاشوراء والبيض…', render: () => <VirtueDays /> },
               { id: 'hijri', group: 'مناسبات وفضائل', label: 'التقويم الهجري ورمضان', icon: '🗓️', hint: 'المناسبات وإمساكية رمضان', render: () => <HijriCalendar /> },
               { id: 'fadl', group: 'مناسبات وفضائل', label: 'فضل الصلاة', icon: '📖', render: () => <HadithFadl /> },
