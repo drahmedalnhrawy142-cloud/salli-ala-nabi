@@ -1,12 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { toAr } from '@/components/quran/data';
+import { toAr, useQuran } from '@/components/quran/data';
+import { ayahUrl, RECITERS } from '@/components/quran/audio';
 
 /**
  * سباق الطريق: لعبة للكبار. طريق ليلي بمنظور ثلاثي الأبعاد، تتجاوز السيارات وتجمع النجوم.
  * اسحب بإصبعك يمينًا ويسارًا للتوجيه (أو الأسهم في الكمبيوتر). ثلاث محاولات.
- * لا صوت ولا موسيقى، والرسم كله بالكود بلا صور خارجية.
+ * تلاوة القرآن تعمل أثناء اللعب (آية بعد آية) وتتوقف عند نهاية الرحلة؛ لا موسيقى ولا مؤثرات صوتية.
  */
 const W = 360;
 const H = 560;
@@ -79,6 +80,29 @@ export function RoadRush() {
   const [phase, setPhase] = useState<'idle' | 'play' | 'over'>('idle');
   const [hud, setHud] = useState({ m: 0, o: 0, lives: 3, stars: 0 });
   const [best, setBest] = useState(0);
+  const { data } = useQuran();
+  const [sura, setSura] = useState(55); // 0 = بدون تلاوة
+  const [rec, setRec] = useState('husary');
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const ay = useRef(1);
+  const cfg = useRef({ sura: 55, rec: 'husary', n: 78 });
+  cfg.current = { sura, rec, n: data?.suras[sura - 1]?.ayas ?? 78 };
+  const playAyah = useCallback(() => {
+    const c = cfg.current;
+    if (!c.sura) return;
+    const r = RECITERS.find((x) => x.id === c.rec) ?? RECITERS[0];
+    if (!audio.current) {
+      audio.current = new Audio();
+      audio.current.onended = () => {
+        ay.current = ay.current >= cfg.current.n ? 1 : ay.current + 1;
+        if (st.current.run) playAyah();
+      };
+    }
+    const a = audio.current;
+    const src = ayahUrl(r, c.sura, ay.current);
+    if (a.src !== src) a.src = src;
+    a.play().catch(() => {});
+  }, []);
   const [last, setLast] = useState({ m: 0, o: 0, stars: 0, rec: false });
   const st = useRef({
     px: 0, tx: 0, travel: 0, speed: 0, t: 0, lives: 3, inv: 0, over: 0, overtakes: 0, stars: 0, shake: 0,
@@ -97,7 +121,10 @@ export function RoadRush() {
     Object.assign(s, { px: 0, tx: 0, travel: 0, speed: 26, t: 0, lives: 3, inv: 0, over: 0, overtakes: 0, stars: 0, shake: 0, spawn: 0.6, starT: 4, cars: [], pickups: [], pops: [], run: true });
     setHud({ m: 0, o: 0, lives: 3, stars: 0 });
     setPhase('play');
-  }, []);
+    ay.current = 1;
+    if (audio.current) audio.current.src = '';
+    playAyah();
+  }, [playAyah]);
 
   useEffect(() => {
     const c = cv.current;
@@ -162,6 +189,7 @@ export function RoadRush() {
 
     function finish() {
       s.run = false;
+      audio.current?.pause();
       const m = Math.floor(s.travel / 4);
       let rec = false;
       try {
@@ -351,7 +379,7 @@ export function RoadRush() {
     }
     raf.current = requestAnimationFrame(frame);
 
-    const vis = () => { if (document.hidden) { cancelAnimationFrame(raf.current); } else { prev = 0; cancelAnimationFrame(raf.current); raf.current = requestAnimationFrame(frame); } };
+    const vis = () => { if (document.hidden) { cancelAnimationFrame(raf.current); audio.current?.pause(); } else { prev = 0; cancelAnimationFrame(raf.current); raf.current = requestAnimationFrame(frame); if (s.run) audio.current?.play().catch(() => {}); } };
     document.addEventListener('visibilitychange', vis);
     const kd = (e: KeyboardEvent) => {
       if (e.key === 'ArrowLeft') s.tx = Math.max(-0.82, s.tx - 0.4);
@@ -360,6 +388,7 @@ export function RoadRush() {
     window.addEventListener('keydown', kd);
     return () => {
       cancelAnimationFrame(raf.current);
+      if (audio.current) { audio.current.pause(); audio.current.src = ''; }
       document.removeEventListener('visibilitychange', vis);
       window.removeEventListener('keydown', kd);
     };
@@ -402,6 +431,21 @@ export function RoadRush() {
                 <p>اسحب بإصبعك يمينًا ويسارًا لتتجاوز السيارات، واجمع النجوم. معك ثلاث محاولات.</p>
               </>
             )}
+            <div className="rr-set">
+              <label>التلاوة أثناء اللعب
+                <select value={sura} onChange={(e) => setSura(Number(e.target.value))}>
+                  <option value={0}>بدون تلاوة</option>
+                  {Array.from({ length: 114 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{data ? data.suras[n - 1].name : n}</option>)}
+                </select>
+              </label>
+              {sura > 0 && (
+                <label>القارئ
+                  <select value={rec} onChange={(e) => setRec(e.target.value)}>
+                    {RECITERS.filter((r) => r.riwaya === 'hafs').map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                  </select>
+                </label>
+              )}
+            </div>
             {best > 0 && <p className="rr-best">أفضل مسافة: {toAr(best)} م</p>}
             <button type="button" onClick={start}>{phase === 'over' ? 'العب مرة أخرى' : 'ابدأ'}</button>
           </div>
@@ -417,6 +461,9 @@ export function RoadRush() {
         .rr-ov p { margin: 0; line-height: 1.9; font-family: var(--font-ruqaa), serif; font-size: 1.1rem; }
         .rr-ov b { color: #ffd24a; }
         .rr-rec { color: #ffd24a; font-weight: 700; }
+        .rr-set { display: grid; gap: 8px; width: 100%; max-width: 280px; }
+        .rr-set label { display: grid; gap: 4px; text-align: right; font-size: .9rem; color: #fff1c4; font-family: var(--font-kufi), sans-serif; }
+        .rr-set select { width: 100%; padding: 8px 10px; border-radius: 10px; border: 1.5px solid #c9a032; background: #1a0a10; color: #ffe9a8; font-family: inherit; font-size: .95rem; }
         .rr-best { opacity: .8; font-size: .95rem !important; }
         .rr-ov button { margin-top: 6px; padding: 12px 34px; border-radius: 999px; border: 1.5px solid #ffe08a; background: linear-gradient(180deg, #a3243d, #5e1021); color: #ffe9a8; font-family: var(--font-kufi), sans-serif; font-weight: 800; font-size: 1.1rem; cursor: pointer; }
       `}</style>
