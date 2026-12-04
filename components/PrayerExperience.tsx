@@ -2201,6 +2201,7 @@ export function PrayerExperience() {
                       { id: 'g5', group: 'ذكر وصلاة على النبي ﷺ', label: 'ارسم بنجوم الصلاة', icon: '✨', hint: 'وصّل النجوم وارسم', render: () => <div className="solo-game"><KidsNoor2 start="dots" /></div> },
                       { id: 'g6', group: 'حركة وسباق', label: 'الطير المسبّح', icon: '🐦', hint: 'سبّح ليطير', render: () => <div className="solo-game"><KidsFly start="bird" /></div> },
                       { id: 'g7', group: 'حركة وسباق', label: 'نطّ وسبّح', icon: '🦘', hint: 'سبّح ليقفز', render: () => <div className="solo-game"><KidsFly start="jump" /></div> },
+                      { id: 'g18', group: 'حركة وسباق', label: 'سباق الطريق', icon: '🏎️', hint: 'طريق ليلي وتلاوة أثناء اللعب', render: () => <div className="solo-game"><RoadRush /></div> },
                       { id: 'g8', group: 'حركة وسباق', label: 'سباق السيارة والقرآن', icon: '🚗', hint: 'تقود فيسمع القرآن', render: () => <div className="solo-game"><KidsRace /></div> },
                       { id: 'g9', group: 'القرآن', label: 'رتّب كلمات الآية', icon: '🧩', hint: 'رتّب الكلمات صح', render: () => <div className="solo-game"><KidsGames start="order" /></div> },
                       { id: 'g10', group: 'القرآن', label: 'أكمل الآية', icon: '📖', hint: 'اختر الكلمة الناقصة', render: () => <div className="solo-game"><KidsGames start="complete" /></div> },
@@ -2236,9 +2237,8 @@ export function PrayerExperience() {
           </header>
           {seen.more && (
             <SectionGrid
-              groupOrder={['متابعتك', 'استراحة', 'التنبيهات والتحكم', 'التخصيص', 'التطبيق']}
+              groupOrder={['متابعتك', 'التنبيهات والتحكم', 'التخصيص', 'التطبيق']}
               secs={[
-              { id: 'roadrush', group: 'استراحة', label: 'سباق الطريق', icon: '🏎️', hint: 'تجاوز السيارات واجمع النجوم', render: () => <RoadRush /> },
               { id: 'tracker', group: 'متابعتك', label: 'جدول عباداتك', icon: '✅', hint: 'صلواتك وأذكارك وصيامك + تذكير', render: () => <WorshipTracker /> },
               { id: 'stats', group: 'متابعتك', label: 'إحصائياتك', icon: '📊', render: () => (
                 <>
