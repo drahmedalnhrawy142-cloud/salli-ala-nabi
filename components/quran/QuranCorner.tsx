@@ -12,6 +12,8 @@ import { TasmeeSheikh } from './TasmeeSheikh';
 import { TajweedRules } from './TajweedRules';
 import { TajweedQuiz } from './TajweedQuiz';
 import { FriendsKhatma } from '@/components/FriendsKhatma';
+import { AsmaAllah } from '@/components/AsmaAllah';
+import { AsmaSifatBooks } from '@/components/AsmaSifatBooks';
 import { lsGet, lsSet, toAr, useQuran } from './data';
 
 export function QuranCorner() {
@@ -97,6 +99,14 @@ export function QuranCorner() {
               secs={[
                 { id: 'tajweed', label: 'أحكام التجويد', icon: '🎓', hint: 'بأمثلة من المصحف', render: () => need((d) => <TajweedRules data={d} onOpenAt={openAt} />) },
                 { id: 'tjquiz', label: 'اختبار التجويد', icon: '🎯', hint: 'حدّد الحكم في موضع من المصحف', render: () => need((d) => <TajweedQuiz data={d} />) },
+              ]}
+            />
+          ) },
+          { id: 'asmahub', label: 'أسماء الله الحسنى', icon: '🌙', hint: 'معانيها وأدلتها وقواعد الأسماء والصفات', render: () => (
+            <SectionGrid
+              secs={[
+                { id: 'asma99', label: 'الأسماء الحسنى', icon: '🌙', hint: 'التسعة والتسعون بمعانيها المبسّطة', render: () => <AsmaAllah /> },
+                { id: 'asmabooks', label: 'قواعد الأسماء والصفات', icon: '📖', hint: 'من كتب السلف: الواسطية والتدمرية وغيرها', render: () => <AsmaSifatBooks /> },
               ]}
             />
           ) },
