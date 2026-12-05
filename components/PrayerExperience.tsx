@@ -46,6 +46,8 @@ import { Odometer } from '@/components/Odometer';
 import { GlobalKhatma } from '@/components/GlobalKhatma';
 import { AsmaAllah } from '@/components/AsmaAllah';
 import { RoadRush } from '@/components/RoadRush';
+import { FullscreenToggle } from '@/components/FullscreenToggle';
+import { initAutoFullscreen } from '@/components/fullscreen';
 import { SahihCollection } from '@/components/SahihCollection';
 import { DailyHadith } from '@/components/DailyHadith';
 import { ProphetMoments } from '@/components/ProphetMoments';
@@ -195,6 +197,7 @@ export function PrayerExperience() {
   const chamberLightRef = useRef<HTMLDivElement | null>(null);
   const skyRef = useRef<HTMLElement | null>(null);
   const [isWeb, setIsWeb] = useState(false);
+  useEffect(() => initAutoFullscreen(), []);
   useEffect(() => {
     setIsWeb(!(window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.());
   }, []);
@@ -1750,7 +1753,7 @@ export function PrayerExperience() {
         }
         .tab-head {
           text-align: center;
-          padding: 18px 0 20px;
+          padding: calc(18px + env(safe-area-inset-top, 0px)) 0 20px;
         }
         .tab-head h1 {
           margin: 0;
@@ -2453,6 +2456,8 @@ export function PrayerExperience() {
                 ) },
                 ...(isWeb
                   ? [{
+                      id: 'fscreen', group: 'التطبيق', label: 'ملء الشاشة', icon: '⛶', hint: 'إخفاء شريط المتصفح', render: () => <FullscreenToggle />,
+                    }, {
                       id: 'dlapp', group: 'التطبيق', label: 'تنزيل التطبيق', icon: '📲', hint: 'نسخة الأندرويد مجانًا بلا إعلانات',
                       render: () => (
                         <section className="content-card" style={{ textAlign: 'center' }}>
