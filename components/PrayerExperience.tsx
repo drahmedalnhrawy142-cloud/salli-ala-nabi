@@ -48,7 +48,8 @@ import { AsmaAllah } from '@/components/AsmaAllah';
 import { RoadRush } from '@/components/RoadRush';
 import { FullscreenToggle } from '@/components/FullscreenToggle';
 import { initAutoFullscreen } from '@/components/fullscreen';
-import { SahihCollection } from '@/components/SahihCollection';
+import { DuasHub } from '@/components/DuasHub';
+import { SahihCollection, HADY_CFG } from '@/components/SahihCollection';
 import { DailyHadith } from '@/components/DailyHadith';
 import { ProphetMoments } from '@/components/ProphetMoments';
 import { Backup } from '@/components/Backup';
@@ -2096,6 +2097,8 @@ export function PrayerExperience() {
               groupOrder={['الحديث']}
               secs={[
                 { id: 'sahih', group: 'الحديث', label: 'الأحاديث الصحيحة', icon: '📚', hint: 'بلا تكرار، مع الأسانيد والفروق', render: () => <SahihCollection /> },
+                { id: 'duas', group: 'الحديث', label: 'الأدعية', icon: '🤲', hint: 'من القرآن ومن السنة', render: () => <DuasHub /> },
+                { id: 'hady', group: 'الحديث', label: 'هدي النبي ﷺ وشمائله', icon: '🌿', hint: 'كيف كان ﷺ في أحواله', render: () => <SahihCollection cfg={HADY_CFG} /> },
               ]}
             />
           )}
