@@ -10,7 +10,7 @@ import { toAr } from '@/components/quran/data';
  */
 type Other = { s: string; n: number; c?: string; a?: string[]; g?: string };
 type Extra = { s: string; n: number; c: string };
-type H = { i: number; t: string; r: [string, number]; k: string; m?: number; g?: string; o?: Other[]; e?: Extra[] };
+type H = { i: number; t: string; ch?: string; r: [string, number]; k: string; m?: number; g?: string; o?: Other[]; e?: Extra[] };
 type Idx = { topics: { id: number; t: string; n: number }[]; src: Record<string, string>; total: number };
 
 const DIA = /[ً-ٰٟۖ-ۭـ]/g;
@@ -22,7 +22,7 @@ const PAGE = 30;
 function Card({ h, src }: { h: H; src: Record<string, string> }) {
   const names: string[] = [`${src[h.r[0]]} (${toAr(h.r[1])})`];
   (h.o ?? []).forEach((x) => names.push(`${src[x.s]} (${toAr(x.n)})`));
-  const has = (h.o && h.o.length > 0) || (h.e && h.e.length > 0);
+  const has = !!h.ch || (h.o && h.o.length > 0) || (h.e && h.e.length > 0);
   return (
     <article className="sc-card">
       <div className="sc-tags">
@@ -35,6 +35,7 @@ function Card({ h, src }: { h: H; src: Record<string, string> }) {
       {has && (
         <details className="sc-more">
           <summary>الأسانيد والفروق بين الروايات</summary>
+          {h.ch && <div className="sc-o"><b>إسناد الرواية الأولى ({src[h.r[0]]})</b><p>{h.ch}</p></div>}
           {(h.o ?? []).map((x, k) => (
             <div key={k} className="sc-o">
               <b>{src[x.s]} ({toAr(x.n)})</b>
@@ -56,7 +57,12 @@ function Card({ h, src }: { h: H; src: Record<string, string> }) {
   );
 }
 
-export function SahihCollection() {
+type Cfg = { idx: string; pre: string; head: string; intro: (n: string) => string; note?: string };
+const MAIN: Cfg = { idx: 'index', pre: 't', head: 'الأحاديث الصحيحة', intro: (n) => `${n} حديثًا بلا تكرار، من الصحيحين ومما صحّ إسناده في السنن الأربع والموطأ، مرتبة بحسب المواضيع.` };
+export const DUA_CFG: Cfg = { idx: 'dua_index', pre: 'dua', head: 'أدعية النبي ﷺ الصحيحة', intro: (n) => `${n} حديثًا فيها دعاؤه ﷺ، من المجموعة الصحيحة نفسها، مرتبة بحسب الموضع.`, note: 'هذه الأحاديث مأخوذة من مجموعة «الأحاديث الصحيحة» ذاتها (فلها ضابطها)، والتصنيف بحسب الموضع آليٌّ بالكلمات المفتاحية، فقد يقع حديث في غير بابه الأدق. اقرأ الحديث كاملًا للوقوف على سياق الدعاء، واقرأ عن شروط الدعاء وآدابه في الكتب المعتمدة.' };
+export const HADY_CFG: Cfg = { idx: 'hady_index', pre: 'hady', head: 'هدي النبي ﷺ وشمائله', intro: (n) => `${n} حديثًا في وصف حاله ﷺ وفعله، من المجموعة الصحيحة نفسها، مرتبة بحسب الأبواب.`, note: 'هذه الأحاديث مأخوذة من مجموعة «الأحاديث الصحيحة» ذاتها، وتُجمع آليًّا بصيغ مثل «كان رسول الله ﷺ …» و«ما رأيت …». التصنيف آليٌّ بالكلمات المفتاحية، وقد يكون بعضها فعلًا خاصًّا به ﷺ لا سنّة عامة؛ فلا تستنبط حكمًا إلا بالرجوع إلى أهل العلم.' };
+
+export function SahihCollection({ cfg = MAIN }: { cfg?: Cfg } = {}) {
   const [idx, setIdx] = useState<Idx | null>(null);
   const [topic, setTopic] = useState<number | null>(null);
   const [list, setList] = useState<H[] | null>(null);
@@ -66,13 +72,13 @@ export function SahihCollection() {
   const top = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    fetch('/sahih/index.json').then((r) => r.json()).then(setIdx).catch(() => setErr(true));
-  }, []);
+    fetch(`/sahih/${cfg.idx}.json`).then((r) => r.json()).then(setIdx).catch(() => setErr(true));
+  }, [cfg.idx]);
   useEffect(() => {
     if (topic === null) return;
     setList(null); setQ(''); setShown(PAGE);
-    fetch(`/sahih/t${topic}.json`).then((r) => r.json()).then(setList).catch(() => setErr(true));
-  }, [topic]);
+    fetch(`/sahih/${cfg.pre}${topic}.json`).then((r) => r.json()).then(setList).catch(() => setErr(true));
+  }, [topic, cfg.pre]);
 
   const norms = useMemo(() => (list ? list.map((h) => nrm(h.t)) : []), [list]);
   const found = useMemo(() => {
@@ -122,8 +128,8 @@ export function SahihCollection() {
     return (
       <section className="content-card">
         {css}
-        <h2 className="section-title">الأحاديث الصحيحة</h2>
-        <p className="sc-intro">{toAr(idx.total)} حديثًا بلا تكرار، من الصحيحين ومما صحّ إسناده في السنن الأربع والموطأ، مرتبة بحسب المواضيع.</p>
+        <h2 className="section-title">{cfg.head}</h2>
+        <p className="sc-intro">{cfg.intro(toAr(idx.total))}</p>
         <div className="sc-grid">
           {idx.topics.map((t) => (
             <button key={t.id} type="button" onClick={() => setTopic(t.id)}>
@@ -133,7 +139,7 @@ export function SahihCollection() {
           ))}
         </div>
         <p className="sc-note">
-          الضابط: كل ما في الصحيحين؛ وما في السنن والموطأ فلا يُدرَج إلا إذا حكم عليه بالصحة جميع من حكم عليه من المصحّحين المذكورين في المصدر (الألباني وغيره) ولم يخالف أحدهم، وبالإسناد المرفوع إلى النبي ﷺ. وجمع الروايات المتقاربة في حديث واحد آليٌّ بمطابقة النص، فقد يبقى حديث واحد مكررًا لاختلاف ألفاظ رواياته، وقد يُجمع حديثان متقاربان؛ فارجع إلى الروايات المبيّنة تحت كل حديث. وعلامة «متفق عليه» لما وُجد في البخاري ومسلم معًا أو ذكره عبد الغني المقدسي في «عمدة الأحكام».
+          {cfg.note ?? `الضابط: كل ما في الصحيحين؛ وما في السنن والموطأ فلا يُدرَج إلا إذا حكم عليه بالصحة جميع من حكم عليه من المصحّحين المذكورين في المصدر (الألباني وغيره) ولم يخالف أحدهم، وبالإسناد المرفوع إلى النبي ﷺ. وجمع الروايات المتقاربة في حديث واحد آليٌّ بمطابقة النص، فقد يبقى حديث واحد مكررًا لاختلاف ألفاظ رواياته، وقد يُجمع حديثان متقاربان؛ فارجع إلى الروايات المبيّنة تحت كل حديث. وعلامة «متفق عليه» لما وُجد في البخاري ومسلم معًا أو ذكره عبد الغني المقدسي في «عمدة الأحكام».`}
         </p>
       </section>
     );
