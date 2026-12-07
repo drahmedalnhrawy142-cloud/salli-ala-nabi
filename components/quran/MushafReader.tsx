@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useEffect, useMemo, useRef, useState, type MouseEvent as RMouseEvent, type ReactNode, type TouchEvent as RTouchEvent } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent as RMouseEvent, type ReactNode, type TouchEvent as RTouchEvent } from 'react';
 import { AyahPlayer } from './AyahPlayer';
 import { noteMushafPage } from '@/components/autoTrack';
 import { BASMALA, RIWAYAT, loadRiwaya, loadAudioMap, loadAsbab, type AsbabData, loadQiraat, loadTajweed, loadTafsir, loadSaadi, loadGharib, loadGharibIndex, type TJ, lsGet, lsSet, pageAyas, toAr, type QData, type QV } from './data';
@@ -105,6 +105,11 @@ export function MushafReader({
   const [tafRange, setTafRange] = useState<[number, number] | null>(null);
   const [jump, setJump] = useState('');
   const [srch, setSrch] = useState(false);
+  const [fit, setFit] = useState<boolean>(() => !!lsGet('quran_fit', false));
+  const pageRef = useRef<HTMLDivElement | null>(null);
+  const headRef = useRef<HTMLDivElement | null>(null);
+  const textRef = useRef<HTMLDivElement | null>(null);
+  const footRef = useRef<HTMLDivElement | null>(null);
   // نص الرواية المختارة (حفص هو الأساس، وبقية الروايات تُحمَّل عند الاختيار وتُخزَّن للاستخدام بلا نت)
   const data: QData = rw === 'hafs' || rdata?.id !== rw ? hdata : rdata.d;
   const isH = data === hdata;
@@ -219,6 +224,51 @@ export function MushafReader({
       window.scrollTo({ top: 0 });
     } catch {}
   }, [page, focus]);
+
+  // وضع ملء الشاشة: أكبر خط تتسع له الصفحة كاملةً بلا تمرير، ثم تُوزَّع المسافات بين الأسطر لتملأ الارتفاع
+  useLayoutEffect(() => {
+    const el = textRef.current;
+    const pg = pageRef.current;
+    if (!fit || !el || !pg) return;
+    const prevOv = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const run = () => {
+      const cs = getComputedStyle(pg);
+      const avail = pg.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (headRef.current?.offsetHeight ?? 0) - (footRef.current?.offsetHeight ?? 0) - 6;
+      el.style.lineHeight = '2.05';
+      let lo = 12;
+      let hi = 46;
+      for (let k = 0; k < 9; k++) {
+        const mid = (lo + hi) / 2;
+        el.style.fontSize = `${mid}px`;
+        if (el.scrollHeight <= avail) lo = mid;
+        else hi = mid;
+      }
+      el.style.fontSize = `${lo}px`;
+      const h = el.scrollHeight;
+      if (h > 0) {
+        const lh = Math.min(2.9, Math.max(1.6, (2.05 * avail) / h));
+        el.style.lineHeight = String(lh);
+        if (el.scrollHeight > avail) el.style.lineHeight = '2.05';
+      }
+    };
+    run();
+    try {
+      document.fonts?.ready.then(run);
+    } catch {}
+    window.addEventListener('resize', run);
+    return () => {
+      window.removeEventListener('resize', run);
+      document.body.style.overflow = prevOv;
+      el.style.fontSize = '';
+      el.style.lineHeight = '';
+    };
+  }, [fit, page, rw, data, rdata, mfont, showT, showQ]);
+  function toggleFit() {
+    const n = !fit;
+    setFit(n);
+    lsSet('quran_fit', n);
+  }
 
   function changeFs(d: number) {
     const n = Math.max(18, Math.min(42, fs + d));
@@ -365,6 +415,8 @@ export function MushafReader({
 
   return (
     <div className={`mr mr-${theme}`}>
+      {!fit && (
+      <>
       <div className="mr-tools">
         <div className="mr-nav">
           <button type="button" className="mr-btn" onClick={() => go(page - 1)} disabled={page <= 1} aria-label="الصفحة السابقة">
@@ -389,6 +441,9 @@ export function MushafReader({
           </form>
           <button type="button" className="mr-btn" onClick={() => go(page + 1)} disabled={page >= 604} aria-label="الصفحة التالية">
             ‹
+          </button>
+          <button type="button" className="mr-btn mr-fitb" onClick={toggleFit} aria-label="ملء الشاشة بالصفحة">
+            ⛶
           </button>
         </div>
         <div className="mr-acts">
@@ -495,19 +550,26 @@ export function MushafReader({
           ))}
         </div>
       )}
+      </>
+      )}
 
-      <div className="mr-page" onClick={onTap} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-        <div className="mr-head">
+      <div className={`mr-page${fit ? ' mr-fit' : ''}`} ref={pageRef} onClick={onTap} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        <div className="mr-head" ref={headRef}>
           <span>{suraNames}</span>
           <span>الجزء {toAr(juz)}</span>
         </div>
-        <div className="mr-text" style={{ fontSize: `${fs}px`, fontFamily: isH && rw === 'hafs' ? (MFONTS.find((f) => f.id === mfont) || MFONTS[0]).css : `'${rinfo.font}', serif` }}>
+        <div className="mr-text" ref={textRef} style={{ ...(fit ? {} : { fontSize: `${fs}px` }), fontFamily: isH && rw === 'hafs' ? (MFONTS.find((f) => f.id === mfont) || MFONTS[0]).css : `'${rinfo.font}', serif` }}>
           {rows}
         </div>
-        <div className="mr-foot">
+        <div className="mr-foot" ref={footRef}>
           <span className="mr-pn">{toAr(page)}</span>
         </div>
       </div>
+      {fit && (
+        <button type="button" className="mr-fit-x" onClick={toggleFit} aria-label="الخروج من وضع الصفحة الكاملة">
+          ⤡
+        </button>
+      )}
 
       {sel != null && (
         <div className="mr-sheet" role="dialog" aria-label="خيارات الآية">
@@ -643,11 +705,23 @@ export function MushafReader({
           border-radius: 20px; background: linear-gradient(180deg, rgba(24,20,9,.97), rgba(12,10,5,.97));
           border: 1px solid rgba(232,194,90,.35); box-shadow: 0 6px 18px rgba(0,0,0,.45), inset 0 0 0 3px rgba(232,194,90,.05);
         }
-        .mr-nav { display: grid; grid-template-columns: 52px 1fr 52px; gap: 8px; align-items: center; }
+        .mr-nav { display: grid; grid-template-columns: 52px 1fr 52px 52px; gap: 8px; align-items: center; }
         .mr-srch { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.86); overflow-y: auto; padding: 12px; }
         .mr-srch-in { max-width: 520px; margin: 0 auto; padding: 12px; border-radius: 20px; background: #14110a; border: 1px solid rgba(232,194,90,.45); }
         .mr-srch-top { display: flex; justify-content: space-between; align-items: center; color: #f1d77a; font-family: var(--font-kufi), sans-serif; font-size: 17px; margin-bottom: 10px; }
         .mr-srch-top button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(232,194,90,.4); background: transparent; color: #f1d77a; }
+        .mr-page.mr-fit {
+          position: fixed; inset: 0; z-index: 60; margin: 0; border-radius: 0; box-shadow: none; overflow: hidden;
+          display: flex; flex-direction: column; box-sizing: border-box;
+          padding: calc(env(safe-area-inset-top, 0px) + 6px) 14px calc(env(safe-area-inset-bottom, 0px) + 6px);
+        }
+        .mr-page.mr-fit::before, .mr-page.mr-fit::after { display: none; }
+        .mr-night .mr-page.mr-fit { background: #000; }
+        .mr-fit .mr-head { padding-bottom: 4px; }
+        .mr-fit .mr-foot { margin-top: auto; padding: 4px 0 0; }
+        .mr-fit-x { position: fixed; z-index: 61; left: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(232,194,90,.5); background: rgba(0,0,0,.55); color: #f1d77a; font-size: 18px; }
+        body:has(.mr-fit) .mr-sheet { z-index: 65; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+        body:has(.mr-fit) .ap { z-index: 64; bottom: 10px; }
         .mr-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
         .mr-btn {
           height: 42px; border-radius: 14px; border: 1px solid rgba(232,194,90,.4); background: rgba(232,194,90,.1);
