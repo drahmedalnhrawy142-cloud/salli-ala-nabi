@@ -5,6 +5,7 @@ import { AyahPlayer } from './AyahPlayer';
 import { noteMushafPage } from '@/components/autoTrack';
 import { BASMALA, RIWAYAT, loadRiwaya, loadAudioMap, loadAsbab, type AsbabData, loadQiraat, loadTajweed, loadTafsir, loadSaadi, loadGharib, loadGharibIndex, type TJ, lsGet, lsSet, pageAyas, toAr, type QData, type QV } from './data';
 import { VerseShare } from './VerseShare';
+import { QuranSearch } from './QuranSearch';
 
 type Theme = 'night' | 'paper';
 
@@ -46,6 +47,7 @@ export function MushafReader({
   page,
   setPage,
   focus,
+  setFocus,
   marks,
   toggleMark,
 }: {
@@ -53,6 +55,7 @@ export function MushafReader({
   page: number;
   setPage: (p: number) => void;
   focus: number | null;
+  setFocus?: (i: number | null) => void;
   marks: number[];
   toggleMark: (i: number) => void;
 }) {
@@ -101,6 +104,7 @@ export function MushafReader({
   const [tafSrc, setTafSrc] = useState<'mu' | 'sa'>(() => lsGet<'mu' | 'sa'>('mr.tafsrc', 'mu'));
   const [tafRange, setTafRange] = useState<[number, number] | null>(null);
   const [jump, setJump] = useState('');
+  const [srch, setSrch] = useState(false);
   // نص الرواية المختارة (حفص هو الأساس، وبقية الروايات تُحمَّل عند الاختيار وتُخزَّن للاستخدام بلا نت)
   const data: QData = rw === 'hafs' || rdata?.id !== rw ? hdata : rdata.d;
   const isH = data === hdata;
@@ -388,6 +392,10 @@ export function MushafReader({
           </button>
         </div>
         <div className="mr-acts">
+          <button type="button" className="mr-act" onClick={() => setSrch(true)} aria-label="ابحث عن آية">
+            <b>🔎</b>
+            <small>بحث</small>
+          </button>
           <button type="button" className="mr-act" onClick={() => changeFs(-1)} aria-label="تصغير الخط">
             <b>أ−</b>
             <small>تصغير</small>
@@ -606,6 +614,24 @@ export function MushafReader({
       {playIdx != null && (rw === 'hafs' || amap?.id === rw) && (
         <AyahPlayer data={data} amap={rw === 'hafs' ? null : amap!.m} hsuras={hdata.suras} rwName={rw} idx={playIdx} setIdx={setPlayIdx} goPage={(p) => setPage(p)} onClose={() => setPlayIdx(null)} />
       )}
+      {srch && (
+        <div className="mr-srch" role="dialog" aria-label="بحث في القرآن">
+          <div className="mr-srch-in">
+            <div className="mr-srch-top">
+              <b>ابحث عن آية</b>
+              <button type="button" onClick={() => setSrch(false)} aria-label="إغلاق">✕</button>
+            </div>
+            <QuranSearch
+              data={hdata}
+              onGo={(p, i) => {
+                setPage(p);
+                setFocus?.(i);
+                setSrch(false);
+              }}
+            />
+          </div>
+        </div>
+      )}
       {toast && <div className="mr-toast">{toast}</div>}
       {shareIdx != null && <VerseShare data={data} idx={shareIdx} onClose={() => setShareIdx(null)} />}
 
@@ -618,6 +644,10 @@ export function MushafReader({
           border: 1px solid rgba(232,194,90,.35); box-shadow: 0 6px 18px rgba(0,0,0,.45), inset 0 0 0 3px rgba(232,194,90,.05);
         }
         .mr-nav { display: grid; grid-template-columns: 52px 1fr 52px; gap: 8px; align-items: center; }
+        .mr-srch { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.86); overflow-y: auto; padding: 12px; }
+        .mr-srch-in { max-width: 520px; margin: 0 auto; padding: 12px; border-radius: 20px; background: #14110a; border: 1px solid rgba(232,194,90,.45); }
+        .mr-srch-top { display: flex; justify-content: space-between; align-items: center; color: #f1d77a; font-family: var(--font-kufi), sans-serif; font-size: 17px; margin-bottom: 10px; }
+        .mr-srch-top button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(232,194,90,.4); background: transparent; color: #f1d77a; }
         .mr-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
         .mr-btn {
           height: 42px; border-radius: 14px; border: 1px solid rgba(232,194,90,.4); background: rgba(232,194,90,.1);
