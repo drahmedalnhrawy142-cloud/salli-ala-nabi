@@ -504,4 +504,67 @@ public class FloatingPlugin extends Plugin {
             call.reject("save failed: " + e.getMessage());
         }
     }
+
+    // ===== مشاركة وحفظ فيديو آية =====
+    @PluginMethod
+    public void shareVideo(PluginCall call) {
+        try {
+            byte[] bytes = decodePng(call);
+            String mime = call.getString("mime", "video/mp4");
+            String ext = mime.contains("webm") ? "webm" : "mp4";
+            java.io.File dir = new java.io.File(getContext().getCacheDir(), "share");
+            if (!dir.exists()) dir.mkdirs();
+            java.io.File f = new java.io.File(dir, "salli-ayah." + ext);
+            java.io.FileOutputStream out = new java.io.FileOutputStream(f);
+            out.write(bytes);
+            out.close();
+            android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(
+                    getContext(), getContext().getPackageName() + ".salliprovider", f);
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType(mime);
+            send.putExtra(Intent.EXTRA_STREAM, uri);
+            send.setClipData(android.content.ClipData.newRawUri("", uri));
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent chooser = Intent.createChooser(send, "مشاركة الفيديو");
+            chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(chooser);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("share failed: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void saveVideo(PluginCall call) {
+        try {
+            if (Build.VERSION.SDK_INT < 29) {
+                call.reject("unsupported");
+                return;
+            }
+            byte[] bytes = decodePng(call);
+            String mime = call.getString("mime", "video/mp4");
+            String ext = mime.contains("webm") ? "webm" : "mp4";
+            android.content.ContentValues v = new android.content.ContentValues();
+            v.put(android.provider.MediaStore.Video.Media.DISPLAY_NAME,
+                    "salli-ayah-" + System.currentTimeMillis() + "." + ext);
+            v.put(android.provider.MediaStore.Video.Media.MIME_TYPE, mime);
+            v.put(android.provider.MediaStore.Video.Media.RELATIVE_PATH, "Movies/SalliAlaNabi");
+            android.net.Uri u = getContext().getContentResolver().insert(
+                    android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v);
+            if (u == null) {
+                call.reject("insert failed");
+                return;
+            }
+            java.io.OutputStream o = getContext().getContentResolver().openOutputStream(u);
+            if (o == null) {
+                call.reject("stream failed");
+                return;
+            }
+            o.write(bytes);
+            o.close();
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("save failed: " + e.getMessage());
+        }
+    }
 }

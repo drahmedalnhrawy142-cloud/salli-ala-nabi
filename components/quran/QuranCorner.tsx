@@ -14,6 +14,7 @@ import { TajweedQuiz } from './TajweedQuiz';
 import { FriendsKhatma } from '@/components/FriendsKhatma';
 import { AsmaAllah } from '@/components/AsmaAllah';
 import { AsmaSifatBooks } from '@/components/AsmaSifatBooks';
+import { ProphetStories } from '@/components/ProphetStories';
 import { lsGet, lsSet, toAr, useQuran } from './data';
 
 export function QuranCorner() {
@@ -102,6 +103,7 @@ export function QuranCorner() {
               ]}
             />
           ) },
+          { id: 'qisas', label: 'قصص الأنبياء', icon: '📜', hint: 'من آدم إلى عيسى عليهم السلام', render: () => <ProphetStories /> },
           { id: 'asmahub', label: 'أسماء الله الحسنى', icon: '🌙', hint: 'معانيها وأدلتها وقواعد الأسماء والصفات', render: () => (
             <SectionGrid
               secs={[
