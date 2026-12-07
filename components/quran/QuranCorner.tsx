@@ -81,7 +81,7 @@ export function QuranCorner() {
             hint: data ? `ص ${toAr(page)}` : undefined,
             render: () =>
               need((d) => (
-                <MushafReader data={d} page={page} setPage={setPage} focus={focus} marks={marks} toggleMark={toggleMark} />
+                <MushafReader data={d} page={page} setPage={setPage} focus={focus} setFocus={setFocus} marks={marks} toggleMark={toggleMark} />
               )),
           },
           { id: 'wird', label: 'ورد القرآن', icon: '🗓️', hint: 'خطة الختمة', render: () => need((d) => <QuranWird data={d} currentPage={page} onOpenAt={openAt} />) },
