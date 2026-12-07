@@ -49,6 +49,7 @@ import { RoadRush } from '@/components/RoadRush';
 import { FullscreenToggle } from '@/components/FullscreenToggle';
 import { initAutoFullscreen } from '@/components/fullscreen';
 import { DuasHub } from '@/components/DuasHub';
+import { CollectionsHub } from '@/components/CollectionsHub';
 import { SahihCollection, HADY_CFG } from '@/components/SahihCollection';
 import { DailyHadith } from '@/components/DailyHadith';
 import { ProphetMoments } from '@/components/ProphetMoments';
@@ -2098,6 +2099,7 @@ export function PrayerExperience() {
               secs={[
                 { id: 'sahih', group: 'الحديث', label: 'الأحاديث الصحيحة', icon: '📚', hint: 'بلا تكرار، مع الأسانيد والفروق', render: () => <SahihCollection /> },
                 { id: 'duas', group: 'الحديث', label: 'الأدعية', icon: '🤲', hint: 'من القرآن ومن السنة', render: () => <DuasHub /> },
+                { id: 'colls', group: 'الحديث', label: 'تجميعات نبوية', icon: '🗂️', hint: 'جوامع الكلم، وصاياه، نواهيه، فضائل الأعمال…', render: () => <CollectionsHub /> },
                 { id: 'hady', group: 'الحديث', label: 'هدي النبي ﷺ وشمائله', icon: '🌿', hint: 'كيف كان ﷺ في أحواله', render: () => <SahihCollection cfg={HADY_CFG} /> },
               ]}
             />
@@ -2124,7 +2126,7 @@ export function PrayerExperience() {
                   { id: 'desc', label: 'الصفات', icon: '✨', render: () => <ProphetDescription /> },
                   { id: 'timeline', label: 'السيرة', icon: '⏳', render: () => <ProphetTimeline /> },
                   { id: 'moments', label: 'مواقف', icon: '🕌', render: () => <ProphetMoments /> },
-                  { id: 'names', label: 'الأسماء', icon: '🏷️', render: () => <ProphetNames /> },
+                  { id: 'names', label: 'أسماء النبي ﷺ', icon: '🏷️', render: () => <ProphetNames /> },
                   { id: 'quiz', label: 'اختبر نفسك', icon: '❓', render: () => (
                   <Suspense fallback={null}>
                     <ProphetQuiz />

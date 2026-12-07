@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toAr, type QData } from './data';
+import { RECITERS, ayahUrl, ayahBytes } from './audio';
 
 type Theme = { id: string; label: string; bg: [string, string]; text: string; gold: string; sub: string };
 const THEMES: Theme[] = [
@@ -14,7 +15,7 @@ const W = 1080;
 const SIZES = { post: 1350, square: 1080, story: 1920 } as const;
 type SizeKey = keyof typeof SIZES;
 
-type Tok = { w: string } | { n: number };
+type Tok = { w: string; a: number } | { n: number; a: number };
 
 function star(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
   ctx.beginPath();
@@ -40,6 +41,8 @@ function fam(name: string, fallback: string) {
 
 type NativeShare = {
   shareImage?(o: { data: string; text: string }): Promise<void>;
+  shareVideo?(o: { data: string; mime: string }): Promise<void>;
+  saveVideo?(o: { data: string; mime: string }): Promise<void>;
   saveImage?(o: { data: string }): Promise<void>;
 };
 function nativeShare(): NativeShare | null {
@@ -60,6 +63,10 @@ export function VerseShare({ data, idx, onClose }: { data: QData; idx: number; o
   const [size, setSize] = useState<SizeKey>('post');
   const [msg, setMsg] = useState('');
   const [img, setImg] = useState('');
+  const [rid, setRid] = useState('husary');
+  const [vbusy, setVbusy] = useState(false);
+  const [vprog, setVprog] = useState('');
+  const [vid, setVid] = useState<{ blob: Blob; url: string; mime: string } | null>(null);
 
   const last = Math.min(data.ayas.length - 1, idx + count - 1);
   const sura = data.ayas[idx][0];
@@ -67,9 +74,7 @@ export function VerseShare({ data, idx, onClose }: { data: QData; idx: number; o
   let end = idx;
   while (end < last && data.ayas[end + 1][0] === sura) end++;
 
-  const draw = useCallback(async () => {
-    const c = cv.current;
-    if (!c) return;
+  const paint = useCallback(async (c: HTMLCanvasElement, hi: number | null) => {
     const H = SIZES[size];
     c.width = W;
     c.height = H;
@@ -126,8 +131,8 @@ export function VerseShare({ data, idx, onClose }: { data: QData; idx: number; o
     // نص الآيات
     const toks: Tok[] = [];
     for (let i = idx; i <= end; i++) {
-      for (const w of data.ayas[i][4].split(' ')) toks.push({ w });
-      toks.push({ n: data.ayas[i][1] });
+      for (const w of data.ayas[i][4].split(' ')) toks.push({ w, a: i });
+      toks.push({ n: data.ayas[i][1], a: i });
     }
     const top = 230;
     const bottom = H - 230;
@@ -170,6 +175,7 @@ export function VerseShare({ data, idx, onClose }: { data: QData; idx: number; o
     for (let li = 0; li < lines.length; li++) {
       let x = W / 2 + widths[li] / 2;
       for (const t of lines[li]) {
+        ctx.globalAlpha = hi !== null && t.a !== hi ? 0.3 : 1;
         if ('w' in t) {
           const w = ctx.measureText(t.w).width;
           ctx.fillStyle = th.text;
@@ -199,6 +205,7 @@ export function VerseShare({ data, idx, onClose }: { data: QData; idx: number; o
       y += lh;
     }
 
+    ctx.globalAlpha = 1;
     // التذييل
     ctx.textAlign = 'center';
     ctx.fillStyle = th.sub;
@@ -211,8 +218,145 @@ export function VerseShare({ data, idx, onClose }: { data: QData; idx: number; o
   }, [data, idx, end, sura, theme, size]);
 
   useEffect(() => {
-    draw();
-  }, [draw]);
+    if (cv.current) paint(cv.current, null);
+  }, [paint]);
+
+  useEffect(() => () => { if (vid) URL.revokeObjectURL(vid.url); }, [vid]);
+
+  const b64 = (b: Blob) =>
+    new Promise<string>((res, rej) => {
+      const f = new FileReader();
+      f.onload = () => res(String(f.result).split(',')[1] ?? '');
+      f.onerror = () => rej(new Error('read'));
+      f.readAsDataURL(b);
+    });
+
+  /** فيديو: بطاقة الآية + تلاوة الشيخ المختار، يُسجَّل بالزمن الحقيقي (لوحة + صوت) ثم يُشارَك أو يُحفظ. */
+  async function makeVideo() {
+    setMsg('');
+    setVid(null);
+    setVbusy(true);
+    let ac: AudioContext | null = null;
+    try {
+      const rec = RECITERS.find((x) => x.id === rid) ?? RECITERS[0];
+      const w = window as unknown as { MediaRecorder?: typeof MediaRecorder; AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext };
+      const MR = w.MediaRecorder;
+      const AC = w.AudioContext ?? w.webkitAudioContext;
+      if (!MR || !AC) throw new Error('unsupported');
+      const mime = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find((m) => MR.isTypeSupported(m));
+      if (!mime) throw new Error('unsupported');
+      ac = new AC();
+      await ac.resume();
+      const n = end - idx + 1;
+      const bufs: AudioBuffer[] = [];
+      for (let i = idx; i <= end; i++) {
+        setVprog(`جارٍ تحميل التلاوة ${toAr(i - idx + 1)} من ${toAr(n)}…`);
+        const raw = await ayahBytes(ayahUrl(rec, sura, data.ayas[i][1]));
+        bufs.push(await ac.decodeAudioData(raw));
+      }
+      setVprog('جارٍ تجهيز المشاهد…');
+      const VW = 720;
+      const VH = Math.round(((SIZES[size] * VW) / W) / 2) * 2;
+      const frames: HTMLCanvasElement[] = [];
+      for (let k = 0; k < n; k++) {
+        const big = document.createElement('canvas');
+        await paint(big, n > 1 ? idx + k : null);
+        const sm = document.createElement('canvas');
+        sm.width = VW;
+        sm.height = VH;
+        sm.getContext('2d')!.drawImage(big, 0, 0, VW, VH);
+        frames.push(sm);
+      }
+      const out = document.createElement('canvas');
+      out.width = VW;
+      out.height = VH;
+      const octx = out.getContext('2d')!;
+      octx.drawImage(frames[0], 0, 0);
+      const dest = ac.createMediaStreamDestination();
+      const stream = new MediaStream([...out.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+      const chunks: Blob[] = [];
+      const mr = new MR(stream, { mimeType: mime, videoBitsPerSecond: 1800000, audioBitsPerSecond: 96000 });
+      mr.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+      const stopped = new Promise<void>((res) => { mr.onstop = () => res(); });
+      let t = ac.currentTime + 0.6;
+      const starts: number[] = [];
+      for (const b of bufs) {
+        const src = ac.createBufferSource();
+        src.buffer = b;
+        src.connect(dest);
+        src.start(t);
+        starts.push(t);
+        t += b.duration + 0.35;
+      }
+      const endT = t - 0.35 + 0.9;
+      const t0 = ac.currentTime;
+      mr.start(500);
+      let lastPct = -1;
+      await new Promise<void>((res) => {
+        const tick = () => {
+          const now = ac!.currentTime;
+          let k = 0;
+          for (let j = 0; j < starts.length; j++) if (now >= starts[j]) k = j;
+          octx.drawImage(frames[k], 0, 0);
+          const pct = Math.min(100, Math.round(((now - t0) / (endT - t0)) * 100));
+          if (pct !== lastPct) { lastPct = pct; setVprog(`جارٍ تسجيل الفيديو… ${toAr(pct)}٪ (ابقَ على هذه الشاشة)`); }
+          if (now >= endT) res();
+          else requestAnimationFrame(tick);
+        };
+        tick();
+      });
+      mr.stop();
+      await stopped;
+      const blob = new Blob(chunks, { type: mime.split(';')[0] });
+      setVid({ blob, url: URL.createObjectURL(blob), mime: blob.type });
+      setVprog('');
+    } catch (e) {
+      const m = (e as Error)?.message;
+      setVprog('');
+      setMsg(m === 'unsupported' ? 'جهازك لا يدعم تسجيل الفيديو من التطبيق' : 'تعذّر إنشاء الفيديو. تأكد من الاتصال بالإنترنت ثم أعد المحاولة');
+    } finally {
+      try { await ac?.close(); } catch {}
+      setVbusy(false);
+    }
+  }
+
+  async function shareVid() {
+    if (!vid) return;
+    const nat = nativeShare();
+    if (nat?.shareVideo) {
+      try {
+        await nat.shareVideo({ data: await b64(vid.blob), mime: vid.mime });
+        return;
+      } catch {}
+    }
+    const file = new File([vid.blob], vid.mime.includes('mp4') ? 'ayah.mp4' : 'ayah.webm', { type: vid.mime });
+    try {
+      const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
+      if (nav.share && nav.canShare && nav.canShare({ files: [file] })) {
+        await nav.share({ files: [file] });
+        return;
+      }
+    } catch (e) {
+      if ((e as Error)?.name === 'AbortError') return;
+    }
+    saveVid();
+  }
+
+  async function saveVid() {
+    if (!vid) return;
+    const nat = nativeShare();
+    if (nat?.saveVideo) {
+      try {
+        await nat.saveVideo({ data: await b64(vid.blob), mime: vid.mime });
+        setMsg('اتحفظ الفيديو في المعرض (مجلد Movies/SalliAlaNabi)');
+        return;
+      } catch {}
+    }
+    const a = document.createElement('a');
+    a.href = vid.url;
+    a.download = vid.mime.includes('mp4') ? 'ayah.mp4' : 'ayah.webm';
+    a.click();
+  }
 
   async function share() {
     const c = cv.current;
@@ -309,6 +453,29 @@ export function VerseShare({ data, idx, onClose }: { data: QData; idx: number; o
             حفظ كصورة
           </button>
         </div>
+        <div className="vs-vid">
+          <b>فيديو بصوت الشيخ</b>
+          <select value={rid} onChange={(e) => setRid(e.target.value)} disabled={vbusy} aria-label="القارئ">
+            {RECITERS.map((x) => (
+              <option key={x.id} value={x.id}>{x.name}</option>
+            ))}
+          </select>
+          <button type="button" className="vs-main" onClick={makeVideo} disabled={vbusy}>
+            {vbusy ? 'جارٍ الإنشاء…' : `إنشاء فيديو (${toAr(end - idx + 1)} ${end - idx + 1 > 2 ? 'آيات' : 'آية'})`}
+          </button>
+          {vprog && <p className="vs-msg">{vprog}</p>}
+          {vid && (
+            <>
+              {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+              <video src={vid.url} controls playsInline style={{ width: '100%', borderRadius: 12, marginTop: 10 }} />
+              <div className="vs-act">
+                <button type="button" className="vs-main" onClick={shareVid}>مشاركة الفيديو</button>
+                <button type="button" onClick={saveVid}>حفظ على الجوال</button>
+              </div>
+            </>
+          )}
+          <p className="vs-hint">يُسجَّل الفيديو بزمن التلاوة نفسه، فيطول بطول الآيات. التلاوة تُجلب من الإنترنت (أو من الجهاز إن كانت السورة محمَّلة).</p>
+        </div>
         {msg && <p className="vs-msg">{msg}</p>}
         {img && (
           <div className="vs-fb">
@@ -334,6 +501,11 @@ export function VerseShare({ data, idx, onClose }: { data: QData; idx: number; o
         .vs-act { display: flex; gap: 10px; margin-top: 12px; }
         .vs-act button { flex: 1; padding: 13px 6px; border-radius: 14px; border: 1px solid rgba(232,194,90,.45); background: rgba(232,194,90,.12); color: #f1d77a; font-family: var(--font-kufi), sans-serif; font-size: 15px; }
         .vs-act .vs-main { background: rgba(232,194,90,.3); }
+        .vs-vid { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(232,194,90,.25); display: flex; flex-direction: column; gap: 8px; color: #f1d77a; font-family: var(--font-kufi), sans-serif; }
+        .vs-vid select { padding: 10px; border-radius: 12px; border: 1px solid rgba(232,194,90,.4); background: #1a140a; color: #fff1c4; font-family: var(--font-kufi), sans-serif; }
+        .vs-vid > .vs-main { padding: 13px 6px; border-radius: 14px; border: 1px solid rgba(232,194,90,.45); background: rgba(232,194,90,.3); color: #f1d77a; font-family: var(--font-kufi), sans-serif; font-size: 15px; }
+        .vs-vid > .vs-main:disabled { opacity: .6; }
+        .vs-hint { margin: 0; font-size: 12.5px; line-height: 1.8; color: rgba(255,241,196,.6); text-align: center; }
         .vs-msg { text-align: center; color: #f1d77a; font-family: var(--font-ruqaa), serif; }
         .vs-fb { margin-top: 12px; text-align: center; color: rgba(255,241,196,.75); font-family: var(--font-ruqaa), serif; }
         .vs-fb img { width: 100%; border-radius: 12px; }

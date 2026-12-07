@@ -70,6 +70,16 @@ async function fetchBytes(url: string): Promise<ArrayBuffer> {
   return r.arrayBuffer();
 }
 
+/** بايتات ملف الآية: من الملف المحمَّل على الجهاز إن وُجد، وإلا من الشبكة (للفيديو) */
+export async function ayahBytes(url: string): Promise<ArrayBuffer> {
+  const c = await cacheOpen();
+  if (c) {
+    const m = await c.match(url);
+    if (m) return m.arrayBuffer();
+  }
+  return fetchBytes(url);
+}
+
 /** آيات تُجلب مسبقًا إلى الذاكرة أثناء تشغيل الآية الحالية، لتبدأ التالية فورًا بلا سكتة بين الآيات */
 const pre = new Map<string, string>();
 export async function prefetchAyah(url: string): Promise<void> {
