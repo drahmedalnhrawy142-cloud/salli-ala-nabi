@@ -1,7 +1,9 @@
 'use client';
 
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent as RMouseEvent, type ReactNode, type TouchEvent as RTouchEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { AyahPlayer } from './AyahPlayer';
+import { fsActive, fsEnter, fsExit, fsSupported } from '@/components/fullscreen';
 import { noteMushafPage } from '@/components/autoTrack';
 import { BASMALA, RIWAYAT, loadRiwaya, loadAudioMap, loadAsbab, type AsbabData, loadQiraat, loadTajweed, loadTafsir, loadSaadi, loadGharib, loadGharibIndex, type TJ, lsGet, lsSet, pageAyas, toAr, type QData, type QV } from './data';
 import { VerseShare } from './VerseShare';
@@ -268,6 +270,11 @@ export function MushafReader({
     const n = !fit;
     setFit(n);
     lsSet('quran_fit', n);
+    // في المتصفح: نخفي شريطه أيضًا (بلمسة المستخدم هذه). في التطبيق يتولاه MainActivity.
+    try {
+      if (n && fsSupported() && !fsActive()) fsEnter();
+      else if (!n && fsActive()) fsExit();
+    } catch {}
   }
 
   function changeFs(d: number) {
@@ -553,6 +560,9 @@ export function MushafReader({
       </>
       )}
 
+      {(() => {
+        const pageEl = (
+          <>
       <div className={`mr-page${fit ? ' mr-fit' : ''}`} ref={pageRef} onClick={onTap} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <div className="mr-head" ref={headRef}>
           <span>{suraNames}</span>
@@ -570,6 +580,11 @@ export function MushafReader({
           ⤡
         </button>
       )}
+          </>
+        );
+        // وضع الصفحة الكاملة يُرسم في جذر المستند ليعلو شريط التنقل السفلي مهما كان سياق التكديس
+        return fit && typeof document !== 'undefined' ? createPortal(<div className={`mr-${theme}`}>{pageEl}</div>, document.body) : pageEl;
+      })()}
 
       {sel != null && (
         <div className="mr-sheet" role="dialog" aria-label="خيارات الآية">
