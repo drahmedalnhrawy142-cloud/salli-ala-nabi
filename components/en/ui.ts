@@ -1,5 +1,7 @@
 // قاموس الواجهة (مولَّد). {0} {1} = أجزاء متغيرة
 export const UI_EN: Record<string, string> = {
+ "الصلاة عليه ﷺ": "Sending blessings upon him ﷺ",
+ "صيغها وفضلها": "Its wording and virtue",
  "آية عند الفتح": "Verse on opening",
  "أحكام التجويد": "Tajweed rules",
  "أدعية النبي ﷺ الصحيحة": "Authentic supplications of the Prophet ﷺ",
