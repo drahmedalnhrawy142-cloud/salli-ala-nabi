@@ -7,7 +7,7 @@ on:
       - floating-button
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   apk:
@@ -70,3 +70,12 @@ jobs:
           name: salli-ala-nabi-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      # رابط التنزيل في الموقع يشير إلى إصدار latest-apk، فنحدّثه مع كل بناء ناجح
+      - name: Publish APK to the latest-apk release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk salli-ala-nabi.apk
+          gh release view latest-apk >/dev/null 2>&1 || gh release create latest-apk --title "أحدث نسخة" --notes "أحدث نسخة من التطبيق" --prerelease
+          gh release upload latest-apk salli-ala-nabi.apk --clobber
