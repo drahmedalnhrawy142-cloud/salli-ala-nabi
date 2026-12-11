@@ -5,6 +5,8 @@ import { RECITERS, ayahUrl, audioSrc, prefetchAyah, deleteSurah, downloadSurah, 
 import { toAr, type QData } from './data';
 
 const REPEATS = [1, 3, 5, 10, 0]; // 0 = بلا حد
+const SPEEDS = [0.75, 1, 1.25, 1.5];
+const SLEEPS = [0, 10, 20, 30, 60]; // دقائق، 0 = بلا مؤقت
 
 function lsGet(k: string, d: string) {
   try {
@@ -43,6 +45,10 @@ export function AyahPlayer({
   const [rid, setRid] = useState(() => lsGet('quran_reciter', 'husary'));
   const [rep, setRep] = useState(() => Number(lsGet('quran_repeat', '1')));
   const [cont, setCont] = useState(() => lsGet('quran_cont', '1') === '1');
+  const [speed, setSpeed] = useState(() => Number(lsGet('quran_speed', '1')) || 1);
+  const [sleep, setSleep] = useState(0);
+  const speedRef = useRef(speed);
+  speedRef.current = speed;
   const [playing, setPlaying] = useState(false);
   const [round, setRound] = useState(1);
   const [msg, setMsg] = useState('');
@@ -68,6 +74,7 @@ export function AyahPlayer({
       const { src, local } = await audioSrc(ayahUrl(rec, a[0], hv));
       if (!live) return;
       el.src = src;
+      el.playbackRate = speedRef.current;
       // نجلب الآيتين التاليتين مسبقًا حتى لا تكون هناك سكتة عند الانتقال
       void (() => {
         const hvNow = hv;
@@ -94,6 +101,22 @@ export function AyahPlayer({
       if (el.src.startsWith('blob:')) URL.revokeObjectURL(el.src);
     };
   }, [idx, rid, part]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (au.current) au.current.playbackRate = speed;
+  }, [speed]);
+
+  // مؤقت النوم: يوقف التلاوة بعد المدة المختارة
+  useEffect(() => {
+    if (!sleep) return;
+    const t = setTimeout(() => {
+      au.current?.pause();
+      setPlaying(false);
+      setSleep(0);
+      setMsg('انتهى مؤقت النوم وأُوقفت التلاوة');
+    }, sleep * 60000);
+    return () => clearTimeout(t);
+  }, [sleep]);
 
   useEffect(() => {
     surahDownloaded(rec, a[0], hcount).then(setHave);
@@ -206,6 +229,26 @@ export function AyahPlayer({
           {REPEATS.map((n) => (
             <option key={n} value={n}>
               {n === 1 ? 'بلا تكرار' : n === 0 ? 'تكرار مستمر' : `كرّر ${toAr(n)} مرات`}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="ap-row">
+        <select
+          value={speed}
+          onChange={(e) => (setSpeed(Number(e.target.value)), lsSet('quran_speed', e.target.value))}
+          aria-label="سرعة التلاوة"
+        >
+          {SPEEDS.map((n) => (
+            <option key={n} value={n}>
+              {n === 1 ? 'سرعة عادية' : `سرعة ${toAr(n)}×`}
+            </option>
+          ))}
+        </select>
+        <select value={sleep} onChange={(e) => setSleep(Number(e.target.value))} aria-label="مؤقت النوم">
+          {SLEEPS.map((n) => (
+            <option key={n} value={n}>
+              {n === 0 ? 'بلا مؤقت نوم' : `أوقف بعد ${toAr(n)} دقيقة`}
             </option>
           ))}
         </select>
