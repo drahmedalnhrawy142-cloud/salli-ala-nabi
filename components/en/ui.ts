@@ -2028,4 +2028,8 @@ export const UI_EN: Record<string, string> = {
  "🗂️ بطاقات": "🗂️ Cards",
  "📖 افتح الكتاب": "📖 Open the book",
  "🔢 عدّاد يدوي": "🔢 Hand counter",
+ "سرعة عادية": "Normal speed",
+ "بلا مؤقت نوم": "No sleep timer",
+ "سرعة التلاوة": "Recitation speed",
+ "مؤقت النوم": "Sleep timer",
 };
