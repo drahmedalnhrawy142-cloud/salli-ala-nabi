@@ -164,7 +164,7 @@ function getFloating(): FloatingPlugin | null {
 }
 
 // 0 = بلا حد (∞)
-type Tab = 'home' | 'quran' | 'wird' | 'hadith' | 'names' | 'kids' | 'more';
+type Tab = 'home' | 'quran' | 'hadith' | 'names' | 'kids' | 'more';
 
 const goalOptions = [10, 33, 100, 300, 1000, 0];
 
@@ -397,7 +397,7 @@ export function PrayerExperience() {
             window.dispatchEvent(
               new CustomEvent('adhkar-period', { detail: pending })
             );
-            goTab('wird');
+            goTab('home');
           }
         }
       } catch (error) {
@@ -647,7 +647,7 @@ export function PrayerExperience() {
   const [cornerSec, setCornerSec] = useState<string | null>(null);
 
   volRef.current = () => {
-    if (tab === 'wird' && wirdSec === 'corner' && (cornerSec === 'tasbih' || cornerSec === 'multi')) {
+    if (tab === 'home' && wirdSec === 'corner' && (cornerSec === 'tasbih' || cornerSec === 'multi')) {
       window.dispatchEvent(new CustomEvent('volume-tap', { detail: { tab: cornerSec } }));
     } else if (tab === 'home') {
       addPrayer();
@@ -655,7 +655,7 @@ export function PrayerExperience() {
   };
 
   // الصفحات بتتحمّل أول ما تفتحها (أسرع في البدء وأخف في كل ضغطة)
-  const [seen, setSeen] = useState<Record<string, boolean>>({ home: true, wird: true });
+  const [seen, setSeen] = useState<Record<string, boolean>>({ home: true });
   useEffect(() => {
     setSeen((s) => (s[tab] ? s : { ...s, [tab]: true }));
   }, [tab]);
@@ -1947,7 +1947,8 @@ export function PrayerExperience() {
         <FridayBanner onGo={() => { setHomeCmd({ id: 'counts', n: Date.now() }); try { window.scrollTo({ top: 0 }); } catch {} }} />
         <SectionGrid
           command={homeCmd}
-          groupOrder={['الصلاة على النبي ﷺ', 'مواقيت الصلاة']}
+          onOpenChange={setWirdSec}
+          groupOrder={['الصلاة على النبي ﷺ', 'أوراد وأذكار', 'مواقيت الصلاة']}
           secs={[
             { id: 'seera', group: 'الصلاة على النبي ﷺ', label: 'السيرة النبوية', icon: '🌙', hint: 'النسب والصفات والمواقف والاختبار', render: () => (
               <SectionGrid
@@ -2116,6 +2117,18 @@ export function PrayerExperience() {
             ) },
             { id: 'sigha', group: 'الصلاة على النبي ﷺ', label: 'صيغها', icon: '🌙', hint: 'صيغ الصلاة عليه', render: () => <SalatSighaPane /> },
             { id: 'fadl', group: 'الصلاة على النبي ﷺ', label: 'فضلها', icon: '📖', hint: 'أحاديث في فضلها', render: () => <HadithFadl /> },
+            { id: 'wird', group: 'أوراد وأذكار', label: 'وردك', icon: '📜', render: () => <DailyWird onPray={addPrayer} /> },
+            { id: 'corner', group: 'أوراد وأذكار', label: 'السبحة والأذكار', icon: '📿', render: () => (
+              <SectionGrid
+                onOpenChange={setCornerSec}
+                secs={[
+                  { id: 'tasbih', label: 'السبحة', icon: '📿', render: () => <Tasbeeh /> },
+                  { id: 'multi', label: 'الذكر المضاعف', icon: '✨', render: () => <Tasbeeh mode="multi" /> },
+                  { id: 'adhkar', label: 'أذكار اليوم', icon: '🌅', render: () => <AdhkarCard /> },
+                  { id: 'situ', label: 'أذكار المواقف', icon: '🧭', hint: 'سفر، طعام، مطر…', render: () => <SituationAdhkar /> },
+                ]}
+              />
+            ) },
           ]}
         />
         </div>
@@ -2131,32 +2144,6 @@ export function PrayerExperience() {
               <QuranCorner />
             </Suspense>
           )}
-        </div>
-
-        {/* ===== وردي (السبحة والأذكار داخله) ===== */}
-        <div className="tab-pane" hidden={tab !== 'wird'}>
-          <header className="tab-head">
-            <h1>وردي</h1>
-            <p>وردك اليومي والسبحة والأذكار</p>
-          </header>
-          <SectionGrid
-            groupOrder={['أوراد وأذكار']}
-            onOpenChange={setWirdSec}
-            secs={[
-              { id: 'wird', group: 'أوراد وأذكار', label: 'وردك', icon: '📜', render: () => <DailyWird onPray={addPrayer} /> },
-              { id: 'corner', group: 'أوراد وأذكار', label: 'السبحة والأذكار', icon: '📿', render: () => (
-                <SectionGrid
-                  onOpenChange={setCornerSec}
-                  secs={[
-                    { id: 'tasbih', label: 'السبحة', icon: '📿', render: () => <Tasbeeh /> },
-                    { id: 'multi', label: 'الذكر المضاعف', icon: '✨', render: () => <Tasbeeh mode="multi" /> },
-                    { id: 'adhkar', label: 'أذكار اليوم', icon: '🌅', render: () => <AdhkarCard /> },
-                    { id: 'situ', label: 'أذكار المواقف', icon: '🧭', hint: 'سفر، طعام، مطر…', render: () => <SituationAdhkar /> },
-                  ]}
-                />
-              ) },
-            ]}
-          />
         </div>
 
         {/* ===== الحديث ===== */}
@@ -2511,7 +2498,6 @@ export function PrayerExperience() {
           [
             ['home', 'الصلاة', <path key="a" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />],
             ['quran', 'القرآن', <g key="q"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z" /><path d="M12 6v13.5" /><path d="M7 9.5h2.2M14.8 9.5H17" /></g>],
-            ['wird', 'وردي', <g key="t"><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="2.2" fill="currentColor" /><path d="M12 3.5V6" /></g>],
             ['hadith', 'الحديث', <g key="s"><path d="M5 4.5h10a3 3 0 013 3V20H8a3 3 0 01-3-3z" /><path d="M8 4.5V17" /><path d="M11 9h4M11 12h4" /></g>],
             ['names', 'الرواق الأزهري', <g key="m"><path d="M12 3l2.4 5.6L20 9.3l-4.3 3.8L17 19l-5-3-5 3 1.3-5.9L4 9.3l5.6-.7z" /></g>],
             ['kids', 'الأطفال', <g key="c"><circle cx="12" cy="8" r="3.2" /><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" /><path d="M4 6l1.2 1.2M20 6l-1.2 1.2" /></g>],
