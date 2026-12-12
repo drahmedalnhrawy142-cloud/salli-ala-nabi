@@ -110,6 +110,9 @@ export function MushafReader({
   // القراءة تبدأ دائمًا على ملء الشاشة: لا نقرأ قيمة قديمة محفوظة من نسخة سابقة
   const [fit, setFit] = useState<boolean>(true);
   const [bar, setBar] = useState(false);
+  // تلميح يظهر مرة واحدة فقط عند أول فتح للمصحف
+  const [hint, setHint] = useState<boolean>(() => !lsGet<boolean>('mr.hint', false));
+  const hTouch = useRef(0);
   const swiped = useRef(0);
   // القراءة تملأ الشاشة: نعلّم الصفحة أن المصحف مفتوح حتى يخفي رأس التبويب الكبير
   useEffect(() => {
@@ -278,6 +281,13 @@ export function MushafReader({
       el.style.lineHeight = '';
     };
   }, [fit, page, rw, data, rdata, mfont, showT, showQ]);
+  // شريط الأدوات يظهر بلمسة ويختفي وحده بعد سبع ثوانٍ أو بلمسة أخرى
+  useEffect(() => {
+    if (!fit || !bar) return;
+    const t = setTimeout(() => setBar(false), 7000);
+    return () => clearTimeout(t);
+  }, [fit, bar, page]);
+
   function toggleFit() {
     const n = !fit;
     setFit(n);
@@ -314,10 +324,15 @@ export function MushafReader({
     if (!el) {
       setSel(null);
       setBar((b) => !b);
+      if (hint) {
+        setHint(false);
+        lsSet('mr.hint', true);
+      }
       return;
     }
     const i = Number(el.dataset.i);
     const te = (e.target as HTMLElement).closest('[data-tj]') as HTMLElement | null;
+    setBar(false);
     setTjName(te ? te.dataset.tj || '' : '');
     const qe = (e.target as HTMLElement).closest('[data-q]') as HTMLElement | null;
     setQSel(qe ? Number(qe.dataset.q) : null);
@@ -435,10 +450,8 @@ export function MushafReader({
     .map((n) => data.suras[n - 1].name)
     .join(' • ');
 
-  return (
-    <div className={`mr mr-${theme}`}>
-      {!fit && (
-      <>
+  const toolsPanel = (
+    <>
       <div className="mr-tools">
         <div className="mr-nav">
           <button type="button" className="mr-btn" onClick={() => go(page - 1)} disabled={page <= 1} aria-label="الصفحة السابقة">
@@ -572,8 +585,12 @@ export function MushafReader({
           ))}
         </div>
       )}
-      </>
-      )}
+    </>
+  );
+
+  return (
+    <div className={`mr mr-${theme}`}>
+      {!fit && toolsPanel}
 
       {(() => {
         const pageEl = (
@@ -590,25 +607,36 @@ export function MushafReader({
           <span className="mr-pn">{toAr(page)}</span>
         </div>
       </div>
-      {fit && bar && (
-        <div className="mr-bar" role="toolbar" aria-label="تحكم الصفحة">
-          <button type="button" onClick={() => go(page - 1)} disabled={page <= 1} aria-label="الصفحة السابقة">
-            ›
-          </button>
-          <span className="mr-bar-n">صفحة {toAr(page)} من ٦٠٤</span>
-          <button type="button" onClick={() => go(page + 1)} disabled={page >= 604} aria-label="الصفحة التالية">
-            ‹
-          </button>
+      {fit && !bar && (
+        <>
+          {hint && (
+            <div className="mr-hint" role="status">
+              كل الأدوات هنا: بحث وتكبير وتجويد وروايات — المس الصفحة أو اسحب المقبض من تحت
+            </div>
+          )}
           <button
             type="button"
+            className="mr-handle"
             onClick={() => {
-              setBar(false);
-              toggleFit();
+              setBar(true);
+              setHint(false);
+              lsSet('mr.hint', true);
             }}
-            aria-label="أدوات البحث والتجويد والروايات"
+            onTouchStart={(e) => {
+              hTouch.current = e.touches[0].clientY;
+            }}
+            onTouchEnd={(e) => {
+              if (hTouch.current - e.changedTouches[0].clientY > 8) setBar(true);
+            }}
+            aria-label="أدوات المصحف: بحث وتكبير وتجويد وروايات"
           >
-            ⛶
+            <i />
           </button>
+        </>
+      )}
+      {fit && bar && (
+        <div className="mr-panel" role="toolbar" aria-label="أدوات المصحف">
+          {toolsPanel}
         </div>
       )}
           </>
@@ -759,23 +787,45 @@ export function MushafReader({
         .mr-page.mr-fit {
           position: fixed; inset: 0; z-index: 60; margin: 0; border-radius: 0; box-shadow: none; overflow: hidden;
           display: flex; flex-direction: column; box-sizing: border-box;
-          padding: calc(env(safe-area-inset-top, 0px) + 6px) 14px calc(env(safe-area-inset-bottom, 0px) + 62px);
+          padding: calc(env(safe-area-inset-top, 0px) + 6px) 14px calc(env(safe-area-inset-bottom, 0px) + 30px);
         }
         .mr-page.mr-fit::before, .mr-page.mr-fit::after { display: none; }
         .mr-night .mr-page.mr-fit { background: #000; }
         .mr-fit .mr-head { padding-bottom: 4px; }
         .mr-fit .mr-foot { margin-top: auto; padding: 4px 0 0; }
-        .mr-bar {
-          position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); transform: translateX(-50%); z-index: 80;
-          display: flex; align-items: center; gap: 8px; padding: 6px 9px; border-radius: 999px;
-          background: rgba(18,14,7,.94); border: 1px solid rgba(232,194,90,.5); box-shadow: 0 8px 22px rgba(0,0,0,.45);
+        .mr-handle {
+          position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 5px); transform: translateX(-50%);
+          z-index: 61; display: flex; align-items: center; justify-content: center;
+          width: 58px; height: 20px; padding: 0; border-radius: 999px;
+          border: 1px solid rgba(232,194,90,.32); background: rgba(232,194,90,.09);
+          color: rgba(241,215,122,.75); cursor: pointer;
         }
-        .mr-bar button {
-          width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 1px solid rgba(232,194,90,.45);
-          background: rgba(232,194,90,.1); color: #f1d77a; font-size: 19px; line-height: 1;
+        .mr-handle i {
+          width: 9px; height: 9px; margin-top: 3px;
+          border-left: 1.6px solid currentColor; border-top: 1.6px solid currentColor;
+          transform: rotate(45deg); display: block;
         }
-        .mr-bar button:disabled { opacity: .35; }
-        .mr-bar-n { font-family: var(--font-kufi), sans-serif; font-size: 12.5px; color: #f7ebc1; white-space: nowrap; }
+        .mr-paper .mr-handle { border-color: rgba(160,122,34,.4); background: rgba(160,122,34,.10); color: rgba(122,88,20,.8); }
+        .mr-hint {
+          position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 34px); transform: translateX(-50%);
+          z-index: 61; max-width: min(88vw, 340px); padding: 9px 12px; border-radius: 14px;
+          background: rgba(18,14,7,.93); border: 1px solid rgba(232,194,90,.45);
+          color: #f7ebc1; font-family: var(--font-kufi), sans-serif; font-size: 12.5px; line-height: 1.6;
+          text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,.45); direction: rtl;
+        }
+        .mr-paper .mr-hint { background: rgba(248,238,214,.96); color: #5a3d12; border-color: rgba(160,122,34,.45); }
+        .mr-panel {
+          position: fixed; left: 0; right: 0; bottom: 0; z-index: 62;
+          max-height: 66vh; overflow-y: auto; overscroll-behavior: contain;
+          padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+          background: linear-gradient(180deg, rgba(24,18,9,.97), rgba(12,9,4,.99));
+          border-top: 1px solid rgba(232,194,90,.5);
+          box-shadow: 0 -10px 28px rgba(0,0,0,.55);
+          animation: mr-panel-up .16s ease-out;
+        }
+        @keyframes mr-panel-up { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+        .mr-panel .mr-tools { position: static; top: auto; margin: 0; padding: 0; }
+        .mr-panel .mr-leg { margin: 8px 0 0; }
         body:has(.mr-fit) .mr-sheet { z-index: 65; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
         body:has(.mr-fit) .ap { z-index: 64; bottom: 10px; }
         .mr-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
@@ -907,4 +957,4 @@ export function MushafReader({
       `}</style>
     </div>
   );
-        }
+}
