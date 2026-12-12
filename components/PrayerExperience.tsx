@@ -2154,12 +2154,12 @@ export function PrayerExperience() {
           </header>
           {seen.hadith && (
             <SectionGrid
-              groupOrder={['الحديث']}
+              groupOrder={['الأحاديث', 'الأدعية والهدي']}
               secs={[
-                { id: 'sahih', group: 'الحديث', label: 'الأحاديث الصحيحة', icon: '📚', hint: 'بلا تكرار، مع الأسانيد والفروق', render: () => <SahihCollection /> },
-                { id: 'duas', group: 'الحديث', label: 'الأدعية', icon: '🤲', hint: 'من القرآن ومن السنة', render: () => <DuasHub /> },
-                { id: 'colls', group: 'الحديث', label: 'تجميعات نبوية', icon: '🗂️', hint: 'جوامع الكلم، وصاياه، نواهيه، فضائل الأعمال…', render: () => <CollectionsHub /> },
-                { id: 'hady', group: 'الحديث', label: 'هدي النبي ﷺ وشمائله', icon: '🌿', hint: 'كيف كان ﷺ في أحواله', render: () => <SahihCollection cfg={HADY_CFG} /> },
+                { id: 'sahih', group: 'الأحاديث', label: 'الأحاديث الصحيحة', icon: '📚', hint: 'بلا تكرار، مع الأسانيد والفروق', render: () => <SahihCollection /> },
+                { id: 'duas', group: 'الأدعية والهدي', label: 'الأدعية', icon: '🤲', hint: 'من القرآن ومن السنة', render: () => <DuasHub /> },
+                { id: 'colls', group: 'الأحاديث', label: 'تجميعات نبوية', icon: '🗂️', hint: 'جوامع الكلم، وصاياه، نواهيه، فضائل الأعمال…', render: () => <CollectionsHub /> },
+                { id: 'hady', group: 'الأدعية والهدي', label: 'هدي النبي ﷺ وشمائله', icon: '🌿', hint: 'كيف كان ﷺ في أحواله', render: () => <SahihCollection cfg={HADY_CFG} /> },
               ]}
             />
           )}
@@ -2173,12 +2173,12 @@ export function PrayerExperience() {
           </header>
           {seen.names && (
             <SectionGrid
-              groupOrder={['الصفوف الأزهرية', 'العلوم والكتب', 'مناسبات وفضائل']}
+              groupOrder={['الدراسة والكتب', 'مناسبات وفضائل']}
               secs={[
-                { id: 'azhar', group: 'الصفوف الأزهرية', label: 'الصفوف الأزهرية', icon: '🕌', hint: 'رياض أطفال وابتدائي وإعدادي وثانوي: المناهج والكتب', render: () => <AzharRiwaq /> },
-                { id: 'fard', group: 'العلوم والكتب', label: 'تعلّم الفروض', icon: '🕌', hint: 'الصلاة والوضوء وغيرها مصوّرة خطوة خطوة بأدلتها', render: () => <LearnFard /> },
-                { id: 'lib', group: 'العلوم والكتب', label: 'المكتبة', icon: '🏛️', hint: 'كل الكتب على رفوفها، والبحث الشامل والمفضلة والمراجع', render: () => <IslamicLibrary /> },
-                { id: 'levels', group: 'العلوم والكتب', label: 'حلقات العلم', icon: '🪜', hint: 'مسار متدرّج بكتب وشروح مرئية', render: () => <TalabIlm /> },
+                { id: 'azhar', group: 'الدراسة والكتب', label: 'الصفوف الأزهرية', icon: '🕌', hint: 'رياض أطفال وابتدائي وإعدادي وثانوي: المناهج والكتب', render: () => <AzharRiwaq /> },
+                { id: 'fard', group: 'الدراسة والكتب', label: 'تعلّم الفروض', icon: '🕌', hint: 'الصلاة والوضوء وغيرها مصوّرة خطوة خطوة بأدلتها', render: () => <LearnFard /> },
+                { id: 'lib', group: 'الدراسة والكتب', label: 'المكتبة', icon: '🏛️', hint: 'كل الكتب على رفوفها، والبحث الشامل والمفضلة والمراجع', render: () => <IslamicLibrary /> },
+                { id: 'levels', group: 'الدراسة والكتب', label: 'حلقات العلم', icon: '🪜', hint: 'مسار متدرّج بكتب وشروح مرئية', render: () => <TalabIlm /> },
               { id: 'virtue', group: 'مناسبات وفضائل', label: 'أيام الفضل', icon: '🌙', hint: 'عرفة وعاشوراء والبيض…', render: () => <VirtueDays /> },
               { id: 'hijri', group: 'مناسبات وفضائل', label: 'التقويم الهجري ورمضان', icon: '🗓️', hint: 'المناسبات وإمساكية رمضان', render: () => <HijriCalendar /> },
               { id: 'jumua', group: 'مناسبات وفضائل', label: 'الجمعة والجنازة', icon: '🕌', hint: 'أحاديث الصحيحين', render: () => <JumuaJanaza /> },
@@ -2195,9 +2195,9 @@ export function PrayerExperience() {
           </header>
           {seen.kids && (
             <SectionGrid
-              groupOrder={['العب', 'تعلّم', 'رحلتك']}
+              groupOrder={['الألعاب', 'تعلّم', 'رحلتك']}
               secs={[
-                { id: 'kplay', group: 'العب', label: 'الألعاب', icon: '🎮', hint: 'اختر لعبتك من هنا', render: () => (
+                { id: 'kplay', group: 'الألعاب', label: 'الألعاب', icon: '🎮', hint: 'اختر لعبتك من هنا', render: () => (
                   <SectionGrid
                     groupOrder={['ذكر وصلاة على النبي ﷺ', 'حركة وسباق', 'القرآن', 'معلومات ومسابقات']}
                     secs={[
