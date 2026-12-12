@@ -2047,4 +2047,5 @@ export const UI_EN: Record<string, string> = {
  "ابتدائي وإعدادي وثانوي: المناهج والكتب": "Primary, preparatory, secondary: curricula and books",
  "📥 تحميل الكتب الرسمية (PDF) من بوابة الأزهر": "📥 Official books (PDF) from the Al-Azhar portal",
  "مواد الامتحان": "Exam subjects",
+ "صفحات رسمية على موقع الأزهر": "Official Al-Azhar pages",
 };
