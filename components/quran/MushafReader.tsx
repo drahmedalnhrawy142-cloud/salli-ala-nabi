@@ -66,7 +66,7 @@ export function MushafReader({
   const [rdata, setRdata] = useState<{ id: string; d: QData } | null>(null);
   const [rerr, setRerr] = useState(false);
   const [fs, setFs] = useState<number>(() => lsGet('quran_fs', 25));
-  const [theme, setTheme] = useState<Theme>(() => lsGet<Theme>('quran_theme', 'night'));
+  const [theme, setTheme] = useState<Theme>(() => lsGet<Theme>('quran_theme', 'paper'));
   const [sel, setSel] = useState<number | null>(null);
   const [toast, setToast] = useState('');
   const [shareIdx, setShareIdx] = useState<number | null>(null);
@@ -107,7 +107,7 @@ export function MushafReader({
   const [tafRange, setTafRange] = useState<[number, number] | null>(null);
   const [jump, setJump] = useState('');
   const [srch, setSrch] = useState(false);
-  const [fit, setFit] = useState<boolean>(() => !!lsGet('quran_fit', false));
+  const [fit, setFit] = useState<boolean>(() => lsGet<boolean>('quran_fit', true));
   // القراءة تملأ الشاشة: نعلّم الصفحة أن المصحف مفتوح حتى يخفي رأس التبويب الكبير
   useEffect(() => {
     document.body.dataset.mr = '1';
@@ -760,9 +760,9 @@ export function MushafReader({
         .mr-act.mr-on { background: linear-gradient(180deg, rgba(232,194,90,.38), rgba(232,194,90,.16)); border-color: #f1d77a; }
         .mr-act.mr-on small { color: #fff1c4; }
         .mr-on { background: rgba(232,194,90,.32); border-color: #e8c25a; }
-        .tj-g { color: #16a37f; } .tj-k { color: #e08a1e; } .tj-i { color: #12a4b8; } .tj-n { color: #7f8c9a; }
-        .tj-q { color: #a855d9; } .tj-l { color: #3b82e6; } .tj-m2 { color: #e0605f; } .tj-m4 { color: #d94a8c; }
-        .tj-m5 { color: #e8672a; } .tj-m6 { color: #c81d25; } .tj-s { color: #8a93a0; }
+        .tj-g { color: #2f8f74; } .tj-k { color: #b07a2a; } .tj-i { color: #2e8fa0; } .tj-n { color: #8b8f95; }
+        .tj-q { color: #8a5bb0; } .tj-l { color: #4a72b8; } .tj-m2 { color: #b0605f; } .tj-m4 { color: #a8527c; }
+        .tj-m5 { color: #bd6a33; } .tj-m6 { color: #a83a3f; } .tj-s { color: #8f96a0; }
 .mr-fonts { display: flex; flex-direction: column; gap: 6px; margin: 0 0 8px; padding: 8px; border-radius: 14px; border: 1px solid rgba(232,194,90,.3); background: rgba(42,9,21,.9); }
 .mr-rw { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
         .mr-rw button { flex: 0 1 auto; padding: 6px 10px; font-family: var(--font-kufi), sans-serif; font-size: 12.5px; }
@@ -787,14 +787,14 @@ export function MushafReader({
           background: rgba(0,0,0,.4); color: #f1d77a; font-family: var(--font-kufi), sans-serif; font-size: 14px;
         }
         .mr-page {
-          position: relative; border-radius: 6px 14px 14px 6px; padding: 24px 28px 24px 24px; border: 0;
+          position: relative; border-radius: 8px; padding: 16px 14px 12px; border: 0;
           user-select: none; -webkit-user-select: none;
-          box-shadow: -2px 2px 0 #e9dcb4, -3px 3px 0 #b9a36c, -4px 4px 0 #ecdfb8, -5px 5px 0 #b9a36c, -6px 6px 0 #e9dcb4, -7px 7px 0 #b9a36c, 0 18px 26px rgba(0,0,0,.65);
+          box-shadow: 0 10px 22px rgba(0,0,0,.32);
         }
         /* الإطار المزخرف: خط ذهبي خارجي وخط أخضر داخلي كما في المصاحف المطبوعة */
         .mr-page::before {
-          content: ''; position: absolute; inset: 7px 7px 7px 9px; border-radius: 4px 10px 10px 4px; pointer-events: none;
-          border: 2px solid #b8923a; box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 4px #1f6a55, inset 0 0 0 7px transparent, inset 0 0 0 8px rgba(184,146,58,.7);
+          content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+          border: 1px solid rgba(184,146,58,.42);
         }
         /* ظلّ كعب الكتاب على جهة التجليد (اليمين) وتقوّس الورق */
         .mr-page::after {
@@ -805,8 +805,8 @@ export function MushafReader({
           background: radial-gradient(ellipse at 50% 30%, rgba(48,38,14,.5), transparent 70%), linear-gradient(180deg, #17120a, #0c0905); color: #f7ebc1;
         }
         .mr-paper .mr-page {
-          color: #1c1405;
-          background-color: #f7edcf;
+          color: #2b1d0b;
+          background-color: #f5e7c6;
           background-image: radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.55), transparent 70%), url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .34  0 0 0 0 .12  0 0 0 .13 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
         }
         .mr-paper .mr-page::before { border-color: #a07a22; }
