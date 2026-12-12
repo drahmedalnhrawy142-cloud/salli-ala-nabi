@@ -70,12 +70,41 @@ export function QuranCorner() {
         }
         .qc-msg { text-align: center; color: #f1d77a; font-family: var(--font-ruqaa), serif; font-size: 18px; padding: 24px 0; }
         .qc-credit { text-align: center; margin: 18px 0 0; font-family: var(--font-ruqaa), serif; font-size: 13px; color: rgba(255,241,196,.5); }
+        .qc-top {
+          margin: 4px 0 14px; padding: 14px 16px; border-radius: 20px;
+          background: linear-gradient(160deg, rgba(58,12,26,.92), rgba(26,9,15,.92));
+          border: 1px solid rgba(232,194,90,.4); box-shadow: inset 0 0 0 3px rgba(232,194,90,.06);
+        }
+        .qc-top h3 { margin: 0 0 6px; font-family: var(--font-ruqaa), serif; font-size: 17px; color: #f1d77a; }
+        .qc-top p { margin: 0; font-family: var(--font-kufi), sans-serif; font-size: 12.5px; line-height: 1.9; color: rgba(255,241,196,.8); }
+        .qc-go {
+          margin-top: 12px; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+          padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(232,194,90,.6);
+          background: linear-gradient(180deg, rgba(232,194,90,.22), rgba(232,194,90,.08));
+          color: #f7ebc1; font-family: var(--font-kufi), sans-serif; font-size: 14.5px;
+        }
+        .qc-go b { font-family: var(--font-ruqaa), serif; font-size: 16px; color: #f1d77a; }
+        .qc-go span { font-size: 12.5px; color: rgba(255,241,196,.75); }
       `}</style>
+
+      <div className="qc-top">
+        <h3>المصحف كاملًا في مكان واحد</h3>
+        <p>
+          اقرأ المصحف بالروايات، مع التفسير والتجويد، وخطط الختمة، والحفظ والتسميع، والفهرس والبحث.
+        </p>
+        <button type="button" className="qc-go" onClick={() => openAt(page, null)}>
+          <b>{page > 1 ? `تابع من صفحة ${toAr(page)}` : 'ابدأ القراءة من الفاتحة'}</b>
+          <span>٦٠٤ صفحات</span>
+        </button>
+      </div>
+
       <SectionGrid
         command={cmd}
+        groupOrder={['المصحف', 'الورد والختمة', 'الحفظ والتجويد', 'تدبّر ومعرفة']}
         secs={[
           {
             id: 'mushaf',
+            group: 'المصحف',
             label: 'المصحف',
             icon: '📖',
             hint: data ? `ص ${toAr(page)}` : undefined,
@@ -84,38 +113,11 @@ export function QuranCorner() {
                 <MushafReader data={d} page={page} setPage={setPage} focus={focus} setFocus={setFocus} marks={marks} toggleMark={toggleMark} />
               )),
           },
-          { id: 'wird', label: 'ورد القرآن', icon: '🗓️', hint: 'خطة الختمة', render: () => need((d) => <QuranWird data={d} currentPage={page} onOpenAt={openAt} />) },
-          { id: 'fkhatma', label: 'ختمة مع الأصحاب', icon: '👥', hint: 'وزّع الأجزاء الثلاثين', render: () => <FriendsKhatma /> },
-          { id: 'hifzhub', label: 'الحفظ والتسميع', icon: '🧠', hint: 'خطة الحفظ · التسميع على الشيخ · التسميع الذاتي', render: () => (
-            <SectionGrid
-              secs={[
-                { id: 'hifz', label: 'خطة الحفظ والمراجعة', icon: '🧠', hint: 'مراجعة متباعدة وتقدّمك', render: () => need((d) => <QuranHifz data={d} onGo={openAt} />) },
-                { id: 'sheikh', label: 'التسميع على الشيخ', icon: '🎙️', hint: 'بالصوت', render: () => need((d) => <TasmeeSheikh data={d} />) },
-                { id: 'tasmee', label: 'التسميع الذاتي', icon: '📝', hint: 'اختبر حفظك', render: () => need((d) => <QuranTasmee data={d} currentPage={page} />) },
-              ]}
-            />
-          ) },
-          { id: 'tjhub', label: 'التجويد', icon: '🎓', hint: 'الأحكام بأمثلة · واختبار التجويد', render: () => (
-            <SectionGrid
-              secs={[
-                { id: 'tajweed', label: 'أحكام التجويد', icon: '🎓', hint: 'بأمثلة من المصحف', render: () => need((d) => <TajweedRules data={d} onOpenAt={openAt} />) },
-                { id: 'tjquiz', label: 'اختبار التجويد', icon: '🎯', hint: 'حدّد الحكم في موضع من المصحف', render: () => need((d) => <TajweedQuiz data={d} />) },
-              ]}
-            />
-          ) },
-          { id: 'qisas', label: 'قصص الأنبياء', icon: '📜', hint: 'من آدم إلى عيسى عليهم السلام', render: () => <ProphetStories /> },
-          { id: 'asmahub', label: 'أسماء الله الحسنى', icon: '🌙', hint: 'معانيها وأدلتها وقواعد الأسماء والصفات', render: () => (
-            <SectionGrid
-              secs={[
-                { id: 'asma99', label: 'الأسماء الحسنى', icon: '🌙', hint: 'التسعة والتسعون بمعانيها المبسّطة', render: () => <AsmaAllah /> },
-                { id: 'asmabooks', label: 'قواعد الأسماء والصفات', icon: '📖', hint: 'من كتب السلف: الواسطية والتدمرية وغيرها', render: () => <AsmaSifatBooks /> },
-              ]}
-            />
-          ) },
-          { id: 'index', label: 'الفهرس', icon: '🗂️', hint: 'السور والأجزاء', render: () => need((d) => <QuranIndex data={d} onGo={openAt} />) },
-          { id: 'search', label: 'بحث', icon: '🔎', hint: 'في كل الآيات', render: () => need((d) => <QuranSearch data={d} onGo={openAt} />) },
+          { id: 'index', group: 'المصحف', label: 'الفهرس', icon: '🗂️', hint: 'السور والأجزاء', render: () => need((d) => <QuranIndex data={d} onGo={openAt} />) },
+          { id: 'search', group: 'المصحف', label: 'بحث', icon: '🔎', hint: 'في كل الآيات', render: () => need((d) => <QuranSearch data={d} onGo={openAt} />) },
           {
             id: 'marks',
+            group: 'المصحف',
             label: 'علاماتي',
             icon: '🔖',
             hint: marks.length ? `${toAr(marks.length)} علامة` : undefined,
@@ -150,6 +152,34 @@ export function QuranCorner() {
                 </div>
               )),
           },
+          { id: 'wird', group: 'الورد والختمة', label: 'ورد القرآن', icon: '🗓️', hint: 'خطة الختمة', render: () => need((d) => <QuranWird data={d} currentPage={page} onOpenAt={openAt} />) },
+          { id: 'fkhatma', group: 'الورد والختمة', label: 'ختمة مع الأصحاب', icon: '👥', hint: 'وزّع الأجزاء الثلاثين', render: () => <FriendsKhatma /> },
+          { id: 'hifzhub', group: 'الحفظ والتجويد', label: 'الحفظ والتسميع', icon: '🧠', hint: 'خطة الحفظ · التسميع على الشيخ · التسميع الذاتي', render: () => (
+            <SectionGrid
+              secs={[
+                { id: 'hifz', label: 'خطة الحفظ والمراجعة', icon: '🧠', hint: 'مراجعة متباعدة وتقدّمك', render: () => need((d) => <QuranHifz data={d} onGo={openAt} />) },
+                { id: 'sheikh', label: 'التسميع على الشيخ', icon: '🎙️', hint: 'بالصوت', render: () => need((d) => <TasmeeSheikh data={d} />) },
+                { id: 'tasmee', label: 'التسميع الذاتي', icon: '📝', hint: 'اختبر حفظك', render: () => need((d) => <QuranTasmee data={d} currentPage={page} />) },
+              ]}
+            />
+          ) },
+          { id: 'tjhub', group: 'الحفظ والتجويد', label: 'التجويد', icon: '🎓', hint: 'الأحكام بأمثلة · واختبار التجويد', render: () => (
+            <SectionGrid
+              secs={[
+                { id: 'tajweed', label: 'أحكام التجويد', icon: '🎓', hint: 'بأمثلة من المصحف', render: () => need((d) => <TajweedRules data={d} onOpenAt={openAt} />) },
+                { id: 'tjquiz', label: 'اختبار التجويد', icon: '🎯', hint: 'حدّد الحكم في موضع من المصحف', render: () => need((d) => <TajweedQuiz data={d} />) },
+              ]}
+            />
+          ) },
+          { id: 'qisas', group: 'تدبّر ومعرفة', label: 'قصص الأنبياء', icon: '📜', hint: 'من آدم إلى عيسى عليهم السلام', render: () => <ProphetStories /> },
+          { id: 'asmahub', group: 'تدبّر ومعرفة', label: 'أسماء الله الحسنى', icon: '🌙', hint: 'معانيها وأدلتها وقواعد الأسماء والصفات', render: () => (
+            <SectionGrid
+              secs={[
+                { id: 'asma99', label: 'الأسماء الحسنى', icon: '🌙', hint: 'التسعة والتسعون بمعانيها المبسّطة', render: () => <AsmaAllah /> },
+                { id: 'asmabooks', label: 'قواعد الأسماء والصفات', icon: '📖', hint: 'من كتب السلف: الواسطية والتدمرية وغيرها', render: () => <AsmaSifatBooks /> },
+              ]}
+            />
+          ) },
         ]}
       />
     </div>
