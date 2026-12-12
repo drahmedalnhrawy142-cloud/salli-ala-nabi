@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { SectionGrid } from '@/components/SectionGrid';
-import { GRADES, PORTAL, S1_EXAM, S1_NOTE, type Grade } from './data';
+import { GRADES, OFFICIAL, PORTAL, S1_EXAM, S1_NOTE, type Grade } from './data';
 
 const STAGES: { id: Grade['stage']; label: string; icon: string; hint: string }[] = [
   { id: 'ابتدائي', label: 'المرحلة الابتدائية', icon: '🌱', hint: 'ست صفوف' },
@@ -16,6 +16,20 @@ function Portal() {
     <a className="az-portal" href={PORTAL} target="_blank" rel="noopener noreferrer">
       📥 تحميل الكتب الرسمية (PDF) من بوابة الأزهر
     </a>
+  );
+}
+
+function Official() {
+  return (
+    <div className="az-off">
+      <b>صفحات رسمية على موقع الأزهر</b>
+      {OFFICIAL.map((o) => (
+        <a key={o.u} href={o.u} target="_blank" rel="noopener noreferrer">
+          {o.t}
+        </a>
+      ))}
+      <p className="az-note">خطط الدراسة هناك منشورة كصور وبعضها لأعوام سابقة، فراجع ما يخص عامك.</p>
+    </div>
   );
 }
 
@@ -46,6 +60,7 @@ function GradeView({ g }: { g: Grade }) {
         هذه الكتب المتاحة للتحميل في القوائم المنشورة، وليست بالضرورة كل مواد الصف (كمواد العلوم والرياضيات). المناهج تتغير من عام لآخر، فالمرجع كتبك الرسمية.
       </p>
       <Portal />
+      <Official />
     </section>
   );
 }
@@ -108,6 +123,9 @@ export function AzharRiwaq() {
         .az-ex h3 { margin: 12px 0 4px; color: #f1d77a; font-size: 15px; }
         .az-ex p { font-size: 13.5px; line-height: 1.9; margin: 4px 0; }
         .az-note { font-size: 12px; opacity: .7; line-height: 1.8; }
+        .az-off { margin-top: 12px; display: grid; gap: 6px; }
+        .az-off b { color: #f1d77a; font-size: 14px; }
+        .az-off a { padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.25); color: #f7ebc1; text-decoration: none; font-size: 13px; }
         .az-portal { display: block; margin-top: 10px; text-align: center; padding: 11px; border-radius: 14px; border: 1px solid rgba(232,194,90,.55); background: rgba(232,194,90,.15); color: #f1d77a; text-decoration: none; font-size: 14px; }
       `}</style>
     </div>

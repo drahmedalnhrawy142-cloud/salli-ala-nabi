@@ -70,3 +70,11 @@ export const S1_EXAM = [
 export const S1_NOTE = 'التربية الإسلامية والتربية الوطنية مادتا نجاح ورسوب لا تُحتسبان في المجموع. الشرط المنشور: ٢٥٪ على الأقل في كل فصل و٥٠٪ في مجموع الفصلين. تأكد من إعلان العام الحالي.';
 
 export const PORTAL = 'https://mtrl.azhar.gov.eg/education/index.htm';
+
+// روابط رسمية على موقع الأزهر (خطط الدراسة منشورة كصور، وبعضها لأعوام سابقة)
+export const OFFICIAL: { t: string; u: string }[] = [
+  { t: 'خطط الدراسة للمرحلة الابتدائية (٢٠١٨/٢٠١٩)', u: 'https://azhar.eg/education/prep/ArtMID/5662/ArticleID/37569/%D8%AE%D8%B7%D8%B7-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D8%A9-%D9%84%D9%84%D9%85%D8%B1%D8%AD%D9%84%D8%A9-%D8%A7%D9%84%D8%A7%D8%A8%D8%AA%D8%AF%D8%A7%D8%A6%D9%8A%D8%A9-%D8%A8%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D9%87%D8%AF-%D8%A7%D9%84%D8%A3%D8%B2%D9%87%D8%B1%D9%8A%D8%A9-20182019' },
+  { t: 'خطط الدراسة للمرحلة الإعدادية (٢٠١٨/٢٠١٩)', u: 'https://azhar.eg/education/details/ArtMID/1141/ArticleID/37577/%D8%AE%D8%B7%D8%B7-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D8%A9-%D9%84%D9%84%D9%85%D8%B1%D8%AD%D9%84%D8%A9-%D8%A7%D9%84%D8%A5%D8%B9%D8%AF%D8%A7%D8%AF%D9%8A%D8%A9-%D8%A8%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D9%87%D8%AF-%D8%A7%D9%84%D8%A3%D8%B2%D9%87%D8%B1%D9%8A%D8%A9-20182019' },
+  { t: 'مناهج التعليم الأزهري (٢٠٢٠/٢٠٢١)', u: 'https://azhar.eg/education/%D9%85%D9%86%D8%A7%D9%87%D8%AC-%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%8A%D9%85-%D8%A7%D9%84%D8%A3%D8%B2%D9%87%D8%B1%D9%8A-2020-2021' },
+  { t: 'الكتب الدراسية (بوابة الأزهر)', u: 'https://azhar.eg/education/books' },
+];
