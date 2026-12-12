@@ -108,6 +108,13 @@ export function MushafReader({
   const [jump, setJump] = useState('');
   const [srch, setSrch] = useState(false);
   const [fit, setFit] = useState<boolean>(() => !!lsGet('quran_fit', false));
+  // القراءة تملأ الشاشة: نعلّم الصفحة أن المصحف مفتوح حتى يخفي رأس التبويب الكبير
+  useEffect(() => {
+    document.body.dataset.mr = '1';
+    return () => {
+      delete document.body.dataset.mr;
+    };
+  }, []);
   const pageRef = useRef<HTMLDivElement | null>(null);
   const headRef = useRef<HTMLDivElement | null>(null);
   const textRef = useRef<HTMLDivElement | null>(null);
