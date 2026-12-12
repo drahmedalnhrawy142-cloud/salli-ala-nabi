@@ -2182,7 +2182,7 @@ export function PrayerExperience() {
         <div className="tab-pane" hidden={tab !== 'names'}>
           <header className="tab-head">
             <h1>الرواق الأزهري</h1>
-            <p>الصفوف الأزهرية ومناهجها وكتبها، والفروض والمكتبة والسيرة</p>
+            <p>الصفوف الأزهرية ومناهجها وكتبها، والفروض والمكتبة</p>
           </header>
           {seen.names && (
             <SectionGrid
