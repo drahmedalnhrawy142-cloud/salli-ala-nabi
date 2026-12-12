@@ -41,6 +41,7 @@ const ProphetLineage = lz(() => import('@/components/ProphetLineage'), 'ProphetL
 const ProphetDescription = lz(() => import('@/components/ProphetDescription'), 'ProphetDescription');
 const ProphetTimeline = lz(() => import('@/components/ProphetTimeline'), 'ProphetTimeline');
 const ProphetNames = lz(() => import('@/components/ProphetNames'), 'ProphetNames');
+const SalatSighaPane = lz(() => import('@/components/CollectionsHub'), 'SalatSighaPane');
 const HadithFadl = lz(() => import('@/components/HadithFadl'), 'HadithFadl');
 const JumuaJanaza = lz(() => import('@/components/learn/JumuaJanaza'), 'JumuaJanaza');
 const VirtueDays = lz(() => import('@/components/VirtueDays'), 'VirtueDays');
@@ -2053,6 +2054,8 @@ export function PrayerExperience() {
         </section>
               </>
             ) },
+            { id: 'sigha', group: 'الصلاة على النبي ﷺ', label: 'صيغها', icon: '🌙', hint: 'صيغ الصلاة عليه', render: () => <SalatSighaPane /> },
+            { id: 'fadl', group: 'الصلاة على النبي ﷺ', label: 'فضلها', icon: '📖', hint: 'أحاديث في فضلها', render: () => <HadithFadl /> },
           ]}
         />
         </div>
@@ -2189,7 +2192,6 @@ export function PrayerExperience() {
             ) },
               { id: 'virtue', group: 'مناسبات وفضائل', label: 'أيام الفضل', icon: '🌙', hint: 'عرفة وعاشوراء والبيض…', render: () => <VirtueDays /> },
               { id: 'hijri', group: 'مناسبات وفضائل', label: 'التقويم الهجري ورمضان', icon: '🗓️', hint: 'المناسبات وإمساكية رمضان', render: () => <HijriCalendar /> },
-              { id: 'fadl', group: 'مناسبات وفضائل', label: 'فضل الصلاة', icon: '📖', render: () => <HadithFadl /> },
               { id: 'jumua', group: 'مناسبات وفضائل', label: 'الجمعة والجنازة', icon: '🕌', hint: 'أحاديث الصحيحين', render: () => <JumuaJanaza /> },
               ]}
             />

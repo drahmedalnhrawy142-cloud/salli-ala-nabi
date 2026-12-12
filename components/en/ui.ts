@@ -2032,4 +2032,8 @@ export const UI_EN: Record<string, string> = {
  "بلا مؤقت نوم": "No sleep timer",
  "سرعة التلاوة": "Recitation speed",
  "مؤقت النوم": "Sleep timer",
+ "صيغها": "Its formulas",
+ "فضلها": "Its virtue",
+ "صيغ الصلاة عليه": "Formulas of blessing him ﷺ",
+ "أحاديث في فضلها": "Hadiths on its virtue",
 };
