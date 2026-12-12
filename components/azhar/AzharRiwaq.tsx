@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { SectionGrid } from '@/components/SectionGrid';
-import { GRADES, OFFICIAL, PORTAL, S1_EXAM, S1_NOTE, type Grade } from './data';
+import { BAC, CURR, GRADES, OFFICIAL, PORTAL, type Grade } from './data';
 
 const STAGES: { id: Grade['stage']; label: string; icon: string; hint: string }[] = [
   { id: 'ابتدائي', label: 'المرحلة الابتدائية', icon: '🌱', hint: 'ست صفوف' },
@@ -39,25 +39,44 @@ function GradeView({ g }: { g: Grade }) {
     <section className="content-card az-card">
       <h2 className="section-title">{g.name}</h2>
       <p className="az-sum">
-        {g.subjects.length.toLocaleString('ar-EG')} مادة · {books.toLocaleString('ar-EG')} كتابًا في القوائم المنشورة
+        {g.subjects.length.toLocaleString('ar-EG')} مادة · {books.toLocaleString('ar-EG')} كتابًا في البوابة الرسمية
       </p>
       <ul className="az-list">
         {g.subjects.map((s) => (
           <li key={s.n}>
             <b>{s.n}</b>
             <span>{s.b.join(' · ')}</span>
+            {s.u && (
+              <a className="az-pdf" href={s.u} target="_blank" rel="noopener noreferrer">
+                📄 افتح الكتاب (PDF رسمي)
+              </a>
+            )}
           </li>
         ))}
       </ul>
-      {g.id === 's1' && (
+      {g.stage === 'ثانوي' && (
         <div className="az-ex">
-          <h3>مواد الامتحان</h3>
-          <p>{S1_EXAM.join(' · ')}</p>
-          <p className="az-note">{S1_NOTE}</p>
+          <h3>نظام البكالوريا الأزهرية ٢٠٢٦/٢٠٢٧</h3>
+          <p className="az-note">{BAC.intro}</p>
+          {g.id === 's1' &&
+            BAC.s1.map(([t, v]) => (
+              <p key={t}>
+                <b>{t}:</b> {v}
+              </p>
+            ))}
+          <p>{BAC.tracks}</p>
         </div>
       )}
+      <div className="az-off">
+        <b>خطة الدراسة ٢٠٢٦/٢٠٢٧ (ملفات المقررات الرسمية)</b>
+        {CURR[g.stage].map((o) => (
+          <a key={o.u} href={o.u} target="_blank" rel="noopener noreferrer">
+            {o.t}
+          </a>
+        ))}
+      </div>
       <p className="az-note">
-        هذه الكتب المتاحة للتحميل في القوائم المنشورة، وليست بالضرورة كل مواد الصف (كمواد العلوم والرياضيات). المناهج تتغير من عام لآخر، فالمرجع كتبك الرسمية.
+        هذه كتب عام ٢٠٢٦/٢٠٢٧ المنشورة في بوابة قطاع المعاهد الأزهرية، وليست بالضرورة كل مواد الصف (كالعلوم والرياضيات). الروابط تفتح الملفات الرسمية، وقد تتغير من عام لآخر.
       </p>
       <Portal />
       <Official />
@@ -126,6 +145,7 @@ export function AzharRiwaq() {
         .az-off { margin-top: 12px; display: grid; gap: 6px; }
         .az-off b { color: #f1d77a; font-size: 14px; }
         .az-off a { padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.25); color: #f7ebc1; text-decoration: none; font-size: 13px; }
+        .az-pdf { margin-top: 4px; font-size: 12.5px; color: #f1d77a; text-decoration: none; }
         .az-portal { display: block; margin-top: 10px; text-align: center; padding: 11px; border-radius: 14px; border: 1px solid rgba(232,194,90,.55); background: rgba(232,194,90,.15); color: #f1d77a; text-decoration: none; font-size: 14px; }
       `}</style>
     </div>

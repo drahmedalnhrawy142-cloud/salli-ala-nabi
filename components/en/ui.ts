@@ -2048,4 +2048,7 @@ export const UI_EN: Record<string, string> = {
  "📥 تحميل الكتب الرسمية (PDF) من بوابة الأزهر": "📥 Official books (PDF) from the Al-Azhar portal",
  "مواد الامتحان": "Exam subjects",
  "صفحات رسمية على موقع الأزهر": "Official Al-Azhar pages",
+ "📄 افتح الكتاب (PDF رسمي)": "📄 Open the book (official PDF)",
+ "نظام البكالوريا الأزهرية ٢٠٢٦/٢٠٢٧": "Azhari Baccalaureate 2026/2027",
+ "خطة الدراسة ٢٠٢٦/٢٠٢٧ (ملفات المقررات الرسمية)": "Study plan 2026/2027 (official curriculum files)",
 };
