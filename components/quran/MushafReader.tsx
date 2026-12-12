@@ -97,8 +97,13 @@ export function MushafReader({
       live = false;
     };
   }, [sel, asb]);
-  useEffect(() => setAsbOpen(false), [sel]);
-  useEffect(() => setGhOpen(false), [sel]);
+  useEffect(() => {
+    if (sel == null) return;
+    setTab('taf');
+    setTafOpen(true);
+    setGhOpen(false);
+    setAsbOpen(false);
+  }, [sel]);
   const [mfont, setMfont] = useState<string>(() => String(lsGet('quran_mfont', 'hafs')));
   const [fontsOpen, setFontsOpen] = useState(false);
   const [playIdx, setPlayIdx] = useState<number | null>(null);
@@ -120,6 +125,8 @@ export function MushafReader({
   const sheetDrag = useRef(0);
   // إزاحة الصفحة لأعلى حتى تبقى الآية المختارة ظاهرة فوق النافذة
   const [shift, setShift] = useState(0);
+  // التفسير يبدأ مفتوحًا؛ وبقية الأقسام تابات تبدّل المتن في مكانه
+  const [tab, setTab] = useState<'taf' | 'gh' | 'asb' | 'tj' | 'q'>('taf');
   const swiped = useRef(0);
   // القراءة تملأ الشاشة: نعلّم الصفحة أن المصحف مفتوح حتى يخفي رأس التبويب الكبير
   useEffect(() => {
@@ -348,6 +355,13 @@ export function MushafReader({
     if (p < 1 || p > 604) return;
     setPage(p);
   }
+  function pickTab(t: 'taf' | 'gh' | 'asb' | 'tj' | 'q') {
+    setTab(t);
+    setTafOpen(t === 'taf');
+    setGhOpen(t === 'gh');
+    setAsbOpen(t === 'asb');
+  }
+
   function say(m: string) {
     setToast(m);
     setTimeout(() => setToast(''), 1600);
@@ -707,8 +721,40 @@ export function MushafReader({
               ✕
             </button>
           </div>
-          {tjName && showT && <div className="mr-tjn">حكم التجويد: {tjName}</div>}
-          {qSel != null && qv[qSel] && (
+          <div className="mr-sheet-tabs" role="tablist" aria-label="أقسام الآية">
+            {isH && (
+              <button type="button" className={tab === 'taf' ? 'on' : ''} onClick={() => pickTab('taf')}>
+                التفسير
+              </button>
+            )}
+            {isH && sel != null && ghIdx?.[String(data.ayas[sel][0])]?.includes(data.ayas[sel][1]) && (
+              <button type="button" className={tab === 'gh' ? 'on' : ''} onClick={() => pickTab('gh')}>
+                غريب
+              </button>
+            )}
+            {isH && sel != null && asb?.a[`${data.ayas[sel][0]}:${data.ayas[sel][1]}`] && (
+              <button type="button" className={tab === 'asb' ? 'on' : ''} onClick={() => pickTab('asb')}>
+                سبب النزول
+              </button>
+            )}
+            {showT && (
+              <button type="button" className={tab === 'tj' ? 'on' : ''} onClick={() => pickTab('tj')}>
+                التجويد
+              </button>
+            )}
+            {qSel != null && qv[qSel] && (
+              <button type="button" className={tab === 'q' ? 'on' : ''} onClick={() => pickTab('q')}>
+                القراءات
+              </button>
+            )}
+          </div>
+          {tab === 'tj' && (
+            <div className="mr-taf">
+              <div className="mr-taf-t">حكم التجويد</div>
+              <div className="mr-taf-b">{tjName || 'لا حكم تجويد مرتبط بهذه الكلمة. المس كلمة ملوّنة لمعرفة حكمها.'}</div>
+            </div>
+          )}
+          {tab === 'q' && qSel != null && qv[qSel] && (
             <div className="mr-q">
               <div className="mr-q-t">اختلاف في قراءة هذه الكلمة</div>
               <div className="mr-q-r">
@@ -762,23 +808,6 @@ export function MushafReader({
             <button type="button" onClick={() => { setPlayIdx(sel); setSel(null); }}>
               ▶ استماع
             </button>
-            {isH && (
-              <>
-                <button type="button" className={tafOpen ? 'mr-on' : ''} onClick={() => setTafOpen((o) => !o)}>
-                  تفسير
-                </button>
-                {sel != null && ghIdx?.[String(data.ayas[sel][0])]?.includes(data.ayas[sel][1]) && (
-                  <button type="button" className={ghOpen ? 'mr-on' : ''} onClick={() => setGhOpen((o) => !o)}>
-                    غريب
-                  </button>
-                )}
-                {sel != null && asb?.a[`${data.ayas[sel][0]}:${data.ayas[sel][1]}`] && (
-                  <button type="button" className={asbOpen ? 'mr-on' : ''} onClick={() => setAsbOpen((o) => !o)}>
-                    سبب النزول
-                  </button>
-                )}
-              </>
-            )}
             <button type="button" onClick={() => copyAya(sel)}>
               نسخ
             </button>
@@ -1004,6 +1033,13 @@ export function MushafReader({
         .mr-sheet-grip { width: 44px; height: 4px; border-radius: 999px; margin: 2px auto 10px; background: rgba(232,194,90,.38); }
         .mr-sheet-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
         .mr-sheet-x { margin-inline-start: auto; width: 32px; height: 32px; flex: 0 0 auto; border-radius: 50%; border: 1px solid rgba(232,194,90,.4); background: transparent; color: #f1d77a; font-size: 14px; }
+        .mr-sheet-tabs { display: flex; gap: 6px; margin: 0 0 10px; overflow-x: auto; scrollbar-width: none; }
+        .mr-sheet-tabs::-webkit-scrollbar { display: none; }
+        .mr-sheet-tabs button {
+          flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(232,194,90,.3);
+          background: rgba(232,194,90,.06); color: #f1d77a; font-family: var(--font-kufi), sans-serif; font-size: 12.5px;
+        }
+        .mr-sheet-tabs button.on { background: rgba(232,194,90,.3); border-color: #f1d77a; color: #fff1c4; }
         .mr-sheet-ref { flex: 1; text-align: start; font-family: var(--font-kufi), sans-serif; color: #f1d77a; font-size: 15px; }
         .mr-sheet-btns { display: flex; flex-wrap: wrap; gap: 6px; }
         .mr-sheet-btns button { flex: 1 1 28%; }
