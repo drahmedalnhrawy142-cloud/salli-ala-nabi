@@ -1744,6 +1744,8 @@ export function PrayerExperience() {
           padding: 20px 0 calc(104px + env(safe-area-inset-bottom, 0px));
         }
         .tab-pane[hidden] { display: none; }
+        /* أثناء فتح المصحف نترك الشاشة للصفحة */
+        body[data-mr] .tab-head { display: none; }
         /* ألعاب الأطفال: مخمل عنّابي وذهب */
         .solo-game :is(.kg-back,.k2-back,.kf-back,.kn-back,.ks-back,.kg-bar > button:first-child) { display: none !important; }
         .kids-pane :is(.kn-menu,.kf-menu,.ks-menu,.kg-menu) button { position: relative; color: #f3d77a; border: 1.5px solid #c9a032; border-radius: 18px;
