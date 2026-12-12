@@ -307,8 +307,14 @@ export function MushafReader({
     const el = document.querySelector('.qa-sel') as HTMLElement | null;
     const sheet = document.querySelector('.mr-sheet') as HTMLElement | null;
     if (!el || !sheet) return;
-    const need = Math.ceil(el.getBoundingClientRect().bottom + 12 - sheet.getBoundingClientRect().top);
-    setShift(need > 0 ? Math.min(need, 280) : 0);
+    const measure = () => {
+      const need = Math.ceil(el.getBoundingClientRect().bottom + 14 - sheet.getBoundingClientRect().top);
+      setShift((prev) => (need > 0 ? Math.min(prev + need, 300) : 0));
+    };
+    measure();
+    // النافذة تتحرك لأعلى عند ظهورها، فنعيد القياس بعد استقرارها
+    const t = setTimeout(measure, 280);
+    return () => clearTimeout(t);
   }, [sel, fit]);
 
   function toggleFit() {
