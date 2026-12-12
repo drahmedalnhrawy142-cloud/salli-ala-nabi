@@ -113,6 +113,13 @@ export function MushafReader({
   // تلميح يظهر مرة واحدة فقط عند أول فتح للمصحف
   const [hint, setHint] = useState<boolean>(() => !lsGet<boolean>('mr.hint', false));
   const hTouch = useRef(0);
+  // تكبير/تصغير داخل ملء الشاشة: نكبّر الخط المحسوب للصفحة نفسها
+  const [zScale, setZScale] = useState<number>(() => Number(lsGet('quran_zscale', 1)) || 1);
+  // سحب نافذة الآية للأسفل لإغلاقها
+  const [sheetDy, setSheetDy] = useState(0);
+  const sheetDrag = useRef(0);
+  // إزاحة الصفحة لأعلى حتى تبقى الآية المختارة ظاهرة فوق النافذة
+  const [shift, setShift] = useState(0);
   const swiped = useRef(0);
   // القراءة تملأ الشاشة: نعلّم الصفحة أن المصحف مفتوح حتى يخفي رأس التبويب الكبير
   useEffect(() => {
@@ -261,7 +268,9 @@ export function MushafReader({
         if (el.scrollHeight <= avail) lo = mid;
         else hi = mid;
       }
-      el.style.fontSize = `${lo}px`;
+      el.style.fontSize = `${Math.round(lo * zScale)}px`;
+      el.style.overflowY = zScale > 1.001 ? 'auto' : 'hidden';
+      el.style.maxHeight = `${avail}px`;
       const h = el.scrollHeight;
       if (h > 0) {
         const lh = Math.min(2.9, Math.max(1.6, (2.05 * avail) / h));
@@ -279,14 +288,28 @@ export function MushafReader({
       document.body.style.overflow = prevOv;
       el.style.fontSize = '';
       el.style.lineHeight = '';
+      el.style.overflowY = '';
+      el.style.maxHeight = '';
     };
-  }, [fit, page, rw, data, rdata, mfont, showT, showQ]);
+  }, [fit, page, rw, data, rdata, mfont, showT, showQ, zScale]);
   // شريط الأدوات يظهر بلمسة ويختفي وحده بعد سبع ثوانٍ أو بلمسة أخرى
   useEffect(() => {
     if (!fit || !bar) return;
     const t = setTimeout(() => setBar(false), 7000);
     return () => clearTimeout(t);
   }, [fit, bar, page]);
+
+  useLayoutEffect(() => {
+    if (sel == null || !fit) {
+      setShift(0);
+      return;
+    }
+    const el = document.querySelector('.qa-sel') as HTMLElement | null;
+    const sheet = document.querySelector('.mr-sheet') as HTMLElement | null;
+    if (!el || !sheet) return;
+    const need = Math.ceil(el.getBoundingClientRect().bottom + 12 - sheet.getBoundingClientRect().top);
+    setShift(need > 0 ? Math.min(need, 280) : 0);
+  }, [sel, fit]);
 
   function toggleFit() {
     const n = !fit;
@@ -300,6 +323,12 @@ export function MushafReader({
   }
 
   function changeFs(d: number) {
+    if (fit) {
+      const s = Math.min(1.6, Math.max(0.85, Math.round((zScale + d * 0.08) * 100) / 100));
+      setZScale(s);
+      lsSet('quran_zscale', s);
+      return;
+    }
     const n = Math.max(18, Math.min(42, fs + d));
     setFs(n);
     lsSet('quran_fs', n);
@@ -600,7 +629,7 @@ export function MushafReader({
           <span>{suraNames}</span>
           <span>الجزء {toAr(juz)}</span>
         </div>
-        <div className="mr-text" ref={textRef} style={{ ...(fit ? {} : { fontSize: `${fs}px` }), fontFamily: isH && rw === 'hafs' ? (MFONTS.find((f) => f.id === mfont) || MFONTS[0]).css : `'${rinfo.font}', serif` }}>
+        <div className="mr-text" ref={textRef} style={{ ...(fit ? (shift ? { transform: `translateY(-${shift}px)` } : {}) : { fontSize: `${fs}px` }), fontFamily: isH && rw === 'hafs' ? (MFONTS.find((f) => f.id === mfont) || MFONTS[0]).css : `'${rinfo.font}', serif` }}>
           {rows}
         </div>
         <div className="mr-foot" ref={footRef}>
@@ -646,9 +675,31 @@ export function MushafReader({
       })()}
 
       {sel != null && (
-        <div className="mr-sheet" role="dialog" aria-label="خيارات الآية">
-          <div className="mr-sheet-ref">
-            {data.suras[data.ayas[sel][0] - 1].name} • آية {toAr(data.ayas[sel][1])}
+        <div
+          className="mr-sheet"
+          role="dialog"
+          aria-label="خيارات الآية"
+          style={sheetDy ? { transform: `translateY(${sheetDy}px)`, animation: 'none' } : undefined}
+          onTouchStart={(e) => {
+            sheetDrag.current = e.touches[0].clientY;
+          }}
+          onTouchMove={(e) => {
+            const d = e.touches[0].clientY - sheetDrag.current;
+            if (d > 0) setSheetDy(Math.min(d, 240));
+          }}
+          onTouchEnd={() => {
+            if (sheetDy > 90) setSel(null);
+            setSheetDy(0);
+          }}
+        >
+          <div className="mr-sheet-grip" aria-hidden="true" />
+          <div className="mr-sheet-head">
+            <span className="mr-sheet-ref">
+              {data.suras[data.ayas[sel][0] - 1].name} • آية {toAr(data.ayas[sel][1])}
+            </span>
+            <button type="button" className="mr-sheet-x" onClick={() => setSel(null)} aria-label="إغلاق">
+              ✕
+            </button>
           </div>
           {tjName && showT && <div className="mr-tjn">حكم التجويد: {tjName}</div>}
           {qSel != null && qv[qSel] && (
@@ -936,17 +987,25 @@ export function MushafReader({
         .qa-n[data-l="3"] { font-size: .42em; min-width: 1.9em; }
         .mr-sheet {
           position: fixed; left: 12px; right: 12px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 30;
-          padding: 12px; border-radius: 20px; background: rgba(42,9,21,.97);
-          border: 1px solid rgba(232,194,90,.5); box-shadow: 0 8px 30px rgba(0,0,0,.6);
+          padding: 8px 12px 12px; border-radius: 22px; background: linear-gradient(180deg, rgba(40,10,21,.985), rgba(26,6,14,.99));
+          border: 1px solid rgba(232,194,90,.45); box-shadow: 0 -12px 34px rgba(0,0,0,.6);
+          max-height: 58vh; overflow-y: auto; overscroll-behavior: contain;
+          animation: mr-sheet-up .26s cubic-bezier(.22,.9,.24,1); will-change: transform;
+          transition: transform .18s ease-out;
         }
-        .mr-sheet-ref { text-align: center; font-family: var(--font-kufi), sans-serif; color: #f1d77a; margin: 0 0 10px; font-size: 14px; }
+        @keyframes mr-sheet-up { from { transform: translateY(30px); opacity: .35; } to { transform: none; opacity: 1; } }
+        body:has(.mr-fit) .mr-sheet { left: 0; right: 0; bottom: 0; border-radius: 22px 22px 0 0; max-height: 60vh; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+        .mr-sheet-grip { width: 44px; height: 4px; border-radius: 999px; margin: 2px auto 10px; background: rgba(232,194,90,.38); }
+        .mr-sheet-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+        .mr-sheet-x { margin-inline-start: auto; width: 32px; height: 32px; flex: 0 0 auto; border-radius: 50%; border: 1px solid rgba(232,194,90,.4); background: transparent; color: #f1d77a; font-size: 14px; }
+        .mr-sheet-ref { flex: 1; text-align: start; font-family: var(--font-kufi), sans-serif; color: #f1d77a; font-size: 15px; }
         .mr-sheet-btns { display: flex; flex-wrap: wrap; gap: 6px; }
         .mr-sheet-btns button { flex: 1 1 28%; }
         .mr-taf { margin: 0 0 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(232,194,90,.35); background: rgba(232,194,90,.06); }
         .mr-taf-t { display: flex; justify-content: center; gap: 8px; text-align: center; color: #f1d77a; font-family: var(--font-kufi), sans-serif; font-size: 13px; margin: 0 0 6px; }
         .mr-taf-t button { padding: 4px 14px; border-radius: 999px; border: 1px solid rgba(232,194,90,.4); background: transparent; color: #f1d77a; font-family: inherit; font-size: 13px; }
         .mr-taf-t button.mr-on { background: #e8c25a; color: #1a1409; }
-        .mr-taf-b { max-height: 34vh; overflow-y: auto; white-space: pre-line; direction: rtl; text-align: justify; font-family: var(--font-ruqaa), serif; font-size: 17px; line-height: 2; color: #fff1c4; }
+        .mr-taf-b { max-height: 40vh; overflow-y: auto; white-space: pre-line; direction: rtl; text-align: justify; font-family: var(--font-ruqaa), serif; font-size: 18px; line-height: 2.1; color: #fff1c4; }
         .mr-sheet-btns button {
           flex: 1; padding: 11px 6px; border-radius: 12px; border: 1px solid rgba(232,194,90,.4);
           background: rgba(232,194,90,.12); color: #f1d77a; font-family: var(--font-kufi), sans-serif; font-size: 14px;
