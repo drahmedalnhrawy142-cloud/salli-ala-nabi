@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { BookReader } from '@/components/BookReader';
 import { SectionGrid } from '@/components/SectionGrid';
 import { BAC, CURR, GRADES, OFFICIAL, PORTAL, type Grade } from './data';
 
@@ -29,6 +30,50 @@ function Official() {
         </a>
       ))}
       <p className="az-note">خطط الدراسة هناك منشورة كصور وبعضها لأعوام سابقة، فراجع ما يخص عامك.</p>
+    </div>
+  );
+}
+
+
+type LB = { id: string; title: string; author: string; sub: string };
+
+// كتب في مكتبة التطبيق قريبة من مواد الصف (ليست نفس الكتاب المقرر)
+function relatedIds(g: Grade): string[] {
+  const names = g.subjects.map((s) => s.n).join('|');
+  const ids: string[] = [];
+  if (names.includes('التجويد')) ids.push('tuhfatatfal', 'jazariyya', 'tamhid');
+  if (names.includes('ابن عقيل')) ids.push('alfiyya', 'awdah', 'sharhqatr', 'sharhshudhur');
+  if (names.includes('الشافعي') || names.includes('الإقناع') || names.includes('الاقناع')) ids.push('minhajtalibin');
+  if (names.includes('تفسير')) ids.push('usultafsir');
+  if (names.includes('الحديث') && g.stage === 'ثانوي') ids.push('umdat', 'muqaddima', 'arbacun');
+  return ids;
+}
+
+function Related({ g }: { g: Grade }) {
+  const [all, setAll] = useState<LB[] | null>(null);
+  const [open, setOpen] = useState<LB | null>(null);
+  useEffect(() => {
+    fetch('/library/index.json')
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then(setAll)
+      .catch(() => setAll([]));
+  }, []);
+  const ids = relatedIds(g);
+  const list = (all || []).filter((b) => ids.includes(b.id));
+  if (open)
+    return (
+      <BookReader dir={`/library/${open.id}/`} title={open.title} author={open.author} sub={open.sub} backLabel="← الصف" onBack={() => setOpen(null)} />
+    );
+  if (!list.length) return null;
+  return (
+    <div className="az-off">
+      <b>كتب قريبة من مواد الصف في مكتبة التطبيق</b>
+      <p className="az-note">ليست نفس الكتاب المقرر، لكنها في الموضوع نفسه وتُقرأ داخل التطبيق.</p>
+      {list.map((b) => (
+        <button key={b.id} type="button" className="az-rel" onClick={() => setOpen(b)}>
+          📚 {b.title} <span>— {b.author}</span>
+        </button>
+      ))}
     </div>
   );
 }
@@ -78,6 +123,7 @@ function GradeView({ g }: { g: Grade }) {
       <p className="az-note">
         هذه كتب عام ٢٠٢٦/٢٠٢٧ المنشورة في بوابة قطاع المعاهد الأزهرية، وليست بالضرورة كل مواد الصف (كالعلوم والرياضيات). الروابط تفتح الملفات الرسمية، وقد تتغير من عام لآخر.
       </p>
+      <Related g={g} />
       <Portal />
       <Official />
     </section>
@@ -146,6 +192,8 @@ export function AzharRiwaq() {
         .az-off b { color: #f1d77a; font-size: 14px; }
         .az-off a { padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.25); color: #f7ebc1; text-decoration: none; font-size: 13px; }
         .az-pdf { margin-top: 4px; font-size: 12.5px; color: #f1d77a; text-decoration: none; }
+        .az-rel { text-align: right; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.3); background: rgba(232,194,90,.07); color: #f7ebc1; font-family: inherit; font-size: 13.5px; }
+        .az-rel span { opacity: .7; font-size: 12px; }
         .az-portal { display: block; margin-top: 10px; text-align: center; padding: 11px; border-radius: 14px; border: 1px solid rgba(232,194,90,.55); background: rgba(232,194,90,.15); color: #f1d77a; text-decoration: none; font-size: 14px; }
       `}</style>
     </div>
