@@ -41,6 +41,7 @@ const ProphetLineage = lz(() => import('@/components/ProphetLineage'), 'ProphetL
 const ProphetDescription = lz(() => import('@/components/ProphetDescription'), 'ProphetDescription');
 const ProphetTimeline = lz(() => import('@/components/ProphetTimeline'), 'ProphetTimeline');
 const ProphetNames = lz(() => import('@/components/ProphetNames'), 'ProphetNames');
+const AzharRiwaq = lz(() => import('@/components/azhar/AzharRiwaq'), 'AzharRiwaq');
 const SalatSighaPane = lz(() => import('@/components/CollectionsHub'), 'SalatSighaPane');
 const HadithFadl = lz(() => import('@/components/HadithFadl'), 'HadithFadl');
 const JumuaJanaza = lz(() => import('@/components/learn/JumuaJanaza'), 'JumuaJanaza');
@@ -2121,16 +2122,17 @@ export function PrayerExperience() {
         {/* ===== أسماء الله والأحاديث القدسية ===== */}
         <div className="tab-pane" hidden={tab !== 'names'}>
           <header className="tab-head">
-            <h1>طلب العلم</h1>
-            <p>الفروض والمكتبة والسيرة والمناسبات</p>
+            <h1>الرواق الأزهري</h1>
+            <p>الصفوف الأزهرية ومناهجها وكتبها، والفروض والمكتبة والسيرة</p>
           </header>
           {seen.names && (
             <SectionGrid
-              groupOrder={['طلب العلم', 'عن النبي ﷺ', 'مناسبات وفضائل']}
+              groupOrder={['الصفوف الأزهرية', 'العلوم والكتب', 'عن النبي ﷺ', 'مناسبات وفضائل']}
               secs={[
-                { id: 'fard', group: 'طلب العلم', label: 'تعلّم الفروض', icon: '🕌', hint: 'الصلاة والوضوء وغيرها مصوّرة خطوة خطوة بأدلتها', render: () => <LearnFard /> },
-                { id: 'lib', group: 'طلب العلم', label: 'المكتبة', icon: '🏛️', hint: 'كل الكتب على رفوفها، والبحث الشامل والمفضلة والمراجع', render: () => <IslamicLibrary /> },
-                { id: 'levels', group: 'طلب العلم', label: 'حلقات العلم', icon: '🪜', hint: 'مسار متدرّج بكتب وشروح مرئية', render: () => <TalabIlm /> },
+                { id: 'azhar', group: 'الصفوف الأزهرية', label: 'الصفوف الأزهرية', icon: '🕌', hint: 'ابتدائي وإعدادي وثانوي: المناهج والكتب', render: () => <AzharRiwaq /> },
+                { id: 'fard', group: 'العلوم والكتب', label: 'تعلّم الفروض', icon: '🕌', hint: 'الصلاة والوضوء وغيرها مصوّرة خطوة خطوة بأدلتها', render: () => <LearnFard /> },
+                { id: 'lib', group: 'العلوم والكتب', label: 'المكتبة', icon: '🏛️', hint: 'كل الكتب على رفوفها، والبحث الشامل والمفضلة والمراجع', render: () => <IslamicLibrary /> },
+                { id: 'levels', group: 'العلوم والكتب', label: 'حلقات العلم', icon: '🪜', hint: 'مسار متدرّج بكتب وشروح مرئية', render: () => <TalabIlm /> },
             { id: 'seera', group: 'عن النبي ﷺ', label: 'السيرة النبوية', icon: '🌙', hint: 'النسب والصفات والمواقف والاختبار', render: () => (
               <SectionGrid
                 secs={[
@@ -2511,7 +2513,7 @@ export function PrayerExperience() {
             ['quran', 'القرآن', <g key="q"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z" /><path d="M12 6v13.5" /><path d="M7 9.5h2.2M14.8 9.5H17" /></g>],
             ['wird', 'وردي', <g key="t"><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="2.2" fill="currentColor" /><path d="M12 3.5V6" /></g>],
             ['hadith', 'الحديث', <g key="s"><path d="M5 4.5h10a3 3 0 013 3V20H8a3 3 0 01-3-3z" /><path d="M8 4.5V17" /><path d="M11 9h4M11 12h4" /></g>],
-            ['names', 'طلب العلم', <g key="m"><path d="M12 3l2.4 5.6L20 9.3l-4.3 3.8L17 19l-5-3-5 3 1.3-5.9L4 9.3l5.6-.7z" /></g>],
+            ['names', 'الرواق الأزهري', <g key="m"><path d="M12 3l2.4 5.6L20 9.3l-4.3 3.8L17 19l-5-3-5 3 1.3-5.9L4 9.3l5.6-.7z" /></g>],
             ['kids', 'الأطفال', <g key="c"><circle cx="12" cy="8" r="3.2" /><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" /><path d="M4 6l1.2 1.2M20 6l-1.2 1.2" /></g>],
             ['more', 'المزيد', <g key="d" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="19" cy="12" r="1.7" /></g>],
           ] as [Tab, string, ReactNode][]
