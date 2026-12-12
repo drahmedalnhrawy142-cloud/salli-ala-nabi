@@ -2036,7 +2036,7 @@ export const UI_EN: Record<string, string> = {
  "فضلها": "Its virtue",
  "صيغ الصلاة عليه": "Formulas of blessing him ﷺ",
  "أحاديث في فضلها": "Hadiths on its virtue",
- "الرواق الأزهري": "Al-Azhar Riwaq",
+ "الرواق": "Riwaq",
  "الصفوف الأزهرية": "Azhari grades",
  "العلوم والكتب": "Sciences & books",
  "المرحلة الابتدائية": "Primary stage",
