@@ -2051,4 +2051,7 @@ export const UI_EN: Record<string, string> = {
  "📄 افتح الكتاب (PDF رسمي)": "📄 Open the book (official PDF)",
  "نظام البكالوريا الأزهرية ٢٠٢٦/٢٠٢٧": "Azhari Baccalaureate 2026/2027",
  "خطة الدراسة ٢٠٢٦/٢٠٢٧ (ملفات المقررات الرسمية)": "Study plan 2026/2027 (official curriculum files)",
+ "كتب قريبة من مواد الصف في مكتبة التطبيق": "Related books in the app library",
+ "← الصف": "← Grade",
+ "ليست نفس الكتاب المقرر، لكنها في الموضوع نفسه وتُقرأ داخل التطبيق.": "Not the set textbook, but on the same subject, readable inside the app.",
 };
