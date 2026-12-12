@@ -107,7 +107,10 @@ export function MushafReader({
   const [tafRange, setTafRange] = useState<[number, number] | null>(null);
   const [jump, setJump] = useState('');
   const [srch, setSrch] = useState(false);
-  const [fit, setFit] = useState<boolean>(() => lsGet<boolean>('quran_fit', true));
+  // القراءة تبدأ دائمًا على ملء الشاشة: لا نقرأ قيمة قديمة محفوظة من نسخة سابقة
+  const [fit, setFit] = useState<boolean>(true);
+  const [bar, setBar] = useState(false);
+  const swiped = useRef(0);
   // القراءة تملأ الشاشة: نعلّم الصفحة أن المصحف مفتوح حتى يخفي رأس التبويب الكبير
   useEffect(() => {
     document.body.dataset.mr = '1';
@@ -229,10 +232,12 @@ export function MushafReader({
       }, 120);
       return () => clearTimeout(t);
     }
-    try {
-      window.scrollTo({ top: 0 });
-    } catch {}
-  }, [page, focus]);
+    if (!fit) {
+      try {
+        window.scrollTo({ top: 0 });
+      } catch {}
+    }
+  }, [page, focus, fit]);
 
   // وضع ملء الشاشة: أكبر خط تتسع له الصفحة كاملةً بلا تمرير، ثم تُوزَّع المسافات بين الأسطر لتملأ الارتفاع
   useLayoutEffect(() => {
@@ -304,9 +309,11 @@ export function MushafReader({
   }
 
   function onTap(e: RMouseEvent<HTMLDivElement>) {
+    if (Date.now() - swiped.current < 450) return; // لمسة نتيجة السحب ليست نقرة
     const el = (e.target as HTMLElement).closest('[data-i]') as HTMLElement | null;
     if (!el) {
       setSel(null);
+      setBar((b) => !b);
       return;
     }
     const i = Number(el.dataset.i);
@@ -330,6 +337,7 @@ export function MushafReader({
     const dy = t.clientY - s.y;
     if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) {
       // المصحف يُقلّب من اليسار لليمين: السحب لليمين = الصفحة التالية
+      swiped.current = Date.now();
       go(dx > 0 ? page + 1 : page - 1);
     }
   }
@@ -582,10 +590,26 @@ export function MushafReader({
           <span className="mr-pn">{toAr(page)}</span>
         </div>
       </div>
-      {fit && (
-        <button type="button" className="mr-fit-x" onClick={toggleFit} aria-label="الخروج من وضع الصفحة الكاملة">
-          ⤡
-        </button>
+      {fit && bar && (
+        <div className="mr-bar" role="toolbar" aria-label="تحكم الصفحة">
+          <button type="button" onClick={() => go(page - 1)} disabled={page <= 1} aria-label="الصفحة السابقة">
+            ›
+          </button>
+          <span className="mr-bar-n">صفحة {toAr(page)} من ٦٠٤</span>
+          <button type="button" onClick={() => go(page + 1)} disabled={page >= 604} aria-label="الصفحة التالية">
+            ‹
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setBar(false);
+              toggleFit();
+            }}
+            aria-label="أدوات البحث والتجويد والروايات"
+          >
+            ⛶
+          </button>
+        </div>
       )}
           </>
         );
@@ -735,13 +759,23 @@ export function MushafReader({
         .mr-page.mr-fit {
           position: fixed; inset: 0; z-index: 60; margin: 0; border-radius: 0; box-shadow: none; overflow: hidden;
           display: flex; flex-direction: column; box-sizing: border-box;
-          padding: calc(env(safe-area-inset-top, 0px) + 6px) 14px calc(env(safe-area-inset-bottom, 0px) + 6px);
+          padding: calc(env(safe-area-inset-top, 0px) + 6px) 14px calc(env(safe-area-inset-bottom, 0px) + 62px);
         }
         .mr-page.mr-fit::before, .mr-page.mr-fit::after { display: none; }
         .mr-night .mr-page.mr-fit { background: #000; }
         .mr-fit .mr-head { padding-bottom: 4px; }
         .mr-fit .mr-foot { margin-top: auto; padding: 4px 0 0; }
-        .mr-fit-x { position: fixed; z-index: 61; left: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(232,194,90,.5); background: rgba(0,0,0,.55); color: #f1d77a; font-size: 18px; }
+        .mr-bar {
+          position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); transform: translateX(-50%); z-index: 80;
+          display: flex; align-items: center; gap: 8px; padding: 6px 9px; border-radius: 999px;
+          background: rgba(18,14,7,.94); border: 1px solid rgba(232,194,90,.5); box-shadow: 0 8px 22px rgba(0,0,0,.45);
+        }
+        .mr-bar button {
+          width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 1px solid rgba(232,194,90,.45);
+          background: rgba(232,194,90,.1); color: #f1d77a; font-size: 19px; line-height: 1;
+        }
+        .mr-bar button:disabled { opacity: .35; }
+        .mr-bar-n { font-family: var(--font-kufi), sans-serif; font-size: 12.5px; color: #f7ebc1; white-space: nowrap; }
         body:has(.mr-fit) .mr-sheet { z-index: 65; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
         body:has(.mr-fit) .ap { z-index: 64; bottom: 10px; }
         .mr-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
@@ -873,4 +907,4 @@ export function MushafReader({
       `}</style>
     </div>
   );
-}
+        }
