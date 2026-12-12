@@ -478,7 +478,7 @@ export function MushafReader({
             ‹
           </button>
           <button type="button" className="mr-btn mr-fitb" onClick={toggleFit} aria-label="ملء الشاشة بالصفحة">
-            ⛶
+            ملء
           </button>
         </div>
         <div className="mr-acts">
@@ -588,7 +588,7 @@ export function MushafReader({
     </>
   );
 
-  return (
+  const ui = (
     <div className={`mr mr-${theme}`}>
       {!fit && toolsPanel}
 
@@ -834,6 +834,7 @@ export function MushafReader({
           color: #f1d77a; font-family: var(--font-kufi), sans-serif; font-size: 24px; line-height: 1; cursor: pointer;
         }
         .mr-btn:disabled { opacity: .35; }
+        .mr-btn.mr-fitb { width: auto; padding: 0 10px; font-family: var(--font-kufi), sans-serif; font-size: 15px; }
         .mr-act {
           display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0;
           padding: 7px 2px 6px; border-radius: 14px; border: 1px solid rgba(232,194,90,.28);
@@ -957,4 +958,7 @@ export function MushafReader({
       `}</style>
     </div>
   );
+
+  // في ملء الشاشة نرسم القارئ كله في جذر المستند، فتبقى كل نوافذه فوق صفحة المصحف
+  return fit && typeof document !== 'undefined' ? createPortal(ui, document.body) : ui;
 }
