@@ -12,6 +12,7 @@ import { SurahInfo } from '@/components/quran/SurahInfo';
 import { WordDictionary } from '@/components/lugha/WordDictionary';
 import { QuranSciencesHub } from '@/components/QuranSciencesHub';
 import { AsmaAllah } from '@/components/AsmaAllah';
+import { LibraryRoom } from '@/components/library/LibraryRoom';
 
 /**
  * المكتبة العلمية لطالب العلم: كتب متفق عليها عند أهل السنة (عقيدة، حديث ومصطلح، أصول فقه، علم وآداب، لغة).
@@ -118,6 +119,9 @@ export function IslamicLibrary() {
   const [cf, setCf] = useState('');
   const [view, setView] = useState<string>(() => lsGet<string>('lib.view', 'shelves'));
   const [sheet, setSheet] = useState<B | null>(null);
+  // قاعة المكتبة: مدخل تجريبي خلف علم في العنوان ?room — لا يغيّر شيئًا لمن لا يستخدمه.
+  const [room] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('room'));
+  const [roomOff, setRoomOff] = useState(false);
   const tm = useRef<number[]>([]);
   useEffect(() => () => tm.current.forEach(clearTimeout), []);
   useEffect(() => {
@@ -141,6 +145,8 @@ export function IslamicLibrary() {
         onBack={() => setBk(null)}
       />
     );
+  if (room && !roomOff && tab === 'shelves')
+    return <LibraryRoom books={list} onOpen={(b) => setBk(b as B)} onExit={() => setRoomOff(true)} />;
   const cats = [...CATS, ...Array.from(new Set(list.map((b) => b.cat))).filter((c) => !CATS.includes(c))];
   const PAL = [
     ['#5a1620', '#8a2433'], ['#0f4a3a', '#17705a'], ['#13294b', '#1f4478'], ['#4a2c12', '#744520'],
