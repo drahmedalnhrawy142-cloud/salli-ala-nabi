@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import { BookReader } from '@/components/BookReader';
 import { SectionGrid } from '@/components/SectionGrid';
-import { CURR, EXAMS, EXAM_GROUPS, GRADES, MISSING, OFFICIAL, PORTAL, type ExamSubject, type Grade, type Stage } from './data';
+import { BOOKLET, BOOKLET_GROUPS, CURR, EXAMS, EXAM_GROUPS, GRADES, MISSING, OFFICIAL, PORTAL, type ExamSubject, type Grade, type Stage } from './data';
 
 const STAGES: { id: Stage; label: string; icon: string; hint: string }[] = [
   { id: 'تمهيدي', label: 'رياض الأطفال', icon: '🧸', hint: 'مستويان' },
@@ -191,11 +191,11 @@ const AZ_STYLE = `
 const NUM5 = ['١', '٢', '٣', '٤', '٥'];
 
 // نماذج الورقة الامتحانية: كل نموذج رابط مباشر إلى ملف البوابة الرسمي
-function ExamView({ s }: { s: ExamSubject }) {
+function ExamView({ s, note }: { s: ExamSubject; note?: string }) {
   return (
     <section className="content-card az-card">
       <h2 className="section-title">{s.n}</h2>
-      <p className="az-sum">نماذج الورقة الامتحانية — الصف الأول الثانوي، الفصل الدراسي الأول</p>
+      <p className="az-sum">{note || 'نماذج الورقة الامتحانية — الصف الأول الثانوي، الفصل الدراسي الأول'}</p>
       <ul className="az-list">
         {s.m.map((m, i) => (
           <li key={m.u}>
@@ -208,6 +208,36 @@ function ExamView({ s }: { s: ExamSubject }) {
       </ul>
       <p className="az-note">الملف منشور على بوابة قطاع المعاهد الأزهرية ويُفتح من عندهم مباشرة.</p>
     </section>
+  );
+}
+
+
+// البوكليت التجريبي للثالث الثانوي: القسمان العلمي والأدبي، ولكل مادة ملفاتها
+export function AzharBooklet() {
+  const note = 'البوكليت التجريبي — الثالث الثانوي، ١٤٤٧هـ / ٢٠٢٦م';
+  return (
+    <div>
+      <SectionGrid
+        secs={BOOKLET_GROUPS.map((g) => ({
+          id: `bkg-${g.id}`,
+          label: g.label,
+          icon: g.icon,
+          hint: `${BOOKLET.filter((e) => e.g === g.id).length} مواد`,
+          render: () => (
+            <SectionGrid
+              secs={BOOKLET.filter((e) => e.g === g.id).map((s) => ({
+                id: `bks-${s.id}`,
+                label: s.n,
+                icon: '📄',
+                hint: `${s.m.length} ملفات`,
+                render: () => <ExamView s={s} note={note} />,
+              }))}
+            />
+          ),
+        }))}
+      />
+      <style>{AZ_STYLE}</style>
+    </div>
   );
 }
 
