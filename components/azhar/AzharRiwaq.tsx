@@ -166,6 +166,28 @@ function Find() {
   );
 }
 
+const AZ_STYLE = `
+        .az-find { margin: 6px 0 10px; }
+        .az-find input { width: 100%; box-sizing: border-box; padding: 11px 14px; border-radius: 14px; border: 1px solid rgba(232,194,90,.4); background: #1a1409; color: #f7ebc1; font-family: inherit; font-size: 14px; }
+        .az-card .az-sum { text-align: center; opacity: .8; font-size: 13px; margin: 0 0 8px; }
+        .az-list { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
+        .az-list li { padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.25); background: rgba(232,194,90,.06); display: grid; gap: 3px; }
+        .az-list li b { color: #f1d77a; font-size: 14.5px; }
+        .az-list li span { font-size: 12.5px; opacity: .85; }
+        .az-list li.az-grp { border: none; background: none; padding: 10px 2px 0; color: #f1d77a; font-size: 13px; font-weight: 700; opacity: .9; border-top: 1px solid rgba(232,194,90,.25); }
+        .az-list li.az-grp:first-child { border-top: none; padding-top: 0; }
+        .az-h { font-size: 12px; opacity: .7; }
+        .az-miss { font-size: 12px; opacity: .75; font-style: normal; color: #d9c48b; }
+        .az-note { font-size: 12px; opacity: .7; line-height: 1.8; }
+        .az-off { margin-top: 12px; display: grid; gap: 6px; }
+        .az-off b { color: #f1d77a; font-size: 14px; }
+        .az-off a { padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.25); color: #f7ebc1; text-decoration: none; font-size: 13px; }
+        .az-pdf { margin-top: 2px; font-size: 12.5px; color: #f1d77a; text-decoration: none; }
+        .az-rel { text-align: right; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.3); background: rgba(232,194,90,.07); color: #f7ebc1; font-family: inherit; font-size: 13.5px; }
+        .az-rel span { opacity: .7; font-size: 12px; }
+        .az-portal { display: block; margin-top: 10px; text-align: center; padding: 11px; border-radius: 14px; border: 1px solid rgba(232,194,90,.55); background: rgba(232,194,90,.15); color: #f1d77a; text-decoration: none; font-size: 14px; }
+`;
+
 const NUM5 = ['١', '٢', '٣', '٤', '٥'];
 
 // نماذج الورقة الامتحانية: كل نموذج رابط مباشر إلى ملف البوابة الرسمي
@@ -189,14 +211,11 @@ function ExamView({ s }: { s: ExamSubject }) {
   );
 }
 
-const EXAMS_SEC = {
-  id: 'exams',
-  label: 'نماذج الامتحان',
-  icon: '📝',
-  hint: 'أولى ثانوي — الترم الأول',
-  render: () => (
-    <SectionGrid
-      secs={EXAM_GROUPS.map((g) => ({
+export function AzharExams() {
+  return (
+    <div>
+      <SectionGrid
+        secs={EXAM_GROUPS.map((g) => ({
         id: `exg-${g.id}`,
         label: g.label,
         icon: g.icon,
@@ -214,8 +233,10 @@ const EXAMS_SEC = {
         ),
       }))}
     />
-  ),
-};
+    <style>{AZ_STYLE}</style>
+    </div>
+  );
+}
 
 export function AzharRiwaq() {
   return (
@@ -238,29 +259,10 @@ export function AzharRiwaq() {
               }))}
             />
           ),
-        })), EXAMS_SEC]}
+        }))]}
       />
-      <style>{`
-        .az-find { margin: 6px 0 10px; }
-        .az-find input { width: 100%; box-sizing: border-box; padding: 11px 14px; border-radius: 14px; border: 1px solid rgba(232,194,90,.4); background: #1a1409; color: #f7ebc1; font-family: inherit; font-size: 14px; }
-        .az-card .az-sum { text-align: center; opacity: .8; font-size: 13px; margin: 0 0 8px; }
-        .az-list { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
-        .az-list li { padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.25); background: rgba(232,194,90,.06); display: grid; gap: 3px; }
-        .az-list li b { color: #f1d77a; font-size: 14.5px; }
-        .az-list li span { font-size: 12.5px; opacity: .85; }
-        .az-list li.az-grp { border: none; background: none; padding: 10px 2px 0; color: #f1d77a; font-size: 13px; font-weight: 700; opacity: .9; border-top: 1px solid rgba(232,194,90,.25); }
-        .az-list li.az-grp:first-child { border-top: none; padding-top: 0; }
-        .az-h { font-size: 12px; opacity: .7; }
-        .az-miss { font-size: 12px; opacity: .75; font-style: normal; color: #d9c48b; }
-        .az-note { font-size: 12px; opacity: .7; line-height: 1.8; }
-        .az-off { margin-top: 12px; display: grid; gap: 6px; }
-        .az-off b { color: #f1d77a; font-size: 14px; }
-        .az-off a { padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.25); color: #f7ebc1; text-decoration: none; font-size: 13px; }
-        .az-pdf { margin-top: 2px; font-size: 12.5px; color: #f1d77a; text-decoration: none; }
-        .az-rel { text-align: right; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.3); background: rgba(232,194,90,.07); color: #f7ebc1; font-family: inherit; font-size: 13.5px; }
-        .az-rel span { opacity: .7; font-size: 12px; }
-        .az-portal { display: block; margin-top: 10px; text-align: center; padding: 11px; border-radius: 14px; border: 1px solid rgba(232,194,90,.55); background: rgba(232,194,90,.15); color: #f1d77a; text-decoration: none; font-size: 14px; }
-      `}</style>
+      <style>{AZ_STYLE}</style>
+
     </div>
   );
 }
