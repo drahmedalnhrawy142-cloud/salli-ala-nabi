@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import { BookReader } from '@/components/BookReader';
 import { SectionGrid } from '@/components/SectionGrid';
-import { CURR, GRADES, MISSING, OFFICIAL, PORTAL, type Grade, type Stage } from './data';
+import { CURR, EXAMS, EXAM_GROUPS, GRADES, MISSING, OFFICIAL, PORTAL, type ExamSubject, type Grade, type Stage } from './data';
 
 const STAGES: { id: Stage; label: string; icon: string; hint: string }[] = [
   { id: 'تمهيدي', label: 'رياض الأطفال', icon: '🧸', hint: 'مستويان' },
@@ -166,12 +166,63 @@ function Find() {
   );
 }
 
+const NUM5 = ['١', '٢', '٣', '٤', '٥'];
+
+// نماذج الورقة الامتحانية: كل نموذج رابط مباشر إلى ملف البوابة الرسمي
+function ExamView({ s }: { s: ExamSubject }) {
+  return (
+    <section className="content-card az-card">
+      <h2 className="section-title">{s.n}</h2>
+      <p className="az-sum">نماذج الورقة الامتحانية — الصف الأول الثانوي، الفصل الدراسي الأول</p>
+      <ul className="az-list">
+        {s.m.map((m, i) => (
+          <li key={m.u}>
+            <b>النموذج التجريبي {NUM5[i] || m.n}</b>
+            <a className="az-pdf" href={m.u} target="_blank" rel="noopener noreferrer">
+              افتح النموذج (PDF) على بوابة الأزهر ↗
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="az-note">الملف منشور على بوابة قطاع المعاهد الأزهرية ويُفتح من عندهم مباشرة.</p>
+    </section>
+  );
+}
+
+const EXAMS_SEC = {
+  id: 'exams',
+  label: 'نماذج الامتحان',
+  icon: '📝',
+  hint: 'أولى ثانوي — الترم الأول',
+  render: () => (
+    <SectionGrid
+      secs={EXAM_GROUPS.map((g) => ({
+        id: `exg-${g.id}`,
+        label: g.label,
+        icon: g.icon,
+        hint: `${EXAMS.filter((e) => e.g === g.id).length} مواد`,
+        render: () => (
+          <SectionGrid
+            secs={EXAMS.filter((e) => e.g === g.id).map((s) => ({
+              id: `exs-${s.id}`,
+              label: s.n,
+              icon: '📄',
+              hint: `${s.m.length} نماذج`,
+              render: () => <ExamView s={s} />,
+            }))}
+          />
+        ),
+      }))}
+    />
+  ),
+};
+
 export function AzharRiwaq() {
   return (
     <div>
       <Find />
       <SectionGrid
-        secs={STAGES.map((st) => ({
+        secs={[...STAGES.map((st) => ({
           id: st.id,
           label: st.label,
           icon: st.icon,
@@ -187,7 +238,7 @@ export function AzharRiwaq() {
               }))}
             />
           ),
-        }))}
+        })), EXAMS_SEC]}
       />
       <style>{`
         .az-find { margin: 6px 0 10px; }
