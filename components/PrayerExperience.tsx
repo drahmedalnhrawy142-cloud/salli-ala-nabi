@@ -197,7 +197,7 @@ function getFloating(): FloatingPlugin | null {
 }
 
 // 0 = بلا حد (∞)
-type Tab = 'home' | 'quran' | 'hadith' | 'names' | 'kids' | 'more';
+type Tab = 'home' | 'quran' | 'hadith' | 'names' | 'library' | 'kids' | 'more';
 
 const goalOptions = [10, 33, 100, 300, 1000, 0];
 
@@ -2208,14 +2208,13 @@ export function PrayerExperience() {
           </header>
           {seen.names && (
             <SectionGrid
-              groupOrder={['الرواق الأزهري', 'مناسبات وفضائل']}
+              groupOrder={['الرواق الأزهري', 'الفروض وحلقات العلم', 'مناسبات وفضائل']}
               secs={[
                 { id: 'azhar', group: 'الرواق الأزهري', label: 'الصفوف الأزهرية', icon: '🕌', hint: 'رياض أطفال وابتدائي وإعدادي وثانوي: المناهج والكتب', render: () => <AzharRiwaq /> },
                 { id: 'exams', group: 'الرواق الأزهري', label: 'نماذج الامتحان', icon: '📝', hint: 'أولى ثانوي — الترم الأول: ٩٧ نموذجًا رسميًا لكل مادة', render: () => <AzharExams /> },
                 { id: 'interactive', group: 'الرواق الأزهري', label: 'المكتبة التفاعلية', icon: '🧸', hint: 'رياض الأطفال والصف الرابع: برامج تُنزَّل وتُفتح على الكمبيوتر', render: () => <InteractiveLibrary /> },
-                { id: 'fard', group: 'الرواق الأزهري', label: 'تعلّم الفروض', icon: '🕌', hint: 'الصلاة والوضوء وغيرها مصوّرة خطوة خطوة بأدلتها', render: () => <LearnFard /> },
-                { id: 'lib', group: 'الرواق الأزهري', label: 'المكتبة', icon: '🏛️', hint: 'كل الكتب على رفوفها، والبحث الشامل والمفضلة والمراجع', render: () => <IslamicLibrary /> },
-                { id: 'levels', group: 'الرواق الأزهري', label: 'حلقات العلم', icon: '🪜', hint: 'مسار متدرّج بكتب وشروح مرئية', render: () => <TalabIlm /> },
+                { id: 'fard', group: 'الفروض وحلقات العلم', label: 'تعلّم الفروض', icon: '🕌', hint: 'الصلاة والوضوء وغيرها مصوّرة خطوة خطوة بأدلتها', render: () => <LearnFard /> },
+                { id: 'levels', group: 'الفروض وحلقات العلم', label: 'حلقات العلم', icon: '🪜', hint: 'مسار متدرّج بكتب وشروح مرئية', render: () => <TalabIlm /> },
               { id: 'virtue', group: 'مناسبات وفضائل', label: 'أيام الفضل', icon: '🌙', hint: 'عرفة وعاشوراء والبيض…', render: () => <VirtueDays /> },
               { id: 'hijri', group: 'مناسبات وفضائل', label: 'التقويم الهجري ورمضان', icon: '🗓️', hint: 'المناسبات وإمساكية رمضان', render: () => <HijriCalendar /> },
               { id: 'jumua', group: 'مناسبات وفضائل', label: 'الجمعة والجنازة', icon: '🕌', hint: 'أحاديث الصحيحين', render: () => <JumuaJanaza /> },
@@ -2274,6 +2273,14 @@ export function PrayerExperience() {
         </div>
 
         {/* ===== المزيد ===== */}
+        <div className="tab-pane" hidden={tab !== 'library'}>
+          <header className="tab-head">
+            <h1>المكتبة</h1>
+            <p>كل الكتب على رفوفها، والبحث الشامل والمفضلة والمراجع</p>
+          </header>
+          <IslamicLibrary />
+        </div>
+
         <div className="tab-pane" hidden={tab !== 'more'}>
           <header className="tab-head">
             <h1>المزيد</h1>
@@ -2537,6 +2544,7 @@ export function PrayerExperience() {
             ['quran', 'القرآن', <g key="q"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z" /><path d="M12 6v13.5" /><path d="M7 9.5h2.2M14.8 9.5H17" /></g>],
             ['hadith', 'الحديث', <g key="s"><path d="M5 4.5h10a3 3 0 013 3V20H8a3 3 0 01-3-3z" /><path d="M8 4.5V17" /><path d="M11 9h4M11 12h4" /></g>],
             ['names', 'الرواق', <g key="m"><path d="M12 3l2.4 5.6L20 9.3l-4.3 3.8L17 19l-5-3-5 3 1.3-5.9L4 9.3l5.6-.7z" /></g>],
+            ['library', 'المكتبة', <g key="l"><path d="M4 6.5h6a2 2 0 012 2V20a2 2 0 00-2-2H4z" /><path d="M20 6.5h-6a2 2 0 00-2 2V20a2 2 0 012-2h6z" /></g>],
             ['kids', 'الأطفال', <g key="c"><circle cx="12" cy="8" r="3.2" /><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" /><path d="M4 6l1.2 1.2M20 6l-1.2 1.2" /></g>],
             ['more', 'المزيد', <g key="d" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="19" cy="12" r="1.7" /></g>],
           ] as [Tab, string, ReactNode][]
