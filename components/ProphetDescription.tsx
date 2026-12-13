@@ -4,7 +4,7 @@ import { memo as __memo } from 'react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-// وصف النبي ﷺ: ما ورد في الصحيحين (البخاري ومسلم) فقط، بدون ما فيه خلاف
+// وصف النبي ﷺ: من الصحيحين (البخاري ومسلم) والشمائل المحمدية للترمذي، بدون ما فيه خلاف
 type Narration = { text: string; who: string; src: string };
 type Trait = { id: string; title: string; items: Narration[]; note?: string };
 
@@ -407,8 +407,8 @@ function ProphetDescription() {
     <section className="content-card pd">
       <h2 className="section-title">صفات النبي ﷺ وشمائله</h2>
       <p className="pd-intro">
-        اختر صفة لتقرأ وصف الصحابة رضي الله عنهم لها. اقتصرنا على ما ورد في
-        الصحيحين.
+        اختر صفة لتقرأ وصف الصحابة رضي الله عنهم لها. من الصحيحين والشمائل
+        المحمدية للترمذي، مع ذكر الباب والراوي في كل صفة.
       </p>
 
       <div className="pd-grid">
