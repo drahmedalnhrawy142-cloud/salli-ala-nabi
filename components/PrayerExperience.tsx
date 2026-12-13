@@ -2208,14 +2208,14 @@ export function PrayerExperience() {
           </header>
           {seen.names && (
             <SectionGrid
-              groupOrder={['الدراسة والكتب', 'مناسبات وفضائل']}
+              groupOrder={['الرواق الأزهري', 'مناسبات وفضائل']}
               secs={[
-                { id: 'azhar', group: 'الدراسة والكتب', label: 'الصفوف الأزهرية', icon: '🕌', hint: 'رياض أطفال وابتدائي وإعدادي وثانوي: المناهج والكتب', render: () => <AzharRiwaq /> },
-                { id: 'exams', group: 'الدراسة والكتب', label: 'نماذج الامتحان', icon: '📝', hint: 'أولى ثانوي — الترم الأول: ٩٧ نموذجًا رسميًا لكل مادة', render: () => <AzharExams /> },
-                { id: 'interactive', group: 'الدراسة والكتب', label: 'المكتبة التفاعلية', icon: '🧸', hint: 'رياض الأطفال والصف الرابع: برامج تُنزَّل وتُفتح على الكمبيوتر', render: () => <InteractiveLibrary /> },
-                { id: 'fard', group: 'الدراسة والكتب', label: 'تعلّم الفروض', icon: '🕌', hint: 'الصلاة والوضوء وغيرها مصوّرة خطوة خطوة بأدلتها', render: () => <LearnFard /> },
-                { id: 'lib', group: 'الدراسة والكتب', label: 'المكتبة', icon: '🏛️', hint: 'كل الكتب على رفوفها، والبحث الشامل والمفضلة والمراجع', render: () => <IslamicLibrary /> },
-                { id: 'levels', group: 'الدراسة والكتب', label: 'حلقات العلم', icon: '🪜', hint: 'مسار متدرّج بكتب وشروح مرئية', render: () => <TalabIlm /> },
+                { id: 'azhar', group: 'الرواق الأزهري', label: 'الصفوف الأزهرية', icon: '🕌', hint: 'رياض أطفال وابتدائي وإعدادي وثانوي: المناهج والكتب', render: () => <AzharRiwaq /> },
+                { id: 'exams', group: 'الرواق الأزهري', label: 'نماذج الامتحان', icon: '📝', hint: 'أولى ثانوي — الترم الأول: ٩٧ نموذجًا رسميًا لكل مادة', render: () => <AzharExams /> },
+                { id: 'interactive', group: 'الرواق الأزهري', label: 'المكتبة التفاعلية', icon: '🧸', hint: 'رياض الأطفال والصف الرابع: برامج تُنزَّل وتُفتح على الكمبيوتر', render: () => <InteractiveLibrary /> },
+                { id: 'fard', group: 'الرواق الأزهري', label: 'تعلّم الفروض', icon: '🕌', hint: 'الصلاة والوضوء وغيرها مصوّرة خطوة خطوة بأدلتها', render: () => <LearnFard /> },
+                { id: 'lib', group: 'الرواق الأزهري', label: 'المكتبة', icon: '🏛️', hint: 'كل الكتب على رفوفها، والبحث الشامل والمفضلة والمراجع', render: () => <IslamicLibrary /> },
+                { id: 'levels', group: 'الرواق الأزهري', label: 'حلقات العلم', icon: '🪜', hint: 'مسار متدرّج بكتب وشروح مرئية', render: () => <TalabIlm /> },
               { id: 'virtue', group: 'مناسبات وفضائل', label: 'أيام الفضل', icon: '🌙', hint: 'عرفة وعاشوراء والبيض…', render: () => <VirtueDays /> },
               { id: 'hijri', group: 'مناسبات وفضائل', label: 'التقويم الهجري ورمضان', icon: '🗓️', hint: 'المناسبات وإمساكية رمضان', render: () => <HijriCalendar /> },
               { id: 'jumua', group: 'مناسبات وفضائل', label: 'الجمعة والجنازة', icon: '🕌', hint: 'أحاديث الصحيحين', render: () => <JumuaJanaza /> },
