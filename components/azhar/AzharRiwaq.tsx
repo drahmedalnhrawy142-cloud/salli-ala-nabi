@@ -191,7 +191,9 @@ const AZ_STYLE = `
 const NUM5 = ['١', '٢', '٣', '٤', '٥'];
 
 // نماذج الورقة الامتحانية: كل نموذج رابط مباشر إلى ملف البوابة الرسمي
-function ExamView({ s, note }: { s: ExamSubject; note?: string }) {
+function ExamView({ s, note, unit }: { s: ExamSubject; note?: string; unit?: string }) {
+  // «النموذج التجريبي» لنماذج الامتحان، و«ملف» لبوكليت الثانوية — التسمية من القسم لا من ثابت مشترك
+  const prefix = unit || 'النموذج التجريبي';
   return (
     <section className="content-card az-card">
       <h2 className="section-title">{s.n}</h2>
@@ -199,7 +201,7 @@ function ExamView({ s, note }: { s: ExamSubject; note?: string }) {
       <ul className="az-list">
         {s.m.map((m, i) => (
           <li key={m.u}>
-            <b>النموذج التجريبي {NUM5[i] || m.n}</b>
+            <b>{prefix} {NUM5[i] || m.n}</b>
             <a className="az-pdf" href={m.u} target="_blank" rel="noopener noreferrer">
               افتح النموذج (PDF) على بوابة الأزهر ↗
             </a>
@@ -230,7 +232,7 @@ export function AzharBooklet() {
                 label: s.n,
                 icon: '📄',
                 hint: `${s.m.length} ملفات`,
-                render: () => <ExamView s={s} note={note} />,
+                render: () => <ExamView s={s} note={note} unit="ملف" />,
               }))}
             />
           ),
