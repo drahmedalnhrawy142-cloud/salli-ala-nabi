@@ -31,6 +31,38 @@ import { initI18n, useLang } from '@/components/i18n';
 // بنك الأسئلة تقيل: بيتحمّل لما تفتح السيرة أو وردي
 // تحميل كسول: المكوّن لا يُحمَّل إلا عند فتحه فيخفّ التشغيل الأول
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+function InteractiveLibrary() {
+  const note: React.CSSProperties = { fontSize: 13, lineHeight: 1.9, opacity: 0.85, margin: '0 0 10px' };
+  return (
+    <section className="content-card">
+      <h2 className="section-title">المكتبة التفاعلية الشاملة</h2>
+      <p style={note}>
+        برامج تعليمية تفاعلية منشورة على بوابة قطاع المعاهد الأزهرية، مجمّعة في مجلد رسمي على Google Drive: لكل مستوى
+        وترم مجلده، وداخله ملف لكل مادة.
+      </p>
+      <p style={note}>
+        المتاح الآن: رياض الأطفال — المستويان، الترم الأول والثاني، وثلاث مواد لكل مستوى. والصف الرابع الابتدائي —
+        الدراسات والعلوم والرياضيات والإنجليزي، ونموذج إنجليزي للصف الخامس.
+      </p>
+      <p style={note}>
+        الملفات مضغوطة (RAR وZIP)، فتُنزَّل وتُفتح على الكمبيوتر أولًا. لا تُفتح على الهاتف مباشرة، وليست شيئًا يضغطه
+        الطفل فيلعب به. تفيد ولي الأمر الذي يجهّز لابنه، أو المعلم الذي يريد العرض على الحاسب.
+      </p>
+      <a
+        href="https://drive.google.com/drive/folders/14tXCL2ji5aQqgzDAu3Il7gpQ-2naVfHF"
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{
+          display: 'block', textAlign: 'center', padding: '11px', borderRadius: 14, border: '1px solid rgba(232,194,90,.55)',
+          background: 'rgba(232,194,90,.15)', color: '#f1d77a', textDecoration: 'none', fontSize: 14,
+        }}
+      >
+        افتح المكتبة على Google Drive ↗
+      </a>
+    </section>
+  );
+}
+
 function lz(f: () => Promise<any>, n: string) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const C: any = lazy(() => f().then((m) => ({ default: m[n] })));
@@ -42,6 +74,7 @@ const ProphetDescription = lz(() => import('@/components/ProphetDescription'), '
 const ProphetTimeline = lz(() => import('@/components/ProphetTimeline'), 'ProphetTimeline');
 const ProphetNames = lz(() => import('@/components/ProphetNames'), 'ProphetNames');
 const AzharRiwaq = lz(() => import('@/components/azhar/AzharRiwaq'), 'AzharRiwaq');
+const AzharExams = lz(() => import('@/components/azhar/AzharRiwaq'), 'AzharExams');
 const SalatSighaPane = lz(() => import('@/components/CollectionsHub'), 'SalatSighaPane');
 const HadithFadl = lz(() => import('@/components/HadithFadl'), 'HadithFadl');
 const JumuaJanaza = lz(() => import('@/components/learn/JumuaJanaza'), 'JumuaJanaza');
@@ -2178,6 +2211,8 @@ export function PrayerExperience() {
               groupOrder={['الدراسة والكتب', 'مناسبات وفضائل']}
               secs={[
                 { id: 'azhar', group: 'الدراسة والكتب', label: 'الصفوف الأزهرية', icon: '🕌', hint: 'رياض أطفال وابتدائي وإعدادي وثانوي: المناهج والكتب', render: () => <AzharRiwaq /> },
+                { id: 'exams', group: 'الدراسة والكتب', label: 'نماذج الامتحان', icon: '📝', hint: 'أولى ثانوي — الترم الأول: ٩٧ نموذجًا رسميًا لكل مادة', render: () => <AzharExams /> },
+                { id: 'interactive', group: 'الدراسة والكتب', label: 'المكتبة التفاعلية', icon: '🧸', hint: 'رياض الأطفال والصف الرابع: برامج تُنزَّل وتُفتح على الكمبيوتر', render: () => <InteractiveLibrary /> },
                 { id: 'fard', group: 'الدراسة والكتب', label: 'تعلّم الفروض', icon: '🕌', hint: 'الصلاة والوضوء وغيرها مصوّرة خطوة خطوة بأدلتها', render: () => <LearnFard /> },
                 { id: 'lib', group: 'الدراسة والكتب', label: 'المكتبة', icon: '🏛️', hint: 'كل الكتب على رفوفها، والبحث الشامل والمفضلة والمراجع', render: () => <IslamicLibrary /> },
                 { id: 'levels', group: 'الدراسة والكتب', label: 'حلقات العلم', icon: '🪜', hint: 'مسار متدرّج بكتب وشروح مرئية', render: () => <TalabIlm /> },
