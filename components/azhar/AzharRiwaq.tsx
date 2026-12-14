@@ -40,12 +40,21 @@ type LB = { id: string; title: string; author: string; sub: string };
 // كتب في مكتبة التطبيق قريبة من مواد الصف (ليست نفس الكتاب المقرر)
 function relatedIds(g: Grade): string[] {
   const names = g.subjects.map((s) => s.n).join('|');
+  const sec = g.stage === 'ثانوي';
+  const adv = sec || g.stage === 'إعدادي';
   const ids: string[] = [];
-  if (names.includes('التجويد') || names.includes('القرآن')) ids.push('tuhfatatfal', 'jazariyya', 'tamhid');
-  if (names.includes('ابن عقيل') || names.includes('النحو')) ids.push('alfiyya', 'awdah', 'sharhqatr', 'sharhshudhur');
-  if (names.includes('الشافعي') || names.includes('الإقناع') || names.includes('الاقناع')) ids.push('minhajtalibin');
-  if (names.includes('تفسير')) ids.push('usultafsir');
-  if (names.includes('الحديث')) ids.push('umdat', 'muqaddima', 'arbacun');
+  // التجويد: متن مبسّط لكل مرحلة، والمتون المتقدمة للإعدادي فما فوق
+  if (g.stage !== 'تمهيدي' && (names.includes('التجويد') || names.includes('القرآن'))) ids.push('tuhfatatfal');
+  if (adv && (names.includes('التجويد') || names.includes('القرآن'))) ids.push('jazariyya', 'tamhid');
+  // النحو: قطر الندى لمن بدأ، والألفية وشروحها للثانوي
+  if (g.stage === 'إعدادي' && names.includes('اللغة العربية')) ids.push('qatr', 'sharhqatr');
+  if (sec && (names.includes('ابن عقيل') || names.includes('النحو'))) ids.push('alfiyya', 'awdah', 'sharhqatr', 'sharhshudhur');
+  // الفقه الشافعي والتفسير: كتب المستوى المتقدم للثانوي فقط
+  if (sec && (names.includes('الشافعي') || names.includes('الإقناع') || names.includes('الاقناع'))) ids.push('minhajtalibin');
+  if (sec && names.includes('تفسير')) ids.push('usultafsir');
+  // الحديث: الأربعون للإعدادي فما فوق، وعمدة الأحكام ومقدمة ابن الصلاح للثانوي
+  if (adv && names.includes('الحديث')) ids.push('arbacun');
+  if (sec && names.includes('الحديث')) ids.push('umdat', 'muqaddima');
   return ids;
 }
 

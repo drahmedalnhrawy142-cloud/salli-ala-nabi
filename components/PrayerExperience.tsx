@@ -245,6 +245,23 @@ export function PrayerExperience() {
   const skyRef = useRef<HTMLElement | null>(null);
   const [isWeb, setIsWeb] = useState(false);
   useEffect(() => initAutoFullscreen(), []);
+
+  // سلاسة: بعد استقرار الصفحة الأولى نجهّز في وقت الفراغ ما سيُفتح غالبًا (نص المصحف وأقسام الرواق والمكتبة)
+  // فيفتح الانتقال إليها فورًا. أخطاء التحميل هنا صامتة وغير مؤثرة.
+  useEffect(() => {
+    const warm = () => {
+      import('@/components/quran/data').then((m) => m.loadQuran()).catch(() => {});
+      import('@/components/azhar/AzharRiwaq').catch(() => {});
+      import('@/components/IslamicLibrary').catch(() => {});
+    };
+    const w = window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (n: number) => void };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(warm, { timeout: 8000 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const t = window.setTimeout(warm, 4000);
+    return () => clearTimeout(t);
+  }, []);
   useEffect(() => {
     setIsWeb(!(window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.());
   }, []);
