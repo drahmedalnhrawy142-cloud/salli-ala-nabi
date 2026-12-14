@@ -78,6 +78,23 @@ function Related({ g }: { g: Grade }) {
   );
 }
 
+function dayKey(back: number): string {
+  const t = new Date(Date.now() - back * 86400000);
+  return `${t.getFullYear()}-${t.getMonth() + 1}-${t.getDate()}`;
+}
+
+// عدد الأيام المتتالية التي أنهى فيها الطالب مادة (يُحسب من اليوم أو من أمس)
+function streakOf(days: string[]): number {
+  let b = days.includes(dayKey(0)) ? 0 : days.includes(dayKey(1)) ? 1 : -1;
+  if (b < 0) return 0;
+  let n = 0;
+  while (days.includes(dayKey(b))) {
+    n++;
+    b++;
+  }
+  return n;
+}
+
 // متابعة التقدم: المواد التي أنهاها الطالب، تُحفظ في جهازه فقط
 function useDone(gid: string): [string[], (n: string) => void] {
   const [done, setDone] = useState<string[]>([]);
@@ -91,6 +108,11 @@ function useDone(gid: string): [string[], (n: string) => void] {
       const all = lsGet<Record<string, string[]>>('az.done', {});
       all[gid] = nd;
       lsSet('az.done', all);
+      if (!d.includes(n)) {
+        const today = dayKey(0);
+        const days = lsGet<string[]>('az.days', []);
+        if (!days.includes(today)) lsSet('az.days', [...days, today].slice(-400));
+      }
       return nd;
     });
   };
@@ -245,6 +267,11 @@ const AZ_STYLE = `
         .az-my select { padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.4); background: #1a1409; color: #f7ebc1; font-family: inherit; font-size: 14px; }
         .az-mybtn { display: grid; gap: 2px; text-align: right; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(232,194,90,.6); background: rgba(232,194,90,.16); color: #f1d77a; font-family: inherit; font-size: 15px; font-weight: 700; }
         .az-mybtn span { font-size: 12px; font-weight: 400; opacity: .8; }
+        .az-plan { margin: 6px 0 8px; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(232,194,90,.3); background: rgba(232,194,90,.06); display: grid; gap: 6px; }
+        .az-plan b { color: #f1d77a; font-size: 14px; }
+        .az-streak { font-size: 12.5px; color: #ffcf8a; }
+        .az-pl { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13.5px; color: #f7ebc1; }
+        .az-pl button { padding: 5px 10px; border-radius: 10px; border: 1px solid rgba(232,194,90,.4); background: rgba(232,194,90,.12); color: #f1d77a; font-family: inherit; font-size: 12px; }
         .az-chg { justify-self: end; background: none; border: none; color: #d9c48b; font-family: inherit; font-size: 12px; text-decoration: underline; }
         .az-back { margin: 4px 0 8px; padding: 8px 14px; border-radius: 12px; border: 1px solid rgba(232,194,90,.4); background: rgba(232,194,90,.1); color: #f1d77a; font-family: inherit; font-size: 13px; }
         .az-hit { all: unset; display: grid; gap: 2px; width: 100%; cursor: pointer; }
@@ -358,6 +385,34 @@ export function AzharExams() {
   );
 }
 
+// خطة اليوم: ثلاث مواد من صف الطالب لم يُنهِها بعد، وتتبدّل بتبدّل اليوم
+function TodayPlan({ g }: { g: Grade }) {
+  const [done, toggle] = useDone(g.id);
+  const [days, setDays] = useState<string[]>([]);
+  useEffect(() => setDays(lsGet<string[]>('az.days', [])), [done]);
+  const left = g.subjects.filter((s) => !done.includes(s.n));
+  const dayN = Math.floor(Date.now() / 86400000);
+  const pick = left.length ? Array.from({ length: Math.min(3, left.length) }, (_, i) => left[(dayN * 3 + i) % left.length]) : [];
+  const uniq = pick.filter((s, i) => pick.indexOf(s) === i);
+  const st = streakOf(days);
+  return (
+    <div className="az-plan">
+      <b>📅 خطة اليوم</b>
+      {st > 0 && <span className="az-streak">🔥 {st.toLocaleString('ar-EG')} {st === 1 ? 'يوم' : 'أيام'} متتالية</span>}
+      {uniq.length === 0 ? (
+        <p className="az-note">أنهيت كل مواد {g.name}، بارك الله فيك 🌟</p>
+      ) : (
+        uniq.map((s) => (
+          <div key={s.n} className="az-pl">
+            <span>{s.n}</span>
+            <button type="button" onClick={() => toggle(s.n)}>✅ أنهيتها</button>
+          </div>
+        ))
+      )}
+    </div>
+  );
+}
+
 export function AzharRiwaq() {
   const [my, setMy] = useState<string>('');
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -413,6 +468,7 @@ export function AzharRiwaq() {
           </label>
         )}
       </div>
+      {mine && <TodayPlan g={mine} />}
       <Find onOpen={setPanel} />
       <SectionGrid
         secs={[...STAGES.map((st) => ({
