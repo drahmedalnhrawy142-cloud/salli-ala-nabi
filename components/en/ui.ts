@@ -2063,4 +2063,5 @@ export const UI_EN: Record<string, string> = {
  "✅ أنهيتها": "✅ Finished",
  "ابحث في الكتب والنماذج والبوكليت ومكتبة التطبيق…": "Search books, exam models, booklets and the app library…",
  "تقدمك في الصف": "Your progress in this grade",
+ "📅 خطة اليوم": "📅 Today's plan",
 };
