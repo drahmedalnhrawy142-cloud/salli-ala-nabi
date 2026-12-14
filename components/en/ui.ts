@@ -2054,4 +2054,13 @@ export const UI_EN: Record<string, string> = {
  "كتب قريبة من مواد الصف في مكتبة التطبيق": "Related books in the app library",
  "← الصف": "← Grade",
  "ليست نفس الكتاب المقرر، لكنها في الموضوع نفسه وتُقرأ داخل التطبيق.": "Not the set textbook, but on the same subject, readable inside the app.",
+ "← رجوع": "← Back",
+ "كتبي ومواد صفي وتقدّمي": "My books, subjects and progress",
+ "تغيير الصف": "Change grade",
+ "اختر صفّك ليفتح مباشرة في كل مرة:": "Choose your grade to open it directly each time:",
+ "— اختر صفّك —": "— Choose your grade —",
+ "⬜ علّمها كمنتهية": "⬜ Mark as finished",
+ "✅ أنهيتها": "✅ Finished",
+ "ابحث في الكتب والنماذج والبوكليت ومكتبة التطبيق…": "Search books, exam models, booklets and the app library…",
+ "تقدمك في الصف": "Your progress in this grade",
 };

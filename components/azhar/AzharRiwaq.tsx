@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import { BookReader } from '@/components/BookReader';
 import { SectionGrid } from '@/components/SectionGrid';
+import { lsGet, lsSet } from '@/components/quran/data';
 import { BOOKLET, BOOKLET_GROUPS, CURR, EXAMS, EXAM_GROUPS, GRADES, MISSING, OFFICIAL, PORTAL, type ExamSubject, type Grade, type Stage } from './data';
 
 const STAGES: { id: Stage; label: string; icon: string; hint: string }[] = [
@@ -77,7 +78,26 @@ function Related({ g }: { g: Grade }) {
   );
 }
 
-function Subjects({ g }: { g: Grade }) {
+// متابعة التقدم: المواد التي أنهاها الطالب، تُحفظ في جهازه فقط
+function useDone(gid: string): [string[], (n: string) => void] {
+  const [done, setDone] = useState<string[]>([]);
+  useEffect(() => {
+    const all = lsGet<Record<string, string[]>>('az.done', {});
+    setDone(all[gid] || []);
+  }, [gid]);
+  const toggle = (n: string) => {
+    setDone((d) => {
+      const nd = d.includes(n) ? d.filter((x) => x !== n) : [...d, n];
+      const all = lsGet<Record<string, string[]>>('az.done', {});
+      all[gid] = nd;
+      lsSet('az.done', all);
+      return nd;
+    });
+  };
+  return [done, toggle];
+}
+
+function Subjects({ g, done, toggle }: { g: Grade; done: string[]; toggle: (n: string) => void }) {
   let last: string | undefined;
   return (
     <ul className="az-list">
@@ -87,8 +107,11 @@ function Subjects({ g }: { g: Grade }) {
         return (
           <Fragment key={`${s.n}-${i}`}>
             {head && <li className="az-grp">{head}</li>}
-            <li>
+            <li className={done.includes(s.n) ? 'az-done' : ''}>
               <b>{s.n}</b>
+              <button type="button" className="az-ck" onClick={() => toggle(s.n)} aria-pressed={done.includes(s.n)}>
+                {done.includes(s.n) ? '✅ أنهيتها' : '⬜ علّمها كمنتهية'}
+              </button>
               {s.h && <span className="az-h">{s.h}</span>}
               {s.b && s.b.length > 0 ? (
                 s.b.map((bk) => (
@@ -110,6 +133,8 @@ function Subjects({ g }: { g: Grade }) {
 function GradeView({ g }: { g: Grade }) {
   const books = g.subjects.reduce((n, s) => n + (s.b ? s.b.length : 0), 0);
   const without = g.subjects.filter((s) => !s.b || s.b.length === 0).length;
+  const [done, toggle] = useDone(g.id);
+  const pct = g.subjects.length ? Math.round((done.filter((n) => g.subjects.some((s) => s.n === n)).length / g.subjects.length) * 100) : 0;
   return (
     <section className="content-card az-card">
       <h2 className="section-title">{g.name}</h2>
@@ -117,8 +142,12 @@ function GradeView({ g }: { g: Grade }) {
         {g.subjects.length.toLocaleString('ar-EG')} مادة · {books.toLocaleString('ar-EG')} كتابًا رسميًا
         {without > 0 ? ` · ${without.toLocaleString('ar-EG')} بلا كتاب منشور` : ''}
       </p>
+      <div className="az-prog" aria-label="تقدمك في الصف">
+        <div className="az-bar"><i style={{ width: `${pct}%` }} /></div>
+        <span>أنهيت {pct.toLocaleString('ar-EG')}٪ من مواد الصف</span>
+      </div>
       {g.note && <p className="az-note">{g.note}</p>}
-      <Subjects g={g} />
+      <Subjects g={g} done={done} toggle={toggle} />
       <div className="az-off">
         <b>خطة الدراسة ٢٠٢٦/٢٠٢٧ (ملفات المقررات الرسمية)</b>
         {CURR[g.stage].map((o) => (
@@ -138,26 +167,70 @@ function GradeView({ g }: { g: Grade }) {
   );
 }
 
-function Find() {
+type Panel =
+  | { k: 'grade'; g: Grade }
+  | { k: 'exam'; s: ExamSubject; unit?: string; note?: string }
+  | { k: 'lib'; b: LB };
+
+function Find({ onOpen }: { onOpen: (p: Panel) => void }) {
   const [q, setQ] = useState('');
+  const [lib, setLib] = useState<LB[]>([]);
+  useEffect(() => {
+    fetch('/library/index.json')
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then(setLib)
+      .catch(() => setLib([]));
+  }, []);
   const t = q.trim();
-  const hits = t
+  const gradeHits = t
     ? GRADES.flatMap((g) =>
-        g.subjects
-          .filter((s) => s.n.includes(t) || (s.b || []).some((bk) => bk.t.includes(t)))
-          .map((s) => ({ g, s })),
+        g.subjects.filter((s) => s.n.includes(t) || (s.b || []).some((bk) => bk.t.includes(t))).map((s) => ({ g, s })),
       )
     : [];
+  const examHits = t ? EXAMS.filter((e) => e.n.includes(t)) : [];
+  const bookletHits = t ? BOOKLET.filter((e) => e.n.includes(t)) : [];
+  const libHits = t ? lib.filter((b) => (b.title + ' ' + b.author).includes(t)).slice(0, 12) : [];
+  const none = t && !gradeHits.length && !examHits.length && !bookletHits.length && !libHits.length;
   return (
     <div className="az-find">
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن مادة أو كتاب في كل الصفوف…" aria-label="بحث في كتب الصفوف" />
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث في الكتب والنماذج والبوكليت ومكتبة التطبيق…" aria-label="بحث في الرواق" />
       {t && (
         <ul className="az-list">
-          {hits.length === 0 && <li>لا نتائج</li>}
-          {hits.map(({ g, s }) => (
+          {none && <li>لا نتائج</li>}
+          {gradeHits.map(({ g, s }) => (
             <li key={g.id + s.n}>
-              <b>{s.n}</b>
-              <span>{g.name}</span>
+              <button type="button" className="az-hit" onClick={() => onOpen({ k: 'grade', g })}>
+                <b>{s.n}</b>
+                <span>كتاب الصف — {g.name}</span>
+              </button>
+            </li>
+          ))}
+          {examHits.map((s) => (
+            <li key={'e' + s.id}>
+              <button type="button" className="az-hit" onClick={() => onOpen({ k: 'exam', s })}>
+                <b>{s.n}</b>
+                <span>نماذج الامتحان — أولى ثانوي</span>
+              </button>
+            </li>
+          ))}
+          {bookletHits.map((s) => (
+            <li key={'b' + s.id}>
+              <button
+                type="button"
+                className="az-hit"
+                onClick={() => onOpen({ k: 'exam', s, unit: 'ملف', note: 'البوكليت التجريبي — الثالث الثانوي، ١٤٤٧هـ / ٢٠٢٦م' })}
+              >
+                <b>{s.n}</b>
+                <span>بوكليت الثالث الثانوي</span>
+              </button>
+            </li>
+          ))}
+          {libHits.map((b) => (
+            <li key={'l' + b.id}>
+              <button type="button" className="az-hit" onClick={() => onOpen({ k: 'lib', b })}>
+                <b>{b.title}</b>
+                <span>مكتبة التطبيق — {b.author}</span>
+              </button>
             </li>
           ))}
         </ul>
@@ -167,6 +240,21 @@ function Find() {
 }
 
 const AZ_STYLE = `
+        .az-my { margin: 6px 0 8px; display: grid; gap: 6px; }
+        .az-my label { display: grid; gap: 6px; font-size: 13px; color: #f7ebc1; }
+        .az-my select { padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.4); background: #1a1409; color: #f7ebc1; font-family: inherit; font-size: 14px; }
+        .az-mybtn { display: grid; gap: 2px; text-align: right; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(232,194,90,.6); background: rgba(232,194,90,.16); color: #f1d77a; font-family: inherit; font-size: 15px; font-weight: 700; }
+        .az-mybtn span { font-size: 12px; font-weight: 400; opacity: .8; }
+        .az-chg { justify-self: end; background: none; border: none; color: #d9c48b; font-family: inherit; font-size: 12px; text-decoration: underline; }
+        .az-back { margin: 4px 0 8px; padding: 8px 14px; border-radius: 12px; border: 1px solid rgba(232,194,90,.4); background: rgba(232,194,90,.1); color: #f1d77a; font-family: inherit; font-size: 13px; }
+        .az-hit { all: unset; display: grid; gap: 2px; width: 100%; cursor: pointer; }
+        .az-hit b { color: #f1d77a; font-size: 14.5px; }
+        .az-hit span { font-size: 12.5px; opacity: .85; }
+        .az-prog { display: grid; gap: 4px; margin: 4px 0 8px; text-align: center; font-size: 12.5px; color: #f7ebc1; }
+        .az-bar { height: 8px; border-radius: 8px; background: rgba(232,194,90,.15); overflow: hidden; }
+        .az-bar i { display: block; height: 100%; background: linear-gradient(90deg,#b88a22,#f1d77a); }
+        .az-ck { justify-self: start; background: none; border: none; padding: 2px 0; color: #d9c48b; font-family: inherit; font-size: 12.5px; }
+        .az-list li.az-done { border-color: rgba(120,200,120,.5); }
         .az-find { margin: 6px 0 10px; }
         .az-find input { width: 100%; box-sizing: border-box; padding: 11px 14px; border-radius: 14px; border: 1px solid rgba(232,194,90,.4); background: #1a1409; color: #f7ebc1; font-family: inherit; font-size: 14px; }
         .az-card .az-sum { text-align: center; opacity: .8; font-size: 13px; margin: 0 0 8px; }
@@ -271,9 +359,61 @@ export function AzharExams() {
 }
 
 export function AzharRiwaq() {
+  const [my, setMy] = useState<string>('');
+  const [panel, setPanel] = useState<Panel | null>(null);
+  useEffect(() => setMy(lsGet<string>('az.my', '')), []);
+  const pickMy = (id: string) => {
+    setMy(id);
+    lsSet('az.my', id);
+  };
+  const mine = GRADES.find((g) => g.id === my);
+  if (panel)
+    return (
+      <div>
+        <button type="button" className="az-back" onClick={() => setPanel(null)}>← رجوع</button>
+        {panel.k === 'grade' && <GradeView g={panel.g} />}
+        {panel.k === 'exam' && <ExamView s={panel.s} unit={panel.unit} note={panel.note} />}
+        {panel.k === 'lib' && (
+          <BookReader
+            dir={`/library/${panel.b.id}/`}
+            title={panel.b.title}
+            author={panel.b.author}
+            sub={panel.b.sub}
+            backLabel="← رجوع"
+            onBack={() => setPanel(null)}
+          />
+        )}
+        <style>{AZ_STYLE}</style>
+      </div>
+    );
   return (
     <div>
-      <Find />
+      <div className="az-my">
+        {mine ? (
+          <>
+            <button type="button" className="az-mybtn" onClick={() => setPanel({ k: 'grade', g: mine })}>
+              ⭐ صفّي: {mine.name}
+              <span>كتبي ومواد صفي وتقدّمي</span>
+            </button>
+            <button type="button" className="az-chg" onClick={() => pickMy('')}>تغيير الصف</button>
+          </>
+        ) : (
+          <label>
+            <span>اختر صفّك ليفتح مباشرة في كل مرة:</span>
+            <select value="" onChange={(e) => pickMy(e.target.value)} aria-label="اختر صفك">
+              <option value="">— اختر صفّك —</option>
+              {STAGES.map((st) => (
+                <optgroup key={st.id} label={st.label}>
+                  {GRADES.filter((g) => g.stage === st.id).map((g) => (
+                    <option key={g.id} value={g.id}>{g.name}</option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+        )}
+      </div>
+      <Find onOpen={setPanel} />
       <SectionGrid
         secs={[...STAGES.map((st) => ({
           id: st.id,
@@ -294,7 +434,6 @@ export function AzharRiwaq() {
         }))]}
       />
       <style>{AZ_STYLE}</style>
-
     </div>
   );
 }
