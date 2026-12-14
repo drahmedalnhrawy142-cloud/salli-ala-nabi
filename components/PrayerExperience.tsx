@@ -31,6 +31,38 @@ import { initI18n, useLang } from '@/components/i18n';
 // بنك الأسئلة تقيل: بيتحمّل لما تفتح السيرة أو وردي
 // تحميل كسول: المكوّن لا يُحمَّل إلا عند فتحه فيخفّ التشغيل الأول
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+function InteractiveLibrary() {
+  const note: React.CSSProperties = { fontSize: 13, lineHeight: 1.9, opacity: 0.85, margin: '0 0 10px' };
+  return (
+    <section className="content-card">
+      <h2 className="section-title">المكتبة التفاعلية الشاملة</h2>
+      <p style={note}>
+        برامج تعليمية تفاعلية منشورة على بوابة قطاع المعاهد الأزهرية، مجمّعة في مجلد رسمي على Google Drive: لكل مستوى
+        وترم مجلده، وداخله ملف لكل مادة.
+      </p>
+      <p style={note}>
+        المتاح الآن: رياض الأطفال — المستويان، الترم الأول والثاني، وثلاث مواد لكل مستوى. والصف الرابع الابتدائي —
+        الدراسات والعلوم والرياضيات والإنجليزي، ونموذج إنجليزي للصف الخامس.
+      </p>
+      <p style={note}>
+        الملفات مضغوطة (RAR وZIP)، فتُنزَّل وتُفتح على الكمبيوتر أولًا. لا تُفتح على الهاتف مباشرة، وليست شيئًا يضغطه
+        الطفل فيلعب به. تفيد ولي الأمر الذي يجهّز لابنه، أو المعلم الذي يريد العرض على الحاسب.
+      </p>
+      <a
+        href="https://drive.google.com/drive/folders/14tXCL2ji5aQqgzDAu3Il7gpQ-2naVfHF"
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{
+          display: 'block', textAlign: 'center', padding: '11px', borderRadius: 14, border: '1px solid rgba(232,194,90,.55)',
+          background: 'rgba(232,194,90,.15)', color: '#f1d77a', textDecoration: 'none', fontSize: 14,
+        }}
+      >
+        افتح المكتبة على Google Drive ↗
+      </a>
+    </section>
+  );
+}
+
 function lz(f: () => Promise<any>, n: string) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const C: any = lazy(() => f().then((m) => ({ default: m[n] })));
@@ -42,6 +74,8 @@ const ProphetDescription = lz(() => import('@/components/ProphetDescription'), '
 const ProphetTimeline = lz(() => import('@/components/ProphetTimeline'), 'ProphetTimeline');
 const ProphetNames = lz(() => import('@/components/ProphetNames'), 'ProphetNames');
 const AzharRiwaq = lz(() => import('@/components/azhar/AzharRiwaq'), 'AzharRiwaq');
+const AzharExams = lz(() => import('@/components/azhar/AzharRiwaq'), 'AzharExams');
+const AzharBooklet = lz(() => import('@/components/azhar/AzharRiwaq'), 'AzharBooklet');
 const SalatSighaPane = lz(() => import('@/components/CollectionsHub'), 'SalatSighaPane');
 const HadithFadl = lz(() => import('@/components/HadithFadl'), 'HadithFadl');
 const JumuaJanaza = lz(() => import('@/components/learn/JumuaJanaza'), 'JumuaJanaza');
@@ -164,7 +198,7 @@ function getFloating(): FloatingPlugin | null {
 }
 
 // 0 = بلا حد (∞)
-type Tab = 'home' | 'quran' | 'wird' | 'hadith' | 'names' | 'kids' | 'more';
+type Tab = 'home' | 'quran' | 'hadith' | 'names' | 'library' | 'kids' | 'more';
 
 const goalOptions = [10, 33, 100, 300, 1000, 0];
 
@@ -397,7 +431,7 @@ export function PrayerExperience() {
             window.dispatchEvent(
               new CustomEvent('adhkar-period', { detail: pending })
             );
-            goTab('wird');
+            goTab('home');
           }
         }
       } catch (error) {
@@ -647,7 +681,7 @@ export function PrayerExperience() {
   const [cornerSec, setCornerSec] = useState<string | null>(null);
 
   volRef.current = () => {
-    if (tab === 'wird' && wirdSec === 'corner' && (cornerSec === 'tasbih' || cornerSec === 'multi')) {
+    if (tab === 'home' && wirdSec === 'corner' && (cornerSec === 'tasbih' || cornerSec === 'multi')) {
       window.dispatchEvent(new CustomEvent('volume-tap', { detail: { tab: cornerSec } }));
     } else if (tab === 'home') {
       addPrayer();
@@ -655,7 +689,7 @@ export function PrayerExperience() {
   };
 
   // الصفحات بتتحمّل أول ما تفتحها (أسرع في البدء وأخف في كل ضغطة)
-  const [seen, setSeen] = useState<Record<string, boolean>>({ home: true, wird: true });
+  const [seen, setSeen] = useState<Record<string, boolean>>({ home: true });
   useEffect(() => {
     setSeen((s) => (s[tab] ? s : { ...s, [tab]: true }));
   }, [tab]);
@@ -1744,6 +1778,8 @@ export function PrayerExperience() {
           padding: 20px 0 calc(104px + env(safe-area-inset-bottom, 0px));
         }
         .tab-pane[hidden] { display: none; }
+        /* أثناء فتح المصحف نترك الشاشة للصفحة */
+        body[data-mr] .tab-head { display: none; }
         /* ألعاب الأطفال: مخمل عنّابي وذهب */
         .solo-game :is(.kg-back,.k2-back,.kf-back,.kn-back,.ks-back,.kg-bar > button:first-child) { display: none !important; }
         .kids-pane :is(.kn-menu,.kf-menu,.ks-menu,.kg-menu) button { position: relative; color: #f3d77a; border: 1.5px solid #c9a032; border-radius: 18px;
@@ -1947,8 +1983,68 @@ export function PrayerExperience() {
         <FridayBanner onGo={() => { setHomeCmd({ id: 'counts', n: Date.now() }); try { window.scrollTo({ top: 0 }); } catch {} }} />
         <SectionGrid
           command={homeCmd}
-          groupOrder={['الصلاة على النبي ﷺ', 'مواقيت الصلاة']}
+          onOpenChange={setWirdSec}
+          groupOrder={['الصلاة على النبي ﷺ', 'أوراد وأذكار', 'مواقيت الصلاة']}
           secs={[
+            { id: 'seera', group: 'الصلاة على النبي ﷺ', label: 'السيرة النبوية', icon: '🌙', hint: 'النسب والصفات والمواقف والاختبار', render: () => (
+              <SectionGrid
+                secs={[
+                  { id: 'lineage', label: 'النسب', icon: '🌿', render: () => <ProphetLineage /> },
+                  { id: 'desc', label: 'الصفات', icon: '✨', render: () => <ProphetDescription /> },
+                  { id: 'timeline', label: 'السيرة', icon: '⏳', render: () => <ProphetTimeline /> },
+                  { id: 'moments', label: 'مواقف', icon: '🕌', render: () => <ProphetMoments /> },
+                  { id: 'names', label: 'أسماء النبي ﷺ', icon: '🏷️', render: () => <ProphetNames /> },
+                  { id: 'quiz', label: 'اختبر نفسك', icon: '❓', render: () => (
+                  <Suspense fallback={null}>
+                    <ProphetQuiz />
+                  </Suspense>
+                ) },
+                ]}
+              />
+            ) },
+            { id: 'poems', group: 'الصلاة على النبي ﷺ', label: 'أبيات', icon: '✨', render: () => (
+        <section className="content-card" id="s-poems">
+          <h2 className="section-title">من مدح رسول الله ﷺ</h2>
+
+          {poems[poemIndex].v.map((verse, index) => (
+            <div className="poem-verse" key={index}>
+              {verse.length === 2 ? (
+                <>
+                  <span className="poem-line poem-sadr">{verse[0]}</span>
+                  <span className="poem-line poem-ajz">{verse[1]}</span>
+                </>
+              ) : (
+                verse.map((line, j) => (
+                  <span className="poem-line poem-one" key={j}>
+                    {line}
+                  </span>
+                ))
+              )}
+            </div>
+          ))}
+          <p style={{ textAlign: 'center', fontSize: 12.5, opacity: 0.75, margin: '8px 0' }}>
+            {poems[poemIndex].poet} — {poems[poemIndex].src}
+          </p>
+
+          <div className="poem-actions">
+            <button
+              type="button"
+              className="poem-copy"
+              onClick={copyPoem}
+            >
+              {copied ? '✓ تم النسخ' : '⧉ نسخ الأبيات'}
+            </button>
+
+            <button
+              type="button"
+              className="poem-change"
+              onClick={changePoem}
+            >
+              تغيير الأبيات
+            </button>
+          </div>
+        </section>
+            ) },
             { id: 'counts', group: 'الصلاة على النبي ﷺ', label: 'العدادات', icon: '🔢', render: () => (
         <section className="content-card" id="s-counts">
           <h2 className="section-title">عدادات الصلوات</h2>
@@ -2057,6 +2153,18 @@ export function PrayerExperience() {
             ) },
             { id: 'sigha', group: 'الصلاة على النبي ﷺ', label: 'صيغها', icon: '🌙', hint: 'صيغ الصلاة عليه', render: () => <SalatSighaPane /> },
             { id: 'fadl', group: 'الصلاة على النبي ﷺ', label: 'فضلها', icon: '📖', hint: 'أحاديث في فضلها', render: () => <HadithFadl /> },
+            { id: 'wird', group: 'أوراد وأذكار', label: 'وردك', icon: '📜', render: () => <DailyWird onPray={addPrayer} /> },
+            { id: 'corner', group: 'أوراد وأذكار', label: 'السبحة والأذكار', icon: '📿', render: () => (
+              <SectionGrid
+                onOpenChange={setCornerSec}
+                secs={[
+                  { id: 'tasbih', label: 'السبحة', icon: '📿', render: () => <Tasbeeh /> },
+                  { id: 'multi', label: 'الذكر المضاعف', icon: '✨', render: () => <Tasbeeh mode="multi" /> },
+                  { id: 'adhkar', label: 'أذكار اليوم', icon: '🌅', render: () => <AdhkarCard /> },
+                  { id: 'situ', label: 'أذكار المواقف', icon: '🧭', hint: 'سفر، طعام، مطر…', render: () => <SituationAdhkar /> },
+                ]}
+              />
+            ) },
           ]}
         />
         </div>
@@ -2074,32 +2182,6 @@ export function PrayerExperience() {
           )}
         </div>
 
-        {/* ===== وردي (السبحة والأذكار داخله) ===== */}
-        <div className="tab-pane" hidden={tab !== 'wird'}>
-          <header className="tab-head">
-            <h1>وردي</h1>
-            <p>وردك اليومي والسبحة والأذكار</p>
-          </header>
-          <SectionGrid
-            groupOrder={['أوراد وأذكار']}
-            onOpenChange={setWirdSec}
-            secs={[
-              { id: 'wird', group: 'أوراد وأذكار', label: 'وردك', icon: '📜', render: () => <DailyWird onPray={addPrayer} /> },
-              { id: 'corner', group: 'أوراد وأذكار', label: 'السبحة والأذكار', icon: '📿', render: () => (
-                <SectionGrid
-                  onOpenChange={setCornerSec}
-                  secs={[
-                    { id: 'tasbih', label: 'السبحة', icon: '📿', render: () => <Tasbeeh /> },
-                    { id: 'multi', label: 'الذكر المضاعف', icon: '✨', render: () => <Tasbeeh mode="multi" /> },
-                    { id: 'adhkar', label: 'أذكار اليوم', icon: '🌅', render: () => <AdhkarCard /> },
-                    { id: 'situ', label: 'أذكار المواقف', icon: '🧭', hint: 'سفر، طعام، مطر…', render: () => <SituationAdhkar /> },
-                  ]}
-                />
-              ) },
-            ]}
-          />
-        </div>
-
         {/* ===== الحديث ===== */}
         <div className="tab-pane" hidden={tab !== 'hadith'}>
           <header className="tab-head">
@@ -2108,12 +2190,12 @@ export function PrayerExperience() {
           </header>
           {seen.hadith && (
             <SectionGrid
-              groupOrder={['الحديث']}
+              groupOrder={['الأحاديث', 'الأدعية والهدي']}
               secs={[
-                { id: 'sahih', group: 'الحديث', label: 'الأحاديث الصحيحة', icon: '📚', hint: 'بلا تكرار، مع الأسانيد والفروق', render: () => <SahihCollection /> },
-                { id: 'duas', group: 'الحديث', label: 'الأدعية', icon: '🤲', hint: 'من القرآن ومن السنة', render: () => <DuasHub /> },
-                { id: 'colls', group: 'الحديث', label: 'تجميعات نبوية', icon: '🗂️', hint: 'جوامع الكلم، وصاياه، نواهيه، فضائل الأعمال…', render: () => <CollectionsHub /> },
-                { id: 'hady', group: 'الحديث', label: 'هدي النبي ﷺ وشمائله', icon: '🌿', hint: 'كيف كان ﷺ في أحواله', render: () => <SahihCollection cfg={HADY_CFG} /> },
+                { id: 'sahih', group: 'الأحاديث', label: 'الأحاديث الصحيحة', icon: '📚', hint: 'بلا تكرار، مع الأسانيد والفروق', render: () => <SahihCollection /> },
+                { id: 'duas', group: 'الأدعية والهدي', label: 'الأدعية', icon: '🤲', hint: 'من القرآن ومن السنة', render: () => <DuasHub /> },
+                { id: 'colls', group: 'الأحاديث', label: 'تجميعات نبوية', icon: '🗂️', hint: 'جوامع الكلم، وصاياه، نواهيه، فضائل الأعمال…', render: () => <CollectionsHub /> },
+                { id: 'hady', group: 'الأدعية والهدي', label: 'هدي النبي ﷺ وشمائله', icon: '🌿', hint: 'كيف كان ﷺ في أحواله', render: () => <SahihCollection cfg={HADY_CFG} /> },
               ]}
             />
           )}
@@ -2122,76 +2204,19 @@ export function PrayerExperience() {
         {/* ===== أسماء الله والأحاديث القدسية ===== */}
         <div className="tab-pane" hidden={tab !== 'names'}>
           <header className="tab-head">
-            <h1>الرواق الأزهري</h1>
-            <p>الصفوف الأزهرية ومناهجها وكتبها، والفروض والمكتبة والسيرة</p>
+            <h1>الرواق</h1>
+            <p>الصفوف الأزهرية ومناهجها وكتبها، والفروض والمكتبة</p>
           </header>
           {seen.names && (
             <SectionGrid
-              groupOrder={['الصفوف الأزهرية', 'العلوم والكتب', 'عن النبي ﷺ', 'مناسبات وفضائل']}
+              groupOrder={['الرواق الأزهري', 'الفروض وحلقات العلم', 'مناسبات وفضائل']}
               secs={[
-                { id: 'azhar', group: 'الصفوف الأزهرية', label: 'الصفوف الأزهرية', icon: '🕌', hint: 'ابتدائي وإعدادي وثانوي: المناهج والكتب', render: () => <AzharRiwaq /> },
-                { id: 'fard', group: 'العلوم والكتب', label: 'تعلّم الفروض', icon: '🕌', hint: 'الصلاة والوضوء وغيرها مصوّرة خطوة خطوة بأدلتها', render: () => <LearnFard /> },
-                { id: 'lib', group: 'العلوم والكتب', label: 'المكتبة', icon: '🏛️', hint: 'كل الكتب على رفوفها، والبحث الشامل والمفضلة والمراجع', render: () => <IslamicLibrary /> },
-                { id: 'levels', group: 'العلوم والكتب', label: 'حلقات العلم', icon: '🪜', hint: 'مسار متدرّج بكتب وشروح مرئية', render: () => <TalabIlm /> },
-            { id: 'seera', group: 'عن النبي ﷺ', label: 'السيرة النبوية', icon: '🌙', hint: 'النسب والصفات والمواقف والاختبار', render: () => (
-              <SectionGrid
-                secs={[
-                  { id: 'lineage', label: 'النسب', icon: '🌿', render: () => <ProphetLineage /> },
-                  { id: 'desc', label: 'الصفات', icon: '✨', render: () => <ProphetDescription /> },
-                  { id: 'timeline', label: 'السيرة', icon: '⏳', render: () => <ProphetTimeline /> },
-                  { id: 'moments', label: 'مواقف', icon: '🕌', render: () => <ProphetMoments /> },
-                  { id: 'names', label: 'أسماء النبي ﷺ', icon: '🏷️', render: () => <ProphetNames /> },
-                  { id: 'quiz', label: 'اختبر نفسك', icon: '❓', render: () => (
-                  <Suspense fallback={null}>
-                    <ProphetQuiz />
-                  </Suspense>
-                ) },
-                ]}
-              />
-            ) },
-            { id: 'poems', group: 'عن النبي ﷺ', label: 'أبيات', icon: '✨', render: () => (
-        <section className="content-card" id="s-poems">
-          <h2 className="section-title">من مدح رسول الله ﷺ</h2>
-
-          {poems[poemIndex].v.map((verse, index) => (
-            <div className="poem-verse" key={index}>
-              {verse.length === 2 ? (
-                <>
-                  <span className="poem-line poem-sadr">{verse[0]}</span>
-                  <span className="poem-line poem-ajz">{verse[1]}</span>
-                </>
-              ) : (
-                verse.map((line, j) => (
-                  <span className="poem-line poem-one" key={j}>
-                    {line}
-                  </span>
-                ))
-              )}
-            </div>
-          ))}
-          <p style={{ textAlign: 'center', fontSize: 12.5, opacity: 0.75, margin: '8px 0' }}>
-            {poems[poemIndex].poet} — {poems[poemIndex].src}
-          </p>
-
-          <div className="poem-actions">
-            <button
-              type="button"
-              className="poem-copy"
-              onClick={copyPoem}
-            >
-              {copied ? '✓ تم النسخ' : '⧉ نسخ الأبيات'}
-            </button>
-
-            <button
-              type="button"
-              className="poem-change"
-              onClick={changePoem}
-            >
-              تغيير الأبيات
-            </button>
-          </div>
-        </section>
-            ) },
+                { id: 'azhar', group: 'الرواق الأزهري', label: 'الصفوف الأزهرية', icon: '🕌', hint: 'رياض أطفال وابتدائي وإعدادي وثانوي: المناهج والكتب', render: () => <AzharRiwaq /> },
+                { id: 'booklet', group: 'الرواق الأزهري', label: 'بوكليت الثالث الثانوي', icon: '🎓', hint: 'الثالث الثانوي — البوكليت التجريبي ١٤٤٧هـ: ٤٣ ملفًا رسميًا', render: () => <AzharBooklet /> },
+                { id: 'exams', group: 'الرواق الأزهري', label: 'نماذج الامتحان', icon: '📝', hint: 'أولى ثانوي — الترم الأول: ٩٧ نموذجًا رسميًا لكل مادة', render: () => <AzharExams /> },
+                { id: 'interactive', group: 'الرواق الأزهري', label: 'المكتبة التفاعلية', icon: '🧸', hint: 'رياض الأطفال والصف الرابع: برامج تُنزَّل وتُفتح على الكمبيوتر', render: () => <InteractiveLibrary /> },
+                { id: 'fard', group: 'الفروض وحلقات العلم', label: 'تعلّم الفروض', icon: '🕌', hint: 'الصلاة والوضوء وغيرها مصوّرة خطوة خطوة بأدلتها', render: () => <LearnFard /> },
+                { id: 'levels', group: 'الفروض وحلقات العلم', label: 'حلقات العلم', icon: '🪜', hint: 'مسار متدرّج بكتب وشروح مرئية', render: () => <TalabIlm /> },
               { id: 'virtue', group: 'مناسبات وفضائل', label: 'أيام الفضل', icon: '🌙', hint: 'عرفة وعاشوراء والبيض…', render: () => <VirtueDays /> },
               { id: 'hijri', group: 'مناسبات وفضائل', label: 'التقويم الهجري ورمضان', icon: '🗓️', hint: 'المناسبات وإمساكية رمضان', render: () => <HijriCalendar /> },
               { id: 'jumua', group: 'مناسبات وفضائل', label: 'الجمعة والجنازة', icon: '🕌', hint: 'أحاديث الصحيحين', render: () => <JumuaJanaza /> },
@@ -2208,9 +2233,9 @@ export function PrayerExperience() {
           </header>
           {seen.kids && (
             <SectionGrid
-              groupOrder={['العب', 'تعلّم', 'رحلتك']}
+              groupOrder={['الألعاب', 'تعلّم', 'رحلتك']}
               secs={[
-                { id: 'kplay', group: 'العب', label: 'الألعاب', icon: '🎮', hint: 'اختر لعبتك من هنا', render: () => (
+                { id: 'kplay', group: 'الألعاب', label: 'الألعاب', icon: '🎮', hint: 'اختر لعبتك من هنا', render: () => (
                   <SectionGrid
                     groupOrder={['ذكر وصلاة على النبي ﷺ', 'حركة وسباق', 'القرآن', 'معلومات ومسابقات']}
                     secs={[
@@ -2250,6 +2275,14 @@ export function PrayerExperience() {
         </div>
 
         {/* ===== المزيد ===== */}
+        <div className="tab-pane" hidden={tab !== 'library'}>
+          <header className="tab-head">
+            <h1>المكتبة</h1>
+            <p>كل الكتب على رفوفها، والبحث الشامل والمفضلة والمراجع</p>
+          </header>
+          <IslamicLibrary />
+        </div>
+
         <div className="tab-pane" hidden={tab !== 'more'}>
           <header className="tab-head">
             <h1>المزيد</h1>
@@ -2511,9 +2544,9 @@ export function PrayerExperience() {
           [
             ['home', 'الصلاة', <path key="a" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />],
             ['quran', 'القرآن', <g key="q"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z" /><path d="M12 6v13.5" /><path d="M7 9.5h2.2M14.8 9.5H17" /></g>],
-            ['wird', 'وردي', <g key="t"><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="2.2" fill="currentColor" /><path d="M12 3.5V6" /></g>],
             ['hadith', 'الحديث', <g key="s"><path d="M5 4.5h10a3 3 0 013 3V20H8a3 3 0 01-3-3z" /><path d="M8 4.5V17" /><path d="M11 9h4M11 12h4" /></g>],
-            ['names', 'الرواق الأزهري', <g key="m"><path d="M12 3l2.4 5.6L20 9.3l-4.3 3.8L17 19l-5-3-5 3 1.3-5.9L4 9.3l5.6-.7z" /></g>],
+            ['names', 'الرواق', <g key="m"><path d="M12 3l2.4 5.6L20 9.3l-4.3 3.8L17 19l-5-3-5 3 1.3-5.9L4 9.3l5.6-.7z" /></g>],
+            ['library', 'المكتبة', <g key="l"><path d="M4 6.5h6a2 2 0 012 2V20a2 2 0 00-2-2H4z" /><path d="M20 6.5h-6a2 2 0 00-2 2V20a2 2 0 012-2h6z" /></g>],
             ['kids', 'الأطفال', <g key="c"><circle cx="12" cy="8" r="3.2" /><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" /><path d="M4 6l1.2 1.2M20 6l-1.2 1.2" /></g>],
             ['more', 'المزيد', <g key="d" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="19" cy="12" r="1.7" /></g>],
           ] as [Tab, string, ReactNode][]

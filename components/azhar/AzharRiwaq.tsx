@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { BookReader } from '@/components/BookReader';
 import { SectionGrid } from '@/components/SectionGrid';
-import { BAC, CURR, GRADES, OFFICIAL, PORTAL, type Grade } from './data';
+import { BOOKLET, BOOKLET_GROUPS, CURR, EXAMS, EXAM_GROUPS, GRADES, MISSING, OFFICIAL, PORTAL, type ExamSubject, type Grade, type Stage } from './data';
 
-const STAGES: { id: Grade['stage']; label: string; icon: string; hint: string }[] = [
-  { id: 'ابتدائي', label: 'المرحلة الابتدائية', icon: '🌱', hint: 'ست صفوف' },
+const STAGES: { id: Stage; label: string; icon: string; hint: string }[] = [
+  { id: 'تمهيدي', label: 'رياض الأطفال', icon: '🧸', hint: 'مستويان' },
+  { id: 'ابتدائي', label: 'المرحلة الابتدائية', icon: '🌱', hint: 'ستة صفوف' },
   { id: 'إعدادي', label: 'المرحلة الإعدادية', icon: '📗', hint: 'ثلاثة صفوف' },
   { id: 'ثانوي', label: 'المرحلة الثانوية', icon: '🎓', hint: 'ثلاثة صفوف' },
 ];
@@ -29,11 +30,9 @@ function Official() {
           {o.t}
         </a>
       ))}
-      <p className="az-note">خطط الدراسة هناك منشورة كصور وبعضها لأعوام سابقة، فراجع ما يخص عامك.</p>
     </div>
   );
 }
-
 
 type LB = { id: string; title: string; author: string; sub: string };
 
@@ -41,11 +40,11 @@ type LB = { id: string; title: string; author: string; sub: string };
 function relatedIds(g: Grade): string[] {
   const names = g.subjects.map((s) => s.n).join('|');
   const ids: string[] = [];
-  if (names.includes('التجويد')) ids.push('tuhfatatfal', 'jazariyya', 'tamhid');
-  if (names.includes('ابن عقيل')) ids.push('alfiyya', 'awdah', 'sharhqatr', 'sharhshudhur');
+  if (names.includes('التجويد') || names.includes('القرآن')) ids.push('tuhfatatfal', 'jazariyya', 'tamhid');
+  if (names.includes('ابن عقيل') || names.includes('النحو')) ids.push('alfiyya', 'awdah', 'sharhqatr', 'sharhshudhur');
   if (names.includes('الشافعي') || names.includes('الإقناع') || names.includes('الاقناع')) ids.push('minhajtalibin');
   if (names.includes('تفسير')) ids.push('usultafsir');
-  if (names.includes('الحديث') && g.stage === 'ثانوي') ids.push('umdat', 'muqaddima', 'arbacun');
+  if (names.includes('الحديث')) ids.push('umdat', 'muqaddima', 'arbacun');
   return ids;
 }
 
@@ -78,40 +77,48 @@ function Related({ g }: { g: Grade }) {
   );
 }
 
+function Subjects({ g }: { g: Grade }) {
+  let last: string | undefined;
+  return (
+    <ul className="az-list">
+      {g.subjects.map((s, i) => {
+        const head = s.g && s.g !== last ? s.g : null;
+        last = s.g;
+        return (
+          <Fragment key={`${s.n}-${i}`}>
+            {head && <li className="az-grp">{head}</li>}
+            <li>
+              <b>{s.n}</b>
+              {s.h && <span className="az-h">{s.h}</span>}
+              {s.b && s.b.length > 0 ? (
+                s.b.map((bk) => (
+                  <a key={bk.u} className="az-pdf" href={bk.u} target="_blank" rel="noopener noreferrer">
+                    📄 {bk.t === s.n ? 'افتح الكتاب (PDF رسمي)' : bk.t}
+                  </a>
+                ))
+              ) : (
+                <span className="az-miss">{MISSING}</span>
+              )}
+            </li>
+          </Fragment>
+        );
+      })}
+    </ul>
+  );
+}
+
 function GradeView({ g }: { g: Grade }) {
-  const books = g.subjects.reduce((n, s) => n + s.b.length, 0);
+  const books = g.subjects.reduce((n, s) => n + (s.b ? s.b.length : 0), 0);
+  const without = g.subjects.filter((s) => !s.b || s.b.length === 0).length;
   return (
     <section className="content-card az-card">
       <h2 className="section-title">{g.name}</h2>
       <p className="az-sum">
-        {g.subjects.length.toLocaleString('ar-EG')} مادة · {books.toLocaleString('ar-EG')} كتابًا في البوابة الرسمية
+        {g.subjects.length.toLocaleString('ar-EG')} مادة · {books.toLocaleString('ar-EG')} كتابًا رسميًا
+        {without > 0 ? ` · ${without.toLocaleString('ar-EG')} بلا كتاب منشور` : ''}
       </p>
-      <ul className="az-list">
-        {g.subjects.map((s) => (
-          <li key={s.n}>
-            <b>{s.n}</b>
-            <span>{s.b.join(' · ')}</span>
-            {s.u && (
-              <a className="az-pdf" href={s.u} target="_blank" rel="noopener noreferrer">
-                📄 افتح الكتاب (PDF رسمي)
-              </a>
-            )}
-          </li>
-        ))}
-      </ul>
-      {g.stage === 'ثانوي' && (
-        <div className="az-ex">
-          <h3>نظام البكالوريا الأزهرية ٢٠٢٦/٢٠٢٧</h3>
-          <p className="az-note">{BAC.intro}</p>
-          {g.id === 's1' &&
-            BAC.s1.map(([t, v]) => (
-              <p key={t}>
-                <b>{t}:</b> {v}
-              </p>
-            ))}
-          <p>{BAC.tracks}</p>
-        </div>
-      )}
+      {g.note && <p className="az-note">{g.note}</p>}
+      <Subjects g={g} />
       <div className="az-off">
         <b>خطة الدراسة ٢٠٢٦/٢٠٢٧ (ملفات المقررات الرسمية)</b>
         {CURR[g.stage].map((o) => (
@@ -121,7 +128,8 @@ function GradeView({ g }: { g: Grade }) {
         ))}
       </div>
       <p className="az-note">
-        هذه كتب عام ٢٠٢٦/٢٠٢٧ المنشورة في بوابة قطاع المعاهد الأزهرية، وليست بالضرورة كل مواد الصف (كالعلوم والرياضيات). الروابط تفتح الملفات الرسمية، وقد تتغير من عام لآخر.
+        المواد وأسماء الكتب هنا كما تنشرها بوابة قطاع المعاهد الأزهرية لعام ٢٠٢٦/٢٠٢٧. وحيث لا ينشر الأزهر كتابًا للمادة تجد «
+        {MISSING}» بدل الرابط، والروابط تفتح الملفات الرسمية.
       </p>
       <Related g={g} />
       <Portal />
@@ -134,7 +142,11 @@ function Find() {
   const [q, setQ] = useState('');
   const t = q.trim();
   const hits = t
-    ? GRADES.flatMap((g) => g.subjects.filter((s) => s.n.includes(t)).map((s) => ({ g, s })))
+    ? GRADES.flatMap((g) =>
+        g.subjects
+          .filter((s) => s.n.includes(t) || (s.b || []).some((bk) => bk.t.includes(t)))
+          .map((s) => ({ g, s })),
+      )
     : [];
   return (
     <div className="az-find">
@@ -154,12 +166,116 @@ function Find() {
   );
 }
 
+const AZ_STYLE = `
+        .az-find { margin: 6px 0 10px; }
+        .az-find input { width: 100%; box-sizing: border-box; padding: 11px 14px; border-radius: 14px; border: 1px solid rgba(232,194,90,.4); background: #1a1409; color: #f7ebc1; font-family: inherit; font-size: 14px; }
+        .az-card .az-sum { text-align: center; opacity: .8; font-size: 13px; margin: 0 0 8px; }
+        .az-list { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
+        .az-list li { padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.25); background: rgba(232,194,90,.06); display: grid; gap: 3px; }
+        .az-list li b { color: #f1d77a; font-size: 14.5px; }
+        .az-list li span { font-size: 12.5px; opacity: .85; }
+        .az-list li.az-grp { border: none; background: none; padding: 10px 2px 0; color: #f1d77a; font-size: 13px; font-weight: 700; opacity: .9; border-top: 1px solid rgba(232,194,90,.25); }
+        .az-list li.az-grp:first-child { border-top: none; padding-top: 0; }
+        .az-h { font-size: 12px; opacity: .7; }
+        .az-miss { font-size: 12px; opacity: .75; font-style: normal; color: #d9c48b; }
+        .az-note { font-size: 12px; opacity: .7; line-height: 1.8; }
+        .az-off { margin-top: 12px; display: grid; gap: 6px; }
+        .az-off b { color: #f1d77a; font-size: 14px; }
+        .az-off a { padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.25); color: #f7ebc1; text-decoration: none; font-size: 13px; }
+        .az-pdf { margin-top: 2px; font-size: 12.5px; color: #f1d77a; text-decoration: none; }
+        .az-rel { text-align: right; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.3); background: rgba(232,194,90,.07); color: #f7ebc1; font-family: inherit; font-size: 13.5px; }
+        .az-rel span { opacity: .7; font-size: 12px; }
+        .az-portal { display: block; margin-top: 10px; text-align: center; padding: 11px; border-radius: 14px; border: 1px solid rgba(232,194,90,.55); background: rgba(232,194,90,.15); color: #f1d77a; text-decoration: none; font-size: 14px; }
+`;
+
+const NUM5 = ['١', '٢', '٣', '٤', '٥'];
+
+// نماذج الورقة الامتحانية: كل نموذج رابط مباشر إلى ملف البوابة الرسمي
+function ExamView({ s, note, unit }: { s: ExamSubject; note?: string; unit?: string }) {
+  // «النموذج التجريبي» لنماذج الامتحان، و«ملف» لبوكليت الثانوية — التسمية من القسم لا من ثابت مشترك
+  const prefix = unit || 'النموذج التجريبي';
+  return (
+    <section className="content-card az-card">
+      <h2 className="section-title">{s.n}</h2>
+      <p className="az-sum">{note || 'نماذج الورقة الامتحانية — الصف الأول الثانوي، الفصل الدراسي الأول'}</p>
+      <ul className="az-list">
+        {s.m.map((m, i) => (
+          <li key={m.u}>
+            <b>{prefix} {NUM5[i] || m.n}</b>
+            <a className="az-pdf" href={m.u} target="_blank" rel="noopener noreferrer">
+              افتح النموذج (PDF) على بوابة الأزهر ↗
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="az-note">الملف منشور على بوابة قطاع المعاهد الأزهرية ويُفتح من عندهم مباشرة.</p>
+    </section>
+  );
+}
+
+
+// البوكليت التجريبي للثالث الثانوي: القسمان العلمي والأدبي، ولكل مادة ملفاتها
+export function AzharBooklet() {
+  const note = 'البوكليت التجريبي — الثالث الثانوي، ١٤٤٧هـ / ٢٠٢٦م';
+  return (
+    <div>
+      <SectionGrid
+        secs={BOOKLET_GROUPS.map((g) => ({
+          id: `bkg-${g.id}`,
+          label: g.label,
+          icon: g.icon,
+          hint: `${BOOKLET.filter((e) => e.g === g.id).length} مواد`,
+          render: () => (
+            <SectionGrid
+              secs={BOOKLET.filter((e) => e.g === g.id).map((s) => ({
+                id: `bks-${s.id}`,
+                label: s.n,
+                icon: '📄',
+                hint: `${s.m.length} ملفات`,
+                render: () => <ExamView s={s} note={note} unit="ملف" />,
+              }))}
+            />
+          ),
+        }))}
+      />
+      <style>{AZ_STYLE}</style>
+    </div>
+  );
+}
+
+export function AzharExams() {
+  return (
+    <div>
+      <SectionGrid
+        secs={EXAM_GROUPS.map((g) => ({
+        id: `exg-${g.id}`,
+        label: g.label,
+        icon: g.icon,
+        hint: `${EXAMS.filter((e) => e.g === g.id).length} مواد`,
+        render: () => (
+          <SectionGrid
+            secs={EXAMS.filter((e) => e.g === g.id).map((s) => ({
+              id: `exs-${s.id}`,
+              label: s.n,
+              icon: '📄',
+              hint: `${s.m.length} نماذج`,
+              render: () => <ExamView s={s} />,
+            }))}
+          />
+        ),
+      }))}
+    />
+    <style>{AZ_STYLE}</style>
+    </div>
+  );
+}
+
 export function AzharRiwaq() {
   return (
     <div>
       <Find />
       <SectionGrid
-        secs={STAGES.map((st) => ({
+        secs={[...STAGES.map((st) => ({
           id: st.id,
           label: st.label,
           icon: st.icon,
@@ -175,27 +291,10 @@ export function AzharRiwaq() {
               }))}
             />
           ),
-        }))}
+        }))]}
       />
-      <style>{`
-        .az-find { margin: 6px 0 10px; }
-        .az-find input { width: 100%; box-sizing: border-box; padding: 11px 14px; border-radius: 14px; border: 1px solid rgba(232,194,90,.4); background: #1a1409; color: #f7ebc1; font-family: inherit; font-size: 14px; }
-        .az-card .az-sum { text-align: center; opacity: .8; font-size: 13px; margin: 0 0 8px; }
-        .az-list { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
-        .az-list li { padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.25); background: rgba(232,194,90,.06); display: grid; gap: 2px; }
-        .az-list li b { color: #f1d77a; font-size: 14.5px; }
-        .az-list li span { font-size: 12.5px; opacity: .85; }
-        .az-ex h3 { margin: 12px 0 4px; color: #f1d77a; font-size: 15px; }
-        .az-ex p { font-size: 13.5px; line-height: 1.9; margin: 4px 0; }
-        .az-note { font-size: 12px; opacity: .7; line-height: 1.8; }
-        .az-off { margin-top: 12px; display: grid; gap: 6px; }
-        .az-off b { color: #f1d77a; font-size: 14px; }
-        .az-off a { padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.25); color: #f7ebc1; text-decoration: none; font-size: 13px; }
-        .az-pdf { margin-top: 4px; font-size: 12.5px; color: #f1d77a; text-decoration: none; }
-        .az-rel { text-align: right; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.3); background: rgba(232,194,90,.07); color: #f7ebc1; font-family: inherit; font-size: 13.5px; }
-        .az-rel span { opacity: .7; font-size: 12px; }
-        .az-portal { display: block; margin-top: 10px; text-align: center; padding: 11px; border-radius: 14px; border: 1px solid rgba(232,194,90,.55); background: rgba(232,194,90,.15); color: #f1d77a; text-decoration: none; font-size: 14px; }
-      `}</style>
+      <style>{AZ_STYLE}</style>
+
     </div>
   );
 }
