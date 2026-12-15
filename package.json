@@ -15,8 +15,7 @@
     "@supabase/supabase-js": "^2",
     "next": "^15.5.7",
     "react": "^19.1.1",
-    "react-dom": "^19.1.1",
-    "pdfjs-dist": "^4.10.38"
+    "react-dom": "^19.1.1"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",

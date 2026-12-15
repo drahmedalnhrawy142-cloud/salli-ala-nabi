@@ -11,6 +11,11 @@ const CACHE = 'az-books-v1';
 
 type Props = { src: string; title: string; onBack: () => void; backLabel?: string };
 
+type PdfJsModule = {
+  GlobalWorkerOptions: { workerSrc: string };
+  getDocument: (o: { url?: string; data?: ArrayBuffer }) => { promise: Promise<unknown>; onProgress?: (p: { loaded: number; total: number }) => void };
+};
+
 type PdfDoc = { numPages: number; getPage: (n: number) => Promise<PdfPage> };
 type PdfPage = { getViewport: (o: { scale: number }) => { width: number; height: number }; render: (o: { canvasContext: CanvasRenderingContext2D; viewport: unknown }) => { promise: Promise<void>; cancel: () => void } };
 
@@ -44,8 +49,10 @@ export function PdfBook({ src, title, onBack, backLabel = '← رجوع' }: Prop
     setPage(1);
     (async () => {
       try {
-        const pdfjs = await import('pdfjs-dist');
-        pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+        // pdf.js يُحمَّل وقت التشغيل من ملفات ثابتة داخل التطبيق، بلا اعتماد على حزمة npm
+        const load = new Function('u', 'return import(u)') as (u: string) => Promise<PdfJsModule>;
+        const pdfjs = await load('/pdfjs/pdf.min.mjs');
+        pdfjs.GlobalWorkerOptions.workerSrc = '/pdfjs/pdf.worker.min.mjs';
         let data: ArrayBuffer | undefined;
         if (typeof caches !== 'undefined') {
           const cache = await caches.open(CACHE);
