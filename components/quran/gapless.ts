@@ -21,13 +21,19 @@ export const SILENCE_MIN_MS = 100;
 export const TRIM_MARGIN_MS = 25;
 /** سقف القصّ في كل طرف، حماية من ملف فيه صمت طويل جدًا (بعض الملفات تنتهي بصمت يزيد على ثلان ثوانٍ) */
 export const TRIM_MAX_MS = 8000;
+/** كم دسيبل ينزل المستوى عن أعلى نافذة حتى يُعدّ ما بعده نفسًا أو أثر غرفة لا تلاوة */
+export const BREATH_DROP_DB = 10;
+/** لا نمدّ الوصل على نفس أقصر من هذا */
+export const BREATH_MIN_MS = 150;
+/** وسقفه، حتى لا يأكل وصلٌ طويل تلاوةً مسموعة */
+export const BREATH_MAX_MS = 600;
 
 /** مخزن دائم لقياسات الصمت: كل ملف يُقاس مرة واحدة في عمر الجهاز، لا مرة كل جلسة */
 const TRIM_DB = 'salli-trim';
 const TRIM_STORE = 'edges';
-const TRIM_VERSION = 1;
+const TRIM_VERSION = 2;
 
-type SavedEdges = { v: number; lead: number; trail: number };
+type SavedEdges = { v: number; lead: number; trail: number; breath: number };
 
 function trimDb(): Promise<IDBDatabase | null> {
   return new Promise((res) => {
@@ -92,51 +98,52 @@ function measureContext(): AudioContext | null {
  * يقيس الصمت في أول الملف وآخره من العينات المفكوكة، ويُرجع المللي ثانية التي تُقصّ.
  * القياس على نوافذ ١٠ مللي ثانية، ثم يُطرح هامش صغير، ولا يُقصّ إلا ما زاد على الحد الأدنى.
  */
-export function silenceEdges(buf: AudioBuffer): { lead: number; trail: number } {
+export type Edges = { lead: number; trail: number; breath: number };
+
+export function silenceEdges(buf: AudioBuffer): Edges {
   const win = Math.max(1, Math.round(buf.sampleRate * 0.01));
   const thresh = Math.pow(10, SILENCE_DB / 20);
   const chans = Math.min(buf.numberOfChannels, 2);
   const total = buf.length;
   const data: Float32Array[] = [];
   for (let c = 0; c < chans; c++) data.push(buf.getChannelData(c));
-  const loud = (from: number) => {
+  // جذر متوسط المربع لكل نافذة ١٠ مللي ثانية، يُحسب مرة واحدة ويُستخدم للقياسين
+  const rms: number[] = [];
+  for (let i = 0; i + win <= total; i += win) {
     let sum = 0;
     let cnt = 0;
     for (let c = 0; c < data.length; c++) {
       const d = data[c];
-      const end = Math.min(from + win, total);
-      for (let i = from; i < end; i++) {
-        const v = d[i];
+      const stop = Math.min(i + win, total);
+      for (let k = i; k < stop; k++) {
+        const v = d[k];
         sum += v * v;
         cnt++;
       }
     }
-    return cnt > 0 && Math.sqrt(sum / cnt) > thresh;
-  };
-  let firstLoud = 0;
-  let foundLead = false;
-  for (let i = 0; i + win <= total; i += win) {
-    if (loud(i)) {
-      firstLoud = i;
-      foundLead = true;
-      break;
-    }
-  }
-  let lastLoudEnd = total;
-  for (let i = total - win; i >= 0; i -= win) {
-    if (loud(i)) {
-      lastLoudEnd = Math.min(total, i + win);
-      break;
-    }
+    rms.push(cnt > 0 ? Math.sqrt(sum / cnt) : 0);
   }
   const toMs = (samples: number) => (samples / buf.sampleRate) * 1000;
-  const lead = foundLead ? Math.max(0, toMs(firstLoud) - TRIM_MARGIN_MS) : 0;
-  const trail = Math.max(0, toMs(total - lastLoudEnd) - TRIM_MARGIN_MS);
+  let firstLoud = -1;
+  for (let i = 0; i < rms.length; i++) if (rms[i] > thresh) { firstLoud = i; break; }
+  let lastLoud = -1;
+  for (let i = rms.length - 1; i >= 0; i--) if (rms[i] > thresh) { lastLoud = i; break; }
+  const lead = firstLoud > 0 ? Math.max(0, toMs(firstLoud * win) - TRIM_MARGIN_MS) : 0;
+  const trail = lastLoud >= 0 ? Math.max(0, toMs(total - (lastLoud + 1) * win) - TRIM_MARGIN_MS) : 0;
   // لا نقصّ أكثر من نصف الملف في أي طرف، حتى لا يبقى ملف فيه صمت شاذ بلا صوت
   const cap = Math.min(TRIM_MAX_MS, toMs(total) / 2);
+  // النفس أو أثر الغرفة في آخر الملف: كل ما نزل عن (أعلى نافذة ناقص BREATH_DROP_DB)
+  let peak = 0;
+  for (let i = 0; i < rms.length; i++) if (rms[i] > peak) peak = rms[i];
+  const rel = peak * Math.pow(10, -BREATH_DROP_DB / 20);
+  let lastBody = -1;
+  for (let i = rms.length - 1; i >= 0; i--) if (rms[i] >= rel) { lastBody = i; break; }
+  let breath = lastBody >= 0 ? toMs(total - (lastBody + 1) * win) - TRIM_MARGIN_MS : 0;
+  breath = breath >= BREATH_MIN_MS ? Math.min(breath, BREATH_MAX_MS, toMs(total) * 0.4) : 0;
   return {
     lead: lead >= SILENCE_MIN_MS ? Math.min(lead, cap) : 0,
     trail: trail >= SILENCE_MIN_MS ? Math.min(trail, cap) : 0,
+    breath,
   };
 }
 
@@ -162,7 +169,7 @@ export class GaplessPlayer {
   /** فهرس المقطع الذي يُسمع الآن */
   index = -1;
   /** الصمت المقيس في طرفَي كل ملف، بمفتاح الرابط */
-  private edges = new Map<string, { lead: number; trail: number }>();
+  private edges = new Map<string, Edges>();
   private measuring = new Set<string>();
 
   constructor(hooks: Hooks = {}, resolve: (url: string) => string = (u) => u) {
@@ -336,6 +343,11 @@ export class GaplessPlayer {
     return (seg && this.edges.get(seg.url)?.trail) || 0;
   }
 
+  private breathOf(i: number): number {
+    const seg = this.segs[i];
+    return (seg && this.edges.get(seg.url)?.breath) || 0;
+  }
+
   /**
    * يقيس صمت الطرفين مرة واحدة لكل رابط، في الخلفية. لو فشل الجلب أو فك الترميز
    * (شبكة، أو ملف غير متاح) يبقى الصمت صفرًا، والتشغيل يعمل كما هو بلا قصّ.
@@ -346,7 +358,7 @@ export class GaplessPlayer {
     (async () => {
       const saved = await idbGet(url);
       if (saved && saved.v === TRIM_VERSION) {
-        this.edges.set(url, { lead: saved.lead, trail: saved.trail });
+        this.edges.set(url, { lead: saved.lead, trail: saved.trail, breath: saved.breath || 0 });
         this.applyTrim(url, saved);
         return;
       }
@@ -357,11 +369,11 @@ export class GaplessPlayer {
       const buf = await ctx.decodeAudioData(await r.arrayBuffer());
       const e = silenceEdges(buf);
       this.edges.set(url, e);
-      idbPut(url, { v: TRIM_VERSION, lead: e.lead, trail: e.trail });
+      idbPut(url, { v: TRIM_VERSION, lead: e.lead, trail: e.trail, breath: e.breath });
       this.applyTrim(url, e);
     })()
       .catch(() => {
-        this.edges.set(url, { lead: 0, trail: 0 });
+        this.edges.set(url, { lead: 0, trail: 0, breath: 0 });
       })
       .finally(() => this.measuring.delete(url));
   }
@@ -397,11 +409,14 @@ export class GaplessPlayer {
     if (n < this.segs.length) {
       const d = el.duration;
       if (Number.isFinite(d) && d > 0) {
-        // نهاية الآية الفعلية = نهاية الملف ناقص صمت آخره، حتى لا يُسمع فراغ بين الآيتين
-        const end = d - this.trailOf(this.cur) / 1000;
+        // نهاية الآية الفعلية: نبدأ التالية عند بداية النفس أو أثر الغرفة إن قيس،
+        // وإلا نبدأها ٩٠ مللي قبل نهاية الملف كما كان. النفس يغطّي الوصل بلا قصّ للمدّ.
+        const breathS = this.breathOf(this.cur) / 1000;
+        const end = d - (breathS > 0 ? breathS : this.trailOf(this.cur) / 1000);
+        const pre = breathS > 0 ? 0 : HANDOFF_MS;
         const left = (end - el.currentTime) * 1000;
         const other = this.els[1 - this.active];
-        if (left <= HANDOFF_MS && other.readyState >= 2 && this.armed === n) {
+        if (left <= pre && other.readyState >= 2 && this.armed === n) {
           other.playbackRate = el.playbackRate;
           this.armed = -1;
           const lead = this.leadOf(n) / 1000;
@@ -427,7 +442,9 @@ export class GaplessPlayer {
       }
     } else if (
       el.ended ||
-      (Number.isFinite(el.duration) && el.currentTime >= el.duration - this.trailOf(this.cur) / 1000 - 0.02)
+      (Number.isFinite(el.duration) &&
+        el.currentTime >=
+          el.duration - (this.breathOf(this.cur) || this.trailOf(this.cur)) / 1000 - 0.02)
     ) {
       this.playing = false;
       cancelAnimationFrame(this.raf);
