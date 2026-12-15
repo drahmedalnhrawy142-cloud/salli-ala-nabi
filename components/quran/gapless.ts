@@ -22,6 +22,58 @@ export const TRIM_MARGIN_MS = 25;
 /** سقف القصّ في كل طرف، حماية من ملف فيه صمت طويل جدًا (بعض الملفات تنتهي بصمت يزيد على ثلان ثوانٍ) */
 export const TRIM_MAX_MS = 8000;
 
+/** مخزن دائم لقياسات الصمت: كل ملف يُقاس مرة واحدة في عمر الجهاز، لا مرة كل جلسة */
+const TRIM_DB = 'salli-trim';
+const TRIM_STORE = 'edges';
+const TRIM_VERSION = 1;
+
+type SavedEdges = { v: number; lead: number; trail: number };
+
+function trimDb(): Promise<IDBDatabase | null> {
+  return new Promise((res) => {
+    try {
+      if (typeof indexedDB === 'undefined') {
+        res(null);
+        return;
+      }
+      const req = indexedDB.open(TRIM_DB, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(TRIM_STORE)) db.createObjectStore(TRIM_STORE);
+      };
+      req.onsuccess = () => res(req.result);
+      req.onerror = () => res(null);
+    } catch {
+      res(null);
+    }
+  });
+}
+
+async function idbGet(url: string): Promise<SavedEdges | null> {
+  const db = await trimDb();
+  if (!db) return null;
+  return new Promise((res) => {
+    try {
+      const t = db.transaction(TRIM_STORE, 'readonly').objectStore(TRIM_STORE).get(url);
+      t.onsuccess = () => res((t.result as SavedEdges) || null);
+      t.onerror = () => res(null);
+    } catch {
+      res(null);
+    }
+  });
+}
+
+function idbPut(url: string, val: SavedEdges) {
+  trimDb().then((db) => {
+    if (!db) return;
+    try {
+      db.transaction(TRIM_STORE, 'readwrite').objectStore(TRIM_STORE).put(val, url);
+    } catch {
+      /* التخزين غير متاح (وضع خاص مثلًا): نكمل بالقياس في الذاكرة فقط */
+    }
+  });
+}
+
 let measureCtx: AudioContext | null = null;
 function measureContext(): AudioContext | null {
   try {
@@ -228,7 +280,7 @@ export class GaplessPlayer {
     this.cur = i;
     this.playing = true;
     el.src = this.resolve(this.segs[i].url);
-    this.measure(this.segs[i].url);
+    this.warmAhead();
     const lead = this.leadOf(i) / 1000;
     const go = () => {
       if (!this.playing || this.cur !== i) return;
@@ -290,32 +342,52 @@ export class GaplessPlayer {
    */
   private measure(url: string) {
     if (this.edges.has(url) || this.measuring.has(url)) return;
-    const ctx = measureContext();
-    if (!ctx) return;
     this.measuring.add(url);
-    fetch(url, { mode: 'cors', credentials: 'omit' })
-      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('http'))))
-      .then((ab) => ctx.decodeAudioData(ab))
-      .then((buf) => {
-        const e = silenceEdges(buf);
-        this.edges.set(url, e);
-        // لو المقطع الذي قيس الآن هو الذي يُسمع، وقد بدأ لتوّه، نقدّمه فوق صمته الأول
-        if (this.playing && this.cur >= 0 && this.segs[this.cur]?.url === url) {
-          const el = this.els[this.active];
-          const lead = e.lead / 1000;
-          if (lead > 0 && el.currentTime < lead) {
-            try {
-              el.currentTime = lead;
-            } catch {
-            /* المتصفح قد يرفض التقديم قبل جهوزية البيانات؛ نكمل بلا قصّ */
-          }
-          }
-        }
-      })
+    (async () => {
+      const saved = await idbGet(url);
+      if (saved && saved.v === TRIM_VERSION) {
+        this.edges.set(url, { lead: saved.lead, trail: saved.trail });
+        this.applyTrim(url, saved);
+        return;
+      }
+      const ctx = measureContext();
+      if (!ctx) return;
+      const r = await fetch(url, { mode: 'cors', credentials: 'omit' });
+      if (!r.ok) throw new Error('http');
+      const buf = await ctx.decodeAudioData(await r.arrayBuffer());
+      const e = silenceEdges(buf);
+      this.edges.set(url, e);
+      idbPut(url, { v: TRIM_VERSION, lead: e.lead, trail: e.trail });
+      this.applyTrim(url, e);
+    })()
       .catch(() => {
         this.edges.set(url, { lead: 0, trail: 0 });
       })
       .finally(() => this.measuring.delete(url));
+  }
+
+  /** لو المقطع الذي قيس الآن هو الذي يُسمع وقد بدأ لتوّه، نقدّمه فوق صمته الأول */
+  private applyTrim(url: string, e: { lead: number; trail: number }) {
+    if (!this.playing || this.cur < 0 || this.segs[this.cur]?.url !== url) return;
+    const el = this.els[this.active];
+    const lead = e.lead / 1000;
+    if (lead > 0 && el.currentTime < lead) {
+      try {
+        el.currentTime = lead;
+      } catch {
+        /* المتصفح قد يرفض التقديم قبل جهوزية البيانات؛ نكمل بلا قصّ */
+      }
+    }
+  }
+
+  /**
+   * يقيس المقطع الحالي والأربعة التالية قبل الحاجة إليها، حتى يكون كل وصل بين
+   * مقطعين مقيسين بالفعل، ولا يدفع جهاز بطيء ثمن قياس متأخر عند كل آية.
+   */
+  private warmAhead(count = 4) {
+    if (this.cur < 0) return;
+    const last = Math.min(this.segs.length - 1, this.cur + count);
+    for (let k = this.cur; k <= last; k++) this.measure(this.segs[k].url);
   }
 
   private tick = () => {
@@ -348,6 +420,7 @@ export class GaplessPlayer {
               this.index = n;
               this.hooks.onSegment?.(n);
               this.arm();
+              this.warmAhead();
             })
             .catch(() => {});
         }
