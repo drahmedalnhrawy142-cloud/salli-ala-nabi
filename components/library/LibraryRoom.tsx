@@ -77,6 +77,8 @@ export function LibraryRoom({
   }, [books]);
 
   const [idx, setIdx] = useState(0);
+  // عرض الخزانة بالبكسل: النسبة المئوية في transform تتحسب على عرض الشريط نفسه فتضلّل، فبنقيس ونحرّك بالبكسل.
+  const [bayW, setBayW] = useState(0);
   const [flat, setFlat] = useState(false); // حركة فورية للأجهزة الضعيفة
   const stage = useRef<HTMLDivElement>(null);
   const probe = useRef<{ last: number; slow: number; warm: number }>({ last: 0, slow: 0, warm: 0 });
@@ -114,6 +116,19 @@ export function LibraryRoom({
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [watch]);
+
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const read = () => setBayW(el.clientWidth);
+    read();
+    let ro: ResizeObserver | null = null;
+    try {
+      ro = new ResizeObserver(read);
+      ro.observe(el);
+    } catch {}
+    return () => ro?.disconnect();
+  }, []);
 
   const go = useCallback(
     (d: number) => setIdx((i) => Math.max(0, Math.min((bays?.length ?? 1) - 1, i + d))),
@@ -180,10 +195,7 @@ export function LibraryRoom({
       </div>
 
       <div className={`lroom-stage${flat ? ' flat' : ''}`} ref={stage}>
-        <div
-          className="lroom-track"
-          style={{ width: `${bays.length * 100}%`, transform: `translate3d(${(-idx * 100) / bays.length}%,0,0)` }}
-        >
+        <div className="lroom-track" style={{ transform: `translate3d(${-idx * bayW}px,0,0)` }}>
           {bays.map((bay, i) =>
             Math.abs(i - idx) >= VISIBLE ? (
               <div className="lroom-bay" key={bay.cat} aria-hidden="true" />
