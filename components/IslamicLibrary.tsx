@@ -249,7 +249,7 @@ export function IslamicLibrary() {
         </div>
       )}
       {view === 'room' && !qq && !cf && (
-        <RealRoom books={list} cats={cats.filter((c) => catCount(c))} onCat={(c) => { setCf(c); setV('shelves'); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch {} }} />
+        <RealRoom books={list} cats={cats.filter((c) => catCount(c))} pick={pick} last={lastBook} onBook={(b) => open(b as B)} onCat={(c) => { setCf(c); setV('shelves'); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch {} }} />
       )}
       {view !== 'cards' && !(view === 'room' && !qq && !cf) && <div className="lib-room">
         {cats.map((c, ci) => {
