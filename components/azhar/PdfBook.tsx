@@ -13,7 +13,7 @@ type Props = { src: string; title: string; onBack: () => void; backLabel?: strin
 
 type PdfJsModule = {
   GlobalWorkerOptions: { workerSrc: string };
-  getDocument: (o: { url?: string; data?: ArrayBuffer; rangeChunkSize?: number; cMapUrl?: string; cMapPacked?: boolean; standardFontDataUrl?: string }) => { promise: Promise<unknown>; onProgress?: (p: { loaded: number; total: number }) => void };
+  getDocument: (o: { url?: string; data?: ArrayBuffer; rangeChunkSize?: number; cMapUrl?: string; cMapPacked?: boolean; standardFontDataUrl?: string; disableFontFace?: boolean }) => { promise: Promise<unknown>; onProgress?: (p: { loaded: number; total: number }) => void };
 };
 
 type PdfDoc = { numPages: number; getPage: (n: number) => Promise<PdfPage> };
@@ -69,6 +69,9 @@ export function PdfBook({ src, title, onBack, backLabel = '← رجوع' }: Prop
           cMapPacked: true,
           standardFontDataUrl: '/pdfjs/standard_fonts/',
           rangeChunkSize: 262144,
+          // بعض كتب الأزهر خطوطها مدمجة ولا تُحمَّل كـ FontFace في المتصفح، فيظهر العربي
+          // مقطّعًا. الرسم بمسارات الخط المدمج نفسه يعطي الشكل الصحيح دائمًا.
+          disableFontFace: true,
         };
         const task = data ? pdfjs.getDocument({ data, ...opts }) : pdfjs.getDocument({ url: src, ...opts });
         task.onProgress = (p: { loaded: number; total: number }) => {
