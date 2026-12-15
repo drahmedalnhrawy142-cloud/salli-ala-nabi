@@ -119,6 +119,12 @@ export function IslamicLibrary() {
   const [tool, setTool] = useState<string | null>(null);
   const [cf, setCf] = useState('');
   const [view, setView] = useState<string>(() => lsGet<string>('lib.view2', 'room'));
+  // رابط ?room يفتح الغرفة مهما كان آخر شكل اختاره الزائر قبل كده.
+  useEffect(() => {
+    try {
+      if (new URLSearchParams(window.location.search).has('room')) setView('room');
+    } catch {}
+  }, []);
   const [sheet, setSheet] = useState<B | null>(null);
   // قاعة المكتبة (المشي بين الخزائن) خلف علم ?hall — لا يغيّر شيئًا لمن لا يستخدمه.
   // رابط ?room يفتح المكتبة على الغرفة ثلاثية الأبعاد، وهي الافتراضية أصلًا.
