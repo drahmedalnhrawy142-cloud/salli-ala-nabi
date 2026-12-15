@@ -215,6 +215,8 @@ export function PrayerExperience() {
   const [count, setCount] = useState(0);
   // تلميح أول زيارة: يظهر حتى يصلي على النبي مرة واحدة، ويبقى مخفيًا بعدها على هذا الجهاز
   const [firstHint, setFirstHint] = useState(false);
+  const tipRef = useRef<HTMLSpanElement | null>(null);
+  const [tipPos, setTipPos] = useState({ left: 0, bottom: 78, ready: false });
   const [todayCount, setTodayCount] = useState(0);
   const [globalCount, setGlobalCount] = useState(0);
   const [globalLoading, setGlobalLoading] = useState(true);
@@ -378,6 +380,32 @@ export function PrayerExperience() {
       if (t) clearTimeout(t);
     };
   }, []);
+
+  // موضع الفقاعة: مركزها فوق زر الصلاة، مع حد أدنى من الهامش حتى لا تلمس حافة الشاشة
+  useEffect(() => {
+    if (!firstHint) return;
+    const place = () => {
+      const btn = document.querySelector('.nav-item.nav-hint') as HTMLElement | null;
+      const tip = tipRef.current;
+      if (!btn || !tip) return;
+      const tab = btn.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const half = tip.offsetWidth / 2;
+      const edge = 10;
+      const center = tab.left + tab.width / 2;
+      const left = Math.min(Math.max(center, edge + half), Math.max(edge + half, vw - edge - half));
+      setTipPos({ left, bottom: window.innerHeight - tab.top + 8, ready: true });
+    };
+    place();
+    const id = window.setTimeout(place, 300);
+    window.addEventListener('resize', place);
+    window.addEventListener('orientationchange', place);
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener('resize', place);
+      window.removeEventListener('orientationchange', place);
+    };
+  }, [firstHint]);
 
   /** يُنادى عند أول صلاة فعلية: يُسجّل على الجهاز ويُخفي التلميح نهائيًا */
   function markPrayed() {
@@ -2607,11 +2635,6 @@ export function PrayerExperience() {
             onClick={() => goTab(id)}
             aria-current={tab === id ? 'page' : undefined}
           >
-            {id === 'home' && firstHint && (
-              <span className="nav-hint-tip" aria-hidden="true">
-                صلِّ على النبي ↓
-              </span>
-            )}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               {icon}
             </svg>
@@ -2619,6 +2642,26 @@ export function PrayerExperience() {
           </button>
         ))}
       </nav>
+
+      {firstHint && (
+        <span
+          ref={tipRef}
+          className="nav-hint-tip"
+          aria-hidden="true"
+          style={{
+            position: 'fixed',
+            bottom: `calc(env(safe-area-inset-bottom, 0px) + ${tipPos.bottom}px)`,
+            left: `${tipPos.left}px`,
+            transform: 'translateX(-50%)',
+            visibility: tipPos.ready ? 'visible' : 'hidden',
+          }}
+        >
+          صلِّ على النبي
+          <b aria-hidden="true" style={{ marginInlineStart: '6px', color: '#d4af37' }}>
+            ↓
+          </b>
+        </span>
+      )}
 
       {firstHint && (
         <style>{`
@@ -2635,18 +2678,17 @@ export function PrayerExperience() {
           .nav-item.nav-hint svg { color: #d4af37; }
           .nav-item.nav-hint span { color: #f4e6c3; text-shadow: 0 0 10px rgba(212, 175, 55, 0.7); }
           .nav-hint-tip {
-            position: absolute;
-            bottom: calc(100% + 6px);
-            inset-inline-start: 0;
-            padding: 2px 9px;
-            border-radius: 10px;
-            background: rgba(18, 16, 14, 0.92);
-            border: 1px solid rgba(212, 175, 55, 0.5);
+            z-index: 41;
+            padding: 5px 12px;
+            border-radius: 12px;
+            background: rgba(18, 16, 14, 0.95);
+            border: 1px solid rgba(212, 175, 55, 0.6);
             color: #f4e6c3;
             font-family: var(--font-amiri, Amiri, serif);
-            font-size: 0.78rem;
-            line-height: 1.6;
+            font-size: 1.05rem;
+            line-height: 1.7;
             white-space: nowrap;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
             pointer-events: none;
           }
           @keyframes navHintPulse {
