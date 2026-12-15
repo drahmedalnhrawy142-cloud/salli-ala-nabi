@@ -5,9 +5,6 @@ import { BOOK_SOURCES } from '@/components/azhar/bookSources';
  * التطبيق نفسه، فلا يخرج الطالب إلى موقع آخر ولا يحتاج المتصفح إلى CORS من عندهم.
  * يمرّر Range في الاتجاهين، فيقلّب القارئ صفحات الكتاب واحدة واحدة بدل تنزيله كله.
  */
-export const dynamic = 'force-dynamic';
-export const maxDuration = 300;
-
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
