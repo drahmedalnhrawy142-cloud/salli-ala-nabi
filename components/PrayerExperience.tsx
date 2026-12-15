@@ -2635,8 +2635,7 @@ export function PrayerExperience() {
           .nav-hint-tip {
             position: absolute;
             bottom: calc(100% + 6px);
-            right: 50%;
-            transform: translateX(50%);
+            inset-inline-start: -6px;
             padding: 2px 9px;
             border-radius: 10px;
             background: rgba(18, 16, 14, 0.92);
