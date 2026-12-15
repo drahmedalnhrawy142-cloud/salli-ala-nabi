@@ -46,6 +46,11 @@ export function PdfBook({ src, title, onBack, backLabel = '← رجوع' }: Prop
   const [page, setPage] = useState(1);
   const [nonce, setNonce] = useState(0);
   const hostRef = useRef<HTMLDivElement>(null);
+  // مرجع ثابت لآخر صفحة ظهرت: بدونه يتجدّد مراقب كل صفحة مع كل إعادة رسم،
+  // فتدخل الصفحات في حلقة «ظهرت ← غيّر الصفحة ← أعد الرسم» تتجمّد معها الشاشة.
+  const seen = useCallback((i: number) => {
+    setPage((prev) => (prev === i + 1 ? prev : i + 1));
+  }, []);
 
   // عرض الصفحة يتبع عرض الشاشة
   useEffect(() => {
@@ -111,9 +116,15 @@ export function PdfBook({ src, title, onBack, backLabel = '← رجوع' }: Prop
             const t = new pdfjs.PDFDataRangeTransport(total, initial);
             t.requestDataRange = (begin: number, end: number) => {
               fetch(src, { headers: { Range: `bytes=${begin}-${end - 1}` } })
-                .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
-                .then((buf) => t.onDataRange(begin, new Uint8Array(buf)))
-                .catch(() => undefined);
+                .then((r) => {
+                  if (!r.ok) throw new Error('range ' + begin + '-' + end + ' -> ' + r.status);
+                  return r.arrayBuffer();
+                })
+                .then((buf) => {
+                  if (buf.byteLength !== end - begin) console.error('azhar range short', begin, end, buf.byteLength);
+                  t.onDataRange(begin, new Uint8Array(buf));
+                })
+                .catch((e) => console.error('azhar range failed', e));
             };
             range = t;
           }
@@ -196,14 +207,26 @@ export function PdfBook({ src, title, onBack, backLabel = '← رجوع' }: Prop
         {doc &&
           width > 0 &&
           Array.from({ length: pages }, (_, i) => (
-            <PdfPageView key={i} doc={doc} n={i + 1} width={width} onSeen={() => setPage(i + 1)} />
+            <PdfPageView key={i} doc={doc} n={i + 1} width={width} index={i} onSeen={seen} />
           ))}
       </div>
     </div>
   );
 }
 
-function PdfPageView({ doc, n, width, onSeen }: { doc: PdfDoc; n: number; width: number; onSeen: () => void }) {
+function PdfPageView({
+  doc,
+  n,
+  width,
+  index,
+  onSeen,
+}: {
+  doc: PdfDoc;
+  n: number;
+  width: number;
+  index: number;
+  onSeen: (i: number) => void;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [ratio, setRatio] = useState(1.414);
@@ -217,7 +240,7 @@ function PdfPageView({ doc, n, width, onSeen }: { doc: PdfDoc; n: number; width:
         for (const e of entries) {
           if (e.isIntersecting) {
             setShown(true);
-            onSeen();
+            onSeen(index);
           }
         }
       },
@@ -225,7 +248,7 @@ function PdfPageView({ doc, n, width, onSeen }: { doc: PdfDoc; n: number; width:
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [onSeen]);
+  }, [onSeen, index]);
 
   useEffect(() => {
     if (!shown) return;
@@ -248,7 +271,7 @@ function PdfPageView({ doc, n, width, onSeen }: { doc: PdfDoc; n: number; width:
       if (!ctx) return;
       render = p.render({ canvasContext: ctx, viewport: vp });
       await render.promise;
-    })().catch(() => undefined);
+    })().catch((e) => console.error('azhar page render', n, e));
     return () => {
       cancelled = true;
       render?.cancel();
