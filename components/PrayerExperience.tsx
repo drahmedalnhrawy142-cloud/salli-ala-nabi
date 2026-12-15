@@ -740,6 +740,8 @@ export function PrayerExperience() {
   }, [tab]);
 
   function goTab(next: Tab) {
+    // من ضغط زر الصلاة فقد عرف الطريق: نخفي التلميح على هذا الجهاز
+    if (next === 'home') markPrayed();
     setTab(next);
     try {
       window.scrollTo({ top: 0 });
