@@ -9,6 +9,28 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  */
 const CACHE = 'az-books-v1';
 
+/**
+ * طابور رسم: صفحات الكتب المصوّرة ثقيلة، ورسم عشر صفحات معًا يُجمّد الشاشة.
+ * نرسم صفحة واحدة في كل مرة، فتبقى الصفحة الظاهرة سريعة والبقية تنتظر دورها.
+ */
+let drawing = 0;
+const waiting: (() => void)[] = [];
+function takeTurn(): Promise<void> {
+  return new Promise((resolve) => {
+    const start = () => {
+      drawing += 1;
+      resolve();
+    };
+    if (drawing < 1) start();
+    else waiting.push(start);
+  });
+}
+function endTurn() {
+  drawing = Math.max(0, drawing - 1);
+  const next = waiting.shift();
+  if (next) next();
+}
+
 type Props = { src: string; title: string; onBack: () => void; backLabel?: string };
 
 type PdfJsModule = {
@@ -114,7 +136,9 @@ export function PdfBook({ src, title, onBack, backLabel = '← رجوع' }: Prop
             const first = await fetch(src, { headers: { Range: `bytes=0-${head - 1}` } });
             const initial = new Uint8Array(await first.arrayBuffer());
             const t = new pdfjs.PDFDataRangeTransport(total, initial);
+            const rz: string[] = ((window as unknown as { __rz?: string[] }).__rz ||= []);
             t.requestDataRange = (begin: number, end: number) => {
+              rz.push('ask ' + begin + '-' + end);
               fetch(src, { headers: { Range: `bytes=${begin}-${end - 1}` } })
                 .then((r) => {
                   if (!r.ok) throw new Error('range ' + begin + '-' + end + ' -> ' + r.status);
@@ -122,6 +146,7 @@ export function PdfBook({ src, title, onBack, backLabel = '← رجوع' }: Prop
                 })
                 .then((buf) => {
                   if (buf.byteLength !== end - begin) console.error('azhar range short', begin, end, buf.byteLength);
+                  rz.push('got ' + begin + ' len ' + buf.byteLength);
                   t.onDataRange(begin, new Uint8Array(buf));
                 })
                 .catch((e) => console.error('azhar range failed', e));
@@ -244,7 +269,7 @@ function PdfPageView({
           }
         }
       },
-      { rootMargin: '800px 0px' },
+      { rootMargin: '400px 0px' },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -255,23 +280,44 @@ function PdfPageView({
     let cancelled = false;
     let render: { promise: Promise<void>; cancel: () => void } | null = null;
     (async () => {
+      await takeTurn();
+      if (cancelled) {
+        endTurn();
+        return;
+      }
       const p = await doc.getPage(n);
       const base = p.getViewport({ scale: 1 });
-      if (cancelled) return;
+      if (cancelled) {
+        endTurn();
+        return;
+      }
       setRatio(base.height / base.width);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const vp = p.getViewport({ scale: (width / base.width) * dpr });
       const c = canvas.current;
-      if (!c) return;
+      if (!c) {
+        endTurn();
+        return;
+      }
       c.width = Math.floor(vp.width);
       c.height = Math.floor(vp.height);
       c.style.width = '100%';
       c.style.height = 'auto';
       const ctx = c.getContext('2d');
-      if (!ctx) return;
+      if (!ctx) {
+        endTurn();
+        return;
+      }
       render = p.render({ canvasContext: ctx, viewport: vp });
-      await render.promise;
-    })().catch((e) => console.error('azhar page render', n, e));
+      try {
+        await render.promise;
+      } finally {
+        endTurn();
+      }
+    })().catch((e) => {
+      console.error('azhar page render', n, e);
+      endTurn();
+    });
     return () => {
       cancelled = true;
       render?.cancel();
