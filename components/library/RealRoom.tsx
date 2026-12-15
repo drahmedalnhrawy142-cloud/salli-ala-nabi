@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 /**
  * غرفة مكتبة حقيقية ثلاثية الأبعاد (CSS 3D): أربعة جدران من الخزائن الخشبية، أرضية بسجادة، سقف بثريا، نافذة وباب.
@@ -105,6 +105,7 @@ export function RealRoom({
   onCat,
   pick,
   last,
+  onDegrade,
 }: {
   books: Bk[];
   cats: string[];
@@ -112,12 +113,14 @@ export function RealRoom({
   onCat: (c: string) => void;
   pick?: Bk;
   last?: Bk;
+  onDegrade?: () => void;
 }) {
   const [zoom, setZoom] = useState<string | null>(null); // الخزانة المقرّبة
   const [near, setNear] = useState(false); // التقدّم نحو الخزانة قبل ظهور الرفوف
   const zt = useRef<number>(0);
   useEffect(() => () => clearTimeout(zt.current), []);
   const approach = (c: string) => {
+    bump();
     setNear(true);
     zt.current = window.setTimeout(() => setZoom(c), 380);
   };
@@ -131,6 +134,37 @@ export function RealRoom({
   const st = useRef<{ x: number; y: number; yaw: number; pitch: number; moved: boolean } | null>(null);
   const stage = useRef<HTMLDivElement>(null);
 
+  // ميزانية الإطار: نقيس وقت الإطار أثناء الاستخدام (سحب أو تقريب أو تنقّل).
+  // لو الجهاز ما لحقش، نرجع للرفوف العادية بدل ما الحركة تتقطع. البطء وقت السكون ما يحسبش.
+  const perf = useRef({ last: 0, ema: 16, slow: 0, active: 0, done: false });
+  const bump = useCallback(() => {
+    perf.current.active = performance.now();
+  }, []);
+  useEffect(() => {
+    let raf = 0;
+    const tick = (t: number) => {
+      const p = perf.current;
+      if (p.last) {
+        const dt = t - p.last;
+        p.ema = p.ema * 0.8 + dt * 0.2;
+        if (performance.now() - p.active < 900) {
+          if (p.ema > 26) p.slow += dt;
+          else p.slow = Math.max(0, p.slow - dt * 0.6);
+          if (p.slow > 900 && !p.done && onDegrade) {
+            p.done = true;
+            onDegrade();
+          }
+        } else {
+          p.slow = Math.max(0, p.slow - dt * 0.3);
+        }
+      }
+      p.last = t;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [onDegrade]);
+
   const list = useMemo(() => cats.filter((c) => books.some((b) => b.cat === c)), [cats, books]);
   // توزيع الفنون على الجدران الأربعة
   const walls = useMemo(() => {
@@ -139,12 +173,14 @@ export function RealRoom({
   }, [list]);
 
   const down = (e: React.PointerEvent) => {
+    bump();
     st.current = { x: e.clientX, y: e.clientY, yaw, pitch, moved: false };
     setDrag(true);
   };
   const move = (e: React.PointerEvent) => {
     const s = st.current;
     if (!s) return;
+    bump();
     const dx = e.clientX - s.x;
     const dy = e.clientY - s.y;
     if (Math.abs(dx) + Math.abs(dy) > 6) s.moved = true;
@@ -229,9 +265,9 @@ export function RealRoom({
         {zoom && <Zoom cat={zoom} books={books.filter((b) => b.cat === zoom)} onBook={onBook} onBack={leave} onAll={() => onCat(zoom)} />}
       </div>
       <div className="rr-nav">
-        <button type="button" onClick={() => setYaw((y) => Math.round(y / 90) * 90 + 90)} aria-label="يمينًا">›</button>
+        <button type="button" onClick={() => { bump(); setYaw((y) => Math.round(y / 90) * 90 + 90); }} aria-label="يمينًا">›</button>
         <span>اسحب لتدور في الغرفة · المس أي خزانة لتفتح رفوفها</span>
-        <button type="button" onClick={() => setYaw((y) => Math.round(y / 90) * 90 - 90)} aria-label="يسارًا">‹</button>
+        <button type="button" onClick={() => { bump(); setYaw((y) => Math.round(y / 90) * 90 - 90); }} aria-label="يسارًا">‹</button>
       </div>
     </div>
   );

@@ -223,8 +223,8 @@ export function IslamicLibrary() {
         ))}
       {tab === 'shelves' && (roomNote && (
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'space-between', margin: '6px 0 8px', padding: '9px 12px', borderRadius: 12, border: '1px solid rgba(232,194,90,.35)', background: 'rgba(42,9,21,.8)', color: '#ffeec2', fontSize: 12, lineHeight: 1.6 }}>
-          <span>جهازك بطأ في القاعة، فتحنا لك الرفوف العادية بدل ما الحركة تتقطع.</span>
-          <button type="button" onClick={() => { setRoomNote(false); setRoomOff(false); }} style={{ flex: '0 0 auto', border: '1px solid rgba(232,194,90,.5)', background: 'transparent', color: '#f7dfa0', borderRadius: 999, padding: '5px 11px', fontSize: 11.5, fontFamily: 'inherit' }}>جرّب تاني</button>
+          <span>جهازك بطأ في الغرفة، فتحنا لك الرفوف العادية بدل ما الحركة تتقطع.</span>
+          <button type="button" onClick={() => { setRoomNote(false); setRoomOff(false); setV('room'); }} style={{ flex: '0 0 auto', border: '1px solid rgba(232,194,90,.5)', background: 'transparent', color: '#f7dfa0', borderRadius: 999, padding: '5px 11px', fontSize: 11.5, fontFamily: 'inherit' }}>جرّب تاني</button>
         </div>
       ))}
       {tab === 'shelves' && (<>
@@ -274,7 +274,7 @@ export function IslamicLibrary() {
         </div>
       )}
       {view === 'room' && !qq && !cf && (
-        <RealRoom books={list} cats={cats.filter((c) => catCount(c))} pick={pick} last={lastBook} onBook={(b) => open(b as B)} onCat={(c) => { setCf(c); setV('shelves'); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch {} }} />
+        <RealRoom books={list} cats={cats.filter((c) => catCount(c))} pick={pick} last={lastBook} onBook={(b) => open(b as B)} onCat={(c) => { setCf(c); setV('shelves'); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch {} }} onDegrade={() => { setRoomNote(true); setV('shelves'); }} />
       )}
       {view !== 'cards' && !(view === 'room' && !qq && !cf) && <div className="lib-room">
         {cats.map((c, ci) => {
