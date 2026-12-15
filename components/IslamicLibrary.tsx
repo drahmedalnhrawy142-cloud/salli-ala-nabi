@@ -13,6 +13,7 @@ import { WordDictionary } from '@/components/lugha/WordDictionary';
 import { QuranSciencesHub } from '@/components/QuranSciencesHub';
 import { AsmaAllah } from '@/components/AsmaAllah';
 import { LibraryRoom } from '@/components/library/LibraryRoom';
+import { RealRoom } from '@/components/library/RealRoom';
 
 /**
  * المكتبة العلمية لطالب العلم: كتب متفق عليها عند أهل السنة (عقيدة، حديث ومصطلح، أصول فقه، علم وآداب، لغة).
@@ -117,7 +118,7 @@ export function IslamicLibrary() {
   const [tab, setTab] = useState('shelves');
   const [tool, setTool] = useState<string | null>(null);
   const [cf, setCf] = useState('');
-  const [view, setView] = useState<string>(() => lsGet<string>('lib.view', 'shelves'));
+  const [view, setView] = useState<string>(() => lsGet<string>('lib.view2', 'room'));
   const [sheet, setSheet] = useState<B | null>(null);
   // قاعة المكتبة: مدخل تجريبي خلف علم في العنوان ?room — لا يغيّر شيئًا لمن لا يستخدمه.
   const [room] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('room'));
@@ -163,7 +164,7 @@ export function IslamicLibrary() {
   const nAuth = new Set(list.map((b) => b.author)).size;
   const catCount = (c: string) => list.filter((b) => b.cat === c).length;
   const grad = (b: B) => { const [c1, c2] = PAL[hash(b.id) % PAL.length]; return `linear-gradient(135deg,${c1},${c2})`; };
-  const setV = (v: string) => { setView(v); lsSet('lib.view', v); };
+  const setV = (v: string) => { setView(v); lsSet('lib.view2', v); };
   function open(b: B) {
     const [c1, c2] = PAL[hash(b.id) % PAL.length];
     setOp({ b, c: `linear-gradient(135deg,${c1},${c2})` });
@@ -232,6 +233,7 @@ export function IslamicLibrary() {
         ))}
       </div>
       <div className="lib-vt">
+        <button type="button" className={view === 'room' ? 'on' : ''} onClick={() => setV('room')}>🚪 غرفة</button>
         <button type="button" className={view === 'shelves' ? 'on' : ''} onClick={() => setV('shelves')}>🏛️ رفوف</button>
         <button type="button" className={view === 'cards' ? 'on' : ''} onClick={() => setV('cards')}>🗂️ بطاقات</button>
       </div>
@@ -246,7 +248,10 @@ export function IslamicLibrary() {
           {!shown.length && <p style={{ textAlign: 'center', opacity: 0.7, padding: 20, gridColumn: '1/-1' }}>لا يوجد كتاب بهذا الاسم.</p>}
         </div>
       )}
-      {view !== 'cards' && <div className="lib-room">
+      {view === 'room' && !qq && !cf && (
+        <RealRoom books={list} cats={cats.filter((c) => catCount(c))} onCat={(c) => { setCf(c); setV('shelves'); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch {} }} />
+      )}
+      {view !== 'cards' && !(view === 'room' && !qq && !cf) && <div className="lib-room">
         {cats.map((c, ci) => {
           const bs = shown.filter((b) => b.cat === c);
           if (!bs.length) return null;
