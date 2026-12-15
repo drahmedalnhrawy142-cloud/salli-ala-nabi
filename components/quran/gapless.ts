@@ -13,6 +13,81 @@ export type Segment = { url: string; ai: number; part: number };
 /** كم مللي ثانية قبل نهاية الآية نبدأ التالية: صغيرة كافك لئلا تُسمع، وكبيرة كفاية لتغطية تأخر play() */
 export const HANDOFF_MS = 90;
 
+/** عتبة كشف الصمت داخل الملف: كل ما هو أهدأ من هذا يُعدّ صمتًا */
+export const SILENCE_DB = -45;
+/** لا نقصّ إلا صمتًا أطول من هذا، حتى لا نلمس وقفات التجويد القصيرة */
+export const SILENCE_MIN_MS = 100;
+/** هامش نتركه قبل أول صوت وبعد آخره حتى لا يُقصّ حرف */
+export const TRIM_MARGIN_MS = 25;
+/** سقف القصّ في كل طرف، حماية من ملف فيه صمت طويل جدًا (بعض الملفات تنتهي بصمت يزيد على ثلان ثوانٍ) */
+export const TRIM_MAX_MS = 8000;
+
+let measureCtx: AudioContext | null = null;
+function measureContext(): AudioContext | null {
+  try {
+    const AC =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return null;
+    if (!measureCtx) measureCtx = new AC();
+    return measureCtx;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * يقيس الصمت في أول الملف وآخره من العينات المفكوكة، ويُرجع المللي ثانية التي تُقصّ.
+ * القياس على نوافذ ١٠ مللي ثانية، ثم يُطرح هامش صغير، ولا يُقصّ إلا ما زاد على الحد الأدنى.
+ */
+export function silenceEdges(buf: AudioBuffer): { lead: number; trail: number } {
+  const win = Math.max(1, Math.round(buf.sampleRate * 0.01));
+  const thresh = Math.pow(10, SILENCE_DB / 20);
+  const chans = Math.min(buf.numberOfChannels, 2);
+  const total = buf.length;
+  const data: Float32Array[] = [];
+  for (let c = 0; c < chans; c++) data.push(buf.getChannelData(c));
+  const loud = (from: number) => {
+    let sum = 0;
+    let cnt = 0;
+    for (let c = 0; c < data.length; c++) {
+      const d = data[c];
+      const end = Math.min(from + win, total);
+      for (let i = from; i < end; i++) {
+        const v = d[i];
+        sum += v * v;
+        cnt++;
+      }
+    }
+    return cnt > 0 && Math.sqrt(sum / cnt) > thresh;
+  };
+  let firstLoud = 0;
+  let foundLead = false;
+  for (let i = 0; i + win <= total; i += win) {
+    if (loud(i)) {
+      firstLoud = i;
+      foundLead = true;
+      break;
+    }
+  }
+  let lastLoudEnd = total;
+  for (let i = total - win; i >= 0; i -= win) {
+    if (loud(i)) {
+      lastLoudEnd = Math.min(total, i + win);
+      break;
+    }
+  }
+  const toMs = (samples: number) => (samples / buf.sampleRate) * 1000;
+  const lead = foundLead ? Math.max(0, toMs(firstLoud) - TRIM_MARGIN_MS) : 0;
+  const trail = Math.max(0, toMs(total - lastLoudEnd) - TRIM_MARGIN_MS);
+  // لا نقصّ أكثر من نصف الملف في أي طرف، حتى لا يبقى ملف فيه صمت شاذ بلا صوت
+  const cap = Math.min(TRIM_MAX_MS, toMs(total) / 2);
+  return {
+    lead: lead >= SILENCE_MIN_MS ? Math.min(lead, cap) : 0,
+    trail: trail >= SILENCE_MIN_MS ? Math.min(trail, cap) : 0,
+  };
+}
+
 type Hooks = {
   /** تُنادى عند بداية سماع مقطع جديد فعليًا */
   onSegment?: (index: number) => void;
@@ -34,6 +109,9 @@ export class GaplessPlayer {
   private resolve: (url: string) => string;
   /** فهرس المقطع الذي يُسمع الآن */
   index = -1;
+  /** الصمت المقيس في طرفَي كل ملف، بمفتاح الرابط */
+  private edges = new Map<string, { lead: number; trail: number }>();
+  private measuring = new Set<string>();
 
   constructor(hooks: Hooks = {}, resolve: (url: string) => string = (u) => u) {
     this.hooks = hooks;
@@ -150,8 +228,17 @@ export class GaplessPlayer {
     this.cur = i;
     this.playing = true;
     el.src = this.resolve(this.segs[i].url);
+    this.measure(this.segs[i].url);
+    const lead = this.leadOf(i) / 1000;
     const go = () => {
       if (!this.playing || this.cur !== i) return;
+      if (lead > 0) {
+        try {
+          el.currentTime = lead;
+        } catch {
+            /* المتصفح قد يرفض التقديم قبل جهوزية البيانات؛ نكمل بلا قصّ */
+          }
+      }
       el.play()
         .then(() => {
           this.index = i;
@@ -177,12 +264,58 @@ export class GaplessPlayer {
     const n = this.cur + 1;
     if (n >= this.segs.length) return;
     const other = this.els[1 - this.active];
-    const src = this.resolve(this.segs[n].url);
+    const url = this.segs[n].url;
+    const src = this.resolve(url);
     if (other.src !== src) {
       other.src = src;
       other.load();
     }
     this.armed = n;
+    this.measure(url);
+  }
+
+  private leadOf(i: number): number {
+    const seg = this.segs[i];
+    return (seg && this.edges.get(seg.url)?.lead) || 0;
+  }
+
+  private trailOf(i: number): number {
+    const seg = this.segs[i];
+    return (seg && this.edges.get(seg.url)?.trail) || 0;
+  }
+
+  /**
+   * يقيس صمت الطرفين مرة واحدة لكل رابط، في الخلفية. لو فشل الجلب أو فك الترميز
+   * (شبكة، أو ملف غير متاح) يبقى الصمت صفرًا، والتشغيل يعمل كما هو بلا قصّ.
+   */
+  private measure(url: string) {
+    if (this.edges.has(url) || this.measuring.has(url)) return;
+    const ctx = measureContext();
+    if (!ctx) return;
+    this.measuring.add(url);
+    fetch(url, { mode: 'cors', credentials: 'omit' })
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('http'))))
+      .then((ab) => ctx.decodeAudioData(ab))
+      .then((buf) => {
+        const e = silenceEdges(buf);
+        this.edges.set(url, e);
+        // لو المقطع الذي قيس الآن هو الذي يُسمع، وقد بدأ لتوّه، نقدّمه فوق صمته الأول
+        if (this.playing && this.cur >= 0 && this.segs[this.cur]?.url === url) {
+          const el = this.els[this.active];
+          const lead = e.lead / 1000;
+          if (lead > 0 && el.currentTime < lead) {
+            try {
+              el.currentTime = lead;
+            } catch {
+            /* المتصفح قد يرفض التقديم قبل جهوزية البيانات؛ نكمل بلا قصّ */
+          }
+          }
+        }
+      })
+      .catch(() => {
+        this.edges.set(url, { lead: 0, trail: 0 });
+      })
+      .finally(() => this.measuring.delete(url));
   }
 
   private tick = () => {
@@ -192,11 +325,21 @@ export class GaplessPlayer {
     if (n < this.segs.length) {
       const d = el.duration;
       if (Number.isFinite(d) && d > 0) {
-        const left = (d - el.currentTime) * 1000;
+        // نهاية الآية الفعلية = نهاية الملف ناقص صمت آخره، حتى لا يُسمع فراغ بين الآيتين
+        const end = d - this.trailOf(this.cur) / 1000;
+        const left = (end - el.currentTime) * 1000;
         const other = this.els[1 - this.active];
         if (left <= HANDOFF_MS && other.readyState >= 2 && this.armed === n) {
           other.playbackRate = el.playbackRate;
           this.armed = -1;
+          const lead = this.leadOf(n) / 1000;
+          if (lead > 0) {
+            try {
+              other.currentTime = lead;
+            } catch {
+            /* المتصفح قد يرفض التقديم قبل جهوزية البيانات؛ نكمل بلا قصّ */
+          }
+          }
           other
             .play()
             .then(() => {
@@ -209,7 +352,10 @@ export class GaplessPlayer {
             .catch(() => {});
         }
       }
-    } else if (el.ended || (Number.isFinite(el.duration) && el.currentTime >= el.duration - 0.02)) {
+    } else if (
+      el.ended ||
+      (Number.isFinite(el.duration) && el.currentTime >= el.duration - this.trailOf(this.cur) / 1000 - 0.02)
+    ) {
       this.playing = false;
       cancelAnimationFrame(this.raf);
       this.raf = 0;

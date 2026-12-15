@@ -1,5 +1,5 @@
 /* خدمة عمل بسيطة للنسخة المثبّتة على الشاشة الرئيسية (PWA): تسرّع الفتح وتتيح ما فُتح سابقًا بلا نت. */
-const V = 'sn-v1';
+const V = 'sn-v2';
 const STATIC = /^\/(_next\/static|fonts|images|icons)\//;
 const DATA = /^\/(quran|library|fiqh|hadith|sahih|sira|tafsir|ulum|adhkar|saadi|lugha|gharib|arkan|audio)\/|^\/(qudsi|tuhfa)\.json$/;
 
