@@ -30,7 +30,13 @@ export function PwaSetup() {
       try {
         seen = localStorage.getItem(HINT) === '1';
       } catch {}
-      if (!standalone && !seen) setHint(true);
+      // طلب واحد في المرة: بطاقة التثبيت تنتظر حتى يصلّي على النبي مرة واحدة،
+      // حتى لا تزاحم علامة زر الصلاة في أول زيارة
+      let prayed = false;
+      try {
+        prayed = localStorage.getItem('salli_prayed') === '1';
+      } catch {}
+      if (!standalone && !seen && prayed) setHint(true);
     }
   }, []);
 
