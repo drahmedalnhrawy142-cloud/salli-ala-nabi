@@ -411,6 +411,19 @@ export function IslamicLibrary() {
         .lib-sc { width: 100%; max-width: 440px; max-height: 86vh; overflow-y: auto; box-sizing: border-box; padding: 20px 18px 20px; border-radius: 22px; background: linear-gradient(180deg,#1c1409,#0d0905); border: 1px solid rgba(232,194,90,.5); text-align: center; }
         .lib-sc h3 { margin: 0 0 4px; font-size: 19px; color: #f1d77a; } .lib-sc em { font-style: normal; font-size: 13px; color: #ffe9a8; } .lib-sc p { font-size: 13px; line-height: 1.8; opacity: .8; margin: 8px 0; }
         .lib-sb { display: flex; gap: 8px; margin-top: 14px; } .lib-sb button { flex: 1; padding: 11px; border-radius: 14px; border: 1px solid rgba(232,194,90,.4); background: transparent; color: #f1d77a; font-family: inherit; font-size: 14px; } .lib-sb .go { flex: 2; background: rgba(232,194,90,.25); border-color: #e8c25a; color: #fff1c4; }
+        /* لمسة واقعية: خامة الجلد، عروق الخشب، ظلال الكتب، وهج المصباح */
+        .lib-bk::before { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay; opacity: .55; background: repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0,0,0,.10) 0 1px, transparent 1px 4px), radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.18), transparent 55%); }
+        .lib-bk { box-shadow: inset -3px 0 5px rgba(0,0,0,.5), inset 2px 0 3px rgba(255,255,255,.14), 2px 0 5px rgba(0,0,0,.55), 0 -1px 0 rgba(255,225,160,.25); filter: drop-shadow(0 4px 3px rgba(0,0,0,.55)); }
+        .lib-band { background: linear-gradient(180deg,#f3d27a,#a87a24) !important; box-shadow: 0 1px 0 rgba(0,0,0,.5); }
+        .lib-ti { text-shadow: 0 1px 0 rgba(0,0,0,.7), 0 0 6px rgba(255,214,130,.25); }
+        .lib-books { position: relative; background: linear-gradient(180deg, rgba(0,0,0,.55), transparent 38%); }
+        .lib-books::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 10px; pointer-events: none; background: linear-gradient(0deg, rgba(0,0,0,.55), transparent); }
+        .lib-board { background: repeating-linear-gradient(90deg, rgba(0,0,0,.12) 0 2px, transparent 2px 9px), linear-gradient(180deg,#9a6830,#5a3818 40%,#2e1a0b); }
+        .lib-inner { background: repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 1px, transparent 1px 14px), linear-gradient(90deg,#120a04,#241609 50%,#120a04); }
+        .lib-crown { background: repeating-linear-gradient(95deg, rgba(0,0,0,.14) 0 2px, transparent 2px 11px), linear-gradient(180deg,#8a5a28,#5a3818 55%,#3a2210); }
+        .lib-plq { text-shadow: 0 1px 0 rgba(255,235,170,.6); }
+        .lib-cab { filter: drop-shadow(0 10px 12px rgba(0,0,0,.6)); }
+        @media (prefers-reduced-motion: reduce) { .lib-bk { transition: none; } }
       `}</style>
     </div>
   );
