@@ -180,7 +180,7 @@ export function LibraryRoom({
       </div>
 
       <div className={`lroom-stage${flat ? ' flat' : ''}`} ref={stage}>
-        <div className="lroom-track" style={{ transform: `translate3d(${-idx * 100}%,0,0)` }}>
+        <div className="lroom-track" style={{ transform: `translate3d(${(-idx * 100) / bays.length}%,0,0)` }}>
           {bays.map((bay, i) =>
             Math.abs(i - idx) >= VISIBLE ? (
               <div className="lroom-bay" key={bay.cat} aria-hidden="true" />
