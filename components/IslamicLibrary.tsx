@@ -5,15 +5,13 @@ import { BookReader } from '@/components/BookReader';
 import { IlmTools } from '@/components/ilm/IlmTools';
 import { EXTRA_SHELF } from '@/components/ilm/books';
 import { getLast } from '@/components/ilm/ilmStore';
-import { lsGet, lsSet } from '@/components/quran/data';
+import { lsGet, lsSet, toAr } from '@/components/quran/data';
 import { HadithQudsi } from '@/components/HadithQudsi';
 import { GhazawatMap } from '@/components/GhazawatMap';
 import { SurahInfo } from '@/components/quran/SurahInfo';
 import { WordDictionary } from '@/components/lugha/WordDictionary';
 import { QuranSciencesHub } from '@/components/QuranSciencesHub';
 import { AsmaAllah } from '@/components/AsmaAllah';
-import { LibraryRoom } from '@/components/library/LibraryRoom';
-import { RealRoom } from '@/components/library/RealRoom';
 
 /**
  * المكتبة العلمية لطالب العلم: كتب متفق عليها عند أهل السنة (عقيدة، حديث ومصطلح، أصول فقه، علم وآداب، لغة).
@@ -109,6 +107,19 @@ function Nook({ k }: { k: number }) {
   );
 }
 
+/** تطبيع البحث العربي: يزيل التشكيل والتطويل ويوحّد الألف والهمزة والياء والتاء المربوطة والأرقام */
+const normAr = (s: string) =>
+  s
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/[ىئي]/g, 'ي')
+    .replace(/ؤ/g, 'و')
+    .replace(/ة/g, 'ه')
+    .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+
 export function IslamicLibrary() {
   const [list, setList] = useState<B[] | null>(null);
   const [err, setErr] = useState(false);
@@ -118,20 +129,8 @@ export function IslamicLibrary() {
   const [tab, setTab] = useState('shelves');
   const [tool, setTool] = useState<string | null>(null);
   const [cf, setCf] = useState('');
-  const [view, setView] = useState<string>(() => lsGet<string>('lib.view2', 'room'));
-  // رابط ?room يفتح الغرفة مهما كان آخر شكل اختاره الزائر قبل كده.
-  useEffect(() => {
-    try {
-      if (new URLSearchParams(window.location.search).has('room')) setView('room');
-    } catch {}
-  }, []);
-  const [sheet, setSheet] = useState<B | null>(null);
-  // قاعة المكتبة (المشي بين الخزائن) خلف علم ?hall — لا يغيّر شيئًا لمن لا يستخدمه.
-  // رابط ?room يفتح المكتبة على الغرفة ثلاثية الأبعاد، وهي الافتراضية أصلًا.
-  const [room] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('hall'));
-  const [roomOff, setRoomOff] = useState(false);
-  // ملاحظة تظهر لو أجهزة ضعيفة ما استحملتش الغرفة فرجعناها للرفوف العادية.
-  const [roomNote, setRoomNote] = useState(false);
+  // شكل المكتبة: رفوف (الافتراضي) أو قائمة. أي قيمة قديمة غير معروفة ترجع للرفوف.
+  const [view, setView] = useState<string>(() => (lsGet<string>('lib.view3', 'shelves') === 'cards' ? 'cards' : 'shelves'));
   const tm = useRef<number[]>([]);
   useEffect(() => () => tm.current.forEach(clearTimeout), []);
   useEffect(() => {
@@ -155,18 +154,6 @@ export function IslamicLibrary() {
         onBack={() => setBk(null)}
       />
     );
-  if (room && !roomOff && tab === 'shelves')
-    return (
-      <LibraryRoom
-        books={list}
-        onOpen={(b) => setBk(b as B)}
-        onExit={() => setRoomOff(true)}
-        onSlow={() => {
-          setRoomNote(true);
-          setRoomOff(true);
-        }}
-      />
-    );
   const cats = [...CATS, ...Array.from(new Set(list.map((b) => b.cat))).filter((c) => !CATS.includes(c))];
   const PAL = [
     ['#5a1620', '#8a2433'], ['#0f4a3a', '#17705a'], ['#13294b', '#1f4478'], ['#4a2c12', '#744520'],
@@ -174,7 +161,10 @@ export function IslamicLibrary() {
   ];
   const hash = (t: string) => [...t].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
   const qq = q.trim();
-  const shown = list.filter((b) => (!cf || b.cat === cf) && (!qq || (b.title + b.author + b.sub).includes(qq)));
+  const terms = normAr(qq).split(' ').filter(Boolean);
+  const hay = (b: B) => normAr(`${b.title} ${b.author} ${b.sub} ${b.cat}`);
+  const shown = list.filter((b) => (!cf || b.cat === cf) && terms.every((t) => hay(b).includes(t)));
+  const filtering = Boolean(terms.length || cf);
   const bdir = (b: B) => b.dir || `/library/${b.id}/`;
   const lastRec = getLast();
   const lastBook = lastRec ? list.find((b) => bdir(b) === lastRec.dir) : undefined;
@@ -221,20 +211,23 @@ export function IslamicLibrary() {
             ))}
           </div>
         ))}
-      {tab === 'shelves' && (roomNote && (
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'space-between', margin: '6px 0 8px', padding: '9px 12px', borderRadius: 12, border: '1px solid rgba(232,194,90,.35)', background: 'rgba(42,9,21,.8)', color: '#ffeec2', fontSize: 12, lineHeight: 1.6 }}>
-          <span>جهازك بطأ في الغرفة، فتحنا لك الرفوف العادية بدل ما الحركة تتقطع.</span>
-          <button type="button" onClick={() => { setRoomNote(false); setRoomOff(false); setV('room'); }} style={{ flex: '0 0 auto', border: '1px solid rgba(232,194,90,.5)', background: 'transparent', color: '#f7dfa0', borderRadius: 999, padding: '5px 11px', fontSize: 11.5, fontFamily: 'inherit' }}>جرّب تاني</button>
-        </div>
-      ))}
       {tab === 'shelves' && (<>
       <div className="lib-hall">
         <div className="lib-arch"><span className="lib-chand">🕯️</span></div>
         {[...Array(9)].map((_, i) => <span key={i} className="lib-mote" style={{ left: `${8 + i * 10}%`, animationDelay: `${i * 0.7}s`, animationDuration: `${6 + (i % 4)}s` }} />)}
         <b>المكتبة العامة</b>
-        <small>{list.length} كتابًا · {nAuth} مؤلفًا · {cats.filter((c) => catCount(c)).length} فنًّا</small>
+        <small>{toAr(list.length)} كتابًا · {toAr(nAuth)} مؤلفًا · {toAr(cats.filter((c) => catCount(c)).length)} فنًّا</small>
       </div>
-      <input className="lib-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن كتاب أو مؤلف…" aria-label="بحث في المكتبة" />
+      <div className="lib-qbar">
+        <input className="lib-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث باسم الكتاب أو المؤلف" aria-label="بحث في المكتبة" inputMode="search" />
+        {q && <button type="button" className="lib-qx" onClick={() => setQ('')} aria-label="مسح البحث">✕</button>}
+      </div>
+      {filtering && (
+        <div className="lib-res">
+          <span>{shown.length ? `${toAr(shown.length)} كتابًا` : 'لا نتائج'} {cf ? `في «${cf}»` : ''}</span>
+          <button type="button" onClick={() => { setQ(''); setCf(''); }}>مسح</button>
+        </div>
+      )}
       {!qq && !cf && (
         <div className="lib-feat">
           {lastBook && (
@@ -252,15 +245,14 @@ export function IslamicLibrary() {
         </div>
       )}
       <div className="lib-chips">
-        <button type="button" className={!cf ? 'on' : ''} onClick={() => setCf('')}>الكل <i>{list.length}</i></button>
+        <button type="button" className={!cf ? 'on' : ''} onClick={() => setCf('')}>الكل <i>{toAr(list.length)}</i></button>
         {cats.filter((c) => catCount(c)).map((c) => (
-          <button key={c} type="button" className={cf === c ? 'on' : ''} onClick={() => setCf(c)}>{c} <i>{catCount(c)}</i></button>
+          <button key={c} type="button" className={cf === c ? 'on' : ''} onClick={() => setCf(c)}>{c} <i>{toAr(catCount(c))}</i></button>
         ))}
       </div>
       <div className="lib-vt">
-        <button type="button" className={view === 'room' ? 'on' : ''} onClick={() => setV('room')}>🚪 غرفة</button>
         <button type="button" className={view === 'shelves' ? 'on' : ''} onClick={() => setV('shelves')}>🏛️ رفوف</button>
-        <button type="button" className={view === 'cards' ? 'on' : ''} onClick={() => setV('cards')}>🗂️ بطاقات</button>
+        <button type="button" className={view === 'cards' ? 'on' : ''} onClick={() => setV('cards')}>🗂️ قائمة</button>
       </div>
       {view === 'cards' && (
         <div className="lib-cards">
@@ -270,20 +262,17 @@ export function IslamicLibrary() {
               <span className="lib-ct"><b>{b.title}</b><em>{b.author}</em><small>{b.sub}</small><i>{b.cat}</i></span>
             </button>
           ))}
-          {!shown.length && <p style={{ textAlign: 'center', opacity: 0.7, padding: 20, gridColumn: '1/-1' }}>لا يوجد كتاب بهذا الاسم.</p>}
+          {!shown.length && <p className="lib-empty">لا كتاب بهذا الاسم. جرّب كلمة أقصر، أو ابحث داخل نصوص الكتب من تبويب «🔎 بحث شامل».</p>}
         </div>
       )}
-      {view === 'room' && !qq && !cf && (
-        <RealRoom books={list} cats={cats.filter((c) => catCount(c))} pick={pick} last={lastBook} onBook={(b) => open(b as B)} onCat={(c) => { setCf(c); setV('shelves'); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch {} }} onDegrade={() => { setRoomNote(true); setV('shelves'); }} />
-      )}
-      {view !== 'cards' && !(view === 'room' && !qq && !cf) && <div className="lib-room">
+      {view !== 'cards' && <div className="lib-room">
         {cats.map((c, ci) => {
           const bs = shown.filter((b) => b.cat === c);
           if (!bs.length) return null;
           return (
             <Fragment key={c}>
             <section className="lib-cab">
-              <div className="lib-crown"><h3 className="lib-plq">{c}</h3></div>
+              <div className="lib-crown"><h3 className="lib-plq">{c} · {toAr(bs.length)}</h3></div>
               <div className="lib-inner">
                 <i className="lib-pil l" />
                 <i className="lib-pil r" />
@@ -309,7 +298,7 @@ export function IslamicLibrary() {
                             <span className="lib-band" style={{ top: 11, height: 2 }} />
                             <span className="lib-band" style={{ bottom: 11, height: 2 }} />
                             <span className="lib-band" style={{ bottom: 7 }} />
-                            <span className="lib-lbl"><span className="lib-ti">{b.title.length > 22 ? b.title.slice(0, 21) + '…' : b.title}</span></span>
+                            <span className="lib-lbl"><span className="lib-ti">{b.title.length > 26 ? b.title.slice(0, 25) + '…' : b.title}</span></span>
                           </button>
                         );
                       })}
@@ -330,26 +319,11 @@ export function IslamicLibrary() {
             </Fragment>
           );
         })}
-        {!shown.length && <p style={{ textAlign: 'center', opacity: 0.7, padding: 20 }}>لا يوجد كتاب بهذا الاسم.</p>}
+        {!shown.length && <p className="lib-empty">لا كتاب بهذا الاسم. جرّب كلمة أقصر، أو ابحث داخل نصوص الكتب من تبويب «🔎 بحث شامل».</p>}
         <div className="lib-floor"><span className="lib-ladder">🪜</span><span className="lib-rug" /></div>
       </div>}
       <p className="lib-note">اضغط على أي كتاب ليُفتح لك وتتصفّح أبوابه وفصوله. تُضاف كتب أخرى تباعًا.</p>
       </>)}
-      {tab === 'shelves' && sheet && !op && (
-        <div className="lib-sh" onClick={() => setSheet(null)}>
-          <div className="lib-sc" onClick={(e) => e.stopPropagation()}>
-            <span className="lib-mini big" style={{ background: grad(sheet) }}>{sheet.title.slice(0, 1)}</span>
-            <h3>{sheet.title}</h3>
-            <em>{sheet.author}</em>
-            <p>{sheet.sub}</p>
-            <i className="lib-cat">{sheet.cat}</i>
-            <div className="lib-sb">
-              <button type="button" className="go" onClick={() => { const b = sheet; setSheet(null); open(b); }}>📖 افتح الكتاب</button>
-              <button type="button" onClick={() => setSheet(null)}>إغلاق</button>
-            </div>
-          </div>
-        </div>
-      )}
       {tab === 'shelves' && op && (
         <div className="lib-ov" aria-hidden="true">
           <div className="lib-3d">
@@ -379,7 +353,13 @@ export function IslamicLibrary() {
         .lib-chand { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); font-size: 22px; filter: drop-shadow(0 0 8px #ffc860); }
         .lib-hall b { display: block; font-size: 20px; color: #f1d77a; text-shadow: 0 2px 8px #000; position: relative; }
         .lib-hall small { color: #7fe0c0; font-size: 11.5px; position: relative; }
-        .lib-q { width: 100%; box-sizing: border-box; padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(232,194,90,.4); background: rgba(42,9,21,.85); color: #fff1c4; font-family: inherit; font-size: 14px; margin-bottom: 10px; }
+        .lib-qbar { position: sticky; top: 0; z-index: 6; display: flex; gap: 6px; align-items: center; padding: 6px 0; background: linear-gradient(180deg, #12060c 70%, rgba(18,6,12,0)); }
+        .lib-q { flex: 1; width: 100%; box-sizing: border-box; padding: 11px 14px; border-radius: 14px; border: 1px solid rgba(232,194,90,.45); background: rgba(42,9,21,.96); color: #fff1c4; font-family: inherit; font-size: 14px; }
+        .lib-q::placeholder { color: rgba(255,241,196,.45); }
+        .lib-qx { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(232,194,90,.4); background: rgba(42,9,21,.9); color: #f1d77a; font-family: inherit; font-size: 14px; }
+        .lib-res { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 8px; font-size: 12.5px; color: #7fe0c0; }
+        .lib-res button { border: 1px solid rgba(127,224,192,.4); background: transparent; color: #7fe0c0; border-radius: 999px; padding: 3px 11px; font-family: inherit; font-size: 12px; }
+        .lib-empty { text-align: center; opacity: .75; padding: 22px 16px; font-size: 13px; line-height: 1.9; }
         .lib-room { padding: 14px 8px 0; border-radius: 6px; background: radial-gradient(ellipse at 50% 0, rgba(255,190,90,.10), transparent 55%), linear-gradient(45deg, rgba(0,0,0,.18) 25%, transparent 25% 75%, rgba(0,0,0,.18) 75%) 0 0 / 22px 22px, linear-gradient(135deg, rgba(0,0,0,.18) 25%, transparent 25% 75%, rgba(0,0,0,.18) 75%) 0 0 / 22px 22px, #3a1218; box-shadow: inset 0 0 40px rgba(0,0,0,.85); }
         .lib-nook { margin: 0 -8px 20px; border-top: 6px solid #5a3818; border-bottom: 6px solid #3a2210; box-shadow: 0 6px 12px rgba(0,0,0,.6), inset 0 0 20px rgba(0,0,0,.7); background: #1a0e08; overflow: hidden; }
         .lib-nook svg { display: block; }
@@ -406,8 +386,8 @@ export function IslamicLibrary() {
         .lib-bk:active, .lib-bk.out { transform: translateY(-12px); }
         .lib-bk.lean:active, .lib-bk.lean.out { transform: rotate(-9deg) translateY(-12px); }
         .lib-band { position: absolute; left: 0; right: 0; height: 4px; background: linear-gradient(180deg,#f1d77a,#a97c1c); opacity: .92; }
-        .lib-lbl { position: absolute; left: 4px; right: 4px; top: 20px; bottom: 20px; border: 1px solid rgba(241,215,122,.55); background: rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-        .lib-ti { writing-mode: vertical-rl; text-orientation: mixed; font-size: 10.5px; line-height: 1.15; color: #f7e7a6; text-shadow: 0 1px 2px #000; font-family: inherit; max-height: 100%; overflow: hidden; }
+        .lib-lbl { position: absolute; left: 3px; right: 3px; top: 19px; bottom: 19px; border: 1px solid rgba(241,215,122,.55); background: rgba(0,0,0,.34); display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 2px 0; }
+        .lib-ti { writing-mode: vertical-rl; text-orientation: mixed; font-size: 12px; font-weight: 500; line-height: 1.2; letter-spacing: 0; color: #fff6d8; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0,0,0,.6); font-family: inherit; max-height: 100%; overflow: hidden; }
         .lib-deco { font-size: 30px; align-self: flex-end; margin: 0 8px 2px; filter: drop-shadow(0 3px 3px rgba(0,0,0,.7)); }
         .lib-board { height: 14px; margin: 0 -16px; background: linear-gradient(180deg,#9a6830,#5a3818 40%,#2e1a0b); box-shadow: 0 6px 8px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,220,150,.35); }
         .lib-base { height: 16px; background: linear-gradient(180deg,#5a3818,#2a170a); border-radius: 0 0 4px 4px; box-shadow: 0 3px 0 #120a04; }
@@ -429,7 +409,8 @@ export function IslamicLibrary() {
         .lib-fc small { display: block; color: #7fe0c0; font-size: 11px; } .lib-fc b { display: block; font-size: 15px; color: #f1d77a; font-weight: 600; } .lib-fc em { font-style: normal; font-size: 12px; opacity: .75; }
         .lib-mini { flex: none; width: 46px; height: 62px; border-radius: 4px 8px 8px 4px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; color: #f7e7a6; border: 1px solid rgba(241,215,122,.55); box-shadow: inset -3px 0 5px rgba(0,0,0,.45), 2px 3px 8px rgba(0,0,0,.6); }
         .lib-mini.big { width: 70px; height: 96px; font-size: 40px; margin: 0 auto 10px; }
-        .lib-chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; }
+        .lib-chips { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .lib-chips::-webkit-scrollbar { display: none; }
         .lib-chips button { flex: none; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(232,194,90,.3); background: transparent; color: #e8c25a; font-family: inherit; font-size: 12.5px; white-space: nowrap; }
         .lib-chips button.on { background: rgba(232,194,90,.25); border-color: #e8c25a; color: #fff1c4; } .lib-chips i { font-style: normal; opacity: .6; font-size: 11px; margin-inline-start: 3px; }
         .lib-vt { display: flex; gap: 6px; margin-bottom: 10px; }

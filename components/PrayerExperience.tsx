@@ -290,12 +290,6 @@ export function PrayerExperience() {
 
   // شاشة افتتاحية بلوجو كبير: تظهر فورًا ثم تتلاشى
   const [tab, setTab] = useState<Tab>('home');
-  // رابط الغرفة ?room يفتح تبويب المكتبة بعد ما الصفحة تتركّب (من غير اختلاف بين السيرفر والمتصفح).
-  useEffect(() => {
-    try {
-      if (new URLSearchParams(window.location.search).has('room')) setTab('library');
-    } catch {}
-  }, []);
   const [homeCmd, setHomeCmd] = useState<{ id: string; n: number } | null>(null);
   const [bootPhase, setBootPhase] = useState<'show' | 'fade' | 'gone'>('show');
 
