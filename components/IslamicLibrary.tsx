@@ -120,8 +120,9 @@ export function IslamicLibrary() {
   const [cf, setCf] = useState('');
   const [view, setView] = useState<string>(() => lsGet<string>('lib.view2', 'room'));
   const [sheet, setSheet] = useState<B | null>(null);
-  // قاعة المكتبة: مدخل تجريبي خلف علم في العنوان ?room — لا يغيّر شيئًا لمن لا يستخدمه.
-  const [room] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('room'));
+  // قاعة المكتبة (المشي بين الخزائن) خلف علم ?hall — لا يغيّر شيئًا لمن لا يستخدمه.
+  // رابط ?room يفتح المكتبة على الغرفة ثلاثية الأبعاد، وهي الافتراضية أصلًا.
+  const [room] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('hall'));
   const [roomOff, setRoomOff] = useState(false);
   // ملاحظة تظهر لو أجهزة ضعيفة ما استحملتش الغرفة فرجعناها للرفوف العادية.
   const [roomNote, setRoomNote] = useState(false);
