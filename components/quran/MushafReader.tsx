@@ -241,6 +241,28 @@ export function MushafReader({
   const idxs = useMemo(() => pageAyas(data, page), [data, page]);
   const juz = idxs.length ? data.ayas[idxs[0]][3] : 1;
 
+  // تسخين هادئ: نحمّل تفسير سور هذه الصفحة والتي بعدها وقت الفراغ حتى تفتح الآية فورًا بلا انتظار
+  useEffect(() => {
+    const ric: (f: () => void) => number = (window as any).requestIdleCallback ? (f) => (window as any).requestIdleCallback(f, { timeout: 2500 }) : (f) => window.setTimeout(f, 600);
+    const cic = (id: number) => ((window as any).cancelIdleCallback ? (window as any).cancelIdleCallback(id) : clearTimeout(id));
+    const h = ric(() => {
+      try {
+        const s = new Set<number>();
+        if (idxs.length) {
+          s.add(data.ayas[idxs[0]][0]);
+          s.add(data.ayas[idxs[idxs.length - 1]][0]);
+        }
+        const nx = pageAyas(data, page + 1);
+        if (nx.length) s.add(data.ayas[nx[0]][0]);
+        s.forEach((n) => {
+          if (n < 1 || n > 114) return;
+          (tafSrc === 'sa' ? loadSaadi(n) : loadTafsir(n)).catch(() => {});
+        });
+      } catch {}
+    });
+    return () => cic(h);
+  }, [page, tafSrc, data, idxs]);
+
   useEffect(() => {
     setSel(null);
     if (focus != null) {
