@@ -213,6 +213,8 @@ const salawat =
 
 export function PrayerExperience() {
   const [count, setCount] = useState(0);
+  // تلميح أول زيارة: يظهر حتى يصلي على النبي مرة واحدة، ويبقى مخفيًا بعدها على هذا الجهاز
+  const [firstHint, setFirstHint] = useState(false);
   const [todayCount, setTodayCount] = useState(0);
   const [globalCount, setGlobalCount] = useState(0);
   const [globalLoading, setGlobalLoading] = useState(true);
@@ -363,6 +365,30 @@ export function PrayerExperience() {
   }, []);
 
   // صلوات اتعملت من الزرار العايم: نضيفها للعدادات هنا
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout> | null = null;
+    try {
+      if (localStorage.getItem('salli_prayed') !== '1') {
+        t = setTimeout(() => setFirstHint(true), 1200);
+      }
+    } catch {
+      /* التخزين غير متاح: لا نعرض التلميح */
+    }
+    return () => {
+      if (t) clearTimeout(t);
+    };
+  }, []);
+
+  /** يُنادى عند أول صلاة فعلية: يُسجّل على الجهاز ويُخفي التلميح نهائيًا */
+  function markPrayed() {
+    try {
+      localStorage.setItem('salli_prayed', '1');
+    } catch {
+      /* لا شيء */
+    }
+    setFirstHint(false);
+  }
+
   function applyExternalPrayers(n: number) {
     const today = dayKey();
     const total = Number(localStorage.getItem('prayer_personal_count') || 0) + n;
@@ -377,6 +403,7 @@ export function PrayerExperience() {
     localStorage.setItem('prayer_today_count', String(nextToday));
     setCount(total);
     setTodayCount(nextToday);
+    markPrayed();
     bumpHistory(today, n);
 
     if (localStorage.getItem('prayer_streak_date') !== today) {
@@ -2582,6 +2609,38 @@ export function PrayerExperience() {
           </button>
         ))}
       </nav>
+
+      {firstHint && (
+        <div
+          className="first-hint"
+          role="note"
+          onClick={() => setFirstHint(false)}
+          style={{
+            position: 'fixed',
+            insetInline: '12px',
+            bottom: 'calc(env(safe-area-inset-bottom, 0px) + 86px)',
+            zIndex: 40,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '8px',
+            padding: '10px 14px',
+            borderRadius: '14px',
+            background: 'rgba(18, 16, 14, 0.94)',
+            border: '1px solid rgba(212, 175, 55, 0.55)',
+            color: '#f4e6c3',
+            fontFamily: 'var(--font-amiri, Amiri, serif)',
+            fontSize: '1.05rem',
+            boxShadow: '0 6px 18px rgba(0, 0, 0, 0.45)',
+            pointerEvents: 'auto',
+          }}
+        >
+          <span>اضغط هنا للصلاة على النبي</span>
+          <span aria-hidden="true" style={{ color: '#d4af37', fontSize: '1.2rem', lineHeight: 1 }}>
+            ↓
+          </span>
+        </div>
+      )}
     </main>
   );
 }
