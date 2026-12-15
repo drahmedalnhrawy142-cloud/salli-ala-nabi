@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { RECITERS, ayahUrl, audioSrc, prefetchAyah, deleteSurah, downloadSurah, surahDownloaded } from './audio';
+import { GaplessPlayer, type Segment } from './gapless';
 import { toAr, type QData } from './data';
 
 const REPEATS = [1, 3, 5, 10, 0]; // 0 = بلا حد
@@ -41,7 +42,10 @@ export function AyahPlayer({
   goPage: (p: number) => void;
   onClose: () => void;
 }) {
-  const au = useRef<HTMLAudioElement | null>(null);
+  const pl = useRef<GaplessPlayer | null>(null);
+  const qRef = useRef<Segment[]>([]);
+  const srcCache = useRef(new Map<string, string>());
+  const auto = useRef(-1);
   const [rid, setRid] = useState(() => lsGet('quran_reciter', 'husary'));
   const [rep, setRep] = useState(() => Number(lsGet('quran_repeat', '1')));
   const [cont, setCont] = useState(() => lsGet('quran_cont', '1') === '1');
@@ -65,52 +69,115 @@ export function AyahPlayer({
   const st = useRef({ rep, cont, round, idx, part: 0, last: 0 });
   st.current = { rep, cont, round, idx, part, last: rng[1] - rng[0] };
 
-  // تشغيل الآية الحالية
+  // إعداد المشغّل المتصل مرة واحدة
   useEffect(() => {
-    let live = true;
-    const el = au.current!;
-    setMsg('');
-    (async () => {
-      const { src, local } = await audioSrc(ayahUrl(rec, a[0], hv));
-      if (!live) return;
-      el.src = src;
-      el.playbackRate = speedRef.current;
-      // نجلب الآيتين التاليتين مسبقًا حتى لا تكون هناك سكتة عند الانتقال
-      void (() => {
-        const hvNow = hv;
-        const nexts: string[] = [];
-        if (st.current.part < st.current.last) nexts.push(ayahUrl(rec, a[0], hvNow + 1));
-        for (let k = 1; nexts.length < 2 && idx + k < data.ayas.length && k < 3; k++) {
-          const nx = data.ayas[idx + k];
-          const r2 = (amap && amap[`${nx[0]}:${nx[1]}`]) || [nx[1], nx[1]];
-          nexts.push(ayahUrl(rec, nx[0], r2[0]));
-        }
-        nexts.slice(0, 2).forEach((u) => void prefetchAyah(u));
-      })();
-      try {
-        await el.play();
-        setPlaying(true);
-      } catch {
-        setPlaying(false);
-        if (!local) setMsg('تعذّر التشغيل. تأكد من الاتصال، أو حمّل السورة للاستماع بلا نت.');
-      }
-    })();
+    const p = new GaplessPlayer(
+      {
+        onSegment: (i) => {
+          const seg = qRef.current[i];
+          const c = cfg.current;
+          if (!seg) return;
+          setPlaying(true);
+          setPart(seg.part);
+          if (seg.ai !== c.idx) {
+            auto.current = seg.ai;
+            setIdx(seg.ai);
+            if (c.data.ayas[seg.ai][2] !== c.data.ayas[c.idx][2]) goPage(c.data.ayas[seg.ai][2]);
+          }
+          // عدّاد التكرار: كم مرة سمعنا هذه الآية حتى هذه اللحظة
+          let seen = 0;
+          let per = 1;
+          for (let k = 0; k < i; k++) if (qRef.current[k].ai === seg.ai) seen++;
+          if (seen) {
+            per = 0;
+            for (let k = 0; k < qRef.current.length; k++) if (qRef.current[k].ai === seg.ai) per++;
+            if (per) setRound(1 + Math.floor(seen / per));
+          }
+          warm(i + 1);
+        },
+        onError: () => {
+          setPlaying(false);
+          setMsg('تعذّر التشغيل. تأكد من الاتصال، أو حمّل السورة للاستماع بلا نت.');
+        },
+        onEnd: () => {
+          const c = cfg.current;
+          if (c.rep === 0) {
+            // تكرار مستمر: نعيد الآية نفسها بلا توقف
+            const from = qRef.current.findIndex((x) => x.ai === c.idx);
+            if (from >= 0) pl.current?.load(qRef.current.slice(from), 0);
+            return;
+          }
+          // نرجع المؤشر لأول القائمة حتى يعمل زر التشغيل مرة أخرى من البداية
+          pl.current?.reset();
+          setPlaying(false);
+          setRound(1);
+          setPart(0);
+        },
+      },
+      (u) => srcCache.current.get(u) || u,
+    );
+    pl.current = p;
     return () => {
-      live = false;
-      el.pause();
-      if (el.src.startsWith('blob:')) URL.revokeObjectURL(el.src);
+      p.destroy();
+      pl.current = null;
     };
-  }, [idx, rid, part]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // قائمة التشغيل: آيات السورة من الآية الحالية، وكل آية تتكرر حسب اختيار الحفظ
+  function buildQueue(startIdx: number): Segment[] {
+    const q: Segment[] = [];
+    const last = cont ? data.ayas.length : Math.min(startIdx + 1, data.ayas.length);
+    const reps = rep === 0 ? 1 : rep;
+    for (let i = startIdx; i < last; i++) {
+      const ay = data.ayas[i];
+      const r2 = (amap && amap[`${ay[0]}:${ay[1]}`]) || [ay[1], ay[1]];
+      for (let k = 0; k < reps; k++)
+        for (let pp = r2[0]; pp <= r2[1]; pp++) q.push({ url: ayahUrl(rec, ay[0], pp), ai: i, part: pp - r2[0] });
+    }
+    return q;
+  }
+
+  // نجلب المقاطع القادمة إلى الذاكرة قبل الحاجة إليها، فلا ينتظر المفصل الشبكة
+  function warm(from: number) {
+    const q = qRef.current;
+    for (let k = 0; k < 4; k++) {
+      const seg = q[from + k];
+      if (!seg) break;
+      if (srcCache.current.has(seg.url)) continue;
+      void prefetchAyah(seg.url);
+      void audioSrc(seg.url).then(({ src }) => {
+        if (src && src !== seg.url) srcCache.current.set(seg.url, src);
+      });
+    }
+  }
+
+  // كل ما تحتاجه ردود المشغّل من حالة حديثة، بلا إعادة إنشائه
+  const cfg = useRef({ data, amap, rep, cont, rec, idx, speed });
+  cfg.current = { data, amap, rep, cont, rec, idx, speed };
+
+  // تحميل القائمة عند تغيير الآية أو القارئ أو التكرار (لا عند تقدّم المشغّل بنفسه)
+  useEffect(() => {
+    if (!pl.current) return;
+    if (idx === auto.current) return; // التغيير جاء من المشغّل نفسه
+    auto.current = -1;
+    qRef.current = buildQueue(idx);
+    warm(0);
+    setPart(0);
+    setRound(1);
+    setMsg('');
+    pl.current.rate(speedRef.current);
+    pl.current.load(qRef.current, 0);
+  }, [idx, rid, rep, cont]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (au.current) au.current.playbackRate = speed;
+    pl.current?.rate(speed);
   }, [speed]);
 
   // مؤقت النوم: يوقف التلاوة بعد المدة المختارة
   useEffect(() => {
     if (!sleep) return;
     const t = setTimeout(() => {
-      au.current?.pause();
+      pl.current?.pause();
       setPlaying(false);
       setSleep(0);
       setMsg('انتهى مؤقت النوم وأُوقفت التلاوة');
@@ -129,43 +196,21 @@ export function AyahPlayer({
     []
   );
 
-  function ended() {
-    const s = st.current;
-    if (s.part < s.last) {
-      setPart(s.part + 1);
-      return;
-    }
-    if (s.rep === 0 || s.round < s.rep) {
-      setRound(s.round + 1);
-      if (s.part > 0) {
-        setPart(0);
-        return;
-      }
-      const el = au.current!;
-      el.currentTime = 0;
-      el.play().catch(() => {});
-      return;
-    }
-    setRound(1);
-    setPart(0);
-    const next = s.idx + 1;
-    if (s.cont && next < data.ayas.length) {
-      setIdx(next);
-      if (data.ayas[next][2] !== data.ayas[s.idx][2]) goPage(data.ayas[next][2]);
-    } else setPlaying(false);
-  }
-
   function toggle() {
-    const el = au.current!;
-    if (el.paused) el.play().then(() => setPlaying(true)).catch(() => {});
-    else {
-      el.pause();
+    const p = pl.current;
+    if (!p) return;
+    if (p.isPlaying) {
+      p.pause();
       setPlaying(false);
+    } else {
+      p.play();
+      setPlaying(true);
     }
   }
   function step(d: number) {
     const n = idx + d;
     if (n < 0 || n >= data.ayas.length) return;
+    auto.current = -1;
     setRound(1);
     setPart(0);
     setIdx(n);
@@ -187,7 +232,7 @@ export function AyahPlayer({
 
   return (
     <div className="ap" role="region" aria-label="التلاوة">
-      <audio ref={au} onEnded={ended} onPause={() => setPlaying(false)} onPlay={() => setPlaying(true)} preload="auto" />
+
       <div className="ap-top">
         <b>
           {sura.name} • آية {toAr(a[1])}
