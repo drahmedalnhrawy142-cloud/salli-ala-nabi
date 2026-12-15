@@ -136,7 +136,19 @@ export function IslamicLibrary() {
   useEffect(() => {
     fetch('/library/index.json')
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((l: B[]) => setList([...EXTRA_SHELF, ...l.map((x) => ({ ...x, dir: `/library/${x.id}/` }))]))
+      .then((l: B[]) => {
+        // كتاب واحد مرة واحدة: نسخة التطبيق (EXTRA_SHELF) لها الأولوية، ثم نستبعد أي كتاب بنفس العنوان
+        // أو بنفس المعرّف، لأن بعض الكتب موجودة في الفهرس المولَّد وفي نسخة التطبيق معًا.
+        const seen = new Set(EXTRA_SHELF.map((b) => normAr(b.title)));
+        const out: B[] = [...EXTRA_SHELF];
+        for (const x of l) {
+          const k = normAr(x.title);
+          if (seen.has(k)) continue;
+          seen.add(k);
+          out.push({ ...x, dir: `/library/${x.id}/` });
+        }
+        setList(out);
+      })
       .catch(() => setErr(true));
   }, []);
   if (err) return <p style={{ textAlign: 'center', color: '#ffd9a0' }}>تعذّر تحميل المكتبة.</p>;
