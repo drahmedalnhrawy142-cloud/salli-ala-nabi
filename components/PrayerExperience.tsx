@@ -678,6 +678,7 @@ export function PrayerExperience() {
       navigator.vibrate(20);
     }
 
+    markPrayed();
     incrementGlobalCount();
 
     // لو الضغط سريع جدًا: العدّ يتحسب، بس الرسوم المتحركة نقللها علشان التطبيق ما يتقلش
