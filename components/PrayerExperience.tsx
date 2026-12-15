@@ -397,6 +397,10 @@ export function PrayerExperience() {
       setTipPos({ left, bottom: window.innerHeight - tab.top + 8, ready: true });
     };
     place();
+    // الخط يُحمَّل بعد أول قياس، فنعيد التموضع بعده حتى لا يتجاوز النص صندوقه
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => place()).catch(() => {});
+    }
     const id = window.setTimeout(place, 300);
     window.addEventListener('resize', place);
     window.addEventListener('orientationchange', place);
@@ -2679,6 +2683,8 @@ export function PrayerExperience() {
           .nav-item.nav-hint span { color: #f4e6c3; text-shadow: 0 0 10px rgba(212, 175, 55, 0.7); }
           .nav-hint-tip {
             z-index: 41;
+            width: max-content;
+            max-width: calc(100vw - 20px);
             padding: 5px 12px;
             border-radius: 12px;
             background: rgba(18, 16, 14, 0.95);
