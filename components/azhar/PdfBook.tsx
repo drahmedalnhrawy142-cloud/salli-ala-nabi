@@ -13,7 +13,24 @@ type Props = { src: string; title: string; onBack: () => void; backLabel?: strin
 
 type PdfJsModule = {
   GlobalWorkerOptions: { workerSrc: string };
-  getDocument: (o: { url?: string; data?: ArrayBuffer; rangeChunkSize?: number; cMapUrl?: string; cMapPacked?: boolean; standardFontDataUrl?: string; disableFontFace?: boolean }) => { promise: Promise<unknown>; onProgress?: (p: { loaded: number; total: number }) => void };
+  PDFDataRangeTransport: new (length: number, initialData: Uint8Array) => PdfRangeTransport;
+  getDocument: (o: {
+    url?: string;
+    data?: ArrayBuffer;
+    range?: PdfRangeTransport;
+    rangeChunkSize?: number;
+    disableAutoFetch?: boolean;
+    cMapUrl?: string;
+    cMapPacked?: boolean;
+    standardFontDataUrl?: string;
+    disableFontFace?: boolean;
+  }) => { promise: Promise<unknown>; onProgress?: (p: { loaded: number; total: number }) => void };
+};
+
+/** ناقل النطاقات: يجعل القارئ يطلب من الكتاب صفحاته وحدها بدل تنزيله كله. */
+type PdfRangeTransport = {
+  requestDataRange: (begin: number, end: number) => void;
+  onDataRange: (begin: number, chunk: Uint8Array) => void;
 };
 
 type PdfDoc = { numPages: number; getPage: (n: number) => Promise<PdfPage> };
@@ -73,7 +90,39 @@ export function PdfBook({ src, title, onBack, backLabel = '← رجوع' }: Prop
           // مقطّعًا. الرسم بمسارات الخط المدمج نفسه يعطي الشكل الصحيح دائمًا.
           disableFontFace: true,
         };
-        const task = data ? pdfjs.getDocument({ data, ...opts }) : pdfjs.getDocument({ url: src, ...opts });
+        // الكتب المصوّرة الكبيرة (مئات الميجابايت) لا تنفع معها خطوة «نزّل الملف كله ثم اقرأه»:
+        // نعرف حجم الكتاب من طلب بايت واحد، ثم نعطي القارئ ناقل نطاقات يطلب به ما يحتاجه فقط.
+        let range: PdfRangeTransport | undefined;
+        let total = 0;
+        if (!data) {
+          try {
+            const probe = await fetch(src, { headers: { Range: 'bytes=0-0' } });
+            const cr = probe.headers.get('content-range') || '';
+            const m = /\/(\d+)\s*$/.exec(cr);
+            total = m ? Number(m[1]) : 0;
+            if (probe.status !== 206 || !total) total = 0;
+          } catch {
+            total = 0;
+          }
+          if (total > 0) {
+            const head = Math.min(total, 524288);
+            const first = await fetch(src, { headers: { Range: `bytes=0-${head - 1}` } });
+            const initial = new Uint8Array(await first.arrayBuffer());
+            const t = new pdfjs.PDFDataRangeTransport(total, initial);
+            t.requestDataRange = (begin: number, end: number) => {
+              fetch(src, { headers: { Range: `bytes=${begin}-${end - 1}` } })
+                .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+                .then((buf) => t.onDataRange(begin, new Uint8Array(buf)))
+                .catch(() => undefined);
+            };
+            range = t;
+          }
+        }
+        const task = data
+          ? pdfjs.getDocument({ data, ...opts })
+          : range
+            ? pdfjs.getDocument({ range, disableAutoFetch: true, ...opts })
+            : pdfjs.getDocument({ url: src, ...opts });
         task.onProgress = (p: { loaded: number; total: number }) => {
           if (alive && p.total) setProgress(Math.round((p.loaded / p.total) * 100));
         };
