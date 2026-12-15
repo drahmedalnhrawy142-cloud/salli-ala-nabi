@@ -289,7 +289,8 @@ export function PrayerExperience() {
   const [ready, setReady] = useState(false);
 
   // شاشة افتتاحية بلوجو كبير: تظهر فورًا ثم تتلاشى
-  const [tab, setTab] = useState<Tab>('home');
+  // رابط الغرفة ?room يفتح تبويب المكتبة مباشرة بدل الصفحة الرئيسية.
+  const [tab, setTab] = useState<Tab>(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('room') ? 'library' : 'home'));
   const [homeCmd, setHomeCmd] = useState<{ id: string; n: number } | null>(null);
   const [bootPhase, setBootPhase] = useState<'show' | 'fade' | 'gone'>('show');
 

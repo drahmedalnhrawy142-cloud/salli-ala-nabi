@@ -16,44 +16,94 @@ type Book = { id: string; title: string; author: string; cat: string; sub: strin
 const SPINES = 16; // أقصى عدد كتب على الخزانة الواحدة
 const VISIBLE = 3; // الخزائن المرسومة: السابق والحالي والتالي
 
+type RoomBay = { cat: string; ids: string[]; count: number };
+
 export function LibraryRoom({
   books,
   onOpen,
   onExit,
+  onSlow,
 }: {
   books: Book[];
   onOpen: (b: Book) => void;
   onExit: () => void;
+  onSlow?: () => void;
 }) {
-  const bays = useMemo(() => {
-    const order: string[] = [];
-    const map = new Map<string, Book[]>();
-    for (const b of books) {
-      if (!map.has(b.cat)) {
-        map.set(b.cat, []);
-        order.push(b.cat);
+  const byId = useMemo(() => new Map(books.map((b) => [b.id, b] as const)), [books]);
+  const [bays, setBays] = useState<RoomBay[] | null>(null);
+
+  // التخطيط في عامل مستقل: الخيط الرئيسي لا يحسب شيئا بعدد الكتب.
+  useEffect(() => {
+    let dead = false;
+    const sync = () => {
+      const order: string[] = [];
+      const map = new Map<string, string[]>();
+      for (const b of books) {
+        let ids = map.get(b.cat);
+        if (!ids) {
+          ids = [];
+          map.set(b.cat, ids);
+          order.push(b.cat);
+        }
+        ids.push(b.id);
       }
-      map.get(b.cat)!.push(b);
+      if (!dead) setBays(order.map((cat) => ({ cat, ids: map.get(cat)!.slice(0, SPINES), count: map.get(cat)!.length })));
+    };
+    let worker: Worker | null = null;
+    let timer = 0;
+    try {
+      worker = new Worker(new URL('./roomLayout.worker.ts', import.meta.url));
+      worker.onmessage = (e: MessageEvent<RoomBay[]>) => {
+        if (!dead) setBays(e.data);
+        worker?.terminate();
+      };
+      worker.onerror = () => {
+        worker?.terminate();
+        sync();
+      };
+      worker.postMessage({ books: books.map((b) => ({ id: b.id, title: b.title, author: b.author, cat: b.cat })), spines: SPINES });
+      // شبكة أمان: لو لم يرد العامل (متصفح قديم أو CSP) نبنيها هنا.
+      timer = window.setTimeout(() => {
+        if (!dead) sync();
+      }, 1500);
+    } catch {
+      sync();
     }
-    return order.map((c) => ({ cat: c, list: map.get(c)!, shown: map.get(c)!.slice(0, SPINES) }));
+    return () => {
+      dead = true;
+      window.clearTimeout(timer);
+      worker?.terminate();
+    };
   }, [books]);
 
   const [idx, setIdx] = useState(0);
   const [flat, setFlat] = useState(false); // حركة فورية للأجهزة الضعيفة
   const stage = useRef<HTMLDivElement>(null);
-  const probe = useRef<{ last: number; slow: number }>({ last: 0, slow: 0 });
+  const probe = useRef<{ last: number; slow: number; warm: number }>({ last: 0, slow: 0, warm: 0 });
+  const demoted = useRef(false);
 
-  // ميزانية الإطار: نقيس أثناء الحركة، وإن تجاوز المتوسط 22ms مرتين ننتقل للوضع الفوري.
+  // ميزانية الإطار: نقيس بعد تسخين قصير. تجاوز 22ms يلغي الحركة المتصلة،
+  // واستمرار البطء بعد إلغائها معناه أن الجهاز لا يحمل الغرفة، فنرجع للرفوف العادية.
   const watch = useCallback(() => {
     const p = probe.current;
     const now = performance.now();
     if (p.last) {
+      if (p.warm < 40) {
+        p.warm += 1;
+        p.last = now;
+        return;
+      }
       const dt = now - p.last;
       if (dt > 22) p.slow += 1;
+      else if (p.slow > 0) p.slow -= 1;
       if (p.slow >= 2) setFlat(true);
+      if (p.slow >= 12 && !demoted.current && onSlow) {
+        demoted.current = true;
+        onSlow();
+      }
     }
     p.last = now;
-  }, []);
+  }, [onSlow]);
 
   useEffect(() => {
     let raf = 0;
@@ -66,8 +116,8 @@ export function LibraryRoom({
   }, [watch]);
 
   const go = useCallback(
-    (d: number) => setIdx((i) => Math.max(0, Math.min(bays.length - 1, i + d))),
-    [bays.length],
+    (d: number) => setIdx((i) => Math.max(0, Math.min((bays?.length ?? 1) - 1, i + d))),
+    [bays],
   );
 
   useEffect(() => {
@@ -97,7 +147,7 @@ export function LibraryRoom({
     };
   }, [go]);
 
-  if (!bays.length) return <p style={{ textAlign: 'center', opacity: 0.7 }}>جارٍ التحميل…</p>;
+  if (!bays || !bays.length) return <p style={{ textAlign: 'center', opacity: 0.7 }}>جارٍ التحميل…</p>;
   const cur = bays[idx];
 
   return (
@@ -109,10 +159,24 @@ export function LibraryRoom({
         <div className="lroom-title">
           <b>{cur.cat}</b>
           <small>
-            {cur.shown.length} من {cur.list.length} كتابًا · رف {idx + 1} من {bays.length}
+            {cur.ids.length} من {cur.count} كتابًا · رف {idx + 1} من {bays.length}
           </small>
         </div>
         <button type="button" onClick={() => go(1)} disabled={idx === bays.length - 1} aria-label="الخزانة التالية">‹</button>
+      </div>
+
+      <div className="lroom-dots" role="tablist" aria-label="خزائن القاعة">
+        {bays.map((bay, i) => (
+          <button
+            key={bay.cat}
+            type="button"
+            role="tab"
+            aria-selected={i === idx}
+            aria-label={bay.cat}
+            className={i === idx ? 'on' : ''}
+            onClick={() => setIdx(i)}
+          />
+        ))}
       </div>
 
       <div className={`lroom-stage${flat ? ' flat' : ''}`} ref={stage}>
@@ -134,7 +198,7 @@ export function LibraryRoom({
                 <div className="lroom-case">
                   <div className="lroom-case-top" aria-hidden="true" />
                   <div className="lroom-spines">
-                    {bay.shown.map((b) => (
+                    {bay.ids.map((id) => byId.get(id)).filter((b): b is Book => !!b).map((b) => (
                       <button
                         key={b.id}
                         type="button"
@@ -150,9 +214,9 @@ export function LibraryRoom({
                   <div className="lroom-case-base" aria-hidden="true" />
                 </div>
 
-                {bay.list.length > bay.shown.length && (
+                {bay.count > bay.ids.length && (
                   <button type="button" className="lroom-more" onClick={onExit}>
-                    باقي كتب الرف ({bay.list.length - bay.shown.length}) — افتح الفهرس
+                    باقي كتب الرف ({bay.count - bay.ids.length}) — افتح الفهرس
                   </button>
                 )}
               </div>
@@ -193,6 +257,9 @@ const CSS = `
 .lroom-title{flex:1;text-align:center;line-height:1.5}
 .lroom-title b{display:block;font-size:15px;font-weight:600;color:#f7dfa0}
 .lroom-title small{display:block;font-size:11.5px;color:#9fe6c8}
+.lroom-dots{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;padding:0 2px}
+.lroom-dots button{width:7px;height:7px;padding:0;border-radius:50%;border:1px solid rgba(232,194,90,.45);background:transparent}
+.lroom-dots button.on{background:#e8c25a;border-color:#e8c25a}
 .lroom-stage{position:relative;overflow:hidden;border-radius:18px;background:#160a06;
   box-shadow:inset 0 0 60px rgba(0,0,0,.75);perspective:900px;contain:layout paint style}
 .lroom-track{display:flex;will-change:transform;transition:transform .45s cubic-bezier(.22,.61,.36,1)}

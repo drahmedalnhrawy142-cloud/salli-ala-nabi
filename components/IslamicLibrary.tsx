@@ -123,6 +123,8 @@ export function IslamicLibrary() {
   // قاعة المكتبة: مدخل تجريبي خلف علم في العنوان ?room — لا يغيّر شيئًا لمن لا يستخدمه.
   const [room] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('room'));
   const [roomOff, setRoomOff] = useState(false);
+  // ملاحظة تظهر لو أجهزة ضعيفة ما استحملتش الغرفة فرجعناها للرفوف العادية.
+  const [roomNote, setRoomNote] = useState(false);
   const tm = useRef<number[]>([]);
   useEffect(() => () => tm.current.forEach(clearTimeout), []);
   useEffect(() => {
@@ -147,7 +149,17 @@ export function IslamicLibrary() {
       />
     );
   if (room && !roomOff && tab === 'shelves')
-    return <LibraryRoom books={list} onOpen={(b) => setBk(b as B)} onExit={() => setRoomOff(true)} />;
+    return (
+      <LibraryRoom
+        books={list}
+        onOpen={(b) => setBk(b as B)}
+        onExit={() => setRoomOff(true)}
+        onSlow={() => {
+          setRoomNote(true);
+          setRoomOff(true);
+        }}
+      />
+    );
   const cats = [...CATS, ...Array.from(new Set(list.map((b) => b.cat))).filter((c) => !CATS.includes(c))];
   const PAL = [
     ['#5a1620', '#8a2433'], ['#0f4a3a', '#17705a'], ['#13294b', '#1f4478'], ['#4a2c12', '#744520'],
@@ -202,6 +214,12 @@ export function IslamicLibrary() {
             ))}
           </div>
         ))}
+      {tab === 'shelves' && (roomNote && (
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'space-between', margin: '6px 0 8px', padding: '9px 12px', borderRadius: 12, border: '1px solid rgba(232,194,90,.35)', background: 'rgba(42,9,21,.8)', color: '#ffeec2', fontSize: 12, lineHeight: 1.6 }}>
+          <span>جهازك بطأ في القاعة، فتحنا لك الرفوف العادية بدل ما الحركة تتقطع.</span>
+          <button type="button" onClick={() => { setRoomNote(false); setRoomOff(false); }} style={{ flex: '0 0 auto', border: '1px solid rgba(232,194,90,.5)', background: 'transparent', color: '#f7dfa0', borderRadius: 999, padding: '5px 11px', fontSize: 11.5, fontFamily: 'inherit' }}>جرّب تاني</button>
+        </div>
+      ))}
       {tab === 'shelves' && (<>
       <div className="lib-hall">
         <div className="lib-arch"><span className="lib-chand">🕯️</span></div>
