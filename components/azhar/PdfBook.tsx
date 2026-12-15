@@ -13,7 +13,7 @@ type Props = { src: string; title: string; onBack: () => void; backLabel?: strin
 
 type PdfJsModule = {
   GlobalWorkerOptions: { workerSrc: string };
-  getDocument: (o: { url?: string; data?: ArrayBuffer }) => { promise: Promise<unknown>; onProgress?: (p: { loaded: number; total: number }) => void };
+  getDocument: (o: { url?: string; data?: ArrayBuffer; rangeChunkSize?: number; cMapUrl?: string; cMapPacked?: boolean; standardFontDataUrl?: string }) => { promise: Promise<unknown>; onProgress?: (p: { loaded: number; total: number }) => void };
 };
 
 type PdfDoc = { numPages: number; getPage: (n: number) => Promise<PdfPage> };
@@ -51,8 +51,8 @@ export function PdfBook({ src, title, onBack, backLabel = '← رجوع' }: Prop
       try {
         // pdf.js يُحمَّل وقت التشغيل من ملفات ثابتة داخل التطبيق، بلا اعتماد على حزمة npm
         const load = new Function('u', 'return import(u)') as (u: string) => Promise<PdfJsModule>;
-        const pdfjs = await load('/pdfjs/pdf.min.mjs');
-        pdfjs.GlobalWorkerOptions.workerSrc = '/pdfjs/pdf.worker.min.mjs';
+        const pdfjs = await load('/pdfjs/pdf.min.js');
+        pdfjs.GlobalWorkerOptions.workerSrc = '/pdfjs/pdf.worker.min.js';
         let data: ArrayBuffer | undefined;
         if (typeof caches !== 'undefined') {
           const cache = await caches.open(CACHE);
@@ -62,7 +62,15 @@ export function PdfBook({ src, title, onBack, backLabel = '← رجوع' }: Prop
             if (alive) setSaved(true);
           }
         }
-        const task = data ? pdfjs.getDocument({ data }) : pdfjs.getDocument({ url: src });
+        // خرائط الحروف والخطوط القياسية تُقدَّم من داخل التطبيق: بدونها يظهر العربي
+        // غير موصول ومقلوبًا في ملفات PDF التي تعتمد على خطوطها المدمجة.
+        const opts = {
+          cMapUrl: '/pdfjs/cmaps/',
+          cMapPacked: true,
+          standardFontDataUrl: '/pdfjs/standard_fonts/',
+          rangeChunkSize: 262144,
+        };
+        const task = data ? pdfjs.getDocument({ data, ...opts }) : pdfjs.getDocument({ url: src, ...opts });
         task.onProgress = (p: { loaded: number; total: number }) => {
           if (alive && p.total) setProgress(Math.round((p.loaded / p.total) * 100));
         };
