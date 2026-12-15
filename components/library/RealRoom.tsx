@@ -8,7 +8,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
  * الأداء: عنصر واحد يتحرك بـ transform فقط، والخزائن بلا صور.
  */
 
-type Bk = { id: string; title: string; cat: string };
+type Bk = { id: string; title: string; cat: string; author?: string };
 
 const W = 900; // عرض الجدار
 const H = 430; // ارتفاع الغرفة
@@ -54,7 +54,77 @@ function Case({ cat, books, onPick }: { cat: string; books: Bk[]; onPick: () => 
   );
 }
 
-export function RealRoom({ books, cats, onCat }: { books: Bk[]; cats: string[]; onCat: (c: string) => void }) {
+function Zoom({ cat, books, onBook, onBack, onAll }: { cat: string; books: Bk[]; onBook: (b: Bk) => void; onBack: () => void; onAll: () => void }) {
+  const rows = useMemo(() => {
+    const r: Bk[][] = [];
+    for (let i = 0; i < books.length; i += 6) r.push(books.slice(i, i + 6));
+    return r;
+  }, [books]);
+  return (
+    <div className="rr-zoom" onPointerDown={(e) => e.stopPropagation()}>
+      <div className="rr-zh">
+        <button type="button" onClick={onBack}>← الغرفة</button>
+        <b>{cat}</b>
+        <button type="button" onClick={onAll}>الفهرس</button>
+      </div>
+      <div className="rr-zs">
+        {rows.map((row, ri) => (
+          <div className="rr-zr" key={ri}>
+            <div className="rr-zb">
+              {row.map((b) => {
+                const h = hash(b.id);
+                const c = PAL[h % PAL.length];
+                return (
+                  <button
+                    key={b.id}
+                    type="button"
+                    className="rr-zk"
+                    style={{ height: 150 + (h % 5) * 9, background: `linear-gradient(90deg,${c[0]},${c[1]} 42%,${c[0]} 86%,rgba(0,0,0,.5))` }}
+                    onClick={() => onBook(b)}
+                    aria-label={b.title}
+                  >
+                    <i className="rr-zg" style={{ top: 8 }} />
+                    <i className="rr-zg" style={{ bottom: 8 }} />
+                    <span>{b.title.length > 30 ? b.title.slice(0, 29) + '…' : b.title}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="rr-zp" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function RealRoom({
+  books,
+  cats,
+  onBook,
+  onCat,
+  pick,
+  last,
+}: {
+  books: Bk[];
+  cats: string[];
+  onBook: (b: Bk) => void;
+  onCat: (c: string) => void;
+  pick?: Bk;
+  last?: Bk;
+}) {
+  const [zoom, setZoom] = useState<string | null>(null); // الخزانة المقرّبة
+  const [near, setNear] = useState(false); // التقدّم نحو الخزانة قبل ظهور الرفوف
+  const zt = useRef<number>(0);
+  useEffect(() => () => clearTimeout(zt.current), []);
+  const approach = (c: string) => {
+    setNear(true);
+    zt.current = window.setTimeout(() => setZoom(c), 380);
+  };
+  const leave = () => {
+    setZoom(null);
+    setNear(false);
+  };
   const [yaw, setYaw] = useState(0);
   const [pitch, setPitch] = useState(-4);
   const [drag, setDrag] = useState(false);
@@ -116,7 +186,7 @@ export function RealRoom({ books, cats, onCat }: { books: Bk[]; cats: string[]; 
         onPointerCancel={up}
         onClickCapture={click}
       >
-        <div className="rr-scene" style={{ transform: `translateZ(80px) rotateX(${pitch}deg) rotateY(${yaw}deg)` }}>
+        <div className="rr-scene" style={{ transform: `translateZ(${near ? 330 : 80}px) rotateX(${pitch}deg) rotateY(${yaw}deg)` }}>
           {/* السقف */}
           <div className="rr-ceil" style={{ transform: `translateY(${-H / 2}px) rotateX(-90deg)` }}>
             <span className="rr-beam" style={{ top: '25%' }} />
@@ -139,15 +209,24 @@ export function RealRoom({ books, cats, onCat }: { books: Bk[]; cats: string[]; 
                     {i === 2 && k === 1 && (
                       <div className="rr-window" aria-hidden="true"><span /><span /><span /><span /></div>
                     )}
-                    <Case cat={c} books={books.filter((b) => b.cat === c)} onPick={() => onCat(c)} />
+                    <Case cat={c} books={books.filter((b) => b.cat === c)} onPick={() => approach(c)} />
                   </Fragment>
                 ))}
               </div>
             </div>
           ))}
+          <div className="rr-tbl" style={{ transform: `rotateY(180deg) translateZ(-300px) translateY(${H / 2}px)` }}>
+            <i className="rr-tt" />
+            <i className="rr-tf" /><i className="rr-tb" />
+            <i className="rr-tl l1" /><i className="rr-tl l2" /><i className="rr-tl l3" /><i className="rr-tl l4" />
+            <span className="rr-lamp" />
+            {last && <button type="button" className="rr-bkt a" onClick={() => onBook(last)} aria-label={`تابع: ${last.title}`}><b>{last.title}</b></button>}
+            {pick && <button type="button" className="rr-bkt b" onClick={() => onBook(pick)} aria-label={`كتاب اليوم: ${pick.title}`}><b>{pick.title}</b></button>}
+          </div>
           <div className="rr-chand"><i /><i /><i /></div>
         </div>
         <div className="rr-vig" aria-hidden="true" />
+        {zoom && <Zoom cat={zoom} books={books.filter((b) => b.cat === zoom)} onBook={onBook} onBack={leave} onAll={() => onCat(zoom)} />}
       </div>
       <div className="rr-nav">
         <button type="button" onClick={() => setYaw((y) => Math.round(y / 90) * 90 + 90)} aria-label="يمينًا">›</button>
@@ -207,5 +286,34 @@ const CSS = `
 .rr-nav{display:flex;align-items:center;gap:8px;margin-top:8px}
 .rr-nav span{flex:1;text-align:center;font-size:11.5px;color:#9fe6c8}
 .rr-nav button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(232,194,90,.5);background:rgba(42,9,21,.85);color:#f7dfa0;font-size:22px;font-family:inherit}
-@media (prefers-reduced-motion:reduce){.rr-scene{transition:none}}
+
+.rr-tbl{position:absolute;left:-110px;top:0;width:220px;height:0;transform-style:preserve-3d}
+.rr-tbl i{position:absolute;display:block;backface-visibility:visible}
+.rr-tt{left:0;top:-55px;width:220px;height:110px;transform:translateY(-110px) rotateX(90deg);background:repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 2px,transparent 2px 12px),linear-gradient(135deg,#8a5a28,#5a3818);box-shadow:0 0 0 3px #3a2210}
+.rr-tf{left:0;top:-130px;width:220px;height:22px;transform:translateZ(55px);background:linear-gradient(180deg,#7a4e22,#4a2c12)}
+.rr-tb{left:0;top:-130px;width:220px;height:22px;transform:translateZ(-55px);background:#3a2210}
+.rr-tl{top:-108px;width:12px;height:108px;background:linear-gradient(90deg,#5a3818,#3a2210)}
+.rr-tl.l1{left:4px;transform:translateZ(51px)}.rr-tl.l2{left:204px;transform:translateZ(51px)}
+.rr-tl.l3{left:4px;transform:translateZ(-51px)}.rr-tl.l4{left:204px;transform:translateZ(-51px)}
+.rr-lamp{position:absolute;left:176px;top:-240px;width:46px;height:130px;transform:translateZ(0);pointer-events:none;
+  background:radial-gradient(circle at 50% 22%,rgba(255,220,140,.95) 0 14px,rgba(255,200,100,.35) 15px 40px,transparent 41px),linear-gradient(90deg,transparent 21px,#c8a24a 21px 25px,transparent 25px) 0 40px/100% 90px no-repeat}
+.rr-bkt{position:absolute;top:-166px;width:60px;height:56px;padding:0;border:0;transform-origin:50% 100%;transform:translateZ(18px) rotateX(-8deg);cursor:pointer;
+  border-radius:2px;font-family:inherit;color:#ffeec2;display:grid;place-items:center;box-shadow:0 0 0 2px #e8c25a,0 2px 6px rgba(0,0,0,.6)}
+.rr-bkt b{font-size:9px;line-height:1.2;max-width:58px;max-height:46px;overflow:hidden;text-align:center}
+.rr-bkt.a{left:30px;background:linear-gradient(135deg,#5a1620,#8a2433)}.rr-bkt.b{left:104px;background:linear-gradient(135deg,#0f4a3a,#17705a)}
+.rr-zoom{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 0,rgba(255,200,110,.18),transparent 60%),#140a04;animation:rr-fade .35s ease both;cursor:auto}
+@keyframes rr-fade{from{opacity:0}to{opacity:1}}
+.rr-zh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:linear-gradient(180deg,#8a5a28,#4a2c12);box-shadow:0 3px 8px rgba(0,0,0,.6)}
+.rr-zh b{color:#f7dfa0;font-size:15px}
+.rr-zh button{border:1px solid rgba(232,194,90,.5);background:rgba(20,10,4,.6);color:#f7dfa0;border-radius:999px;padding:5px 12px;font-size:12px;font-family:inherit}
+.rr-zs{flex:1;overflow-y:auto;padding:12px 14px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.rr-zb{display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:0 2px}
+.rr-zp{height:14px;margin:0 -10px 14px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 2px,transparent 2px 9px),linear-gradient(180deg,#9a6830,#5a3818 40%,#2e1a0b);box-shadow:0 6px 8px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,220,150,.35)}
+.rr-zk{position:relative;flex:0 1 52px;min-width:40px;border:0;padding:6px 2px;border-radius:3px 3px 1px 1px;cursor:pointer;color:#ffeec2;font-family:inherit;
+  box-shadow:inset -3px 0 5px rgba(0,0,0,.5),inset 2px 0 3px rgba(255,255,255,.16),2px 0 5px rgba(0,0,0,.55);filter:drop-shadow(0 4px 3px rgba(0,0,0,.55));
+  display:flex;align-items:center;justify-content:center;transition:transform .2s}
+.rr-zk:active{transform:translateY(-10px)}
+.rr-zk span{writing-mode:vertical-rl;font-size:12.5px;line-height:1.3;font-weight:600;max-height:100%;overflow:hidden;text-shadow:0 1px 0 rgba(0,0,0,.7)}
+.rr-zg{position:absolute;left:0;right:0;height:3px;background:linear-gradient(180deg,#f3d27a,#a87a24)}
+@media (prefers-reduced-motion:reduce){.rr-scene{transition:none}.rr-zoom{animation:none}}
 `;
