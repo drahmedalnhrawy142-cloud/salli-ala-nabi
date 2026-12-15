@@ -136,7 +136,7 @@ export function RealRoom({
 
   // ميزانية الإطار: نقيس وقت الإطار أثناء الاستخدام (سحب أو تقريب أو تنقّل).
   // لو الجهاز ما لحقش، نرجع للرفوف العادية بدل ما الحركة تتقطع. البطء وقت السكون ما يحسبش.
-  const perf = useRef({ last: 0, ema: 16, slow: 0, active: 0, done: false });
+  const perf = useRef({ last: 0, ema: 16, slow: 0, active: -1, done: false, warm: 0 });
   const bump = useCallback(() => {
     perf.current.active = performance.now();
   }, []);
@@ -146,8 +146,14 @@ export function RealRoom({
       const p = perf.current;
       if (p.last) {
         const dt = t - p.last;
+        if (p.warm < 60) {
+          p.warm += 1;
+          p.last = t;
+          raf = requestAnimationFrame(tick);
+          return;
+        }
         p.ema = p.ema * 0.8 + dt * 0.2;
-        if (performance.now() - p.active < 900) {
+        if (p.active > 0 && performance.now() - p.active < 900) {
           if (p.ema > 26) p.slow += dt;
           else p.slow = Math.max(0, p.slow - dt * 0.6);
           if (p.slow > 900 && !p.done && onDegrade) {
