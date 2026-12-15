@@ -2599,10 +2599,17 @@ export function PrayerExperience() {
           <button
             key={id}
             type="button"
-            className={tab === id ? 'nav-item nav-on' : 'nav-item'}
+            className={
+              (tab === id ? 'nav-item nav-on' : 'nav-item') + (id === 'home' && firstHint ? ' nav-hint' : '')
+            }
             onClick={() => goTab(id)}
             aria-current={tab === id ? 'page' : undefined}
           >
+            {id === 'home' && firstHint && (
+              <span className="nav-hint-tip" aria-hidden="true">
+                صلِّ على النبي ↓
+              </span>
+            )}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               {icon}
             </svg>
@@ -2612,35 +2619,43 @@ export function PrayerExperience() {
       </nav>
 
       {firstHint && (
-        <div
-          className="first-hint"
-          role="note"
-          onClick={() => setFirstHint(false)}
-          style={{
-            position: 'fixed',
-            insetInline: '12px',
-            bottom: 'calc(env(safe-area-inset-bottom, 0px) + 86px)',
-            zIndex: 40,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            padding: '10px 14px',
-            borderRadius: '14px',
-            background: 'rgba(18, 16, 14, 0.94)',
-            border: '1px solid rgba(212, 175, 55, 0.55)',
-            color: '#f4e6c3',
-            fontFamily: 'var(--font-amiri, Amiri, serif)',
-            fontSize: '1.05rem',
-            boxShadow: '0 6px 18px rgba(0, 0, 0, 0.45)',
-            pointerEvents: 'auto',
-          }}
-        >
-          <span>اضغط هنا للصلاة على النبي</span>
-          <span aria-hidden="true" style={{ color: '#d4af37', fontSize: '1.2rem', lineHeight: 1 }}>
-            ↓
-          </span>
-        </div>
+        <style>{`
+          .nav-item.nav-hint { position: relative; }
+          .nav-item.nav-hint::after {
+            content: '';
+            position: absolute;
+            inset: -7px;
+            border-radius: 16px;
+            border: 2px solid rgba(212, 175, 55, 0.85);
+            animation: navHintPulse 2.6s ease-in-out infinite;
+            pointer-events: none;
+          }
+          .nav-item.nav-hint svg { color: #d4af37; }
+          .nav-item.nav-hint span { color: #f4e6c3; text-shadow: 0 0 10px rgba(212, 175, 55, 0.7); }
+          .nav-hint-tip {
+            position: absolute;
+            bottom: calc(100% + 6px);
+            right: 50%;
+            transform: translateX(50%);
+            padding: 2px 9px;
+            border-radius: 10px;
+            background: rgba(18, 16, 14, 0.92);
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            color: #f4e6c3;
+            font-family: var(--font-amiri, Amiri, serif);
+            font-size: 0.78rem;
+            line-height: 1.6;
+            white-space: nowrap;
+            pointer-events: none;
+          }
+          @keyframes navHintPulse {
+            0%, 100% { opacity: 0.35; transform: scale(0.96); }
+            50% { opacity: 1; transform: scale(1.04); }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .nav-item.nav-hint::after { animation: none; opacity: 0.9; transform: none; }
+          }
+        `}</style>
       )}
     </main>
   );
