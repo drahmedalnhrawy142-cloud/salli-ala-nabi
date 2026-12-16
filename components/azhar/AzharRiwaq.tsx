@@ -160,7 +160,15 @@ function Subjects({ g, done, toggle, files, onOpen }: { g: Grade; done: string[]
               {s.h && <span className="az-h">{s.h}</span>}
               {s.b && s.b.length > 0 ? (
                 s.b.map((bk) =>
-                  files[bk.u] ? (
+                  !bk.u ? (
+                    <span key={bk.t} className="az-miss">
+                      {bk.k === 'general'
+                        ? 'الكتاب موجود بنفس الاسم ككتاب تعليم عام، ومفيش نسخة منشورة على بوابة الأزهر.'
+                        : 'بوابة الأزهر مش بتنشر نسخة من كتاب المادة دي.'}
+                      {' '}
+                      <button type="button" className="az-pdf" onClick={() => window.open('https://www.google.com/search?q=' + encodeURIComponent(bk.t + ' شرح'), '_blank', 'noopener')}>ابحث عن الشرح</button>
+                    </span>
+                  ) : files[bk.u] ? (
                     <button key={bk.u} type="button" className="az-pdf az-open" onClick={() => onOpen(bk)}>
                       📖 {bk.t === s.n ? 'افتح الكتاب داخل التطبيق' : bk.t}
                     </button>
