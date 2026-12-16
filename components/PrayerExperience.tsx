@@ -402,10 +402,19 @@ export function PrayerExperience() {
       document.fonts.ready.then(() => place()).catch(() => {});
     }
     const id = window.setTimeout(place, 300);
+    // عرض الفقاعة يتغيّر بعد تحميل خط المصحف، فإن لم نُعِد التموضع بعدها خرج آخر
+    // حروفها عن حافة الشاشة. نراقب حجمها نفسه لا حجم النافذة فقط.
+    let ro: ResizeObserver | null = null;
+    const tip = tipRef.current;
+    if (tip && typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => place());
+      ro.observe(tip);
+    }
     window.addEventListener('resize', place);
     window.addEventListener('orientationchange', place);
     return () => {
       window.clearTimeout(id);
+      ro?.disconnect();
       window.removeEventListener('resize', place);
       window.removeEventListener('orientationchange', place);
     };
@@ -2656,7 +2665,9 @@ export function PrayerExperience() {
             position: 'fixed',
             bottom: `calc(env(safe-area-inset-bottom, 0px) + ${tipPos.bottom}px)`,
             left: `${tipPos.left}px`,
+            right: 'auto',
             transform: 'translateX(-50%)',
+            maxWidth: 'calc(100vw - 24px)',
             visibility: tipPos.ready ? 'visible' : 'hidden',
           }}
         >
@@ -2684,7 +2695,7 @@ export function PrayerExperience() {
           .nav-hint-tip {
             z-index: 41;
             width: max-content;
-            max-width: calc(100vw - 20px);
+            max-width: calc(100vw - 24px);
             padding: 5px 12px;
             border-radius: 12px;
             background: rgba(18, 16, 14, 0.95);
