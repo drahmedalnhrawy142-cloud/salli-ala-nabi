@@ -76,6 +76,7 @@ const ProphetNames = lz(() => import('@/components/ProphetNames'), 'ProphetNames
 const AzharRiwaq = lz(() => import('@/components/azhar/AzharRiwaq'), 'AzharRiwaq');
 const AzharExams = lz(() => import('@/components/azhar/AzharRiwaq'), 'AzharExams');
 const AzharBooklet = lz(() => import('@/components/azhar/AzharRiwaq'), 'AzharBooklet');
+const AzharLanguages = lz(() => import('@/components/azhar/Languages'), 'AzharLanguages');
 const SalatSighaPane = lz(() => import('@/components/CollectionsHub'), 'SalatSighaPane');
 const HadithFadl = lz(() => import('@/components/HadithFadl'), 'HadithFadl');
 const JumuaJanaza = lz(() => import('@/components/learn/JumuaJanaza'), 'JumuaJanaza');
@@ -2300,6 +2301,7 @@ export function PrayerExperience() {
               groupOrder={['الرواق الأزهري', 'الفروض وحلقات العلم', 'مناسبات وفضائل']}
               secs={[
                 { id: 'azhar', group: 'الرواق الأزهري', label: 'الصفوف الأزهرية', icon: '🕌', hint: 'رياض أطفال وابتدائي وإعدادي وثانوي: المناهج والكتب', render: () => <AzharRiwaq /> },
+                { id: 'langs', group: 'الرواق الأزهري', label: 'اللغات', icon: '🌍', hint: 'مهارات تعلّم اللغة والمحادثات — نبدأ بالإنجليزي', render: () => <AzharLanguages /> },
                 { id: 'booklet', group: 'الرواق الأزهري', label: 'بوكليت الثالث الثانوي', icon: '🎓', hint: 'الثالث الثانوي — البوكليت التجريبي ١٤٤٧هـ: ٤٣ ملفًا رسميًا', render: () => <AzharBooklet /> },
                 { id: 'exams', group: 'الرواق الأزهري', label: 'نماذج الامتحان', icon: '📝', hint: 'أولى ثانوي — الترم الأول: ٩٧ نموذجًا رسميًا لكل مادة', render: () => <AzharExams /> },
                 { id: 'interactive', group: 'الرواق الأزهري', label: 'المكتبة التفاعلية', icon: '🧸', hint: 'رياض الأطفال والصف الرابع: برامج تُنزَّل وتُفتح على الكمبيوتر', render: () => <InteractiveLibrary /> },
