@@ -266,6 +266,9 @@ function PdfPageView({
           if (e.isIntersecting) {
             setShown(true);
             onSeen(index);
+          } else {
+            // صفحة خرجت من الشاشة: لا نضيّع دورها في الطابور على رسم لا يراه أحد
+            setShown(false);
           }
         }
       },
