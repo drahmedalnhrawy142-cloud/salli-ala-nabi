@@ -109,7 +109,7 @@ export const GRADES: Grade[] = [
       { n: 'التجويد', b: [bk('التجويد - الصف السادس الابتدائي', 'books-2026/prim/التجويد-الصف%20السادس%20الابتدائي.pdf')] },
       { n: "التربية الدينية الإسلامية", b: [{ t: "التربية الدينية الإسلامية", u: "", k: 'general' }] },
       { n: "اللغة العربية", b: [{ t: "اللغة العربية", u: "", k: 'general' }] },
-      { n: "الرياضيات", b: [{ t: "الرياضيات", u: "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Math_Primary6_T1.pdf" }] },
+      { n: "الرياضيات", b: [{ t: "الرياضيات", u: "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Primary/Primary6/Term1/StudentBook/Math_Primary6_T1.pdf" }] },
       { n: "العلوم", b: [{ t: "العلوم", u: "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Primary/Primary6/Term1/StudentBook/Science_Primary6_T1.pdf" }] },
       { n: "الدراسات الاجتماعية", b: [{ t: "الدراسات الاجتماعية", u: "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Primary/Primary6/Term1/StudentBook/Social_Studies_Primary6_T1.pdf" }] },
       { n: "تكنولوجيا المعلومات والاتصالات", b: [{ t: "تكنولوجيا المعلومات والاتصالات", u: "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Primary/Primary6/Term1/StudentBook/ICT_ARABIC_Prim6_TR1.pdf" }] },
