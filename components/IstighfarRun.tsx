@@ -403,11 +403,11 @@ function drawPost(ctx: CanvasRenderingContext2D, g: G, i: number, rel: number, s
   ctx.setLineDash([]);
 }
 
-function flameBank(ctx: CanvasRenderingContext2D, g: G, x0: number, x1: number, base: number, hMul: number) {
-  for (let x = x0; x <= x1; x += 8) {
+function flameBank(ctx: CanvasRenderingContext2D, g: G, x0: number, x1: number, base: number, hMul: number, sc = 1) {
+  for (let x = x0; x <= x1; x += 8 * sc) {
     const ph = g.t * 0.0068 + x * 0.21;
-    const h = (46 + 34 * Math.sin(ph) + 18 * Math.sin(ph * 1.8 + 1) + 6 * Math.sin(ph * 3.2)) * hMul;
-    const w = 7 + 3 * Math.sin(ph * 2.1);
+    const h = (46 + 34 * Math.sin(ph) + 18 * Math.sin(ph * 1.8 + 1) + 6 * Math.sin(ph * 3.2)) * hMul * sc;
+    const w = (7 + 3 * Math.sin(ph * 2.1)) * sc;
     const fl = ctx.createLinearGradient(x, base - h, x, base + 8);
     fl.addColorStop(0, 'rgba(255,250,210,.92)');
     fl.addColorStop(0.35, 'rgba(255,205,60,.75)');
@@ -421,6 +421,27 @@ function flameBank(ctx: CanvasRenderingContext2D, g: G, x0: number, x1: number, 
     ctx.closePath();
     ctx.fill();
   }
+}
+
+/** نار قدّام الشخصية: تهجم عليها من آخر الطريق، وكل استغفار يبعدها */
+function drawFrontFire(ctx: CanvasRenderingContext2D, g: G) {
+  const gap = clamp(g.gap, 0, GAP_MAX);
+  const f = gap / GAP_MAX;
+  const rel = 0.3 + 12 * Math.pow(f, 1.15);
+  const sc = sOf(rel) * 1.15;
+  const y = yOf(rel) + 6 * sc;
+  const near = 1 - f;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const glow = ctx.createRadialGradient(W / 2, y, 4, W / 2, y, 190 * sc + 20);
+  glow.addColorStop(0, `rgba(255,170,50,${(0.35 + 0.35 * near).toFixed(3)})`);
+  glow.addColorStop(1, 'rgba(255,90,10,0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.ellipse(W / 2, y, 190 * sc + 20, 80 * sc + 14, 0, 0, Math.PI * 2);
+  ctx.fill();
+  flameBank(ctx, g, W / 2 - 150 * sc - 20, W / 2 + 150 * sc + 20, y, 1.0 + 0.9 * near, Math.max(0.35, sc * 1.1));
+  ctx.restore();
 }
 
 function drawFireWall(ctx: CanvasRenderingContext2D, g: G) {
@@ -448,7 +469,7 @@ function drawFireWall(ctx: CanvasRenderingContext2D, g: G) {
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   // ألسنة اللهب الخلفية: تكبر وتعلو كل ما قرّبت
-  flameBank(ctx, g, -20, W + 20, fy, 0.75 + 1.25 * near);
+  flameBank(ctx, g, -20, W + 20, Math.min(fy, H - 24), 0.75 + 1.25 * near);
   // ألسنة جانبية تزحف نحو الشخصية من الجانبين حتى تحيط به
   const reach = 40 + (W / 2 - 52) * Math.pow(near, 1.5);
   const sb = H * 0.8 - near * 40;
@@ -488,6 +509,7 @@ function draw(ctx: CanvasRenderingContext2D, g: G) {
     drawPost(ctx, g, i, rel, -1);
   }
 
+  drawFrontFire(ctx, g);
   drawPlayer(ctx, g, g.phase === 'over');
   drawFireWall(ctx, g);
 }
@@ -780,7 +802,7 @@ export function IstighfarRun() {
           text-shadow:0 2px 10px rgba(0,0,0,.85); box-shadow:0 8px 24px rgba(0,0,0,.35); }
         .if-count b { font-size:clamp(34px, 11vw, 50px); line-height:1.05; color:#ffd465; }
         .if-count span { font-size:clamp(16px, 4.8vw, 22px); color:#ffe7bd; }
-        .if-warn { position:absolute; left:50%; transform:translateX(-50%); bottom:96px; white-space:nowrap; padding:7px 16px; border-radius:999px;
+        .if-warn { position:absolute; left:50%; transform:translateX(-50%); bottom:126px; white-space:nowrap; padding:7px 16px; border-radius:999px;
           background:rgba(38,3,6,.8); border:1px solid rgba(255,150,60,.55); font-family:var(--font-kufi), sans-serif;
           font-size:14px; font-weight:700; color:#ffdca8; text-shadow:0 0 12px rgba(255,90,20,.9); animation:if-blink 1s infinite; }
         @keyframes if-blink { 0%,100% { opacity:.55; } 50% { opacity:1; } }
@@ -800,12 +822,12 @@ export function IstighfarRun() {
         .if-ghost { background:none; border:0; color:#e8c25a; font-family:inherit; font-size:13px; }
         .if-best { font-size:11px !important; opacity:.6 !important; }
         .if-win h3 { color:#ffe79a; }
-        .if-tap { position:absolute; left:50%; bottom:16px; transform:translateX(-50%); width:min(80%,260px);
-          padding:15px; border:2px solid #fff1c0; border-radius:18px;
-          background:linear-gradient(180deg,#ffe8a8,#d8a834); color:#2a0610;
-          font-family:var(--font-kufi), sans-serif; font-size:22px; font-weight:700; touch-action:manipulation;
-          box-shadow:0 10px 26px rgba(0,0,0,.45), 0 0 26px rgba(255,190,60,.5); }
-        .if-tap:active { transform:translateX(-50%) scale(.97); }
+        .if-tap { position:absolute; left:50%; bottom:22px; transform:translateX(-50%); width:92px; height:92px; padding:0;
+          border:3px solid #fff1c0; border-radius:50%;
+          background:radial-gradient(circle at 50% 30%,#fff2bd,#e8b93e 60%,#b98a22);
+          color:#2a0610; font-family:var(--font-kufi), sans-serif; font-size:19px; font-weight:700; touch-action:manipulation;
+          box-shadow:0 8px 0 rgba(120,30,0,.55), 0 14px 30px rgba(255,90,10,.75), 0 0 34px rgba(255,170,50,.7); }
+        .if-tap:active { transform:translateX(-50%) scale(.94); }
         .if-note { margin:0; font-family:var(--font-kufi), sans-serif; font-size:11.5px; color:rgba(255,241,196,.62); text-align:center; }
       `}</style>
     </div>
