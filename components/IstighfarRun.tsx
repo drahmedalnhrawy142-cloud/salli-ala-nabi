@@ -590,6 +590,12 @@ export function IstighfarRun() {
           </p>
         </div>
 
+        {phase === 'run' && (
+          <button type="button" className="if-tap" onPointerDown={tap}>
+            أستغفر
+          </button>
+        )}
+
         {phase === 'run' && warn && <div className="if-warn">النار قرّبت — استغفر!</div>}
 
         {phase === 'idle' && (
@@ -640,14 +646,9 @@ export function IstighfarRun() {
       </div>
 
       {phase === 'run' && (
-        <>
-          <button type="button" className="if-tap" onPointerDown={tap}>
-            أستغفر الله
-          </button>
-          <p className="if-note">
-            {remaining > 0 ? `فاضل ${toAr(remaining)} استغفار` : 'خلصت!'} · قلها بلسانك مع كل نقرة
-          </p>
-        </>
+        <p className="if-note">
+          {remaining > 0 ? `فاضل ${toAr(remaining)} استغفار` : 'خلصت!'} · أو المس أي حتة في المشهد
+        </p>
       )}
 
       <style>{`
@@ -670,7 +671,7 @@ export function IstighfarRun() {
           text-shadow:0 2px 10px rgba(0,0,0,.85); box-shadow:0 8px 24px rgba(0,0,0,.35); }
         .if-count b { font-size:clamp(34px, 11vw, 50px); line-height:1.05; color:#ffd465; }
         .if-count span { font-size:clamp(16px, 4.8vw, 22px); color:#ffe7bd; }
-        .if-warn { position:absolute; left:50%; transform:translateX(-50%); bottom:118px; white-space:nowrap; padding:7px 16px; border-radius:999px;
+        .if-warn { position:absolute; left:50%; transform:translateX(-50%); bottom:96px; white-space:nowrap; padding:7px 16px; border-radius:999px;
           background:rgba(38,3,6,.8); border:1px solid rgba(255,150,60,.55); font-family:var(--font-kufi), sans-serif;
           font-size:14px; font-weight:700; color:#ffdca8; text-shadow:0 0 12px rgba(255,90,20,.9); animation:if-blink 1s infinite; }
         @keyframes if-blink { 0%,100% { opacity:.55; } 50% { opacity:1; } }
@@ -690,11 +691,12 @@ export function IstighfarRun() {
         .if-ghost { background:none; border:0; color:#e8c25a; font-family:inherit; font-size:13px; }
         .if-best { font-size:11px !important; opacity:.6 !important; }
         .if-win h3 { color:#ffe79a; }
-        .if-tap { width:100%; padding:17px; border:1.5px solid #f0d68b; border-radius:18px;
-          background:linear-gradient(180deg,#f9e2a0,#d6a93c); color:#2a0610;
-          font-family:var(--font-kufi), sans-serif; font-size:20px; font-weight:700; touch-action:manipulation;
-          box-shadow:0 12px 26px rgba(211,166,58,.28); }
-        .if-tap:active { transform:scale(.98); }
+        .if-tap { position:absolute; left:50%; bottom:16px; transform:translateX(-50%); width:min(80%,260px);
+          padding:15px; border:2px solid #fff1c0; border-radius:18px;
+          background:linear-gradient(180deg,#ffe8a8,#d8a834); color:#2a0610;
+          font-family:var(--font-kufi), sans-serif; font-size:22px; font-weight:700; touch-action:manipulation;
+          box-shadow:0 10px 26px rgba(0,0,0,.45), 0 0 26px rgba(255,190,60,.5); }
+        .if-tap:active { transform:translateX(-50%) scale(.97); }
         .if-note { margin:0; font-family:var(--font-kufi), sans-serif; font-size:11.5px; color:rgba(255,241,196,.62); text-align:center; }
       `}</style>
     </div>
