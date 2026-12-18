@@ -591,7 +591,7 @@ export function IstighfarRun() {
         </div>
 
         {phase === 'run' && (
-          <button type="button" className="if-tap" onPointerDown={tap}>
+          <button type="button" className="if-tap" onClick={tap}>
             أستغفر
           </button>
         )}
