@@ -498,16 +498,21 @@ function PrayerTimes() {
 
       <div className="pt-adhan">
         <div className="pt-adhan-h">🔊 الأذان</div>
-        <label className="pt-city">
-          <span>صوت المؤذن</span>
-          <select value={voice} onChange={(e) => pickVoice(e.target.value)}>
-            {ADHANS.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="pt-voices">
+          <span className="pt-voices-h">صوت المؤذن</span>
+          {ADHANS.map((a) => (
+            <button
+              key={a.id}
+              type="button"
+              className={'pt-voice' + (a.id === voice ? ' pt-voice-on' : '')}
+              onClick={() => pickVoice(a.id)}
+            >
+              <i className="pt-voice-dot" />
+              {a.name}
+              {a.id === voice ? <b>✓</b> : null}
+            </button>
+          ))}
+        </div>
         <button
           type="button"
           className="pt-toggle"
@@ -559,10 +564,17 @@ function PrayerTimes() {
         .pt-lit .pt-lamp { background: radial-gradient(circle at 40% 35%, #fff5c0, #ffc93a 60%, #b8860b); box-shadow: 0 0 10px 2px rgba(255,201,58,.85); animation: pt-pulse 2.2s ease-in-out infinite; }
         .pt-lit b, .pt-lit span { color:#fff4c4; }
         @keyframes pt-pulse { 0%,100% { opacity:1 } 50% { opacity:.65 } }
-        .pt-note { font-size:.75rem; opacity:.65; margin:10px 0; line-height:1.6; }
+        .pt-note { font-size:.9rem; opacity:.85; margin:12px 0; line-height:1.85; }
         .pt-qibla { display:flex; align-items:center; gap:14px; padding:12px; border-radius:14px; background:rgba(255,255,255,.04); margin-bottom:12px; }
         .pt-qibla p { margin:4px 0 0; font-size:.8rem; opacity:.8; }
         .pt-adhan { display:grid; gap:10px; padding:14px; border-radius:16px; background:rgba(255,255,255,.04); border:1px solid rgba(232,194,90,.25); margin-bottom:12px; }
+        .pt-voices { display:grid; gap:8px; }
+        .pt-voices-h { font-family: var(--font-kufi), sans-serif; color:#f1d77a; font-size:.95rem; }
+        .pt-voice { display:flex; align-items:center; gap:10px; width:100%; text-align:right; padding:12px 14px; border-radius:12px; border:1px solid rgba(232,194,90,.35); background:rgba(255,255,255,.03); color:#fff1c4; font-family: var(--font-kufi), sans-serif; font-size:.95rem; cursor:pointer; }
+        .pt-voice b { margin-inline-start:auto; color:#e8c25a; }
+        .pt-voice-dot { width:9px; height:9px; border-radius:50%; background:#2a3a33; flex:none; }
+        .pt-voice-on { background:rgba(232,194,90,.16); border-color:#e8c25a; }
+        .pt-voice-on .pt-voice-dot { background: radial-gradient(circle at 40% 35%, #fff5c0, #ffc93a 60%, #b8860b); box-shadow:0 0 8px 1px rgba(255,201,58,.7); }
         .pt-adhan-h { font-family: var(--font-ruqaa), serif; color:#f1d77a; font-size:1.05rem; }
         .pt-toggle { width:100%; padding:12px; border-radius:14px; border:1px solid rgba(232,194,90,.4); background:transparent; color:#fff1c4; font-family: var(--font-kufi), sans-serif; cursor:pointer; }
         .pt-toggle-on { background:rgba(232,194,90,.18); border-color:#e8c25a; }
