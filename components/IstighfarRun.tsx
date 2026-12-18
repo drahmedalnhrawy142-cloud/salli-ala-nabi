@@ -400,7 +400,7 @@ export function IstighfarRun() {
   const g = useRef<G>({
     p: 0,
     pT: 0,
-    gap: 2.6,
+    gap: 3.6,
     hop: 0,
     hopT: 1,
     t: 0,
@@ -442,7 +442,7 @@ export function IstighfarRun() {
 
       if (s.phase === 'run') {
         s.p += (s.pT - s.p) * Math.min(1, dt * 9);
-        s.gap -= dt * 0.55;
+        s.gap -= dt * 0.45;
         if (s.hopT < 1) {
           s.hopT = Math.min(1, s.hopT + dt / 0.32);
           s.hop = Math.sin(Math.PI * s.hopT);
@@ -500,7 +500,7 @@ export function IstighfarRun() {
       if (winTimer.current) clearTimeout(winTimer.current);
       s.p = 0;
       s.pT = 0;
-      s.gap = 2.6;
+      s.gap = 3.6;
       s.hop = 0;
       s.hopT = 1;
       s.target = n;
