@@ -1,7 +1,7 @@
 /* خدمة عمل بسيطة للنسخة المثبّتة على الشاشة الرئيسية (PWA): تسرّع الفتح وتتيح ما فُتح سابقًا بلا نت. */
 const V = 'sn-v2';
 const STATIC = /^\/(_next\/static|fonts|images|icons)\//;
-const DATA = /^\/(quran|library|fiqh|hadith|sahih|sira|tafsir|ulum|adhkar|saadi|lugha|gharib|arkan|audio)\/|^\/(qudsi|tuhfa)\.json$/;
+const DATA = /^\/(quran|library|fiqh|hadith|sahih|sira|tafsir|ulum|adhkar|saadi|lugha|gharib|arkan|audio|english)\/|^\/(qudsi|tuhfa)\.json$/;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(V).then((c) => c.add('/').catch(() => {})).then(() => self.skipWaiting()));
@@ -11,7 +11,7 @@ self.addEventListener('activate', (e) => {
     // نحذف كاش القشرة القديم فقط، ونترك كاش الصوت (salli-audio) حتى لا تُفقد التلاوات المحمّلة للاستماع بلا نت
     caches
       .keys()
-      .then((ks) => Promise.all(ks.filter((k) => k !== V && !k.startsWith('salli-audio')).map((k) => caches.delete(k))))
+      .then((ks) => Promise.all(ks.filter((k) => k !== V && !k.startsWith('salli-')).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });

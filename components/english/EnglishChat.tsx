@@ -4,16 +4,27 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toAr, lsGet, lsSet } from '@/components/quran/data';
 
 /**
- * محادثات الإنجليزية: كل محادثة جُمل متبادلة؛ المس أي جملة فتظهر ترجمتها وطريقة نطقها بالحروف العربية
- * ويُنطق لك الإنجليزي بصوت الجهاز (speechSynthesis) عادي أو ببطء. زر واحد يحمّل كل المحادثات للاستخدام بلا نت.
+ * محادثات الإنجليزية: مشاهد سينمائية قصيرة، كل مشهد موقف حقيقي بين شخصيات رجالة، والجمل هي سطور الحوار.
+ * المس أي سطر فتظهر ترجمته وطريقة نطقه بالحروف العربية ويُنطق لك الإنجليزي بصوت الجهاز (speechSynthesis) عادي أو ببطء.
+ * زر واحد يحمّل كل المشاهد للاستخدام بلا نت.
  */
 
-type Idx = { id: string; t: string; ic: string; n: number };
+type Idx = { id: string; t: string; ic: string; n: number; lv?: number; k?: string };
 type Line = [string, string, string, string]; // [المتحدث، إنجليزي، عربي، نطق]
-type Conv = { id: string; t: string; l: Line[] };
+type Conv = { id: string; t: string; ic?: string; lv?: number; d?: string; ch?: Record<string, string>; l: Line[] };
 
-const CACHE = 'sn-v1';
+const CACHE = 'salli-english-v1';
 const OFF_KEY = 'off.v1';
+
+const LV = [
+  { n: 1, t: 'مبتدئ' },
+  { n: 2, t: 'متوسط' },
+  { n: 3, t: 'متقدم' },
+];
+
+// أصوات إنجليزية معروفة بأنها رجالية: نفضّلها حتى لا يخرج صوت أنثوي من الجهاز
+const MALE = /(alex|aaron|daniel|fred|tom\b|david|mark\b|james|guy|ryan|brian|christopher|eric|matthew|nathan|oliver|arthur|george|liam|ravi|rishi|diego|jorge|juan|carlos|miguel|mohamed|omar|tarik|ali|hassan|youssef|karim|maged|majed|hazem|hamza|adam|andrew|jason|justin|kevin|marcus|paul|peter|richard|robert|steven|stephen|thomas|tony|william)/i;
+const FEMALE = /(samantha|victoria|karen|moira|tessa|fiona|susan|allison|ava|nicky|joanna|salli|kendra|kimberly|ivy|zira|aria|jenny|michelle|sonia|libby|natasha|female|woman|zoe|sara|emma|olivia|amy|anna|kate|kathy|claire|serena|veena|lekha|paulina|monica|luciana|isabela|renata|camila|alice|amelie|audrey|chantal|gabrielle|julie|lea|marie|sophie|amelia|catherine|linda|heather|samantha)/i;
 
 function useVoice() {
   const [voice, setVoice] = useState<SpeechSynthesisVoice | null>(null);
@@ -24,10 +35,19 @@ function useVoice() {
       return;
     }
     const pick = () => {
-      const vs = window.speechSynthesis.getVoices().filter((v) => /^en[-_]/i.test(v.lang) || v.lang === 'en');
-      const best = vs.find((v) => /en[-_]US/i.test(v.lang) && v.localService) || vs.find((v) => /en[-_]US/i.test(v.lang)) || vs[0] || null;
+      const all = window.speechSynthesis.getVoices().filter((v) => /^en([-_]|$)/i.test(v.lang));
+      const male = all.filter((v) => MALE.test(v.name) && !FEMALE.test(v.name));
+      const us = (v: SpeechSynthesisVoice) => /en[-_]US/i.test(v.lang);
+      const best =
+        male.find((v) => us(v) && v.localService) ||
+        male.find(us) ||
+        male[0] ||
+        all.find((v) => us(v) && !FEMALE.test(v.name)) ||
+        all.find(us) ||
+        all[0] ||
+        null;
       setVoice(best);
-      if (vs.length) setOk(true);
+      if (all.length) setOk(true);
     };
     pick();
     window.speechSynthesis.addEventListener?.('voiceschanged', pick);
@@ -48,7 +68,7 @@ function useVoice() {
         u.lang = 'en-US';
         if (voice) u.voice = voice;
         u.rate = opt.rate ?? 0.92;
-        u.pitch = opt.pitch ?? 1;
+        u.pitch = opt.pitch ?? 0.85;
         u.onend = () => opt.onend?.();
         u.onerror = () => opt.onend?.();
         ss.speak(u);
@@ -66,10 +86,34 @@ function useVoice() {
   return { speak, stop, ok };
 }
 
+// درجات صوت رجالية مختلفة لكل شخصية (كلها أقل من ١ حتى لا يطلع صوت نسائي)
+const PITCH: Record<string, number> = { A: 0.85, B: 0.7, C: 1, D: 0.6, E: 0.9 };
+
+async function readCached(url: string): Promise<Response | null> {
+  try {
+    if (!('caches' in window)) return null;
+    const c = await caches.open(CACHE);
+    return (await c.match(url)) || null;
+  } catch {
+    return null;
+  }
+}
+
+async function getJson<T>(url: string): Promise<T> {
+  try {
+    const r = await fetch(url);
+    if (r.ok) return (await r.json()) as T;
+  } catch {}
+  const m = await readCached(url);
+  if (m) return (await m.json()) as T;
+  throw new Error('offline');
+}
+
 export function EnglishChat() {
   const [idx, setIdx] = useState<Idx[] | null>(null);
   const [err, setErr] = useState('');
   const [q, setQ] = useState('');
+  const [lv, setLv] = useState(0);
   const [cur, setCur] = useState<Conv | null>(null);
   const [open, setOpen] = useState<number | null>(null);
   const [playing, setPlaying] = useState<number | null>(null);
@@ -80,10 +124,9 @@ export function EnglishChat() {
   const { speak, stop, ok } = useVoice();
 
   useEffect(() => {
-    fetch('/english/index.json')
-      .then((r) => r.json())
+    getJson<Idx[]>('/english/index.json')
       .then(setIdx)
-      .catch(() => setErr('تعذّر تحميل المحادثات. اتصل بالإنترنت مرة، أو حمّلها من زر التحميل.'));
+      .catch(() => setErr('تعذّر تحميل المشاهد. اتصل بالإنترنت مرة، أو حمّلها من زر التحميل.'));
     return () => {
       run.current++;
       stop();
@@ -93,8 +136,7 @@ export function EnglishChat() {
   const openConv = async (i: Idx) => {
     setErr('');
     try {
-      const r = await fetch(`/english/${i.id}.json`);
-      const c = (await r.json()) as Conv;
+      const c = await getJson<Conv>(`/english/${i.id}.json`);
       setCur(c);
       setOpen(null);
       setPlaying(null);
@@ -102,7 +144,7 @@ export function EnglishChat() {
         window.scrollTo({ top: 0 });
       } catch {}
     } catch {
-      setErr('تعذّر فتح المحادثة بدون نت. حمّل المحادثات أولًا وأنت متصل.');
+      setErr('تعذّر فتح المشهد بدون نت. حمّل المشاهد أولًا وأنت متصل.');
     }
   };
 
@@ -124,12 +166,12 @@ export function EnglishChat() {
     run.current++;
     setPlaying(null);
     setOpen(n);
-    speak(cur.l[n][1], { rate: 0.9 });
+    speak(cur.l[n][1], { rate: 0.9, pitch: PITCH[cur.l[n][0]] ?? 0.85 });
   };
   const sayLineSlow = (n: number) => {
     if (!cur) return;
     run.current++;
-    speak(cur.l[n][1], { rate: 0.55 });
+    speak(cur.l[n][1], { rate: 0.55, pitch: PITCH[cur.l[n][0]] ?? 0.85 });
   };
 
   const playAll = () => {
@@ -145,7 +187,7 @@ export function EnglishChat() {
       setPlaying(n);
       setOpen(n);
       const [who, en] = cur.l[n];
-      speak(en, { rate: 0.9, pitch: who === 'A' ? 1 : 1.25, onend: () => setTimeout(() => step(n + 1), 450) });
+      speak(en, { rate: 0.9, pitch: PITCH[who] ?? 0.85, onend: () => setTimeout(() => step(n + 1), 380) });
     };
     step(0);
   };
@@ -192,10 +234,15 @@ export function EnglishChat() {
 
   const list = useMemo(() => {
     const k = q.trim().toLowerCase();
-    return (idx || []).filter((i) => !k || i.t.includes(k) || i.id.includes(k));
-  }, [idx, q]);
+    return (idx || []).filter((i) => {
+      if (lv && i.lv !== lv) return false;
+      if (!k) return true;
+      return i.t.toLowerCase().includes(k) || (i.k || '').toLowerCase().includes(k) || i.id.includes(k);
+    });
+  }, [idx, q, lv]);
 
   const total = idx?.length || 0;
+  const totalLines = idx ? idx.reduce((a, i) => a + i.n, 0) : 0;
   const doneN = idx ? idx.filter((i) => done[i.id]).length : 0;
 
   return (
@@ -205,46 +252,59 @@ export function EnglishChat() {
         <>
           <div className="en-top">
             <b>
-              {toAr(total)} محادثة · {toAr(idx ? idx.reduce((a, i) => a + i.n, 0) : 0)} جملة
+              {toAr(total)} مشهد · {toAr(totalLines)} جملة
             </b>
             <span>أنجزت {toAr(doneN)} من {toAr(total)}</span>
           </div>
           <button type="button" className={`en-dl${off ? ' ok' : ''}`} onClick={download} disabled={dl !== null}>
-            {dl !== null ? `جارٍ التحميل… ${toAr(dl)}٪` : off ? '✅ محمّلة للاستخدام بدون نت · اضغط للتحديث' : '⬇️ حمّل كل المحادثات للاستخدام بدون نت (مرة واحدة)'}
+            {dl !== null ? `جارٍ التحميل… ${toAr(dl)}٪` : off ? '✅ محمّلة للاستخدام بدون نت · اضغط للتحديث' : '⬇️ حمّل كل المشاهد للاستخدام بدون نت (مرة واحدة)'}
           </button>
           {!ok && <p className="en-note">جهازك لا يدعم النطق الصوتي، لكن الترجمة وطريقة النطق مكتوبتان.</p>}
-          <input className="en-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن موضوع: مطعم، سفر، دكتور…" />
+          <input className="en-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن موقف: مطار، مقابلة شغل، ورشة…" />
+          <div className="en-lv">
+            <button type="button" className={!lv ? 'on' : ''} onClick={() => setLv(0)}>الكل</button>
+            {LV.map((x) => (
+              <button key={x.n} type="button" className={lv === x.n ? 'on' : ''} onClick={() => setLv(x.n)}>
+                {x.t}
+              </button>
+            ))}
+          </div>
           {err && <p className="en-err">{err}</p>}
           <div className="en-grid">
             {list.map((i) => (
               <button key={i.id} type="button" className={`en-card${done[i.id] ? ' d' : ''}`} onClick={() => openConv(i)}>
                 <span className="en-ic">{i.ic}</span>
                 <b>{i.t}</b>
-                <i>{toAr(i.n)} جملة{done[i.id] ? ' · ✓' : ''}</i>
+                <i>
+                  {i.lv ? `${LV[i.lv - 1].t} · ` : ''}
+                  {toAr(i.n)} جملة{done[i.id] ? ' · ✓' : ''}
+                </i>
               </button>
             ))}
           </div>
-          <p className="en-note">المس أي جملة داخل المحادثة لتظهر ترجمتها ونطقها وتسمعها. النطق بالحروف العربية تقريبي للمساعدة، والصوت الإنجليزي من جهازك.</p>
+          <p className="en-note">كل مشهد موقف حقيقي بحوار بين رجالة، من أول الكلام لآخره. المس أي جملة داخل المشهد لتظهر ترجمتها ونطقها وتسمعها. النطق بالحروف العربية تقريبي للمساعدة، والصوت الإنجليزي من جهازك.</p>
         </>
       )}
 
       {cur && (
         <>
           <div className="en-bar">
-            <button type="button" onClick={back}>← المحادثات</button>
+            <button type="button" onClick={back}>← المشاهد</button>
             <b>{cur.t}</b>
           </div>
+          {cur.d && <p className="en-brief">{cur.d}</p>}
           <div className="en-ctl">
             {playing === null ? (
-              <button type="button" className="en-play" onClick={playAll}>▶ شغّل المحادثة كاملة</button>
+              <button type="button" className="en-play" onClick={playAll}>▶ شغّل المشهد كامل</button>
             ) : (
               <button type="button" className="en-play stop" onClick={stopAll}>⏹ إيقاف</button>
             )}
-            <button type="button" className="en-ghost" onClick={() => markDone(cur.id)}>{done[cur.id] ? '✓ أنجزتها' : 'علّمها منجزة'}</button>
+            <button type="button" className="en-ghost" onClick={() => markDone(cur.id)}>{done[cur.id] ? '✓ أنجزته' : 'علّمه منجزًا'}</button>
           </div>
           <div className="en-chat">
             {cur.l.map((ln, n) => (
-              <div key={n} className={`en-row ${ln[0] === 'A' ? 'a' : 'b'}${playing === n ? ' now' : ''}`}>
+              <div key={n} className={`en-row ${ln[0] === 'B' || ln[0] === 'D' ? 'b' : 'a'}${playing === n ? ' now' : ''}`}>
+                {cur.ch?.[ln[0]] && <span className="en-who">{cur.ch[ln[0]]}</span>}
                 <button type="button" className="en-b" onClick={() => (open === n ? setOpen(null) : sayLine(n))}>
                   <span dir="ltr" lang="en">{ln[1]}</span>
                 </button>
@@ -274,22 +334,27 @@ const CSS = `
 .en-dl{padding:11px 12px;border-radius:14px;border:1.5px solid rgba(232,194,90,.6);background:linear-gradient(180deg,#5a1230,#3a0a1e);color:#f7dfa0;font-family:inherit;font-size:13.5px;font-weight:700}
 .en-dl.ok{border-color:rgba(120,220,160,.55);color:#bff0d4}
 .en-q{padding:11px 14px;border-radius:14px;border:1px solid rgba(232,194,90,.35);background:rgba(20,6,12,.7);color:#fff1d0;font-family:inherit;font-size:14px}
+.en-lv{display:flex;gap:7px}
+.en-lv button{flex:1;padding:7px 6px;border-radius:999px;border:1px solid rgba(232,194,90,.35);background:rgba(30,7,16,.7);color:#e9d3a2;font-family:inherit;font-size:12.5px}
+.en-lv button.on{background:linear-gradient(180deg,#f7dd93,#d3a63a);color:#2a0610;font-weight:700;border-color:transparent}
 .en-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .en-card{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 8px;border-radius:16px;border:1px solid rgba(232,194,90,.35);
   background:linear-gradient(180deg,rgba(74,14,30,.95),rgba(34,6,16,.95));color:#f7dfa0;font-family:inherit}
 .en-card.d{border-color:rgba(120,220,160,.5)}
-.en-ic{font-size:28px}.en-card b{font-size:14px}.en-card i{font-style:normal;font-size:11px;opacity:.65}
+.en-ic{font-size:28px}.en-card b{font-size:13.5px;line-height:1.35;text-align:center}.en-card i{font-style:normal;font-size:11px;opacity:.65}
 .en-note{margin:0;font-size:11.5px;line-height:1.8;opacity:.65;text-align:center}
 .en-err{margin:0;padding:8px 12px;border-radius:12px;background:rgba(120,20,20,.5);font-size:12.5px;color:#ffd0c0}
 .en-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.en-bar b{color:#f3d77a;font-size:16px}
+.en-bar b{color:#f3d77a;font-size:15px;text-align:left;flex:1}
 .en-bar button,.en-ghost{padding:7px 12px;border-radius:999px;border:1px solid rgba(232,194,90,.5);background:rgba(42,9,21,.85);color:#f7dfa0;font-family:inherit;font-size:12.5px}
+.en-brief{margin:0;padding:10px 12px;border-radius:14px;background:rgba(20,8,12,.75);border:1px dashed rgba(232,194,90,.3);font-size:12.5px;line-height:1.9;color:#e8d6ae}
 .en-ctl{display:flex;gap:8px;align-items:center}
 .en-play{flex:1;padding:12px;border-radius:14px;border:0;background:linear-gradient(180deg,#f7dd93,#d3a63a);color:#2a0610;font-family:inherit;font-size:14.5px;font-weight:700}
 .en-play.stop{background:linear-gradient(180deg,#ffb4a0,#d6573a)}
 .en-chat{display:flex;flex-direction:column;gap:10px;padding-bottom:20px}
-.en-row{display:flex;flex-direction:column;max-width:88%;gap:6px}
+.en-row{display:flex;flex-direction:column;max-width:88%;gap:4px}
 .en-row.a{align-self:flex-start;align-items:flex-start}.en-row.b{align-self:flex-end;align-items:flex-end}
+.en-who{font-size:11px;color:#f3d77a;opacity:.85;padding:0 6px}
 .en-b{padding:10px 14px;border-radius:16px;border:1px solid rgba(232,194,90,.3);font-family:inherit;font-size:15.5px;line-height:1.5;text-align:left;color:#fff4d8}
 .en-row.a .en-b{background:linear-gradient(180deg,#4a0e1e,#2c0812);border-top-right-radius:4px}
 .en-row.b .en-b{background:linear-gradient(180deg,#1d3a2c,#0f2219);border-top-left-radius:4px}
