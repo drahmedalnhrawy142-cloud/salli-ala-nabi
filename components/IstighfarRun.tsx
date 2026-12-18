@@ -44,7 +44,7 @@ const yOf = (rel: number) => PY - (PY - HY) * (rel / (rel + K));
 const sOf = (rel: number) => K / (rel + K);
 const sway = (i: number) => Math.sin(i * 0.8) * 30;
 const HORIZON_FLOOR = HY + 76; // بداية بحيرة النار عند الأفق
-const FIRE_TOP = PY + 8; // أقرب موضع للنار: عند قدمي اللاعب
+const FIRE_TOP = PY + 30; // أقرب موضع للنار: عند قدمي اللاعب، من غير ما تغطّي جسمه
 /** خطّ النار الأمامي: يتقدّم لفوق ناحية اللاعب كل ما قلّت المسافة */
 const fireFront = (gap: number) => FIRE_TOP + (H - 10 - FIRE_TOP) * Math.pow(clamp(gap, 0, GAP_MAX) / GAP_MAX, 0.9);
 
@@ -669,7 +669,7 @@ export function IstighfarRun() {
           background:rgba(26,4,8,.58); border:1px solid rgba(232,194,90,.3); font-family:var(--font-kufi), sans-serif;
           text-shadow:0 2px 10px rgba(0,0,0,.85); box-shadow:0 8px 24px rgba(0,0,0,.35); }
         .if-count b { font-size:clamp(34px, 11vw, 50px); line-height:1.05; color:#ffd465; }
-        .if-count span { font-size:clamp(16px, 4.8vw, 22px); color:#f7dd9f; }
+        .if-count span { font-size:clamp(16px, 4.8vw, 22px); color:#ffe7bd; }
         .if-warn { position:absolute; left:50%; transform:translateX(-50%); bottom:118px; white-space:nowrap; padding:7px 16px; border-radius:999px;
           background:rgba(38,3,6,.8); border:1px solid rgba(255,150,60,.55); font-family:var(--font-kufi), sans-serif;
           font-size:14px; font-weight:700; color:#ffdca8; text-shadow:0 0 12px rgba(255,90,20,.9); animation:if-blink 1s infinite; }
