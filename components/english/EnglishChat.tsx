@@ -344,8 +344,9 @@ const CSS = `
 .en-ic{font-size:28px}.en-card b{font-size:13.5px;line-height:1.35;text-align:center}.en-card i{font-style:normal;font-size:11px;opacity:.65}
 .en-note{margin:0;font-size:11.5px;line-height:1.8;opacity:.65;text-align:center}
 .en-err{margin:0;padding:8px 12px;border-radius:12px;background:rgba(120,20,20,.5);font-size:12.5px;color:#ffd0c0}
-.en-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.en-bar b{color:#f3d77a;font-size:15px;text-align:left;flex:1}
+.en-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+.en-bar b{color:#f3d77a;font-size:15px;text-align:left;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.en-bar button{flex:0 0 auto}
 .en-bar button,.en-ghost{padding:7px 12px;border-radius:999px;border:1px solid rgba(232,194,90,.5);background:rgba(42,9,21,.85);color:#f7dfa0;font-family:inherit;font-size:12.5px}
 .en-brief{margin:0;padding:10px 12px;border-radius:14px;background:rgba(20,8,12,.75);border:1px dashed rgba(232,194,90,.3);font-size:12.5px;line-height:1.9;color:#e8d6ae}
 .en-ctl{display:flex;gap:8px;align-items:center}
