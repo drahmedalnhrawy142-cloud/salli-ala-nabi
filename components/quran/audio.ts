@@ -29,6 +29,17 @@ export const RECITERS: Reciter[] = [
   { id: 'basfar', name: 'عبد الله بصفر', folder: 'Abdullah_Basfar_64kbps', riwaya: 'hafs' },
   { id: 'dosary-w', name: 'إبراهيم الدوسري — رواية ورش', folder: 'warsh/warsh_ibrahim_aldosary_128kbps', riwaya: 'warsh' },
   { id: 'jazaery-w', name: 'ياسين الجزائري — رواية ورش', folder: 'warsh/warsh_yassin_al_jazaery_64kbps', riwaya: 'warsh' },
+  { id: 'sudais', name: 'عبد الرحمن السديس', folder: 'Abdurrahmaan_As-Sudais_192kbps', riwaya: 'hafs' },
+  { id: 'basit-mujawwad', name: 'عبد الباسط عبد الصمد (مجوّد)', folder: 'Abdul_Basit_Mujawwad_128kbps', riwaya: 'hafs' },
+  { id: 'minshawy-mujawwad', name: 'محمد صديق المنشاوي (مجوّد)', folder: 'Minshawy_Mujawwad_192kbps', riwaya: 'hafs' },
+  { id: 'jaber', name: 'علي جابر', folder: 'Ali_Jaber_64kbps', riwaya: 'hafs' },
+  { id: 'qatami', name: 'ناصر القطامي', folder: 'Nasser_Alqatami_128kbps', riwaya: 'hafs' },
+  { id: 'akhdar', name: 'إبراهيم الأخضر', folder: 'Ibrahim_Akhdar_32kbps', riwaya: 'hafs' },
+  { id: 'ismail', name: 'مصطفى إسماعيل', folder: 'Mustafa_Ismail_48kbps', riwaya: 'hafs' },
+  { id: 'abdulkareem', name: 'محمد عبد الكريم', folder: 'Muhammad_AbdulKareem_128kbps', riwaya: 'hafs' },
+  { id: 'salamah', name: 'ياسر سلامة', folder: 'Yaser_Salamah_128kbps', riwaya: 'hafs' },
+  { id: 'alaqimy', name: 'أكرم العلاقمي', folder: 'Akram_AlAlaqimy_128kbps', riwaya: 'hafs' },
+  { id: 'alili', name: 'عزيز عليلي', folder: 'Aziz_Alili_128kbps', riwaya: 'hafs' },
 ];
 
 const pad = (n: number, w = 3) => String(n).padStart(w, '0');

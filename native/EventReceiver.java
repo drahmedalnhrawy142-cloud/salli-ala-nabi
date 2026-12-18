@@ -26,6 +26,10 @@ public class EventReceiver extends BroadcastReceiver {
         String text = intent.getStringExtra("text");
         int id = intent.getIntExtra("nid", 4300);
         String tone = intent.getStringExtra("tone");
+        if (tone != null && tone.startsWith("adhan:")) {
+            AdhanService.start(ctx, tone.substring(6), title, text);
+            return;
+        }
         if (title != null && text != null) ReminderReceiver.show(ctx, title, text, id, tone == null ? "voice" : tone);
     }
 

@@ -17,7 +17,7 @@ if not java_dir.exists():
 # 1) ملفات الجافا
 for name in ("FloatingService.java", "FloatingPlugin.java", "MainActivity.java",
              "ReminderReceiver.java", "BootReceiver.java", "AdhkarReceiver.java", "GardenReceiver.java", "EventReceiver.java", "UnlockAyahService.java", "UnlockAyahActivity.java", "PrayerAfterReceiver.java",
-             "SalliWidgetProvider.java", "SalliFileProvider.java"):
+             "SalliWidgetProvider.java", "SalliFileProvider.java", "AdhanService.java"):
     shutil.copyfile(NATIVE / name, java_dir / name)
     print("copied", name)
 
@@ -42,6 +42,9 @@ permissions = [
     "android.permission.VIBRATE",
     "android.permission.RECEIVE_BOOT_COMPLETED",
     "android.permission.RECORD_AUDIO",
+    "android.permission.WAKE_LOCK",
+    "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+    "android.permission.SCHEDULE_EXACT_ALARM",
 ]
 lines = ""
 for p in permissions:
@@ -101,6 +104,24 @@ shutil.copyfile(NATIVE / "salli_short.mp3", raw / "salli_short.mp3")
 (MAIN / "res" / "drawable").mkdir(parents=True, exist_ok=True)
 shutil.copyfile(NATIVE / "ic_stat_salli.xml", MAIN / "res" / "drawable" / "ic_stat_salli.xml")
 print("copied reminder sound + icon")
+
+# أصوات الأذان: public/adhan/<voice>.mp3 → res/raw/adhan_<voice>.mp3
+adhan_src = pathlib.Path("public") / "adhan"
+if adhan_src.is_dir():
+    n = 0
+    for f in sorted(adhan_src.glob("*.mp3")):
+        shutil.copyfile(f, raw / ("adhan_" + f.name))
+        n += 1
+    print("copied", n, "adhan voices")
+
+if "AdhanService" not in text:
+    adhan_service = (
+        '        <service\n'
+        '            android:name=".AdhanService"\n'
+        '            android:exported="false"\n'
+        '            android:foregroundServiceType="mediaPlayback" />\n'
+    )
+    text = text.replace("</application>", adhan_service + "    </application>", 1)
 
 if "ReminderReceiver" not in text:
     receivers = (
