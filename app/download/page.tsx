@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'حمّل التطبيق | صلّي على النبي ﷺ' };
 
-const APK = 'https://github.com/drahmedalnhrawy142-cloud/salli-ala-nabi/releases/download/latest-apk/salli-ala-nabi.apk';
+const APK = '/apk/salli-2026-12-19-0905f9a.apk';
+const APK_SIZE = '٨٧٫٩ ميجابايت';
+const APK_SHA = '7734b6090e0bebf742aedce4ee40f6e21b7c337ec3f000a14ad25688696b6859';
 
 const STEPS = [
   'اضغط «حمّل التطبيق» وانتظر انتهاء التنزيل.',
@@ -19,6 +21,16 @@ export default function Download() {
       <a className="dl-btn" href={APK} download>
         حمّل التطبيق (APK)
       </a>
+      <p className="dl-meta">
+        نسخة تجريبية غير موقّعة للنشر على جوجل بلاي · {APK_SIZE}
+      </p>
+      <h2>الجديد في النسخة دي</h2>
+      <ul className="dl-new">
+        <li>ركن الصلاة: مواقيت لموقعك أو مدينتك، وأذان بخمسة أصوات مؤذنين، وتنبيه عند دخول الوقت.</li>
+        <li>لعبة «أستغفر وأنجو»: مشهد جديد وأزرار تتحكم فيها بلمسة.</li>
+        <li>محادثات الإنجليزية: ٥٠ مشهدًا بترجمة ونطق، تعمل بدون نت.</li>
+      </ul>
+      <p className="dl-sha">بصمة الملف (SHA-256): <code>{APK_SHA}</code></p>
       <p className="dl-note">نسخة تجريبية للأندرويد. للأندرويد الحديث. لا يعمل التثبيت على آيفون، ويمكنك استخدام الموقع نفسه.</p>
       <h2>طريقة التثبيت</h2>
       <ol>
@@ -35,6 +47,11 @@ export default function Download() {
         .dl h1 { font-family: var(--font-ruqaa), serif; color: #f3d77a; font-size: 34px; margin: 0; text-shadow: 0 2px 6px rgba(0,0,0,.8); }
         .dl-sub { margin: 4px 0 22px; color: rgba(255,241,196,.75); }
         .dl-btn { display: inline-block; padding: 14px 34px; border-radius: 18px; border: 2px solid #d9ae3c; background: linear-gradient(180deg, #4a0e1e, #240610); color: #f3d77a; font-family: var(--font-ruqaa), serif; font-size: 22px; font-weight: 700; text-decoration: none; box-shadow: inset 0 0 0 3px #240610, inset 0 0 0 4px rgba(232,194,90,.45), 0 6px 14px rgba(0,0,0,.6); }
+        .dl-meta { font-size: 13px; color: rgba(255,241,196,.75); margin: 12px 0 0; }
+        .dl-new { text-align: right; padding-right: 22px; margin: 6px 0 10px; }
+        .dl-new li { margin: 6px 0; }
+        .dl-sha { font-size: 11px; color: rgba(255,241,196,.45); word-break: break-all; }
+        .dl-sha code { font-size: 10.5px; }
         .dl-note { font-size: 13px; color: rgba(255,241,196,.6); margin: 14px 0 26px; }
         .dl h2 { font-family: var(--font-ruqaa), serif; color: #e8c25a; font-size: 22px; }
         .dl ol { text-align: right; padding-right: 22px; }
