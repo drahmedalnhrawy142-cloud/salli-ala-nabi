@@ -103,6 +103,7 @@ const WeeklyStats = lz(() => import('@/components/WeeklyStats'), 'WeeklyStats');
 const GlobalKhatma = lz(() => import('@/components/GlobalKhatma'), 'GlobalKhatma');
 const AsmaAllah = lz(() => import('@/components/AsmaAllah'), 'AsmaAllah');
 const RoadRush = lz(() => import('@/components/RoadRush'), 'RoadRush');
+const IstighfarRun = lz(() => import('@/components/IstighfarRun'), 'IstighfarRun');
 const DuasHub = lz(() => import('@/components/DuasHub'), 'DuasHub');
 const CollectionsHub = lz(() => import('@/components/CollectionsHub'), 'CollectionsHub');
 const ProphetMoments = lz(() => import('@/components/ProphetMoments'), 'ProphetMoments');
@@ -2335,6 +2336,7 @@ export function PrayerExperience() {
                       { id: 'g6', group: 'حركة وسباق', label: 'الطير المسبّح', icon: '🐦', hint: 'سبّح ليطير', render: () => <div className="solo-game"><KidsFly start="bird" /></div> },
                       { id: 'g7', group: 'حركة وسباق', label: 'نطّ وسبّح', icon: '🦘', hint: 'سبّح ليقفز', render: () => <div className="solo-game"><KidsFly start="jump" /></div> },
                       { id: 'g18', group: 'حركة وسباق', label: 'سباق الطريق', icon: '🏎️', hint: 'طريق ليلي وتلاوة أثناء اللعب', render: () => <div className="solo-game"><RoadRush /></div> },
+                      { id: 'g19', group: 'حركة وسباق', label: 'أستغفر وأنجو', icon: '🔥', hint: 'كل استغفار خطوة بعيدًا عن النار', render: () => <div className="solo-game"><IstighfarRun /></div> },
                       { id: 'g8', group: 'حركة وسباق', label: 'سباق السيارة والقرآن', icon: '🚗', hint: 'تقود فيسمع القرآن', render: () => <div className="solo-game"><KidsRace /></div> },
                       { id: 'g9', group: 'القرآن', label: 'رتّب كلمات الآية', icon: '🧩', hint: 'رتّب الكلمات صح', render: () => <div className="solo-game"><KidsGames start="order" /></div> },
                       { id: 'g10', group: 'القرآن', label: 'أكمل الآية', icon: '📖', hint: 'اختر الكلمة الناقصة', render: () => <div className="solo-game"><KidsGames start="complete" /></div> },
