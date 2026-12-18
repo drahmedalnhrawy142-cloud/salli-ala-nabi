@@ -3,6 +3,8 @@ import re, json, os, glob, sys
 R = '/home/claude/openiti'
 OUT = os.path.join(os.path.dirname(__file__), '..', 'public', 'library')
 BOOKS = [
+  # ملاحظة: «اختلاف الأئمة العلماء» و«بداية المجتهد» لا تُولَّد هنا؛ لهما نسخة في /fiqh/ بترقيم المذاهب
+  # تُعرض في الرفوف من EXTRA_SHELF في components/ilm/books.ts، وتوليدهما هنا كان يجعلهما كتابين مرتين.
   dict(id='tahawiyya', cat='العقيدة', title='متن العقيدة الطحاوية', author='أبو جعفر الطحاوي (ت ٣٢١هـ)',
        sub='عقيدة أهل السنة والجماعة بإيجاز', src='0325AH/data/0321Tahawi/0321Tahawi.MatnCaqida/*JK000126-ara1', via='JK (مكتبة الشاملة/المكتبة الوقفية عبر OpenITI)'),
   dict(id='jami', cat='الحديث وعلومه', title='جامع العلوم والحكم', author='ابن رجب الحنبلي (ت ٧٩٥هـ)',
@@ -186,10 +188,6 @@ BOOKS = [
        sub='سيرة موجزة', src='RELEASE/data/0774IbnKathir/0774IbnKathir.FusulMinSira/0774IbnKathir.FusulMinSira.Shamela0009241-ara1', via='المكتبة الشاملة'),
   dict(id='sirahisham', cat='السيرة والتراجم', title='السيرة النبوية', author='ابن هشام (ت ٢١٣هـ)',
        sub='أصل كتب السيرة — فيه روايات ضعيفة — تراثي للاطلاع، والعمدة على الصحيح', src='0225AH/data/0213IbnHisham/0213IbnHisham.SiraNabawiyya/0213IbnHisham.SiraNabawiyya.Shamela0007450-ara1', via='المكتبة الشاملة'),
-  dict(id='bidayamujtahid', cat='الفقه المقارن', title='بداية المجتهد ونهاية المقتصد', author='ابن رشد الحفيد (ت ٥٩٥هـ)',
-       sub='اختلاف الفقهاء وأسبابه', src='0600AH/data/0595IbnRushdHafid/0595IbnRushdHafid.BidayatMujtahid/0595IbnRushdHafid.BidayatMujtahid.Shamela0021739-ara1', via='المكتبة الشاملة'),
-  dict(id='ikhtilaf', cat='الفقه المقارن', title='اختلاف الأئمة العلماء', author='ابن هبيرة (ت ٥٦٠هـ)',
-       sub='مواضع اتفاق الأئمة الأربعة واختلافهم', src='0575AH/data/0560WazirIbnHubayraShaybani/0560WazirIbnHubayraShaybani.IkhtilafAimma/0560WazirIbnHubayraShaybani.IkhtilafAimma.Shamela0006228-ara1', via='المكتبة الشاملة'),
   dict(id='nuzhatqulub', cat='علوم القرآن', title='نزهة القلوب في تفسير غريب القرآن العزيز', author='أبو بكر السجستاني (ت ٣٣٠هـ)',
        sub='معاني غريب القرآن مرتبة على الحروف', src='0350AH/data/0330IbnCuzayzSijistani/0330IbnCuzayzSijistani.GharibQuran/0330IbnCuzayzSijistani.GharibQuran.Shamela0022910-ara1', via='المكتبة الشاملة'),
   dict(id='tuhfatatfal', cat='علوم القرآن', title='تحفة الأطفال والغلمان في تجويد القرآن', author='سليمان الجمزوري',

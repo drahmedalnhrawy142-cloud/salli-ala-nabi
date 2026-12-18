@@ -75,6 +75,7 @@ const ProphetTimeline = lz(() => import('@/components/ProphetTimeline'), 'Prophe
 const ProphetNames = lz(() => import('@/components/ProphetNames'), 'ProphetNames');
 const AzharRiwaq = lz(() => import('@/components/azhar/AzharRiwaq'), 'AzharRiwaq');
 const AzharExams = lz(() => import('@/components/azhar/AzharRiwaq'), 'AzharExams');
+const EnglishChat = lz(() => import('@/components/english/EnglishChat'), 'EnglishChat');
 const AzharBooklet = lz(() => import('@/components/azhar/AzharRiwaq'), 'AzharBooklet');
 const SalatSighaPane = lz(() => import('@/components/CollectionsHub'), 'SalatSighaPane');
 const HadithFadl = lz(() => import('@/components/HadithFadl'), 'HadithFadl');
@@ -103,6 +104,7 @@ const WeeklyStats = lz(() => import('@/components/WeeklyStats'), 'WeeklyStats');
 const GlobalKhatma = lz(() => import('@/components/GlobalKhatma'), 'GlobalKhatma');
 const AsmaAllah = lz(() => import('@/components/AsmaAllah'), 'AsmaAllah');
 const RoadRush = lz(() => import('@/components/RoadRush'), 'RoadRush');
+const IstighfarRun = lz(() => import('@/components/IstighfarRun'), 'IstighfarRun');
 const DuasHub = lz(() => import('@/components/DuasHub'), 'DuasHub');
 const CollectionsHub = lz(() => import('@/components/CollectionsHub'), 'CollectionsHub');
 const ProphetMoments = lz(() => import('@/components/ProphetMoments'), 'ProphetMoments');
@@ -213,6 +215,10 @@ const salawat =
 
 export function PrayerExperience() {
   const [count, setCount] = useState(0);
+  // تلميح أول زيارة: يظهر حتى يصلي على النبي مرة واحدة، ويبقى مخفيًا بعدها على هذا الجهاز
+  const [firstHint, setFirstHint] = useState(false);
+  const tipRef = useRef<HTMLSpanElement | null>(null);
+  const [tipPos, setTipPos] = useState({ left: 0, bottom: 78, ready: false });
   const [todayCount, setTodayCount] = useState(0);
   const [globalCount, setGlobalCount] = useState(0);
   const [globalLoading, setGlobalLoading] = useState(true);
@@ -363,6 +369,69 @@ export function PrayerExperience() {
   }, []);
 
   // صلوات اتعملت من الزرار العايم: نضيفها للعدادات هنا
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout> | null = null;
+    try {
+      if (localStorage.getItem('salli_prayed') !== '1') {
+        t = setTimeout(() => setFirstHint(true), 1200);
+      }
+    } catch {
+      /* التخزين غير متاح: لا نعرض التلميح */
+    }
+    return () => {
+      if (t) clearTimeout(t);
+    };
+  }, []);
+
+  // موضع الفقاعة: مركزها فوق زر الصلاة، مع حد أدنى من الهامش حتى لا تلمس حافة الشاشة
+  useEffect(() => {
+    if (!firstHint) return;
+    const place = () => {
+      const btn = document.querySelector('.nav-item.nav-hint') as HTMLElement | null;
+      const tip = tipRef.current;
+      if (!btn || !tip) return;
+      const tab = btn.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const half = tip.offsetWidth / 2;
+      const edge = 10;
+      const center = tab.left + tab.width / 2;
+      const left = Math.min(Math.max(center, edge + half), Math.max(edge + half, vw - edge - half));
+      setTipPos({ left, bottom: window.innerHeight - tab.top + 8, ready: true });
+    };
+    place();
+    // الخط يُحمَّل بعد أول قياس، فنعيد التموضع بعده حتى لا يتجاوز النص صندوقه
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => place()).catch(() => {});
+    }
+    const id = window.setTimeout(place, 300);
+    // عرض الفقاعة يتغيّر بعد تحميل خط المصحف، فإن لم نُعِد التموضع بعدها خرج آخر
+    // حروفها عن حافة الشاشة. نراقب حجمها نفسه لا حجم النافذة فقط.
+    let ro: ResizeObserver | null = null;
+    const tip = tipRef.current;
+    if (tip && typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => place());
+      ro.observe(tip);
+    }
+    window.addEventListener('resize', place);
+    window.addEventListener('orientationchange', place);
+    return () => {
+      window.clearTimeout(id);
+      ro?.disconnect();
+      window.removeEventListener('resize', place);
+      window.removeEventListener('orientationchange', place);
+    };
+  }, [firstHint]);
+
+  /** يُنادى عند أول صلاة فعلية: يُسجّل على الجهاز ويُخفي التلميح نهائيًا */
+  function markPrayed() {
+    try {
+      localStorage.setItem('salli_prayed', '1');
+    } catch {
+      /* لا شيء */
+    }
+    setFirstHint(false);
+  }
+
   function applyExternalPrayers(n: number) {
     const today = dayKey();
     const total = Number(localStorage.getItem('prayer_personal_count') || 0) + n;
@@ -377,6 +446,7 @@ export function PrayerExperience() {
     localStorage.setItem('prayer_today_count', String(nextToday));
     setCount(total);
     setTodayCount(nextToday);
+    markPrayed();
     bumpHistory(today, n);
 
     if (localStorage.getItem('prayer_streak_date') !== today) {
@@ -651,6 +721,7 @@ export function PrayerExperience() {
       navigator.vibrate(20);
     }
 
+    markPrayed();
     incrementGlobalCount();
 
     // لو الضغط سريع جدًا: العدّ يتحسب، بس الرسوم المتحركة نقللها علشان التطبيق ما يتقلش
@@ -712,6 +783,8 @@ export function PrayerExperience() {
   }, [tab]);
 
   function goTab(next: Tab) {
+    // من ضغط زر الصلاة فقد عرف الطريق: نخفي التلميح على هذا الجهاز
+    if (next === 'home') markPrayed();
     setTab(next);
     try {
       window.scrollTo({ top: 0 });
@@ -2226,8 +2299,9 @@ export function PrayerExperience() {
           </header>
           {seen.names && (
             <SectionGrid
-              groupOrder={['الرواق الأزهري', 'الفروض وحلقات العلم', 'مناسبات وفضائل']}
+              groupOrder={['الرواق الأزهري', 'اللغات', 'الفروض وحلقات العلم', 'مناسبات وفضائل']}
               secs={[
+                { id: 'english', group: 'اللغات', label: 'محادثات الإنجليزية', icon: '🗣️', hint: 'مشاهد سينمائية بحوار رجالة: المس أي جملة لترجمتها ونطقها وسماعها — وتُحمَّل مرة للاستخدام بدون نت', render: () => <EnglishChat /> },
                 { id: 'azhar', group: 'الرواق الأزهري', label: 'الصفوف الأزهرية', icon: '🕌', hint: 'رياض أطفال وابتدائي وإعدادي وثانوي: المناهج والكتب', render: () => <AzharRiwaq /> },
                 { id: 'booklet', group: 'الرواق الأزهري', label: 'بوكليت الثالث الثانوي', icon: '🎓', hint: 'الثالث الثانوي — البوكليت التجريبي ١٤٤٧هـ: ٤٣ ملفًا رسميًا', render: () => <AzharBooklet /> },
                 { id: 'exams', group: 'الرواق الأزهري', label: 'نماذج الامتحان', icon: '📝', hint: 'أولى ثانوي — الترم الأول: ٩٧ نموذجًا رسميًا لكل مادة', render: () => <AzharExams /> },
@@ -2264,6 +2338,7 @@ export function PrayerExperience() {
                       { id: 'g6', group: 'حركة وسباق', label: 'الطير المسبّح', icon: '🐦', hint: 'سبّح ليطير', render: () => <div className="solo-game"><KidsFly start="bird" /></div> },
                       { id: 'g7', group: 'حركة وسباق', label: 'نطّ وسبّح', icon: '🦘', hint: 'سبّح ليقفز', render: () => <div className="solo-game"><KidsFly start="jump" /></div> },
                       { id: 'g18', group: 'حركة وسباق', label: 'سباق الطريق', icon: '🏎️', hint: 'طريق ليلي وتلاوة أثناء اللعب', render: () => <div className="solo-game"><RoadRush /></div> },
+                      { id: 'g19', group: 'حركة وسباق', label: 'أستغفر وأنجو', icon: '🔥', hint: 'كل استغفار خطوة بعيدًا عن النار', render: () => <div className="solo-game"><IstighfarRun /></div> },
                       { id: 'g8', group: 'حركة وسباق', label: 'سباق السيارة والقرآن', icon: '🚗', hint: 'تقود فيسمع القرآن', render: () => <div className="solo-game"><KidsRace /></div> },
                       { id: 'g9', group: 'القرآن', label: 'رتّب كلمات الآية', icon: '🧩', hint: 'رتّب الكلمات صح', render: () => <div className="solo-game"><KidsGames start="order" /></div> },
                       { id: 'g10', group: 'القرآن', label: 'أكمل الآية', icon: '📖', hint: 'اختر الكلمة الناقصة', render: () => <div className="solo-game"><KidsGames start="complete" /></div> },
@@ -2571,7 +2646,9 @@ export function PrayerExperience() {
           <button
             key={id}
             type="button"
-            className={tab === id ? 'nav-item nav-on' : 'nav-item'}
+            className={
+              (tab === id ? 'nav-item nav-on' : 'nav-item') + (id === 'home' && firstHint ? ' nav-hint' : '')
+            }
             onClick={() => goTab(id)}
             aria-current={tab === id ? 'page' : undefined}
           >
@@ -2582,6 +2659,68 @@ export function PrayerExperience() {
           </button>
         ))}
       </nav>
+
+      {firstHint && (
+        <span
+          ref={tipRef}
+          className="nav-hint-tip"
+          aria-hidden="true"
+          style={{
+            position: 'fixed',
+            bottom: `calc(env(safe-area-inset-bottom, 0px) + ${tipPos.bottom}px)`,
+            left: `${tipPos.left}px`,
+            right: 'auto',
+            transform: 'translateX(-50%)',
+            maxWidth: 'calc(100vw - 24px)',
+            visibility: tipPos.ready ? 'visible' : 'hidden',
+          }}
+        >
+          صلِّ على النبي
+          <b aria-hidden="true" style={{ marginInlineStart: '6px', color: '#d4af37' }}>
+            ↓
+          </b>
+        </span>
+      )}
+
+      {firstHint && (
+        <style>{`
+          .nav-item.nav-hint { position: relative; }
+          .nav-item.nav-hint::after {
+            content: '';
+            position: absolute;
+            inset: -7px;
+            border-radius: 16px;
+            border: 2px solid rgba(212, 175, 55, 0.85);
+            animation: navHintPulse 2.6s ease-in-out infinite;
+            pointer-events: none;
+          }
+          .nav-item.nav-hint svg { color: #d4af37; }
+          .nav-item.nav-hint span { color: #f4e6c3; text-shadow: 0 0 10px rgba(212, 175, 55, 0.7); }
+          .nav-hint-tip {
+            z-index: 41;
+            width: max-content;
+            max-width: calc(100vw - 24px);
+            padding: 5px 12px;
+            border-radius: 12px;
+            background: rgba(18, 16, 14, 0.95);
+            border: 1px solid rgba(212, 175, 55, 0.6);
+            color: #f4e6c3;
+            font-family: var(--font-amiri, Amiri, serif);
+            font-size: 1.05rem;
+            line-height: 1.7;
+            white-space: nowrap;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+            pointer-events: none;
+          }
+          @keyframes navHintPulse {
+            0%, 100% { opacity: 0.35; transform: scale(0.96); }
+            50% { opacity: 1; transform: scale(1.04); }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .nav-item.nav-hint::after { animation: none; opacity: 0.9; transform: none; }
+          }
+        `}</style>
+      )}
     </main>
   );
 }

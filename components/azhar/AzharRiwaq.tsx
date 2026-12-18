@@ -4,7 +4,21 @@ import { Fragment, useEffect, useState } from 'react';
 import { BookReader } from '@/components/BookReader';
 import { SectionGrid } from '@/components/SectionGrid';
 import { lsGet, lsSet } from '@/components/quran/data';
-import { BOOKLET, BOOKLET_GROUPS, CURR, EXAMS, EXAM_GROUPS, GRADES, MISSING, OFFICIAL, PORTAL, type ExamSubject, type Grade, type Stage } from './data';
+import { PdfBook } from './PdfBook';
+import { BOOKLET, BOOKLET_GROUPS, CURR, EXAMS, EXAM_GROUPS, GRADES, MISSING, OFFICIAL, PORTAL, type Book, type ExamSubject, type Grade, type Stage } from './data';
+
+// نسختنا من كتب الصفوف: manifest يسجّل ملف كل كتاب رسمي بعد تنزيله إلى التطبيق
+type BookFiles = { base: string; files: Record<string, string> };
+function useBookFiles(): BookFiles {
+  const [m, setM] = useState<BookFiles>({ base: '', files: {} });
+  useEffect(() => {
+    fetch('/azhar/books/manifest.json')
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((j) => setM({ base: j.base || '', files: j.files || {} }))
+      .catch(() => setM({ base: '', files: {} }));
+  }, []);
+  return m;
+}
 
 const STAGES: { id: Stage; label: string; icon: string; hint: string }[] = [
   { id: 'تمهيدي', label: 'رياض الأطفال', icon: '🧸', hint: 'مستويان' },
@@ -128,7 +142,7 @@ function useDone(gid: string): [string[], (n: string) => void] {
   return [done, toggle];
 }
 
-function Subjects({ g, done, toggle }: { g: Grade; done: string[]; toggle: (n: string) => void }) {
+function Subjects({ g, done, toggle, files, onOpen }: { g: Grade; done: string[]; toggle: (n: string) => void; files: Record<string, string>; onOpen: (b: Book) => void }) {
   let last: string | undefined;
   return (
     <ul className="az-list">
@@ -145,11 +159,25 @@ function Subjects({ g, done, toggle }: { g: Grade; done: string[]; toggle: (n: s
               </button>
               {s.h && <span className="az-h">{s.h}</span>}
               {s.b && s.b.length > 0 ? (
-                s.b.map((bk) => (
-                  <a key={bk.u} className="az-pdf" href={bk.u} target="_blank" rel="noopener noreferrer">
-                    📄 {bk.t === s.n ? 'افتح الكتاب (PDF رسمي)' : bk.t}
-                  </a>
-                ))
+                s.b.map((bk) =>
+                  !bk.u ? (
+                    <span key={bk.t} className="az-miss">
+                      {bk.k === 'general'
+                        ? 'الكتاب موجود بنفس الاسم ككتاب تعليم عام، ومفيش نسخة منشورة على بوابة الأزهر.'
+                        : 'بوابة الأزهر مش بتنشر نسخة من كتاب المادة دي.'}
+                      {' '}
+                      <button type="button" className="az-pdf" onClick={() => window.open('https://www.google.com/search?q=' + encodeURIComponent(bk.t + ' شرح'), '_blank', 'noopener')}>ابحث عن الشرح</button>
+                    </span>
+                  ) : files[bk.u] ? (
+                    <button key={bk.u} type="button" className="az-pdf az-open" onClick={() => onOpen(bk)}>
+                      📖 {bk.t === s.n ? 'افتح الكتاب داخل التطبيق' : bk.t}
+                    </button>
+                  ) : (
+                    <a key={bk.u} className="az-pdf" href={bk.u} target="_blank" rel="noopener noreferrer">
+                      📄 {bk.t === s.n ? 'افتح الكتاب (PDF رسمي)' : bk.t}
+                    </a>
+                  ),
+                )
               ) : (
                 <span className="az-miss">{MISSING}</span>
               )}
@@ -165,7 +193,16 @@ function GradeView({ g }: { g: Grade }) {
   const books = g.subjects.reduce((n, s) => n + (s.b ? s.b.length : 0), 0);
   const without = g.subjects.filter((s) => !s.b || s.b.length === 0).length;
   const [done, toggle] = useDone(g.id);
+  const [openBk, setOpenBk] = useState<Book | null>(null);
+  const bookFiles = useBookFiles();
   const pct = g.subjects.length ? Math.round((done.filter((n) => g.subjects.some((s) => s.n === n)).length / g.subjects.length) * 100) : 0;
+  if (openBk && bookFiles.files[openBk.u]) {
+    return (
+      <section className="content-card az-card">
+        <PdfBook src={bookFiles.base + bookFiles.files[openBk.u]} title={openBk.t} onBack={() => setOpenBk(null)} backLabel="← الصف" />
+      </section>
+    );
+  }
   return (
     <section className="content-card az-card">
       <h2 className="section-title">{g.name}</h2>
@@ -178,7 +215,7 @@ function GradeView({ g }: { g: Grade }) {
         <span>أنهيت {pct.toLocaleString('ar-EG')}٪ من مواد الصف</span>
       </div>
       {g.note && <p className="az-note">{g.note}</p>}
-      <Subjects g={g} done={done} toggle={toggle} />
+      <Subjects g={g} done={done} toggle={toggle} files={bookFiles.files} onOpen={setOpenBk} />
       <div className="az-off">
         <b>خطة الدراسة ٢٠٢٦/٢٠٢٧ (ملفات المقررات الرسمية)</b>
         {CURR[g.stage].map((o) => (
@@ -307,6 +344,7 @@ const AZ_STYLE = `
         .az-off b { color: #f1d77a; font-size: 14px; }
         .az-off a { padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.25); color: #f7ebc1; text-decoration: none; font-size: 13px; }
         .az-pdf { margin-top: 2px; font-size: 12.5px; color: #f1d77a; text-decoration: none; }
+        .az-open { text-align: right; background: rgba(232,194,90,.1); border: 1px solid rgba(232,194,90,.35); border-radius: 10px; padding: 7px 11px; font-family: inherit; cursor: pointer; }
         .az-rel { text-align: right; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.3); background: rgba(232,194,90,.07); color: #f7ebc1; font-family: inherit; font-size: 13.5px; }
         .az-rel span { opacity: .7; font-size: 12px; }
         .az-portal { display: block; margin-top: 10px; text-align: center; padding: 11px; border-radius: 14px; border: 1px solid rgba(232,194,90,.55); background: rgba(232,194,90,.15); color: #f1d77a; text-decoration: none; font-size: 14px; }
