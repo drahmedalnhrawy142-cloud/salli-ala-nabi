@@ -42,11 +42,30 @@ type G = {
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const yOf = (rel: number) => PY - (PY - HY) * (rel / (rel + K));
 const sOf = (rel: number) => K / (rel + K);
-const sway = (i: number) => Math.sin(i * 0.8) * 30;
+const sway = (i: number) => Math.sin(i * 0.8) * 7; // مسار شبه مستقيم زي الأصل
 const HORIZON_FLOOR = HY + 76; // بداية بحيرة النار عند الأفق
-const FIRE_TOP = PY + 30; // أقرب موضع للنار: عند قدمي اللاعب، من غير ما تغطّي جسمه
+const FIRE_TOP = PY - 28; // عند الخسارة تلتهم النار الشخصية نفسها
 /** خطّ النار الأمامي: يتقدّم لفوق ناحية اللاعب كل ما قلّت المسافة */
 const fireFront = (gap: number) => FIRE_TOP + (H - 10 - FIRE_TOP) * Math.pow(clamp(gap, 0, GAP_MAX) / GAP_MAX, 0.9);
+
+// شقوق الحمم المضيئة: ثابتة (بذرة) علشان ما تتغيّرش كل إطار
+const CRACKS = (() => {
+  let sd = 7;
+  const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  return Array.from({ length: 46 }, () => {
+    const x0 = r() * W;
+    const d = r();
+    const pts: [number, number][] = [];
+    let x = x0;
+    let y = d;
+    for (let k = 0; k < 5; k++) {
+      pts.push([x, y]);
+      x += (r() - 0.5) * 46;
+      y += 0.02 + r() * 0.05;
+    }
+    return { d, pts, ph: r() * 6 };
+  });
+})();
 
 function freshEmbers() {
   return Array.from({ length: 26 }, () => ({
@@ -58,58 +77,83 @@ function freshEmbers() {
   }));
 }
 
+function crystal(ctx: CanvasRenderingContext2D, x: number, base: number, w: number, h: number, lean: number) {
+  ctx.fillStyle = '#35104f';
+  ctx.beginPath();
+  ctx.moveTo(x - w / 2, base);
+  ctx.lineTo(x + lean, base - h);
+  ctx.lineTo(x + w / 2, base);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = 'rgba(176,96,230,.55)';
+  ctx.beginPath();
+  ctx.moveTo(x + lean, base - h);
+  ctx.lineTo(x + w / 2, base);
+  ctx.lineTo(x + w * 0.06, base);
+  ctx.closePath();
+  ctx.fill();
+}
+
 function drawSky(ctx: CanvasRenderingContext2D, g: G) {
   const sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, '#20060a');
-  sky.addColorStop(0.35, '#5c0d10');
-  sky.addColorStop(0.62, '#a71f10');
-  sky.addColorStop(0.8, '#d94a12');
-  sky.addColorStop(1, '#ff8a1e');
+  sky.addColorStop(0, '#12031c');
+  sky.addColorStop(0.3, '#4a0b33');
+  sky.addColorStop(0.55, '#a3152a');
+  sky.addColorStop(0.78, '#e2491a');
+  sky.addColorStop(1, '#ffa21e');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, H);
 
-  // شمس خلفية
+  const sx = W * 0.74;
+  const sy = 178;
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  const sun = ctx.createRadialGradient(W * 0.72, 205, 4, W * 0.72, 205, 92);
-  sun.addColorStop(0, 'rgba(255,226,150,.95)');
-  sun.addColorStop(0.35, 'rgba(255,180,60,.55)');
+  // أشعة الشمس
+  for (let k = 0; k < 14; k++) {
+    const an = (k * Math.PI * 2) / 14 + g.t * 0.00012;
+    ctx.fillStyle = 'rgba(255,170,70,.075)';
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx + Math.cos(an - 0.06) * 520, sy + Math.sin(an - 0.06) * 520);
+    ctx.lineTo(sx + Math.cos(an + 0.06) * 520, sy + Math.sin(an + 0.06) * 520);
+    ctx.closePath();
+    ctx.fill();
+  }
+  const sun = ctx.createRadialGradient(sx, sy, 4, sx, sy, 100);
+  sun.addColorStop(0, 'rgba(255,236,150,.95)');
+  sun.addColorStop(0.35, 'rgba(255,184,60,.5)');
   sun.addColorStop(1, 'rgba(255,120,20,0)');
   ctx.fillStyle = sun;
   ctx.beginPath();
-  ctx.arc(W * 0.72, 205, 92, 0, Math.PI * 2);
+  ctx.arc(sx, sy, 100, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = 'rgba(255,214,110,.9)';
+  ctx.fillStyle = 'rgba(255,224,110,.97)';
   ctx.beginPath();
-  ctx.arc(W * 0.72, 205, 40, 0, Math.PI * 2);
+  ctx.arc(sx, sy, 34, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
-  // جبال على الجانبين
-  const ridge = (side: 1 | -1) => {
-    ctx.beginPath();
-    const x0 = side === 1 ? W + 6 : -6;
-    ctx.moveTo(x0, H);
-    const pts = 7;
-    for (let i = 0; i <= pts; i++) {
-      const x = x0 - side * (i / pts) * (W * 0.46);
-      const y = HY + 60 + Math.sin(i * 1.9) * 44 - i * 9;
-      ctx.lineTo(x, y);
-    }
-    ctx.lineTo(side === 1 ? W * 0.54 : W * 0.46, H);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(36,6,16,.92)';
-    ctx.fill();
-  };
-  ridge(1);
-  ridge(-1);
+  // جبال بلّورية بنفسجية على الجانبين
+  const base = HORIZON_FLOOR + 8;
+  ctx.fillStyle = '#240839';
+  ctx.beginPath();
+  ctx.moveTo(-6, base);
+  for (let i = 0; i <= 8; i++) ctx.lineTo((i / 8) * W, base - 26 - Math.abs(Math.sin(i * 2.3)) * 34);
+  ctx.lineTo(W + 6, base);
+  ctx.closePath();
+  ctx.fill();
+  crystal(ctx, W * 0.9, base, 96, 150, -8);
+  crystal(ctx, W * 0.72, base, 70, 96, 6);
+  crystal(ctx, W * 0.1, base, 90, 138, 10);
+  crystal(ctx, W * 0.3, base, 64, 84, -6);
+  crystal(ctx, W * 0.98, base, 60, 104, -10);
 
   // جمرات صاعدة
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   for (const e of g.embers) {
-    const a = e.a * (0.55 + 0.45 * Math.sin((g.t * 0.002) + e.x));
-    ctx.fillStyle = `rgba(255,170,60,${a.toFixed(3)})`;
+    const a = e.a * (0.55 + 0.45 * Math.sin(g.t * 0.002 + e.x));
+    ctx.fillStyle = `rgba(255,190,70,${a.toFixed(3)})`;
     ctx.beginPath();
     ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
     ctx.fill();
@@ -160,6 +204,19 @@ function drawPlatform(ctx: CanvasRenderingContext2D, g: G, i: number, rel: numbe
   ctx.ellipse(cx, cy, rx * 0.3, ry * 0.3, 0, 0, Math.PI * 2);
   ctx.stroke();
 
+  // نقش متموّج على القرص
+  ctx.strokeStyle = 'rgba(190,120,255,.42)';
+  ctx.lineWidth = Math.max(0.6, 1.2 * s);
+  ctx.beginPath();
+  for (let a2 = 0; a2 <= Math.PI * 2 + 0.05; a2 += 0.2) {
+    const rr = 0.78 + 0.12 * Math.sin(a2 * 5 + i);
+    const px = cx + Math.cos(a2) * rx * rr;
+    const py = cy + Math.sin(a2) * ry * rr;
+    if (a2 === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
   if (goal) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
@@ -182,122 +239,188 @@ function drawPlatform(ctx: CanvasRenderingContext2D, g: G, i: number, rel: numbe
 function drawPlayer(ctx: CanvasRenderingContext2D, g: G, dead: boolean) {
   const cx = W / 2;
   const hop = g.hop;
-  const cy = PY - hop * 34;
-  const tint = dead ? '#f0c9a8' : '#ffffff';
+  const cy = PY - hop * 36;
 
-  // ظلّ على المنصّة
-  ctx.fillStyle = 'rgba(0,0,0,.35)';
+  ctx.fillStyle = 'rgba(0,0,0,.4)';
   ctx.beginPath();
-  ctx.ellipse(cx, PY + 2, 17 - hop * 4, 5 - hop, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, PY + 3, 22 - hop * 5, 6.5 - hop, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // وهج ذهبي عند القدمين
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  const feet = ctx.createRadialGradient(cx, PY, 1, cx, PY, 30);
-  feet.addColorStop(0, 'rgba(255,214,110,.55)');
+  const feet = ctx.createRadialGradient(cx, PY, 1, cx, PY, 38);
+  feet.addColorStop(0, 'rgba(255,214,110,.6)');
   feet.addColorStop(1, 'rgba(255,160,40,0)');
   ctx.fillStyle = feet;
   ctx.beginPath();
-  ctx.ellipse(cx, PY, 30, 14, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, PY, 38, 16, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
   ctx.save();
   ctx.translate(cx, cy);
-  const sc = 1.16 + hop * 0.06;
+  const sc = 1.55 + hop * 0.07;
   ctx.scale(sc, sc);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.strokeStyle = tint;
-  ctx.fillStyle = tint;
-  ctx.lineWidth = 6.5;
-  ctx.shadowColor = dead ? 'rgba(255,140,60,.7)' : 'rgba(255,224,140,.9)';
-  ctx.shadowBlur = 16;
-
-  // الرأس
-  ctx.beginPath();
-  ctx.arc(0, -47, 9.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  // الجذع
-  ctx.beginPath();
-  ctx.moveTo(0, -37);
-  ctx.lineTo(0, -13);
-  ctx.stroke();
-
-  // الأذرع مرفوعة بالذكر
-  const arm = 4 * Math.sin(g.t * 0.006);
-  ctx.beginPath();
-  ctx.moveTo(0, -31);
-  ctx.lineTo(-14, -45 + arm);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(0, -31);
-  ctx.lineTo(14, -45 - arm);
-  ctx.stroke();
+  const body = ctx.createLinearGradient(-12, 0, 12, 0);
+  body.addColorStop(0, dead ? '#d9b79a' : '#cfc7dc');
+  body.addColorStop(0.45, dead ? '#fbe2c8' : '#ffffff');
+  body.addColorStop(1, dead ? '#c79c80' : '#b9b0cc');
+  ctx.strokeStyle = body;
+  ctx.shadowColor = dead ? 'rgba(255,120,40,.85)' : 'rgba(255,226,150,.8)';
+  ctx.shadowBlur = 14;
+  ctx.lineWidth = 8.4;
 
   // الأرجل
-  const leg = hop * 4;
+  const leg = hop * 5;
   ctx.beginPath();
-  ctx.moveTo(0, -13);
-  ctx.lineTo(-9, -1 - leg);
+  ctx.moveTo(-3, -14);
+  ctx.lineTo(-8, -1 - leg);
+  ctx.moveTo(3, -14);
+  ctx.lineTo(8, -1 - leg);
   ctx.stroke();
+  // الجذع
+  ctx.lineWidth = 11;
   ctx.beginPath();
-  ctx.moveTo(0, -13);
-  ctx.lineTo(9, -1 - leg);
+  ctx.moveTo(0, -17);
+  ctx.lineTo(0, -35);
   ctx.stroke();
+  // الأذرع
+  ctx.lineWidth = 7;
+  const arm = 3 * Math.sin(g.t * 0.006) + hop * 5;
+  ctx.beginPath();
+  ctx.moveTo(-5, -34);
+  ctx.lineTo(-15, -22 - arm);
+  ctx.moveTo(5, -34);
+  ctx.lineTo(15, -22 + arm);
+  ctx.stroke();
+  // الرأس (كرة مظلّلة)
+  ctx.shadowBlur = 10;
+  const head = ctx.createRadialGradient(-3, -50, 1, 0, -47, 12);
+  head.addColorStop(0, '#ffffff');
+  head.addColorStop(1, dead ? '#cfa98c' : '#bdb4d0');
+  ctx.fillStyle = head;
+  ctx.beginPath();
+  ctx.arc(0, -46, 11, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
 }
 
 function drawLavaLake(ctx: CanvasRenderingContext2D, g: G) {
-  // بحيرة النار: أرضية المشهد من الأفق لأسفل، والمنصّات عايمة فوقها
   const lake = ctx.createLinearGradient(0, HORIZON_FLOOR, 0, H);
-  lake.addColorStop(0, '#6b1006');
-  lake.addColorStop(0.35, '#b52c08');
-  lake.addColorStop(0.7, '#ef6a12');
-  lake.addColorStop(1, '#ffa326');
+  lake.addColorStop(0, '#5a0b14');
+  lake.addColorStop(0.3, '#c1300a');
+  lake.addColorStop(0.65, '#ff8a14');
+  lake.addColorStop(1, '#ffd24a');
   ctx.fillStyle = lake;
   ctx.fillRect(0, HORIZON_FLOOR, W, H - HORIZON_FLOOR);
 
-  // ضباب يلطّف انتقال الأفق
-  const haze = ctx.createLinearGradient(0, HORIZON_FLOOR - 46, 0, HORIZON_FLOOR + 52);
-  haze.addColorStop(0, 'rgba(92,13,16,0)');
-  haze.addColorStop(0.5, 'rgba(150,32,14,.85)');
-  haze.addColorStop(1, 'rgba(150,32,14,0)');
+  const haze = ctx.createLinearGradient(0, HORIZON_FLOOR - 40, 0, HORIZON_FLOOR + 46);
+  haze.addColorStop(0, 'rgba(120,20,20,0)');
+  haze.addColorStop(0.5, 'rgba(170,40,18,.8)');
+  haze.addColorStop(1, 'rgba(170,40,18,0)');
   ctx.fillStyle = haze;
-  ctx.fillRect(0, HORIZON_FLOOR - 46, W, 98);
+  ctx.fillRect(0, HORIZON_FLOOR - 40, W, 86);
 
-  // خطوط المنظور على سطح الحمم
+  // شقوق مضيئة على الحمم
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 14; i++) {
-    const y = HORIZON_FLOOR + Math.pow(i / 14, 1.7) * (H - HORIZON_FLOOR);
-    const a = 0.05 + 0.13 * (i / 14);
-    ctx.strokeStyle = `rgba(255,206,110,${a.toFixed(3)})`;
-    ctx.lineWidth = 1 + i * 0.18;
+  ctx.lineCap = 'round';
+  for (const c of CRACKS) {
+    const sc = 0.4 + c.d * 0.9;
+    const a = 0.35 + 0.35 * Math.sin(g.t * 0.003 + c.ph);
+    ctx.strokeStyle = `rgba(255,240,150,${a.toFixed(3)})`;
+    ctx.lineWidth = 0.8 + sc * 1.7;
+    ctx.beginPath();
+    c.pts.forEach(([x, d], k) => {
+      const y = HORIZON_FLOOR + Math.pow(Math.min(1, d), 1.5) * (H - HORIZON_FLOOR);
+      if (k === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+  // موجات لامعة
+  for (let i = 0; i < 12; i++) {
+    const y = HORIZON_FLOOR + Math.pow(i / 12, 1.7) * (H - HORIZON_FLOOR);
+    ctx.strokeStyle = `rgba(255,214,120,${(0.05 + 0.1 * (i / 12)).toFixed(3)})`;
+    ctx.lineWidth = 1 + i * 0.16;
     ctx.beginPath();
     for (let x = -10; x <= W + 10; x += 12) {
-      const yy = y + Math.sin(x * 0.06 + g.t * 0.0022 + i) * (1.5 + i * 0.35);
+      const yy = y + Math.sin(x * 0.06 + g.t * 0.0022 + i) * (1.4 + i * 0.3);
       if (x === -10) ctx.moveTo(x, yy);
       else ctx.lineTo(x, yy);
     }
     ctx.stroke();
   }
   ctx.restore();
+}
 
-  // قشور داكنة على السطح
+/** عمود ذهبي بكرة مضيئة، وسلسلة معلّقة للعمود الأبعد */
+function drawPost(ctx: CanvasRenderingContext2D, g: G, i: number, rel: number, side: 1 | -1) {
+  const s = sOf(rel);
+  const cx = W / 2 + (sway(i) - sway(g.p)) * s;
+  const x = cx + side * 76 * s;
+  const y = yOf(rel);
+  const h = 58 * s;
+  ctx.strokeStyle = '#2b1030';
+  ctx.lineWidth = Math.max(1.5, 3.4 * s);
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x, y - h);
+  ctx.stroke();
   ctx.save();
-  ctx.globalCompositeOperation = 'multiply';
-  for (let i = 0; i < 7; i++) {
-    const y = HORIZON_FLOOR + 22 + Math.pow(i / 7, 1.5) * (H - HORIZON_FLOOR - 10);
-    const w = 26 + i * 7;
-    ctx.fillStyle = 'rgba(52,5,3,.26)';
+  ctx.globalCompositeOperation = 'lighter';
+  const gl = ctx.createRadialGradient(x, y - h, 0, x, y - h, 11 * s + 2);
+  gl.addColorStop(0, 'rgba(255,226,130,.95)');
+  gl.addColorStop(1, 'rgba(255,170,40,0)');
+  ctx.fillStyle = gl;
+  ctx.beginPath();
+  ctx.arc(x, y - h, 11 * s + 2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = '#f2c65a';
+  ctx.beginPath();
+  ctx.arc(x, y - h, Math.max(1.6, 4.6 * s), 0, Math.PI * 2);
+  ctx.fill();
+
+  // السلسلة للعمود التالي (الأبعد)
+  const rel2 = rel + 1;
+  const s2 = sOf(rel2);
+  const cx2 = W / 2 + (sway(i + 1) - sway(g.p)) * s2;
+  const x2 = cx2 + side * 76 * s2;
+  const y2 = yOf(rel2) - 58 * s2;
+  const y1 = y - h;
+  const mx = (x + x2) / 2;
+  const my = (y1 + y2) / 2 + 13 * (s + s2) / 2;
+  ctx.strokeStyle = 'rgba(206,178,110,.85)';
+  ctx.lineWidth = Math.max(0.8, 1.9 * s);
+  ctx.setLineDash([Math.max(1.5, 3 * s), Math.max(1, 2 * s)]);
+  ctx.beginPath();
+  ctx.moveTo(x, y1);
+  ctx.quadraticCurveTo(mx, my, x2, y2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function flameBank(ctx: CanvasRenderingContext2D, g: G, x0: number, x1: number, base: number, hMul: number) {
+  for (let x = x0; x <= x1; x += 8) {
+    const ph = g.t * 0.0068 + x * 0.21;
+    const h = (46 + 34 * Math.sin(ph) + 18 * Math.sin(ph * 1.8 + 1) + 6 * Math.sin(ph * 3.2)) * hMul;
+    const w = 7 + 3 * Math.sin(ph * 2.1);
+    const fl = ctx.createLinearGradient(x, base - h, x, base + 8);
+    fl.addColorStop(0, 'rgba(255,250,210,.92)');
+    fl.addColorStop(0.35, 'rgba(255,205,60,.75)');
+    fl.addColorStop(0.7, 'rgba(255,110,20,.55)');
+    fl.addColorStop(1, 'rgba(210,40,10,.1)');
+    ctx.fillStyle = fl;
     ctx.beginPath();
-    ctx.ellipse(W / 2 + Math.sin(i * 2.1) * (60 + i * 6), y, w, 4 + i * 1.1, 0, 0, Math.PI * 2);
+    ctx.moveTo(x - w, base + 8);
+    ctx.quadraticCurveTo(x - w * 0.4, base - h * 0.55, x, base - h);
+    ctx.quadraticCurveTo(x + w * 0.4, base - h * 0.55, x + w, base + 8);
+    ctx.closePath();
     ctx.fill();
   }
-  ctx.restore();
 }
 
 function drawFireWall(ctx: CanvasRenderingContext2D, g: G) {
@@ -305,11 +428,11 @@ function drawFireWall(ctx: CanvasRenderingContext2D, g: G) {
   const fy = fireFront(gap);
   const near = 1 - gap / GAP_MAX;
 
-  // جسم النار
+  // جسم النار من الخلف
   const body = ctx.createLinearGradient(0, fy - 10, 0, H);
-  body.addColorStop(0, '#fff0b0');
-  body.addColorStop(0.1, '#ffb02e');
-  body.addColorStop(0.45, '#f2540f');
+  body.addColorStop(0, '#fff3b8');
+  body.addColorStop(0.1, '#ffbd33');
+  body.addColorStop(0.45, '#f4560f');
   body.addColorStop(1, '#8c1206');
   ctx.fillStyle = body;
   ctx.beginPath();
@@ -322,55 +445,28 @@ function drawFireWall(ctx: CanvasRenderingContext2D, g: G) {
   ctx.closePath();
   ctx.fill();
 
-  // ألسنة اللهب فوق الخط
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  for (let x = -22; x <= W + 22; x += 9) {
-    const ph = g.t * 0.0065 + x * 0.19;
-    const h = (52 + 34 * Math.sin(ph) + 18 * Math.sin(ph * 1.7 + 1.1) + 6 * Math.sin(ph * 3.1)) * (0.7 + 0.7 * near);
-    const w = 8 + 3 * Math.sin(ph * 2.2);
-    const fl = ctx.createLinearGradient(x, fy - h, x, fy + 6);
-    fl.addColorStop(0, 'rgba(255,248,200,.9)');
-    fl.addColorStop(0.45, 'rgba(255,164,36,.6)');
-    fl.addColorStop(1, 'rgba(226,60,10,.05)');
-    ctx.fillStyle = fl;
-    ctx.beginPath();
-    ctx.moveTo(x - w, fy + 8);
-    ctx.quadraticCurveTo(x - w * 0.45, fy - h * 0.55, x, fy - h);
-    ctx.quadraticCurveTo(x + w * 0.45, fy - h * 0.55, x + w, fy + 8);
-    ctx.closePath();
-    ctx.fill();
-  }
+  // ألسنة اللهب الخلفية: تكبر وتعلو كل ما قرّبت
+  flameBank(ctx, g, -20, W + 20, fy, 0.75 + 1.25 * near);
+  // ألسنة جانبية تزحف نحو الشخصية من الجانبين حتى تحيط به
+  const reach = 40 + (W / 2 - 52) * Math.pow(near, 1.5);
+  const sb = H * 0.8 - near * 40;
+  flameBank(ctx, g, -10, reach, sb, 1.15 + 1.2 * near);
+  flameBank(ctx, g, W - reach, W + 10, sb, 1.15 + 1.2 * near);
 
-  // وهج النار على المشهد
   const glow = ctx.createRadialGradient(W / 2, fy, 10, W / 2, fy, W * 1.05);
-  glow.addColorStop(0, `rgba(255,150,40,${(0.30 + 0.34 * near).toFixed(3)})`);
-  glow.addColorStop(0.5, 'rgba(255,96,20,.13)');
+  glow.addColorStop(0, `rgba(255,150,40,${(0.28 + 0.4 * near).toFixed(3)})`);
+  glow.addColorStop(0.5, 'rgba(255,96,20,.14)');
   glow.addColorStop(1, 'rgba(255,60,0,0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
-  // شرر متطاير
-  for (const s of g.sparks) {
-    ctx.fillStyle = `rgba(255,222,140,${s.a.toFixed(3)})`;
+  for (const sp of g.sparks) {
+    ctx.fillStyle = `rgba(255,222,140,${sp.a.toFixed(3)})`;
     ctx.beginPath();
-    ctx.arc(s.x, s.y, 2.3, 0, Math.PI * 2);
+    ctx.arc(sp.x, sp.y, 2.3, 0, Math.PI * 2);
     ctx.fill();
-  }
-  ctx.restore();
-}
-
-function drawChains(ctx: CanvasRenderingContext2D, g: G) {
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  for (const bx of [14, W - 14]) {
-    for (let y = HY + 24; y < H; y += 26) {
-      const a = 0.16 + 0.2 * Math.sin(g.t * 0.003 + y * 0.05 + bx);
-      ctx.fillStyle = `rgba(255,206,110,${a.toFixed(3)})`;
-      ctx.beginPath();
-      ctx.arc(bx, y, 2.4, 0, Math.PI * 2);
-      ctx.fill();
-    }
   }
   ctx.restore();
 }
@@ -388,11 +484,12 @@ function draw(ctx: CanvasRenderingContext2D, g: G) {
     const rel = i - g.p;
     if (rel < -2.2 || rel > 11) continue;
     drawPlatform(ctx, g, i, rel, i === g.target);
+    drawPost(ctx, g, i, rel, 1);
+    drawPost(ctx, g, i, rel, -1);
   }
 
   drawPlayer(ctx, g, g.phase === 'over');
   drawFireWall(ctx, g);
-  drawChains(ctx, g);
 }
 
 export function IstighfarRun() {
