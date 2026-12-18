@@ -250,22 +250,27 @@ export function AyahPlayer({
         <button type="button" onClick={() => step(1)} aria-label="الآية التالية">⏮</button>
       </div>
       <div className="ap-row">
-        <select value={rid} onChange={(e) => (setRid(e.target.value), lsSet('quran_reciter', e.target.value))} aria-label="القارئ">
-          <optgroup label="رواية حفص عن عاصم">
-            {RECITERS.filter((r) => r.riwaya === 'hafs').map((r) => (
-              <option key={r.id} value={r.id}>
+        <div className="ap-reciters" role="radiogroup" aria-label="القارئ">
+          <b className="ap-reciters-h">القارئ ({toAr(RECITERS.length)})</b>
+          <div className="ap-reciters-scroll">
+            {RECITERS.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                role="radio"
+                aria-checked={r.id === rid}
+                className={'ap-rec' + (r.id === rid ? ' ap-rec-on' : '')}
+                onClick={() => {
+                  setRid(r.id);
+                  lsSet('quran_reciter', r.id);
+                }}
+              >
                 {r.name}
-              </option>
+                {r.id === rid ? <em>✓</em> : null}
+              </button>
             ))}
-          </optgroup>
-          <optgroup label="رواية ورش عن نافع">
-            {RECITERS.filter((r) => r.riwaya === 'warsh').map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
-            ))}
-          </optgroup>
-        </select>
+          </div>
+        </div>
         <select
           value={rep}
           onChange={(e) => (setRep(Number(e.target.value)), setRound(1), lsSet('quran_repeat', e.target.value))}
@@ -334,6 +339,12 @@ export function AyahPlayer({
         .ap-row { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
         .ap-row select, .ap-row button { flex: 1; min-width: 0; padding: 8px; border-radius: 12px; border: 1px solid rgba(232,194,90,.35); background: #1a1409; color: #f7ebc1; font-family: inherit; font-size: 12.5px; }
         .ap-ck { flex: 1; display: flex; gap: 6px; align-items: center; font-size: 12.5px; }
+        .ap-reciters { flex: 1; min-width: 0; }
+        .ap-reciters-h { display: block; font-size: 12px; color: #f1d77a; margin-bottom: 4px; font-family: var(--font-kufi), sans-serif; }
+        .ap-reciters-scroll { max-height: 168px; overflow-y: auto; display: grid; gap: 5px; padding: 4px; border-radius: 12px; border: 1px solid rgba(232,194,90,.28); background: rgba(0,0,0,.25); }
+        .ap-rec { display: flex; align-items: center; gap: 8px; width: 100%; text-align: right; padding: 8px 10px; border-radius: 10px; border: 1px solid transparent; background: rgba(255,255,255,.03); color: #f7ebc1; font-family: inherit; font-size: 12px; cursor: pointer; }
+        .ap-rec em { margin-inline-start: auto; color: #e8c25a; font-style: normal; }
+        .ap-rec-on { background: rgba(232,194,90,.18); border-color: rgba(232,194,90,.7); }
         .ap-msg { margin-top: 6px; font-size: 12.5px; color: #ffd9a0; text-align: center; }
         .ap-n { margin-top: 4px; text-align: center; font-size: 10.5px; color: rgba(255,241,196,.4); }
       `}</style>
