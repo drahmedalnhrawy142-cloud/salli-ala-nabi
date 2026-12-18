@@ -397,6 +397,7 @@ function draw(ctx: CanvasRenderingContext2D, g: G) {
 
 export function IstighfarRun() {
   const cv = useRef<HTMLCanvasElement | null>(null);
+  const stage = useRef<HTMLDivElement | null>(null);
   const g = useRef<G>({
     p: 0,
     pT: 0,
@@ -421,10 +422,20 @@ export function IstighfarRun() {
   const [warn, setWarn] = useState(false);
   const [pulse, setPulse] = useState(0);
 
+  /** يوسّط المشهد في الشاشة لما اللعبة تفتح أو تبدأ، علشان الزرار والعدّاد يبانوا من غير نزول */
+  const center = useCallback(() => {
+    requestAnimationFrame(() => {
+      try {
+        stage.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      } catch {}
+    });
+  }, []);
+
   useEffect(() => {
     try {
       setBest(Number(localStorage.getItem(BEST_KEY)) || 0);
     } catch {}
+    center();
     return () => {
       if (winTimer.current) clearTimeout(winTimer.current);
       cancelAnimationFrame(g.current.raf);
@@ -511,11 +522,12 @@ export function IstighfarRun() {
       setCount(0);
       setWarn(false);
       setPhase('run');
+      center();
       try {
         navigator.vibrate?.(8);
       } catch {}
     },
-    [],
+    [center],
   );
 
   const tap = useCallback(() => {
@@ -576,7 +588,7 @@ export function IstighfarRun() {
 
   return (
     <div className="if-wrap">
-      <div className="if-stage">
+      <div className="if-stage" ref={stage}>
         <canvas ref={cv} width={W} height={H} className="if-cv" onPointerDown={tap} aria-label="لعبة أستغفر وأنجو" />
 
         <div className="if-hud">
