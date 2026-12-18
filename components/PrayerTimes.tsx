@@ -50,7 +50,7 @@ export const CITIES: [string, number, number][] = [
 const rad = (d: number) => (d * Math.PI) / 180;
 const deg = (r: number) => (r * 180) / Math.PI;
 
-/** حساب المواقيت بزوايا الهيئة المصرية العامة للمساحة: الفجر ١٩٫٥° والعشاء ١٧٫٥° والعصر مثل الظل. */
+/** حساب المواقيت بزوايا الهيئة المصرية العامة للمساحة: الفجر ١٩٫٥° والعشاء ١٧٫٥° والعصر على ظل المثل، + دقيقة احتياطية للعصر. */
 export function computeTimes(date: Date, lat: number, lng: number) {
   const tz = -date.getTimezoneOffset() / 60;
   const y = date.getFullYear();
@@ -99,7 +99,7 @@ export function computeTimes(date: Date, lat: number, lng: number) {
     fajr: at(noon - hourAngle(19.5)),
     sunrise: at(noon - hourAngle(0.833)),
     dhuhr: at(noon + 2 / 60),
-    asr: at(noon + hAsr),
+    asr: at(noon + hAsr + 1 / 60),
     maghrib: at(noon + hourAngle(0.833)),
     isha: at(noon + hourAngle(17.5)),
   };
@@ -124,6 +124,15 @@ const NAMES: [keyof ReturnType<typeof computeTimes>, string][] = [
   ['isha', 'العشاء'],
 ];
 
+/** أصوات الأذان المتاحة: تسجيلات مجانية من مجموعة AlAdhan (cdn.aladhan.com)، تُشغَّل من التطبيق بلا إنترنت. */
+export const ADHANS: { id: string; name: string; file: string }[] = [
+  { id: 'nafees', name: 'أحمد النفيس', file: '/adhan/nafees.mp3' },
+  { id: 'alafasy', name: 'مشاري راشد العفاسي — أذان دبي', file: '/adhan/alafasy.mp3' },
+  { id: 'zahrani', name: 'منصور الزهراني', file: '/adhan/zahrani.mp3' },
+  { id: 'ozcan', name: 'حافظ مصطفى أوزجان — تركيا', file: '/adhan/ozcan.mp3' },
+  { id: 'alafasy2', name: 'مشاري راشد العفاسي — أذان آخر', file: '/adhan/alafasy2.mp3' },
+];
+
 type Cap = {
   isNativePlatform?: () => boolean;
   Plugins?: Record<string, Record<string, (o?: unknown) => Promise<{ on?: boolean }>> | undefined>;
@@ -136,10 +145,14 @@ function nativeFp() {
 }
 
 const OFFSET_MIN = 10;
+const DAY_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
 
 function fmt(d: Date) {
   return d.toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' });
 }
+
+/** مفتاح اليوم لتفادي تكرار أذان واحد أكثر من مرة */
+const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 
 const AR_N = ['١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '١٠', '١١', '١٢'];
 const ang12 = (d: Date) => ((d.getHours() % 12) + d.getMinutes() / 60) * 30;
@@ -182,7 +195,6 @@ function WallClock({ now, marks, nextAt }: { now: Date; marks: Date[]; nextAt: D
         );
       })}
       <g style={{ transform: `rotate(${h}deg)`, transformOrigin: '100px 100px', transition: 'transform 1s' }}>
-        <path d="M100 100 m-3 6 L-0 0 L0 0 Z" fill="none" />
         <path d="M97.5 108 L100 54 L102.5 108 Z" fill="#1a1208" transform="translate(1.5 2)" opacity=".35" />
         <path d="M96.5 108 L100 52 L103.5 108 Z" fill="#1a1208" />
       </g>
@@ -234,28 +246,44 @@ function BrassCompass({ rot, heading }: { rot: number; heading: number | null })
 
 function PrayerTimes() {
   const [city, setCity] = useState(0);
+  const [myLoc, setMyLoc] = useState<{ lat: number; lng: number } | null>(null);
+  const [locMsg, setLocMsg] = useState('');
   const [now, setNow] = useState<Date | null>(null);
   const [heading, setHeading] = useState<number | null>(null);
   const [after, setAfter] = useState(false);
   const [native, setNative] = useState(false);
   const [adhan, setAdhan] = useState(false);
+  const [voice, setVoice] = useState(ADHANS[0].id);
+  const [preview, setPreview] = useState<HTMLAudioElement | null>(null);
+  const [rang, setRang] = useState<string | null>(null);
 
   useEffect(() => {
     try {
       const v = Number(localStorage.getItem('pt_city'));
       if (Number.isFinite(v) && v >= 0 && v < CITIES.length) setCity(v);
-    } catch {}
-    try {
+      const l = localStorage.getItem('pt_loc');
+      if (l) {
+        const o = JSON.parse(l) as { lat: number; lng: number };
+        if (Number.isFinite(o.lat) && Number.isFinite(o.lng)) setMyLoc({ lat: o.lat, lng: o.lng });
+      }
       setAdhan(localStorage.getItem('pt_adhan') === '1');
+      const vv = localStorage.getItem('pt_voice');
+      if (vv && ADHANS.some((a) => a.id === vv)) setVoice(vv);
     } catch {}
     setNow(new Date());
-    const t = setInterval(() => setNow(new Date()), 30_000);
+    const t = setInterval(() => setNow(new Date()), 20_000);
     const fp = nativeFp();
     if (fp) {
       setNative(true);
       fp.prayerAfterStatus?.().then((r) => setAfter(!!r.on)).catch(() => {});
     }
-    return () => clearInterval(t);
+    return () => {
+      clearInterval(t);
+      setPreview((p) => {
+        if (p) p.pause();
+        return null;
+      });
+    };
   }, []);
 
   // بوصلة القبلة (لو الجهاز بيدّي اتجاه)
@@ -269,7 +297,8 @@ function PrayerTimes() {
     return () => window.removeEventListener('deviceorientationabsolute', onOri as EventListener, true);
   }, []);
 
-  const [cn, lat, lng] = CITIES[city];
+  const place: [string, number, number] = myLoc ? ['موقعي', myLoc.lat, myLoc.lng] : CITIES[city];
+  const [cn, lat, lng] = place;
 
   // مزامنة تذكير ما بعد الصلاة (٥ أيام قدّام)
   useEffect(() => {
@@ -288,11 +317,11 @@ function PrayerTimes() {
     fp.prayerAfterSet?.({ on: after, list: items.join(';') }).catch(() => {});
   }, [after, lat, lng, now?.toDateString()]);
 
-  // تنبيه عند دخول وقت الصلاة (إشعار بصوت الإشعارات الافتراضي، ٧ أيام قدّام)
+  // تنبيه عند دخول وقت الصلاة: أندرويد يشغّل صوت الأذان نفسه ولو التطبيق مقفول (٧ أيام قدّام)
   useEffect(() => {
     const fp = nativeFp();
     if (!fp) return;
-    const items: { at: number; title: string; text: string }[] = [];
+    const items: { at: number; title: string; text: string; tone: string }[] = [];
     if (adhan) {
       for (let i = 0; i < 7; i++) {
         const day = new Date();
@@ -300,12 +329,38 @@ function PrayerTimes() {
         const tm = computeTimes(day, lat, lng);
         for (const [k, name] of NAMES) {
           if (k === 'sunrise') continue;
-          items.push({ at: tm[k].getTime(), title: `حان وقت صلاة ${name}`, text: `حسب مواقيت ${cn} (حساب تقريبي). حيّ على الصلاة.` });
+          items.push({ at: tm[k].getTime(), title: `حان وقت صلاة ${name}`, text: `أذان ${ADHANS.find((a) => a.id === voice)?.name ?? ''} — مواقيت ${cn}. حيّ على الصلاة.`, tone: `adhan:${voice}` });
         }
       }
     }
     (fp as unknown as { eventsSet?: (o: unknown) => Promise<void> }).eventsSet?.({ group: 'adhan', items })?.catch?.(() => {});
-  }, [adhan, lat, lng, cn, now?.toDateString()]);
+  }, [adhan, lat, lng, cn, voice, now?.toDateString()]);
+
+  // في المتصفح: أذان وإشعار وقت دخول الصلاة والتطبيق مفتوح
+  useEffect(() => {
+    if (native || !adhan || !now) return;
+    const today = computeTimes(now, lat, lng);
+    for (const k of DAY_KEYS) {
+      const at = today[k];
+      const diff = now.getTime() - at.getTime();
+      if (diff < 0 || diff > 90_000) continue;
+      const mark = `pt_rang_${dayKey(now)}_${k}`;
+      try {
+        if (localStorage.getItem(mark) === '1') return;
+        localStorage.setItem(mark, '1');
+      } catch {}
+      const name = NAMES.find(([kk]) => kk === k)?.[1] ?? '';
+      const a = new Audio(ADHANS.find((x) => x.id === voice)?.file ?? ADHANS[0].file);
+      a.play().catch(() => {});
+      setRang(name);
+      try {
+        if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+          new Notification(`حان وقت صلاة ${name}`, { body: `مواقيت ${cn}`, icon: '/icons/icon-192.png' });
+        }
+      } catch {}
+      return;
+    }
+  }, [now, adhan, native, lat, lng, cn, voice]);
 
   if (!now) return null;
   const today = computeTimes(now, lat, lng);
@@ -319,22 +374,76 @@ function PrayerTimes() {
   const q = qiblaBearing(lat, lng);
   const rot = heading === null ? q : q - heading;
 
+  function useMyLocation() {
+    setLocMsg('بنجيب موقعك…');
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setLocMsg('جهازك مش بيدّي الموقع. اختار مدينتك من القائمة.');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        const o = { lat: p.coords.latitude, lng: p.coords.longitude };
+        setMyLoc(o);
+        setLocMsg('');
+        try {
+          localStorage.setItem('pt_loc', JSON.stringify(o));
+        } catch {}
+      },
+      () => setLocMsg('مش قادر أجيب موقعك. اختار مدينتك من القائمة.'),
+      { enableHighAccuracy: false, timeout: 15_000, maximumAge: 600_000 },
+    );
+  }
+
+  function toggleAdhan() {
+    const v = !adhan;
+    setAdhan(v);
+    if (v) {
+      (nativeFp() as unknown as { reminderRequestPermission?: () => Promise<void> } | null)?.reminderRequestPermission?.()?.catch?.(() => {});
+      try {
+        if (!native && typeof Notification !== 'undefined' && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
+      } catch {}
+    }
+    try {
+      localStorage.setItem('pt_adhan', v ? '1' : '0');
+    } catch {}
+  }
+
+  function pickVoice(id: string) {
+    setVoice(id);
+    try {
+      localStorage.setItem('pt_voice', id);
+    } catch {}
+    const a = new Audio(ADHANS.find((x) => x.id === id)?.file ?? ADHANS[0].file);
+    preview?.pause();
+    setPreview(a);
+    a.play().catch(() => {});
+    window.setTimeout(() => a.pause(), 12_000);
+  }
+
   return (
     <section className="content-card pt" id="s-times">
-      <h2 className="section-title">مواقيت الصلاة والقبلة</h2>
+      <h2 className="section-title">مواقيت الصلاة والأذان</h2>
 
       <label className="pt-city">
-        <span>المدينة</span>
+        <span>المكان</span>
         <select
-          value={city}
+          value={myLoc ? -1 : city}
           onChange={(e) => {
             const v = Number(e.target.value);
+            if (v === -1) {
+              useMyLocation();
+              return;
+            }
+            setMyLoc(null);
+            setLocMsg('');
             setCity(v);
             try {
+              localStorage.removeItem('pt_loc');
               localStorage.setItem('pt_city', String(v));
             } catch {}
           }}
         >
+          <option value={-1}>📍 موقعي الحالي (GPS)</option>
           {CITIES.map((c, i) => (
             <option key={c[0]} value={i}>
               {c[0]}
@@ -342,10 +451,20 @@ function PrayerTimes() {
           ))}
         </select>
       </label>
+      {locMsg && <p className="pt-note">{locMsg}</p>}
 
       <p className="pt-next">
         الصلاة القادمة: <b>{next.name}</b> {fmt(next.at)} — باقي {left}
       </p>
+
+      {rang && (
+        <p className="pt-rang">
+          🕌 حان الآن وقت صلاة {rang}
+          <button type="button" onClick={() => setRang(null)}>
+            تم
+          </button>
+        </p>
+      )}
 
       <WallClock now={now} marks={NAMES.filter(([k]) => k !== 'sunrise').map(([k]) => today[k])} nextAt={next.at} />
 
@@ -361,7 +480,7 @@ function PrayerTimes() {
         ))}
       </div>
       <p className="pt-note">
-        حساب تقريبي بزوايا الهيئة المصرية العامة للمساحة (الفجر ١٩٫٥° والعشاء ١٧٫٥°) — اعتمد على التقويم الرسمي في بلدك.
+        الحساب بطريقة الهيئة المصرية العامة للمساحة: الفجر ١٩٫٥° والعشاء ١٧٫٥° والعصر على ظل المثل، والظهر بعد الزوال بدقيقتين، والعصر بزيادة دقيقة احتياطًا. المواقيت تُحسب لحظة بلحظة لتاريخ اليوم نفسه لا من جدول محفوظ.
       </p>
 
       <div className="pt-qibla">
@@ -377,37 +496,53 @@ function PrayerTimes() {
         </div>
       </div>
 
-      {native && (
+      <div className="pt-adhan">
+        <div className="pt-adhan-h">🔊 الأذان</div>
+        <label className="pt-city">
+          <span>صوت المؤذن</span>
+          <select value={voice} onChange={(e) => pickVoice(e.target.value)}>
+            {ADHANS.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+              </option>
+            ))}
+          </select>
+        </label>
         <button
           type="button"
-          className={'pt-toggle' + (adhan ? ' pt-toggle-on' : '')}
+          className="pt-toggle"
           onClick={() => {
-            const v = !adhan;
-            setAdhan(v);
-            if (v) (nativeFp() as unknown as { reminderRequestPermission?: () => Promise<void> } | null)?.reminderRequestPermission?.()?.catch?.(() => {});
-            try {
-              localStorage.setItem('pt_adhan', v ? '1' : '0');
-            } catch {}
+            const a = new Audio(ADHANS.find((x) => x.id === voice)?.file ?? ADHANS[0].file);
+            preview?.pause();
+            setPreview(a);
+            a.play().catch(() => {});
+            window.setTimeout(() => a.pause(), 15_000);
           }}
-          style={{ marginBottom: 8 }}
         >
-          {adhan ? '✓ ' : ''}نبّهني عند دخول وقت كل صلاة (إشعار بلا صوت أذان)
+          ▶ اسمع الأذان (١٥ ثانية)
         </button>
-      )}
+        <button type="button" className={'pt-toggle' + (adhan ? ' pt-toggle-on' : '')} onClick={toggleAdhan}>
+          {adhan ? '✓ ' : ''}أذّن عند دخول وقت كل صلاة
+        </button>
+        <p className="pt-note">
+          {native
+            ? 'في التطبيق يشتغل الأذان بصوت المؤذن المختار ولو التطبيق مقفول، بشرط السماح بالإشعارات والمنبّهات.'
+            : 'في المتصفح يشتغل الأذان والإشعار والتطبيق مفتوح. ثبّت التطبيق على الموبايل علشان يشتغل وهو مقفول.'}
+        </p>
+      </div>
+
       {native && (
-        <button
-          type="button"
-          className={'pt-toggle' + (after ? ' pt-toggle-on' : '')}
-          onClick={() => setAfter(!after)}
-        >
+        <button type="button" className={'pt-toggle' + (after ? ' pt-toggle-on' : '')} onClick={() => setAfter(!after)}>
           {after ? '✓ ' : ''}ذكّرني بالصلاة على النبي ﷺ بعد كل صلاة بـ{OFFSET_MIN.toLocaleString('ar-EG')} دقايق
         </button>
       )}
 
       <style>{`
         .pt-city { display:flex; align-items:center; justify-content:space-between; gap:10px; font-family: var(--font-kufi), sans-serif; color:#f1d77a; margin-bottom:10px; }
-        .pt-city select { flex:1; max-width:60%; padding:10px; border-radius:12px; background:rgba(255,255,255,.06); color:#fff1c4; border:1px solid rgba(232,194,90,.4); font-family: inherit; }
+        .pt-city select { flex:1; max-width:62%; padding:10px; border-radius:12px; background:rgba(255,255,255,.06); color:#fff1c4; border:1px solid rgba(232,194,90,.4); font-family: inherit; }
         .pt-next { font-family: var(--font-kufi), sans-serif; text-align:center; color:#fff1c4; margin:8px 0 12px; }
+        .pt-rang { display:flex; align-items:center; justify-content:center; gap:10px; font-family: var(--font-kufi), sans-serif; color:#0b2019; background:linear-gradient(180deg,#ffe9a8,#e8c25a); border-radius:12px; padding:10px; margin:0 0 12px; font-weight:700; }
+        .pt-rang button { border:0; border-radius:8px; padding:6px 12px; background:#0b2019; color:#ffe9a8; font-family:inherit; }
         .pt-clock { display:block; width:210px; max-width:70%; margin:0 auto 14px; filter: drop-shadow(0 8px 10px rgba(0,0,0,.6)); }
         .pt-comp { flex:none; width:112px; height:112px; filter: drop-shadow(0 5px 6px rgba(0,0,0,.6)); }
         .pt-board { border-radius:16px; padding:10px 12px 8px; background: radial-gradient(ellipse at 50% 0, rgba(255,255,255,.07), transparent 60%), repeating-linear-gradient(115deg, #0e2a22 0 14px, #0b2019 14px 15px), #0d261e; border:3px solid #b98a24; box-shadow: 0 0 0 1px #3a2606, 0 8px 16px rgba(0,0,0,.65), inset 0 0 22px rgba(0,0,0,.6); }
@@ -422,17 +557,11 @@ function PrayerTimes() {
         .pt-lit .pt-lamp { background: radial-gradient(circle at 40% 35%, #fff5c0, #ffc93a 60%, #b8860b); box-shadow: 0 0 10px 2px rgba(255,201,58,.85); animation: pt-pulse 2.2s ease-in-out infinite; }
         .pt-lit b, .pt-lit span { color:#fff4c4; }
         @keyframes pt-pulse { 0%,100% { opacity:1 } 50% { opacity:.65 } }
-        .pt-grid { display:grid; grid-template-columns: repeat(3,1fr); gap:8px; }
-        .pt-row { display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 4px; border-radius:12px; background:rgba(255,255,255,.05); font-family: var(--font-kufi), sans-serif; color:rgba(255,241,196,.85); font-size:.85rem; }
-        .pt-row b { font-size:1rem; color:#f1d77a; }
-        .pt-on { outline:2px solid #e8c25a; background:rgba(232,194,90,.12); }
-        .pt-note { font-size:.75rem; opacity:.65; margin:10px 0; }
+        .pt-note { font-size:.75rem; opacity:.65; margin:10px 0; line-height:1.6; }
         .pt-qibla { display:flex; align-items:center; gap:14px; padding:12px; border-radius:14px; background:rgba(255,255,255,.04); margin-bottom:12px; }
         .pt-qibla p { margin:4px 0 0; font-size:.8rem; opacity:.8; }
-        .pt-compass { position:relative; width:84px; height:84px; flex:none; border-radius:50%; border:2px solid rgba(232,194,90,.5); }
-        .pt-n { position:absolute; top:2px; left:50%; transform:translateX(-50%); font-size:.65rem; opacity:.7; font-family: var(--font-kufi), sans-serif; }
-        .pt-arrow { position:absolute; inset:0; transition: transform .2s; }
-        .pt-arrow i { position:absolute; left:50%; top:10px; width:0; height:0; margin-left:-7px; border-left:7px solid transparent; border-right:7px solid transparent; border-bottom:34px solid #e8c25a; }
+        .pt-adhan { display:grid; gap:10px; padding:14px; border-radius:16px; background:rgba(255,255,255,.04); border:1px solid rgba(232,194,90,.25); margin-bottom:12px; }
+        .pt-adhan-h { font-family: var(--font-ruqaa), serif; color:#f1d77a; font-size:1.05rem; }
         .pt-toggle { width:100%; padding:12px; border-radius:14px; border:1px solid rgba(232,194,90,.4); background:transparent; color:#fff1c4; font-family: var(--font-kufi), sans-serif; cursor:pointer; }
         .pt-toggle-on { background:rgba(232,194,90,.18); border-color:#e8c25a; }
       `}</style>
