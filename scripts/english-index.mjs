@@ -8,6 +8,11 @@ const DIR = 'public/english';
 const ORDER = [
   'greet', 'intro', 'cafe', 'market', 'airport', 'taxi', 'hotel', 'pharmacy',
   'restaurant', 'direction', 'phone', 'weather', 'shop', 'gym', 'school', 'family',
+  'interview', 'jobstart', 'meeting', 'doctor', 'bank', 'rent', 'online', 'train',
+  'emergency', 'police', 'workshop', 'barber', 'university', 'mosque', 'stadium', 'trip',
+  'neighbor', 'ramadan',
+  'salary', 'contract', 'court', 'startup', 'techinterview', 'ethics', 'hospital',
+  'customs', 'conference', 'landlord2', 'crisis', 'mentor', 'imam', 'audit', 'podcast', 'loan',
 ];
 
 const files = readdirSync(DIR).filter((f) => f.endsWith('.json') && f !== 'index.json');
