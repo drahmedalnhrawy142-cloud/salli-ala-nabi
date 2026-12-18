@@ -538,6 +538,8 @@ function PrayerTimes() {
       )}
 
       <style>{`
+        /* آخر سطر في الركن كان بينزل تحت شريط التنقل السفلي */
+        section.pt { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
         .pt-city { display:flex; align-items:center; justify-content:space-between; gap:10px; font-family: var(--font-kufi), sans-serif; color:#f1d77a; margin-bottom:10px; }
         .pt-city select { flex:1; max-width:62%; padding:10px; border-radius:12px; background:rgba(255,255,255,.06); color:#fff1c4; border:1px solid rgba(232,194,90,.4); font-family: inherit; }
         .pt-next { font-family: var(--font-kufi), sans-serif; text-align:center; color:#fff1c4; margin:8px 0 12px; }
