@@ -112,6 +112,8 @@ export function EnglishChat({ lang = 'en' }: { lang?: string } = {}) {
   // الإنجليزية ليها تسجيلات صوتية ومخزنها الخاص؛ باقي اللغات نصّية لحد ما صوتها يخلص
   const EN = lang === 'en';
   const BASE = EN ? '/english' : `/lang/${lang}`;
+  // كل لغة بتتحمّل في ملف واحد بدل ١٠٢ ملف — أسرع على الموبايل وأخف
+  const PACK_URL = `/lang/${lang}.json`;
   const CACHE = EN ? 'salli-english-v1' : `salli-lang-${lang}-v1`;
   const DONE_KEY = EN ? 'en.done' : `${lang}.done`;
   const [idx, setIdx] = useState<Idx[] | null>(null);
@@ -119,6 +121,7 @@ export function EnglishChat({ lang = 'en' }: { lang?: string } = {}) {
   const [q, setQ] = useState('');
   const [lv, setLv] = useState(0);
   const [cur, setCur] = useState<Conv | null>(null);
+  const [pack, setPack] = useState<Record<string, Conv> | null>(null);
   const [open, setOpen] = useState<number | null>(null);
   const [playing, setPlaying] = useState<number | null>(null);
   const [done, setDone] = useState<Record<string, number>>(() => lsGet<Record<string, number>>(DONE_KEY, {}));
@@ -129,6 +132,14 @@ export function EnglishChat({ lang = 'en' }: { lang?: string } = {}) {
   const aud = useRef<HTMLAudioElement | null>(null);
   const objUrl = useRef<string | null>(null);
   const { speak, stop, ok } = useVoice();
+
+  useEffect(() => {
+    if (!EN) {
+      getJson<Record<string, Conv>>(PACK_URL, CACHE)
+        .then(setPack)
+        .catch(() => {});
+    }
+  }, [EN, PACK_URL, CACHE]);
 
   useEffect(() => {
     getJson<Idx[]>('/english/index.json', CACHE)
@@ -211,7 +222,14 @@ export function EnglishChat({ lang = 'en' }: { lang?: string } = {}) {
   const openConv = async (i: Idx) => {
     setErr('');
     try {
-      const c = await getJson<Conv>(`${BASE}/${i.id}.json`, CACHE);
+      let c: Conv | undefined = EN ? undefined : pack?.[i.id];
+      if (!c && EN) c = await getJson<Conv>(`${BASE}/${i.id}.json`, CACHE);
+      if (!c) {
+        const p = await getJson<Record<string, Conv>>(PACK_URL, CACHE);
+        setPack(p);
+        c = p[i.id];
+      }
+      if (!c) throw new Error('missing');
       setCur(c);
       setOpen(null);
       setPlaying(null);
@@ -287,7 +305,7 @@ export function EnglishChat({ lang = 'en' }: { lang?: string } = {}) {
       const files = [
         '/english/index.json',
         ...(EN ? ['/english/audio.json'] : []),
-        ...idx.map((i) => `${BASE}/${i.id}.json`),
+        ...(EN ? idx.map((i) => `${BASE}/${i.id}.json`) : [PACK_URL]),
         ...(EN ? Object.values(audio).flat() : []),
       ];
       let n = 0;
