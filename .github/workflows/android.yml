@@ -5,6 +5,13 @@ on:
     branches:
       - mobile-app
       - floating-button
+      # فرع الموقع المنشور: كل تحديث للموقع يبني نسخة التطبيق ويحدّث رابط التحميل (latest-apk)
+      - feature/arabic-frontend
+
+# بناء واحد في كل مرة؛ البناء الأحدث يلغي الأقدم فيبقى الرابط على آخر نسخة دائمًا
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
 
 permissions:
   contents: write
