@@ -11,14 +11,14 @@ A|You are always welcome.|أنتِ مرحَّب بكِ دائمًا.|يو آر �
 B|Thank you. See you soon!|شكرًا لك. أراك قريبًا!|ثانك يو. سي يو سون!
 # intro|التعريف بنفسك|🙋
 A|Can you tell me about yourself?|هل يمكنك أن تحكي لي عن نفسك؟|كان يو تيل مي أباوت يورسيلف؟
-B|Sure. I'm twenty-five years old.|بالتأكيد. عمري خمسة وعشرون عامًا.|شور. آيم توينتي فايڤ يِرز أولد.
+B|Sure. I'm twenty-five years old.|بالتأكيد. عمري خمسة وعشرون عامًا.|شور. آيم توِني فايڤ يِرز أولد.
 B|I work as an engineer in a big company.|أعمل مهندسًا في شركة كبيرة.|آي ورك آز أن إنجنير إن أ بيج كَمباني.
 A|Do you like your job?|هل تحب عملك؟|دو يو لايك يور جوب؟
 B|Yes, I really enjoy it.|نعم، أستمتع به كثيرًا.|يس، آي ريلي إنجوي إت.
 A|What do you do in your free time?|ماذا تفعل في وقت فراغك؟|وات دو يو دو إن يور فري تايم؟
-B|I read books and play football.|أقرأ الكتب وألعب كرة القدم.|آي ريد بوكس أند بلاي فوتبول.
+B|I read books and play soccer.|أقرأ الكتب وألعب كرة القدم.|آي ريد بوكس أند بلاي ساكر.
 A|Do you speak any other languages?|هل تتحدث لغات أخرى؟|دو يو سبيك إني أذر لانجويجز؟
-B|I speak Arabic and a little French.|أتحدث العربية وقليلًا من الفرنسية.|آي سبيك أرابيك أند أ ليتل فرينش.
+B|I speak Arabic and a little French.|أتحدث العربية وقليلًا من الفرنسية.|آي سبيك أرابيك أند أ ليدل فرينش.
 A|That's impressive!|هذا مُبهر!|داتس إمبريسيڤ!
 # restaurant|في المطعم|🍽️
 A|Good evening. A table for two, please.|مساء الخير. طاولة لشخصين من فضلك.|جود إيفنينج. أ تيبل فور تو، بليز.
@@ -27,8 +27,8 @@ A|What do you recommend?|ماذا تنصحني أن آكل؟|وات دو يو ر
 B|The grilled chicken is very popular.|الدجاج المشوي مشهور جدًا.|ذا جريلد تشيكن إز ڤيري بوبيولار.
 A|I'll have the grilled chicken with rice.|سآخذ الدجاج المشوي مع الأرز.|آيل هاڤ ذا جريلد تشيكن ويذ رايس.
 B|Would you like something to drink?|هل تريد شيئًا تشربه؟|وُد يو لايك سَمثينج تو درينك؟
-A|Just water, please.|ماء فقط من فضلك.|جاست واتر، بليز.
-A|Excuse me, could we have the bill?|لو سمحت، هل يمكن الحصول على الحساب؟|إكسكيوز مي، كُد وي هاڤ ذا بيل؟
+A|Just water, please.|ماء فقط من فضلك.|جاست وَادر، بليز.
+A|Excuse me, could we have the check?|لو سمحت، هل يمكن الحصول على الحساب؟|إكسكيوز مي، كُد وي هاڤ ذا تشيك؟
 B|Of course. Here you are.|بالطبع. تفضل.|أوف كورس. هير يو آر.
 A|The food was delicious. Thank you!|كان الطعام لذيذًا. شكرًا!|ذا فود واز ديليشس. ثانك يو!
 # cafe|في المقهى|☕
@@ -48,10 +48,10 @@ B|Yes, I'm looking for a blue shirt.|نعم، أبحث عن قميص أزرق.|�
 A|What size do you wear?|ما مقاسك؟|وات سايز دو يو وير؟
 B|I wear a medium.|مقاسي وسط.|آي وير أ ميديوم.
 A|Here you are. The fitting room is over there.|تفضل. غرفة القياس هناك.|هير يو آر. ذا فيتينج روم إز أوڤر ذير.
-B|It's a little tight. Do you have a larger size?|ضيق قليلًا. هل لديك مقاس أكبر؟|إتس أ ليتل تايت. دو يو هاڤ أ لارجر سايز؟
+B|It's a little tight. Do you have a larger size?|ضيق قليلًا. هل لديك مقاس أكبر؟|إتس أ ليدل تايت. دو يو هاڤ أ لارجر سايز؟
 A|Let me check. Yes, here is a large.|دعني أتأكد. نعم، هذا مقاس كبير.|ليت مي تشيك. يس، هير إز أ لارج.
 B|Perfect. How much is it?|ممتاز. بكم هو؟|بيرفكت. هاو ماتش إز إت؟
-A|It's twenty dollars, and it's on sale today.|بعشرين دولارًا، وعليه تخفيض اليوم.|إتس توينتي دولرز، أند إتس أون سيل تُدَيْ.
+A|It's twenty dollars, and it's on sale today.|بعشرين دولارًا، وعليه تخفيض اليوم.|إتس توِني دولرز، أند إتس أون سيل تُدَيْ.
 B|Great, I'll take it.|رائع، سآخذه.|جريت، آيل تيك إت.
 # market|في السوبرماركت|🛒
 A|Excuse me, where can I find the milk?|لو سمحت، أين أجد الحليب؟|إكسكيوز مي، وير كان آي فايند ذا ميلك؟
@@ -103,29 +103,29 @@ B|To the airport, please.|إلى المطار من فضلك.|تو ذي إيرب�
 A|Sure. Do you have any luggage?|حسنًا. هل معك أمتعة؟|شور. دو يو هاڤ إني لاجيج؟
 B|Yes, two bags in the trunk.|نعم، حقيبتان في الصندوق.|يس، تو باجز إن ذا ترانك.
 B|How long will it take?|كم سيستغرق الوقت؟|هاو لونج ويل إت تيك؟
-A|About thirty minutes if there is no traffic.|حوالي ثلاثين دقيقة إن لم يكن هناك زحام.|أباوت ثيرتي مينتس إف ذير إز نو ترافيك.
-B|Could you please drive a little slower?|هل يمكنك القيادة أبطأ قليلًا؟|كُد يو بليز درايڤ أ ليتل سلوور؟
+A|About thirty minutes if there is no traffic.|حوالي ثلاثين دقيقة إن لم يكن هناك زحام.|أباوت ثيردي مينتس إف ذير إز نو ترافيك.
+B|Could you please drive a little slower?|هل يمكنك القيادة أبطأ قليلًا؟|كُد يو بليز درايڤ أ ليدل سلوور؟
 A|No problem.|لا مشكلة.|نو بروبلم.
 B|You can stop here. How much is the fare?|يمكنك التوقف هنا. كم الأجرة؟|يو كان ستوب هير. هاو ماتش إز ذا فير؟
-A|It's twenty-five dollars.|خمسة وعشرون دولارًا.|إتس توينتي فايڤ دولرز.
+A|It's twenty-five dollars.|خمسة وعشرون دولارًا.|إتس توِني فايڤ دولرز.
 # doctor|عند الطبيب|🩺
 A|Good morning. What seems to be the problem?|صباح الخير. ما المشكلة؟|جود مورنينج. وات سيمز تو بي ذا بروبلم؟
 B|I have a headache and a sore throat.|عندي صداع والتهاب في الحلق.|آي هاڤ أ هيديك أند أ سور ثروت.
 A|How long have you had these symptoms?|منذ متى وأنت تعاني من هذه الأعراض؟|هاو لونج هاڤ يو هاد ذيز سيمبتومز؟
 B|For three days.|منذ ثلاثة أيام.|فور ثري دايز.
 A|Do you have a fever?|هل عندك حمى؟|دو يو هاڤ أ فيڤر؟
-B|Yes, a little.|نعم، قليلة.|يس، أ ليتل.
+B|Yes, a little.|نعم، قليلة.|يس، أ ليدل.
 A|Open your mouth, please. It looks red.|افتح فمك من فضلك. يبدو محمرًّا.|أوبن يور ماوث، بليز. إت لوكس ريد.
 A|I will prescribe some medicine.|سأصرف لك بعض الأدوية.|آي ويل بريسكرايب سم ميديسن.
 B|How often should I take it?|كم مرة أتناوله؟|هاو أوفن شُد آي تيك إت؟
 A|Twice a day after meals. Get some rest.|مرتين يوميًا بعد الأكل. وخذ قسطًا من الراحة.|توايس أ دي آفتر ميلز. جت سم ريست.
 # pharmacy|في الصيدلية|💊
 A|Hello. Do you have anything for a cold?|مرحبًا. هل عندكم شيء لنزلة البرد؟|هالو. دو يو هاڤ إنيثينج فور أ كولد؟
-B|Yes, these tablets work well.|نعم، هذه الأقراص فعّالة.|يس، ذيز تابليتس ورك ويل.
+B|Yes, these pills work well.|نعم، هذه الأقراص فعّالة.|يس، ذيز بيلز ورك ويل.
 A|Are there any side effects?|هل لها آثار جانبية؟|آر ذير إني سايد إفكتس؟
 B|It may make you feel sleepy.|قد تجعلك تشعر بالنعاس.|إت مي ميك يو فيل سليبي.
 A|How many should I take?|كم قرصًا آخذ؟|هاو ماني شُد آي تيك؟
-B|One tablet every eight hours.|قرص واحد كل ثماني ساعات.|وان تابليت إيفري إيت آورز.
+B|One pill every eight hours.|قرص واحد كل ثماني ساعات.|وان بيل إيفري إيت آورز.
 A|Do I need a prescription?|هل أحتاج إلى وصفة طبية؟|دو آي نيد أ بريسكريبشن؟
 B|Not for this one.|ليس لهذا الدواء.|نوت فور ديس وان.
 A|Thank you. How much is it?|شكرًا. كم ثمنه؟|ثانك يو. هاو ماتش إز إت؟
@@ -153,7 +153,7 @@ B|Your company is a leader in its field.|شركتكم رائدة في مجاله
 A|When can you start?|متى تستطيع أن تبدأ؟|وين كان يو ستارت؟
 B|I can start next Monday.|أستطيع البدء يوم الاثنين القادم.|آي كان ستارت نكست مَندي.
 # meeting|في العمل والاجتماعات|📊
-A|Let's begin the meeting. Is everyone here?|لنبدأ الاجتماع. هل الجميع حاضر؟|ليتس بيجين ذا ميتينج. إز إيفريوان هير؟
+A|Let's begin the meeting. Is everyone here?|لنبدأ الاجتماع. هل الجميع حاضر؟|ليتس بيجين ذا ميدينج. إز إيفريوان هير؟
 B|Sara is running late, but she'll join soon.|سارة متأخرة قليلًا لكنها ستنضم قريبًا.|سارة إز رانينج ليت، بت شيل جوين سون.
 A|First, let's review last month's results.|أولًا، لنراجع نتائج الشهر الماضي.|فيرست، ليتس ريڤيو لاست مانثس ريزلتس.
 B|Sales increased by ten percent.|زادت المبيعات بنسبة عشرة بالمئة.|سيلز إنكريسد باي تن بيرسنت.
@@ -161,7 +161,7 @@ A|That's excellent news.|هذه أخبار ممتازة.|داتس إكسلنت �
 B|I have a suggestion for the next project.|عندي اقتراح للمشروع القادم.|آي هاڤ أ سجستشن فور ذا نكست بروجكت.
 A|Please go ahead.|تفضل.|بليز جو أهيد.
 B|We should hire two more people.|ينبغي أن نوظف شخصين آخرين.|وي شُد هاير تو مور بيبل.
-A|Let's discuss it at the next meeting.|لنناقش ذلك في الاجتماع القادم.|ليتس ديسكاس إت آت ذا نكست ميتينج.
+A|Let's discuss it at the next meeting.|لنناقش ذلك في الاجتماع القادم.|ليتس ديسكاس إت آت ذا نكست ميدينج.
 B|Sounds good. Thank you, everyone.|حسنًا. شكرًا للجميع.|ساوندز جود. ثانك يو، إيفريوان.
 # school|الدراسة والجامعة|🎓
 A|What are you studying at university?|ماذا تدرس في الجامعة؟|وات آر يو ستادينج آت يونيڤرسيتي؟
@@ -180,7 +180,7 @@ B|It's sunny and warm.|مشمس ودافئ.|إتس ساني أند وورم.
 A|Is it going to rain tomorrow?|هل ستمطر غدًا؟|إز إت جوينج تو رين تومورو؟
 B|Yes, the forecast says heavy rain.|نعم، النشرة تقول أمطارًا غزيرة.|يس، ذا فوركاست سيز هيڤي رين.
 A|Then I'll take an umbrella.|إذن سآخذ مظلة.|ذن آيل تيك أن أمبريلا.
-B|It's getting cold in the evenings.|الجو يصبح باردًا في المساء.|إتس جيتينج كولد إن ذي إيفنينجز.
+B|It's getting cold in the evenings.|الجو يصبح باردًا في المساء.|إتس جيدينج كولد إن ذي إيفنينجز.
 A|I prefer summer to winter.|أفضل الصيف على الشتاء.|آي بريفر سمر تو ونتر.
 B|Me too. I love the beach.|وأنا كذلك. أحب الشاطئ.|مي تو. آي لاڤ ذا بيتش.
 A|It's very windy today.|الجو عاصف جدًا اليوم.|إتس ڤيري ويندي تُدَيْ.
@@ -194,7 +194,7 @@ A|What do your parents do?|ماذا يعمل والداك؟|وات دو يور �
 B|My father is a teacher and my mother is a nurse.|أبي مدرّس وأمي ممرضة.|ماي فاذر إز أ تيتشر أند ماي ماذر إز أ نيرس.
 A|Do you live with them?|هل تعيش معهم؟|دو يو ليڤ ويذ ذيم؟
 B|Yes, we all live in the same house.|نعم، نعيش جميعًا في نفس البيت.|يس، وي أول ليڤ إن ذا سيم هاوس.
-A|That sounds lovely.|يبدو ذلك جميلًا.|ذات ساوندز لاڤلي.
+A|That sounds great.|يبدو ذلك جميلًا.|ذات ساوندز جريت.
 B|It is. Family is very important to me.|هو كذلك. الأسرة مهمة جدًا بالنسبة لي.|إت إز. فاميلي إز ڤيري إمبورتنت تو مي.
 # hobby|الهوايات|🎨
 A|What do you like to do on weekends?|ماذا تحب أن تفعل في عطلة نهاية الأسبوع؟|وات دو يو لايك تو دو أون ويكندز؟
@@ -202,11 +202,11 @@ B|I like swimming and watching movies.|أحب السباحة ومشاهدة ال
 A|What kind of movies?|أي نوع من الأفلام؟|وات كايند أوف موڤيز؟
 B|Mostly comedies and documentaries.|غالبًا الكوميديا والأفلام الوثائقية.|موستلي كوميديز أند دوكيومنتريز.
 A|Do you play any musical instruments?|هل تعزف على آلة موسيقية؟|دو يو بلاي إني ميوزيكال إنسترومنتس؟
-B|I play the guitar a little.|أعزف الجيتار قليلًا.|آي بلاي ذا جيتار أ ليتل.
+B|I play the guitar a little.|أعزف الجيتار قليلًا.|آي بلاي ذا جيتار أ ليدل.
 A|I enjoy drawing and photography.|أستمتع بالرسم والتصوير.|آي إنجوي دروينج أند فوتوجرافي.
 B|Could you show me some of your photos?|هل تريني بعض صورك؟|كُد يو شو مي سم أوف يور فوتوز؟
 A|Sure, I have them on my phone.|بالتأكيد، هي على هاتفي.|شور، آي هاڤ ذيم أون ماي فون.
-B|They're beautiful!|إنها جميلة!|ذيرْ بيوتيفل!
+B|They're beautiful!|إنها جميلة!|ذيرْ بيوديفل!
 # travel|التخطيط للسفر|🧳
 A|Where are you going on vacation this year?|إلى أين ستسافر في إجازتك هذا العام؟|وير آر يو جوينج أون فاكيشن ديس يِر؟
 B|I'm planning to visit Turkey.|أخطط لزيارة تركيا.|آيم بلانينج تو ڤيزيت تركي.
@@ -215,7 +215,7 @@ B|For ten days.|لمدة عشرة أيام.|فور تن دايز.
 A|Have you booked your flight?|هل حجزت رحلتك؟|هاڤ يو بوكد يور فلايت؟
 B|Yes, and the hotel too.|نعم، والفندق أيضًا.|يس، أند ذا هوتيل تو.
 A|What do you want to see there?|ماذا تريد أن ترى هناك؟|وات دو يو وانت تو سي ذير؟
-B|The old city and the museums.|المدينة القديمة والمتاحف.|ذي أولد سيتي أند ذا ميوزيامز.
+B|The old city and the museums.|المدينة القديمة والمتاحف.|ذي أولد سيدي أند ذا ميوزيامز.
 A|Don't forget to take your passport.|لا تنسَ أن تأخذ جواز سفرك.|دونت فورجت تو تيك يور باسبورت.
 B|Thanks for reminding me.|شكرًا لأنك ذكّرتني.|ثانكس فور ريمايندينج مي.
 # bank|في البنك|🏦
@@ -235,7 +235,7 @@ B|One way or round trip?|ذهاب فقط أم ذهاب وعودة؟|وان وا�
 A|Round trip, please.|ذهاب وعودة من فضلك.|راوند تريب، بليز.
 B|That will be fifteen dollars.|الحساب خمسة عشر دولارًا.|ذات ويل بي فيفتين دولرز.
 A|Which platform does the train leave from?|من أي رصيف يغادر القطار؟|ويتش بلاتفورم داز ذا ترين ليڤ فروم؟
-B|Platform four, at nine thirty.|الرصيف الرابع، الساعة التاسعة والنصف.|بلاتفورم فور، آت ناين ثيرتي.
+B|Platform four, at nine thirty.|الرصيف الرابع، الساعة التاسعة والنصف.|بلاتفورم فور، آت ناين ثيردي.
 A|Is this seat taken?|هل هذا المقعد محجوز؟|إز ديس سيت تيكن؟
 B|No, you can sit here.|لا، يمكنك الجلوس هنا.|نو، يو كان سيت هير.
 A|When do we arrive?|متى نصل؟|وين دو وي أرايڤ؟
@@ -246,7 +246,7 @@ B|Yes, three times a week.|نعم، ثلاث مرات في الأسبوع.|يس�
 A|What kind of exercise do you do?|أي نوع من التمارين تفعل؟|وات كايند أوف إكسرسايز دو يو دو؟
 B|I run in the morning and lift weights.|أركض في الصباح وأرفع الأثقال.|آي ران إن ذا مورنينج أند ليفت ويتس.
 A|I want to lose some weight.|أريد أن أخسر بعض الوزن.|آي وانت تو لوز سم ويت.
-B|Drink more water and sleep well.|اشرب ماءً أكثر ونم جيدًا.|درينك مور واتر أند سليب ويل.
+B|Drink more water and sleep well.|اشرب ماءً أكثر ونم جيدًا.|درينك مور وَادر أند سليب ويل.
 A|Should I eat less sugar?|هل أقلل السكر؟|شُد آي إيت ليس شوجر؟
 B|Yes, and eat more vegetables.|نعم، وكُل خضارًا أكثر.|يس، أند إيت مور ڤيجتابلز.
 A|Can I join you tomorrow?|هل أنضم إليك غدًا؟|كان آي جوين يو تومورو؟
@@ -257,7 +257,7 @@ B|Yes, it has two bedrooms and a balcony.|نعم، فيها غرفتا نوم و
 A|How much is the rent?|كم الإيجار؟|هاو ماتش إز ذا رينت؟
 B|It's three hundred dollars a month.|ثلاثمئة دولار شهريًا.|إتس ثري هندرد دولرز أ مانث.
 A|Are the bills included?|هل الفواتير مشمولة؟|آر ذا بيلز إنكلودد؟
-B|No, electricity and water are separate.|لا، الكهرباء والماء منفصلان.|نو، إليكتريسيتي أند واتر آر سبريت.
+B|No, electricity and water are separate.|لا، الكهرباء والماء منفصلان.|نو، إليكتريسيتي أند وَادر آر سبريت.
 A|Can I see the apartment today?|هل أستطيع رؤية الشقة اليوم؟|كان آي سي ذي أبارتمنت تُدَيْ؟
 B|Sure. Come at five.|بالتأكيد. تعال في الخامسة.|شور. كام آت فايڤ.
 A|Is the neighborhood quiet?|هل الحي هادئ؟|إز ذا نيبرهود كوايت؟
@@ -276,12 +276,12 @@ B|It's two blocks from here.|على بعد شارعين من هنا.|إتس تو
 # online|التسوق عبر الإنترنت|📦
 A|I ordered a phone last week, but it hasn't arrived.|طلبت هاتفًا الأسبوع الماضي ولم يصل.|آي أوردرد أ فون لاست ويك، بت إت هازنت أرايڤد.
 B|May I have your order number?|هل أحصل على رقم الطلب؟|ماي آي هاڤ يور أوردر نمبر؟
-A|It's 48392.|إنه 48392.|إتس فورتي إيت ثري ناين تو.
+A|It's 48392.|إنه 48392.|إتس فوردي إيت ثري ناين تو.
 B|Let me check. It's delayed because of the weather.|دعني أتحقق. تأخر بسبب الطقس.|ليت مي تشيك. إتس ديليد بيكوز أوف ذا ويذر.
 A|When will it be delivered?|متى سيتم توصيله؟|وين ويل إت بي ديليڤرد؟
 B|Within two days.|خلال يومين.|ويذين تو دايز.
 A|Can I return it if I don't like it?|هل يمكنني إرجاعه إن لم يعجبني؟|كان آي ريترن إت إف آي دونت لايك إت؟
-B|Yes, you have thirty days to return it.|نعم، لديك ثلاثون يومًا للإرجاع.|يس، يو هاڤ ثيرتي دايز تو ريترن إت.
+B|Yes, you have thirty days to return it.|نعم، لديك ثلاثون يومًا للإرجاع.|يس، يو هاڤ ثيردي دايز تو ريترن إت.
 A|Thank you for your help.|شكرًا لمساعدتك.|ثانك يو فور يور هيلب.
 B|Is there anything else I can do for you?|هل هناك شيء آخر أستطيع فعله لك؟|إز ذير إنيثينج إلس آي كان دو فور يو؟
 # invite|الدعوات والأصدقاء|🎉
@@ -300,7 +300,7 @@ A|Ramadan Kareem! How are you feeling?|رمضان كريم! كيف حالك؟|ر
 B|Ramadan Mubarak! I'm doing well, thank you.|رمضان مبارك! أنا بخير، شكرًا لك.|رمضان مبارك! آيم دووينج ويل، ثانك يو.
 A|Would you like to join us for iftar?|هل تود أن تفطر معنا؟|وُد يو لايك تو جوين أس فور إفطار؟
 B|I'd love to. What time is iftar?|يسعدني ذلك. متى موعد الإفطار؟|آيد لاڤ تو. وات تايم إز إفطار؟
-A|At sunset, around five thirty.|عند الغروب، حوالي الخامسة والنصف.|آت سانست، أراوند فايڤ ثيرتي.
+A|At sunset, around five thirty.|عند الغروب، حوالي الخامسة والنصف.|آت سانست، أراوند فايڤ ثيردي.
 B|Thank you for the invitation.|شكرًا على الدعوة.|ثانك يو فور ذي إنڤيتيشن.
 A|Eid Mubarak! Happy Eid to you and your family.|عيد مبارك! عيدًا سعيدًا لك ولأسرتك.|عيد مبارك! هابي عيد تو يو أند يور فاميلي.
 B|May Allah accept from us all.|تقبل الله منا جميعًا.|مي ألله أكسبت فروم أس أول.
@@ -311,7 +311,7 @@ A|My internet is very slow today.|الإنترنت بطيء جدًا اليوم.
 B|Try restarting the router.|جرّب إعادة تشغيل الراوتر.|ترآي ريستارتينج ذا راوتر.
 A|I did, but it didn't help.|فعلت ذلك ولم يفِد.|آي ديد، بت إت ديدنت هيلب.
 B|Let me check your connection.|دعني أفحص اتصالك.|ليت مي تشيك يور كونكشن.
-A|Also, my phone battery dies quickly.|وأيضًا بطارية هاتفي تنفد بسرعة.|أولسو، ماي فون باتري دايز كويكلي.
+A|Also, my phone battery dies quickly.|وأيضًا بطارية هاتفي تنفد بسرعة.|أولسو، ماي فون بادري دايز كويكلي.
 B|You may need to replace it.|ربما تحتاج لاستبدالها.|يو مي نيد تو ريبليس إت.
 A|Can you send me the file by email?|هل ترسل لي الملف بالبريد الإلكتروني؟|كان يو سيند مي ذا فايل باي إيميل؟
 B|Sure. What's your email address?|بالتأكيد. ما عنوان بريدك؟|شور. واتس يور إيميل أدرس؟
