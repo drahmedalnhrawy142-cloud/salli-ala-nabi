@@ -33,6 +33,8 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(caches.match(r).then((m) => m || fetch(r).then((res) => { if (res.ok) { const cp = res.clone(); caches.open(V).then((c) => c.put(r, cp)); } return res; })));
     return;
   }
+  // فهرس الصوت بيتغيّر مع كل دفعة تسجيلات، ولو اتخزّن هنا بيقدم يوم كامل — نسيبه للشبكة، والتطبيق بيخزّنه بنفسه للاستخدام بدون نت
+  if (u.pathname === '/english/audio.json') return;
   if (DATA.test(u.pathname)) {
     e.respondWith(
       caches.open(V).then((c) =>
