@@ -10,7 +10,7 @@ const STEPS = [
   'اضغط «حمّل التطبيق» وانتظر انتهاء التنزيل.',
   'افتح الملف من إشعار التنزيل أو من تطبيق «الملفات».',
   'لو ظهرت رسالة «التثبيت من مصدر غير معروف» اضغط «الإعدادات» وفعّل «السماح من هذا المصدر» للمتصفح الذي نزّلت منه، ثم ارجع واضغط «تثبيت».',
-  'افتح التطبيق. التحديثات القادمة تُثبَّت فوق النسخة الحالية ولا تفقد بياناتك.',
+  'افتح التطبيق.',
 ];
 
 export default function Download() {
@@ -23,6 +23,15 @@ export default function Download() {
       </a>
       <p className="dl-meta">
         نسخة تجريبية غير موقّعة للنشر على جوجل بلاي · {APK_SIZE}
+      </p>
+      <p className="dl-warn">
+        النسخة دي اتبنت بمفتاح توقيع تجريبي، وكل بناء جديد بيطلع بمفتاح مختلف، فأندرويد ممكن يرفض
+        تثبيتها فوق نسخة أقدم من نفس التطبيق. بياناتك (عداداتك وأورادك وإعداداتك) محفوظة على جهازك،
+        فخد نسخة احتياطية من زر «النسخ الاحتياطي» جوه التطبيق قبل أي تغيير، وابعتلنا لو احتجت مساعدة.
+      </p>
+      <p className="dl-warn">
+        تنبيه الأذان ومواقيت الصلاة في النسخة دي اتبنوا، لكن ما اتجربوش على جهاز أندرويد حقيقي لحد الآن.
+        جرّبهم وشوف، وابعتلنا اللي بيحصل.
       </p>
       <h2>الجديد في النسخة دي</h2>
       <ul className="dl-new">
@@ -47,6 +56,7 @@ export default function Download() {
         .dl h1 { font-family: var(--font-ruqaa), serif; color: #f3d77a; font-size: 34px; margin: 0; text-shadow: 0 2px 6px rgba(0,0,0,.8); }
         .dl-sub { margin: 4px 0 22px; color: rgba(255,241,196,.75); }
         .dl-btn { display: inline-block; padding: 14px 34px; border-radius: 18px; border: 2px solid #d9ae3c; background: linear-gradient(180deg, #4a0e1e, #240610); color: #f3d77a; font-family: var(--font-ruqaa), serif; font-size: 22px; font-weight: 700; text-decoration: none; box-shadow: inset 0 0 0 3px #240610, inset 0 0 0 4px rgba(232,194,90,.45), 0 6px 14px rgba(0,0,0,.6); }
+        .dl-warn { font-size: 12.5px; line-height: 1.9; color: rgba(255,214,150,.9); background: rgba(255,201,58,.08); border: 1px solid rgba(232,194,90,.3); border-radius: 12px; padding: 10px 12px; margin: 10px 0 0; text-align: right; }
         .dl-meta { font-size: 13px; color: rgba(255,241,196,.75); margin: 12px 0 0; }
         .dl-new { text-align: right; padding-right: 22px; margin: 6px 0 10px; }
         .dl-new li { margin: 6px 0; }
