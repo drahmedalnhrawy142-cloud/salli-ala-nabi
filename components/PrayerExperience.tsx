@@ -273,6 +273,15 @@ export function PrayerExperience() {
   }, []);
   const sceneRef = useRef<HTMLDivElement | null>(null);
   const [plaque, setPlaque] = useState<{ l: number; t: number; w: number; h: number } | null>(null);
+  // تلميح أول مرة: علامة نابضة فوق اللوحة الخضراء، تختفي نهائيًا بأول ضغطة عليها
+  const [plaqueHint, setPlaqueHint] = useState(false);
+  useEffect(() => {
+    try { if (!localStorage.getItem('plaque_hint_done')) setPlaqueHint(true); } catch { setPlaqueHint(true); }
+  }, []);
+  function dismissPlaqueHint() {
+    setPlaqueHint(false);
+    try { localStorage.setItem('plaque_hint_done', '1'); } catch {}
+  }
   // اللوحة الخضراء جزء من صورة الخلفية (736×725): نحسب مكانها بنفس حساب cover
   useLayoutEffect(() => {
     const calc = () => {
@@ -1038,6 +1047,14 @@ export function PrayerExperience() {
           touch-action: manipulation;
           transition: background 0.2s ease, box-shadow 0.2s ease;
         }
+        .plaque-hint { position: absolute; inset: 0; display: block; pointer-events: none; }
+        .ph-ring { position: absolute; inset: -6px; border-radius: inherit; border: 3px solid #ffd76a; box-shadow: 0 0 18px 4px rgba(255, 215, 106, .75), inset 0 0 14px rgba(255, 215, 106, .5); animation: phPulse 1.6s ease-out infinite; }
+        .ph-ring2 { animation-delay: .8s; }
+        @keyframes phPulse { 0% { transform: scale(.92); opacity: 1; } 100% { transform: scale(1.35); opacity: 0; } }
+        .ph-hand { position: absolute; left: 50%; top: 58%; font-size: 34px; transform: translateX(-50%); animation: phTap 1.1s ease-in-out infinite; filter: drop-shadow(0 3px 4px rgba(0,0,0,.8)); }
+        @keyframes phTap { 0%,100% { transform: translate(-50%, 6px); } 50% { transform: translate(-50%, -6px); } }
+        .ph-txt { position: absolute; left: 50%; top: 100%; margin-top: 30px; transform: translateX(-50%); white-space: nowrap; padding: 5px 12px; border-radius: 12px; background: rgba(36, 6, 16, .92); border: 1px solid #d9ae3c; color: #f3d77a; font: 700 13px var(--font-kufi), sans-serif; box-shadow: 0 4px 10px rgba(0,0,0,.6); }
+        @media (prefers-reduced-motion: reduce) { .ph-ring, .ph-hand { animation: none; } }
         .plaque-tap:active {
           background: rgba(255, 226, 140, 0.18);
           box-shadow: 0 0 28px rgba(255, 214, 110, 0.55);
@@ -2058,9 +2075,18 @@ export function PrayerExperience() {
             type="button"
             className="plaque-tap"
             aria-label="صلِّ على النبي ﷺ"
-            onClick={addPrayer}
+            onClick={() => { if (plaqueHint) dismissPlaqueHint(); addPrayer(); }}
             style={{ left: plaque.l, top: plaque.t, width: plaque.w, height: plaque.h }}
-          />
+          >
+            {plaqueHint && (
+              <span className="plaque-hint" aria-hidden="true">
+                <span className="ph-ring" />
+                <span className="ph-ring ph-ring2" />
+                <span className="ph-hand">👆</span>
+                <span className="ph-txt">اضغط هنا للصلاة على النبي ﷺ</span>
+              </span>
+            )}
+          </button>
         )}
       </section>
 
