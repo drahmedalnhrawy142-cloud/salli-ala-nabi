@@ -60,6 +60,8 @@ jobs:
           npx cap sync android
 
       - name: Add floating button (native Android code)
+        env:
+          SALLI_BUILD_NUMBER: ${{ github.run_number }}
         run: python3 native/patch_android.py
 
       - name: Use fixed debug signing key (so updates keep your data)

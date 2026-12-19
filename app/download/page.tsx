@@ -2,9 +2,8 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'حمّل التطبيق | صلّي على النبي ﷺ' };
 
-const APK = '/apk/salli-2026-12-19-v1.1.apk';
-const APK_SIZE = '٨٧٫٩ ميجابايت';
-const APK_SHA = 'd99dae5b9d7db2fb08ca5e47ae52d2454ed5203f0191dd3d9c9f31eb503666ca';
+// رابط واحد ثابت: بيتحدّث تلقائيًا مع كل تحديث للموقع (GitHub Actions بيبني ويرفع آخر نسخة)
+const APK = 'https://github.com/drahmedalnhrawy142-cloud/salli-ala-nabi/releases/download/latest-apk/salli-ala-nabi.apk';
 const APK_CERT = '52:78:9C:D1:31:F3:13:67:F8:BC:84:F3:4F:68:EF:FE:6B:07:B7:11:48:67:18:F9:A4:80:29:65:2F:57:E7:13';
 
 const STEPS = [
@@ -23,7 +22,7 @@ export default function Download() {
         حمّل التطبيق (APK)
       </a>
       <p className="dl-meta">
-        نسخة تجريبية غير موقّعة للنشر على جوجل بلاي · الإصدار 1.1 (versionCode ٢) · {APK_SIZE}
+        نسخة تجريبية غير موقّعة للنشر على جوجل بلاي · الرابط ده بيتحدّث تلقائيًا بآخر نسخة مع كل تحديث للموقع
       </p>
       <p className="dl-warn">
         النسخة دي متوقّعة بمفتاح توقيع ثابت بقى، والنسخ اللي جاية من نفس خط البناء هتتسطّب فوقها من غير
@@ -41,7 +40,6 @@ export default function Download() {
         <li>لعبة «أستغفر وأنجو»: مشهد جديد وأزرار تتحكم فيها بلمسة.</li>
         <li>محادثات الإنجليزية: ٥٠ مشهدًا بترجمة ونطق، تعمل بدون نت.</li>
       </ul>
-      <p className="dl-sha">بصمة الملف (SHA-256): <code>{APK_SHA}</code></p>
       <p className="dl-sha">بصمة شهادة التوقيع (SHA-256): <code>{APK_CERT}</code></p>
       <p className="dl-note">نسخة تجريبية للأندرويد. للأندرويد الحديث. لا يعمل التثبيت على آيفون، ويمكنك استخدام الموقع نفسه.</p>
       <h2>طريقة التثبيت</h2>

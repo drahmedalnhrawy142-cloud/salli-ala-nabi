@@ -213,8 +213,11 @@ else:
 # 5) توقيع ثابت: مفتاح التوقيع الموجود في المستودع هو اللي يوقّع الـAPK، مش مفتاح بيتولّد كل بناء.
 #    (جِرادل بيدوّر على ~/.android/debug.keystore وممكن ما يلاقيهوش في بيئة البناء، فبيولّد مفتاح جديد،
 #    وساعتها التحديث فوق نسخة قديمة بيترفض.)
-VERSION_CODE = 2
-VERSION_NAME = "1.1"
+import os as _os
+# في بناء GitHub بيزيد رقم النسخة تلقائيًا مع كل تحديث، علشان أندرويد يقبل التحديث فوق القديم
+_run = _os.environ.get("SALLI_BUILD_NUMBER", "").strip()
+VERSION_CODE = (1000 + int(_run)) if _run.isdigit() else 2
+VERSION_NAME = ("1.1.%s" % _run) if _run.isdigit() else "1.1"
 
 APP_DIR = MAIN.parent.parent                        # android/app  (MAIN = android/app/src/main)
 if APP_DIR.name != "app":
