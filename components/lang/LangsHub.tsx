@@ -11,7 +11,7 @@ import { EnglishChat } from '@/components/english/EnglishChat';
 const LANGS: { id: string; label: string; icon: string; hint: string; ready: boolean }[] = [
   { id: 'en', label: 'الإنجليزية', icon: '🇬🇧', hint: '١٠٢ مشهد · ١٠٢١ جملة · بالصوت المسجّل', ready: true },
   { id: 'de', label: 'الألمانية', icon: '🇩🇪', hint: '١٠٢ مشهد · ١٠٢١ جملة · نص وترجمة', ready: true },
-  { id: 'ru', label: 'الروسية', icon: '🇷🇺', hint: '١٠٢ مشهد · نص وترجمة · الصوت قريبًا', ready: false },
+  { id: 'ru', label: 'الروسية', icon: '🇷🇺', hint: '١٠٢ مشهد · ١٠٢١ جملة · نص وترجمة', ready: true },
   { id: 'es', label: 'الإسبانية', icon: '🇪🇸', hint: '١٠٢ مشهد · نص وترجمة · الصوت قريبًا', ready: false },
 ];
 
