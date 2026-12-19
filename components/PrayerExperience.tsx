@@ -75,7 +75,7 @@ const ProphetTimeline = lz(() => import('@/components/ProphetTimeline'), 'Prophe
 const ProphetNames = lz(() => import('@/components/ProphetNames'), 'ProphetNames');
 const AzharRiwaq = lz(() => import('@/components/azhar/AzharRiwaq'), 'AzharRiwaq');
 const AzharExams = lz(() => import('@/components/azhar/AzharRiwaq'), 'AzharExams');
-const EnglishChat = lz(() => import('@/components/english/EnglishChat'), 'EnglishChat');
+const LangsHub = lz(() => import('@/components/lang/LangsHub'), 'LangsHub');
 const AzharBooklet = lz(() => import('@/components/azhar/AzharRiwaq'), 'AzharBooklet');
 const SalatSighaPane = lz(() => import('@/components/CollectionsHub'), 'SalatSighaPane');
 const HadithFadl = lz(() => import('@/components/HadithFadl'), 'HadithFadl');
@@ -200,7 +200,7 @@ function getFloating(): FloatingPlugin | null {
 }
 
 // 0 = بلا حد (∞)
-type Tab = 'home' | 'quran' | 'hadith' | 'names' | 'library' | 'kids' | 'more';
+type Tab = 'home' | 'quran' | 'hadith' | 'names' | 'library' | 'langs' | 'kids' | 'more';
 
 const goalOptions = [10, 33, 100, 300, 1000, 0];
 
@@ -2325,9 +2325,8 @@ export function PrayerExperience() {
           </header>
           {seen.names && (
             <SectionGrid
-              groupOrder={['الرواق الأزهري', 'اللغات', 'الفروض وحلقات العلم', 'مناسبات وفضائل']}
+              groupOrder={['الرواق الأزهري', 'الفروض وحلقات العلم', 'مناسبات وفضائل']}
               secs={[
-                { id: 'english', group: 'اللغات', label: 'محادثات الإنجليزية', icon: '🗣️', hint: 'مشاهد سينمائية بحوار رجالة: المس أي جملة لترجمتها ونطقها وسماعها — وتُحمَّل مرة للاستخدام بدون نت', render: () => <EnglishChat /> },
                 { id: 'azhar', group: 'الرواق الأزهري', label: 'الصفوف الأزهرية', icon: '🕌', hint: 'رياض أطفال وابتدائي وإعدادي وثانوي: المناهج والكتب', render: () => <AzharRiwaq /> },
                 { id: 'booklet', group: 'الرواق الأزهري', label: 'بوكليت الثالث الثانوي', icon: '🎓', hint: 'الثالث الثانوي — البوكليت التجريبي ١٤٤٧هـ: ٤٣ ملفًا رسميًا', render: () => <AzharBooklet /> },
                 { id: 'exams', group: 'الرواق الأزهري', label: 'نماذج الامتحان', icon: '📝', hint: 'أولى ثانوي — الترم الأول: ٩٧ نموذجًا رسميًا لكل مادة', render: () => <AzharExams /> },
@@ -2389,6 +2388,19 @@ export function PrayerExperience() {
                 { id: 'kjourney', group: 'رحلتك', label: 'رحلتي', icon: '🏆', hint: 'مهام اليوم وأوسمتك', render: () => <KidsHome /> },
               ]}
             />
+          )}
+        </div>
+
+        {/* ===== اللغات ===== */}
+        <div className="tab-pane" hidden={tab !== 'langs'}>
+          <header className="tab-head">
+            <h1>اللغات</h1>
+            <p>نفس المشاهد الـ١٠٢ بأربع لغات، بالعنوان العربي وتحته لغة المشهد</p>
+          </header>
+          {seen.langs && (
+            <Suspense fallback={null}>
+              <LangsHub />
+            </Suspense>
           )}
         </div>
 
@@ -2665,6 +2677,7 @@ export function PrayerExperience() {
             ['hadith', 'الحديث', <g key="s"><path d="M5 4.5h10a3 3 0 013 3V20H8a3 3 0 01-3-3z" /><path d="M8 4.5V17" /><path d="M11 9h4M11 12h4" /></g>],
             ['names', 'الرواق', <g key="m"><path d="M12 3l2.4 5.6L20 9.3l-4.3 3.8L17 19l-5-3-5 3 1.3-5.9L4 9.3l5.6-.7z" /></g>],
             ['library', 'المكتبة', <g key="l"><path d="M4 6.5h6a2 2 0 012 2V20a2 2 0 00-2-2H4z" /><path d="M20 6.5h-6a2 2 0 00-2 2V20a2 2 0 012-2h6z" /></g>],
+            ['langs', 'اللغات', <g key="t"><circle cx="12" cy="12" r="8.2" /><path d="M3.8 12h16.4" /><path d="M12 3.8c2.6 2.3 2.6 14.1 0 16.4M12 3.8c-2.6 2.3-2.6 14.1 0 16.4" /></g>],
             ['kids', 'الأطفال', <g key="c"><circle cx="12" cy="8" r="3.2" /><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" /><path d="M4 6l1.2 1.2M20 6l-1.2 1.2" /></g>],
             ['more', 'المزيد', <g key="d" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="19" cy="12" r="1.7" /></g>],
           ] as [Tab, string, ReactNode][]
