@@ -13,7 +13,6 @@ type Idx = { id: string; t: string; ic: string; n: number; lv?: number; k?: stri
 type Line = [string, string, string, string]; // [المتحدث، إنجليزي، عربي، نطق]
 type Conv = { id: string; t: string; ic?: string; lv?: number; d?: string; ch?: Record<string, string>; l: Line[] };
 
-const CACHE = 'salli-english-v1';
 const OFF_KEY = 'off.v1';
 
 const LV = [
@@ -89,27 +88,32 @@ function useVoice() {
 // درجات صوت رجالية مختلفة لكل شخصية (كلها أقل من ١ حتى لا يطلع صوت نسائي)
 const PITCH: Record<string, number> = { A: 0.85, B: 0.7, C: 1, D: 0.6, E: 0.9 };
 
-async function readCached(url: string): Promise<Response | null> {
+async function readCached(url: string, cacheName: string): Promise<Response | null> {
   try {
     if (!('caches' in window)) return null;
-    const c = await caches.open(CACHE);
+    const c = await caches.open(cacheName);
     return (await c.match(url)) || null;
   } catch {
     return null;
   }
 }
 
-async function getJson<T>(url: string): Promise<T> {
+async function getJson<T>(url: string, cacheName: string): Promise<T> {
   try {
     const r = await fetch(url);
     if (r.ok) return (await r.json()) as T;
   } catch {}
-  const m = await readCached(url);
+  const m = await readCached(url, cacheName);
   if (m) return (await m.json()) as T;
   throw new Error('offline');
 }
 
-export function EnglishChat() {
+export function EnglishChat({ lang = 'en' }: { lang?: string } = {}) {
+  // الإنجليزية ليها تسجيلات صوتية ومخزنها الخاص؛ باقي اللغات نصّية لحد ما صوتها يخلص
+  const EN = lang === 'en';
+  const BASE = EN ? '/english' : `/lang/${lang}`;
+  const CACHE = EN ? 'salli-english-v1' : `salli-lang-${lang}-v1`;
+  const DONE_KEY = EN ? 'en.done' : `${lang}.done`;
   const [idx, setIdx] = useState<Idx[] | null>(null);
   const [err, setErr] = useState('');
   const [q, setQ] = useState('');
@@ -117,8 +121,8 @@ export function EnglishChat() {
   const [cur, setCur] = useState<Conv | null>(null);
   const [open, setOpen] = useState<number | null>(null);
   const [playing, setPlaying] = useState<number | null>(null);
-  const [done, setDone] = useState<Record<string, number>>(() => lsGet<Record<string, number>>('en.done', {}));
-  const [off, setOff] = useState<boolean>(() => !!(lsGet<Record<string, number>>(OFF_KEY, {}) || {}).english);
+  const [done, setDone] = useState<Record<string, number>>(() => lsGet<Record<string, number>>(DONE_KEY, {}));
+  const [off, setOff] = useState<boolean>(() => !!(lsGet<Record<string, number>>(OFF_KEY, {}) || {})[lang]);
   const [dl, setDl] = useState<number | null>(null);
   const [audio, setAudio] = useState<Record<string, string[]>>({});
   const run = useRef(0);
@@ -127,7 +131,7 @@ export function EnglishChat() {
   const { speak, stop, ok } = useVoice();
 
   useEffect(() => {
-    getJson<Idx[]>('/english/index.json')
+    getJson<Idx[]>('/english/index.json', CACHE)
       .then(setIdx)
       .catch(() => setErr('تعذّر تحميل المشاهد. اتصل بالإنترنت مرة، أو حمّلها من زر التحميل.'));
     return () => {
@@ -138,10 +142,14 @@ export function EnglishChat() {
 
   // تسجيلات صوتية جاهزة للجمل (لو موجودة) — بتغلب صوت الجهاز
   useEffect(() => {
-    getJson<Record<string, string[]>>('/english/audio.json')
+    if (!EN) {
+      setAudio({});
+      return;
+    }
+    getJson<Record<string, string[]>>('/english/audio.json', CACHE)
       .then(setAudio)
       .catch(() => setAudio({}));
-  }, []);
+  }, [EN]);
 
   const stopAudio = useCallback(() => {
     try {
@@ -203,7 +211,7 @@ export function EnglishChat() {
   const openConv = async (i: Idx) => {
     setErr('');
     try {
-      const c = await getJson<Conv>(`/english/${i.id}.json`);
+      const c = await getJson<Conv>(`${BASE}/${i.id}.json`, CACHE);
       setCur(c);
       setOpen(null);
       setPlaying(null);
@@ -225,7 +233,7 @@ export function EnglishChat() {
   const markDone = (id: string) => {
     const nd = { ...done, [id]: Date.now() };
     setDone(nd);
-    lsSet('en.done', nd);
+    lsSet(DONE_KEY, nd);
   };
 
   const sayLine = (n: number) => {
@@ -278,9 +286,9 @@ export function EnglishChat() {
       const c = await caches.open(CACHE);
       const files = [
         '/english/index.json',
-        '/english/audio.json',
-        ...idx.map((i) => `/english/${i.id}.json`),
-        ...Object.values(audio).flat(),
+        ...(EN ? ['/english/audio.json'] : []),
+        ...idx.map((i) => `${BASE}/${i.id}.json`),
+        ...(EN ? Object.values(audio).flat() : []),
       ];
       let n = 0;
       let fail = 0;
@@ -297,7 +305,7 @@ export function EnglishChat() {
       }
       if (!fail) {
         const o = lsGet<Record<string, number>>(OFF_KEY, {}) || {};
-        lsSet(OFF_KEY, { ...o, english: Date.now() });
+        lsSet(OFF_KEY, { ...o, [lang]: Date.now() });
         setOff(true);
       } else setErr(`تعذّر تحميل ${toAr(fail)} ملفًّا. تأكد من الاتصال وأعد المحاولة.`);
     } catch {
@@ -333,7 +341,7 @@ export function EnglishChat() {
           <button type="button" className={`en-dl${off ? ' ok' : ''}`} onClick={download} disabled={dl !== null}>
             {dl !== null ? `جارٍ التحميل… ${toAr(dl)}٪` : off ? '✅ محمّلة للاستخدام بدون نت · اضغط للتحديث' : '⬇️ حمّل كل المشاهد للاستخدام بدون نت (مرة واحدة)'}
           </button>
-          {!ok && <p className="en-note">جهازك لا يدعم النطق الصوتي، لكن الترجمة وطريقة النطق مكتوبتان.</p>}
+          {EN && !ok && <p className="en-note">جهازك لا يدعم النطق الصوتي، لكن الترجمة وطريقة النطق مكتوبتان.</p>}
           <input className="en-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن موقف: مطار، مقابلة شغل، ورشة…" />
           <div className="en-lv">
             <button type="button" className={!lv ? 'on' : ''} onClick={() => setLv(0)}>الكل</button>
@@ -356,7 +364,11 @@ export function EnglishChat() {
               </button>
             ))}
           </div>
-          <p className="en-note">كل مشهد موقف حقيقي بحوار بين رجالة، من أول الكلام لآخره. المس أي جملة داخل المشهد لتظهر ترجمتها ونطقها وتسمعها. النطق بالحروف العربية تقريبي للمساعدة، والصوت الإنجليزي من جهازك.</p>
+          {EN ? (
+            <p className="en-note">كل مشهد موقف حقيقي بحوار بين رجالة، من أول الكلام لآخره. المس أي جملة داخل المشهد لتظهر ترجمتها ونطقها وتسمعها. النطق بالحروف العربية تقريبي للمساعدة، والصوت الإنجليزي من جهازك.</p>
+          ) : (
+            <p className="en-note">نفس المشاهد الـ١٠٢ مترجمة كلمة بكلمة، بالعنوان العربي وتحته لغة المشهد. المس أي جملة لتظهر ترجمتها العربية وطريقة نطقها. التسجيل الصوتي للغة دي لسه بيُسجَّل.</p>
+          )}
         </>
       )}
 
@@ -368,7 +380,9 @@ export function EnglishChat() {
           </div>
           {cur.d && <p className="en-brief">{cur.d}</p>}
           <div className="en-ctl">
-            {playing === null ? (
+            {!EN ? (
+              <span className="en-soon wide">🔊 الصوت قريبًا — النص مترجم كامل، والتسجيل بعد ما يخلص الإنجليزي</span>
+            ) : playing === null ? (
               <button type="button" className="en-play" onClick={playAll}>▶ شغّل المشهد كامل</button>
             ) : (
               <button type="button" className="en-play stop" onClick={stopAll}>⏹ إيقاف</button>
@@ -379,7 +393,7 @@ export function EnglishChat() {
             {cur.l.map((ln, n) => (
               <div key={n} className={`en-row ${ln[0] === 'B' || ln[0] === 'D' ? 'b' : 'a'}${playing === n ? ' now' : ''}`}>
                 {cur.ch?.[ln[0]] && <span className="en-who">{cur.ch[ln[0]]}</span>}
-                <button type="button" className="en-b" onClick={() => (open === n ? setOpen(null) : sayLine(n))}>
+                <button type="button" className="en-b" onClick={() => (open === n ? setOpen(null) : EN ? sayLine(n) : setOpen(n))}>
                   <span dir="ltr" lang="en">{ln[1]}</span>
                 </button>
                 {open === n && (
@@ -387,8 +401,14 @@ export function EnglishChat() {
                     <p className="ar">{ln[2]}</p>
                     <p className="pr">{ln[3]}</p>
                     <div className="en-acts">
-                      <button type="button" onClick={() => sayLine(n)}>🔊 اسمع</button>
-                      <button type="button" onClick={() => sayLineSlow(n)}>🐢 ببطء</button>
+                      {EN ? (
+                        <>
+                          <button type="button" onClick={() => sayLine(n)}>🔊 اسمع</button>
+                          <button type="button" onClick={() => sayLineSlow(n)}>🐢 ببطء</button>
+                        </>
+                      ) : (
+                        <span className="en-soon">🔊 الصوت قريبًا</span>
+                      )}
                     </div>
                   </div>
                 )}
@@ -438,4 +458,6 @@ const CSS = `
 .en-det p{margin:0}.en-det .ar{font-size:15px;color:#fff1d0}.en-det .pr{font-size:13.5px;color:#9fe6c8}
 .en-acts{display:flex;gap:7px;margin-top:2px}
 .en-acts button{padding:6px 12px;border-radius:999px;border:1px solid rgba(232,194,90,.5);background:rgba(74,14,30,.9);color:#f7dfa0;font-family:inherit;font-size:12.5px}
+.en-soon{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;border:1px dashed rgba(232,194,90,.45);background:rgba(232,194,90,.08);color:#e9d3a2;font-size:12px;opacity:.9}
+.en-soon.wide{flex:1;justify-content:center;text-align:center;line-height:1.6;padding:9px 12px}
 `;
