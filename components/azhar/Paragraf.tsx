@@ -942,6 +942,8 @@ const SLUG: Record<string, string> = {
   'ختام': 'end',
 };
 
+const ar = (n: number) => n.toLocaleString('ar-EG');
+
 function PartTag({ k }: { k: string }) {
   return <span className={`pg-tag pg-tag-${SLUG[k] || 'body'}`}>{k}</span>;
 }
@@ -960,7 +962,7 @@ function TplView({ tpl }: { tpl: Tpl }) {
     <div className="pg-tpl">
       <div className="pg-tpl-h">
         <b>{tpl.icon} {tpl.t}</b>
-        <span>{tpl.parts.length} جمل</span>
+        <span>{ar(tpl.parts.length)} جمل</span>
       </div>
       <ol className="pg-lines">
         {tpl.parts.map((p, i) => (
@@ -1063,7 +1065,7 @@ export function Paragraf({ stage, onBack }: { stage: Stage; onBack: () => void }
         id: `pg-tpl-${i}`,
         label: t.t,
         icon: t.icon,
-        hint: `${t.parts.length} جمل`,
+        hint: `${ar(t.parts.length)} جمل`,
         render: () => <TplView tpl={t} />,
       }))}
     />
@@ -1109,8 +1111,8 @@ export function Paragraf({ stage, onBack }: { stage: Stage; onBack: () => void }
           { id: 'pg-steps', label: 'الطريقة', icon: '🧱', hint: m.n, render: steps },
           { id: 'pg-bank', label: 'جمل جاهزة', icon: '💬', hint: 'لأي موضوع', render: bank },
           { id: 'pg-link', label: 'الوصلات', icon: '🔗', hint: 'تربط الجمل', render: links },
-          { id: 'pg-tpl', label: 'قوالب', icon: '📝', hint: `${tier.tpls.length} مواضيع`, render: tpls },
-          { id: 'pg-mis', label: 'أخطاء شائعة', icon: '⚠️', hint: `${MISTAKES.length} غلطة`, render: mistakes },
+          { id: 'pg-tpl', label: 'قوالب', icon: '📝', hint: `${ar(tier.tpls.length)} مواضيع`, render: tpls },
+          { id: 'pg-mis', label: 'أخطاء شائعة', icon: '⚠️', hint: `${ar(MISTAKES.length)} غلطة`, render: mistakes },
           { id: 'pg-check', label: 'قبل التسليم', icon: '✅', hint: 'راجع نفسك', render: check },
         ]}
       />
