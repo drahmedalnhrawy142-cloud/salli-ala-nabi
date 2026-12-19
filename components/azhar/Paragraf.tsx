@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { SectionGrid } from '@/components/SectionGrid';
 import type { Stage } from './data';
+import { ParagrafCreative } from './ParagrafCreative';
 
 /**
  * قسم «براجراف» داخل الصفوف الأزهرية: جمل جاهزة وطريقة بناء البراجراف الإنجليزي.
@@ -1111,6 +1112,7 @@ export function Paragraf({ stage, onBack }: { stage: Stage; onBack: () => void }
           { id: 'pg-steps', label: 'الطريقة', icon: '🧱', hint: m.n, render: steps },
           { id: 'pg-bank', label: 'جمل جاهزة', icon: '💬', hint: 'لأي موضوع', render: bank },
           { id: 'pg-link', label: 'الوصلات', icon: '🔗', hint: 'تربط الجمل', render: links },
+          { id: 'pg-cre', label: 'مبدع', icon: '✨', hint: 'جمل تفرّق في الدرجة', render: () => <ParagrafCreative stage={stage} /> },
           { id: 'pg-tpl', label: 'قوالب', icon: '📝', hint: `${ar(tier.tpls.length)} مواضيع`, render: tpls },
           { id: 'pg-mis', label: 'أخطاء شائعة', icon: '⚠️', hint: `${ar(MISTAKES.length)} غلطة`, render: mistakes },
           { id: 'pg-check', label: 'قبل التسليم', icon: '✅', hint: 'راجع نفسك', render: check },
