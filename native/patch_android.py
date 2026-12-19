@@ -208,3 +208,52 @@ if m and "windowSplashScreenBackground" not in m.group(2):
     print("splash theme patched")
 else:
     print("splash theme: not patched (style missing or already set)")
+
+
+# 5) توقيع ثابت: مفتاح التوقيع الموجود في المستودع هو اللي يوقّع الـAPK، مش مفتاح بيتولّد كل بناء.
+#    (جِرادل بيدوّر على ~/.android/debug.keystore وممكن ما يلاقيهوش في بيئة البناء، فبيولّد مفتاح جديد،
+#    وساعتها التحديث فوق نسخة قديمة بيترفض.)
+VERSION_CODE = 2
+VERSION_NAME = "1.1"
+
+gradle_path = MAIN.parent / "app" / "build.gradle"
+if not gradle_path.exists():
+    gradle_path = MAIN.parent / "app" / "build.gradle.kts"
+if not gradle_path.exists():
+    sys.exit("app/build.gradle not found")
+
+if gradle_path.suffix == ".kts":
+    sys.exit("build.gradle.kts detected: التوقيع الثابت محتاج تعديل السكربت لصيغة kotlin")
+
+g = gradle_path.read_text(encoding="utf-8")
+shutil.copyfile(NATIVE / "debug.keystore", MAIN.parent / "app" / "salli.keystore")
+
+if "signingConfigs" not in g:
+    marker = "android {"
+    if marker not in g:
+        sys.exit("android { block not found in build.gradle")
+    block = (
+        "android {\n"
+        "    signingConfigs {\n"
+        "        salli {\n"
+        "            storeFile file('salli.keystore')\n"
+        "            storePassword 'android'\n"
+        "            keyAlias 'androiddebugkey'\n"
+        "            keyPassword 'android'\n"
+        "        }\n"
+        "    }\n"
+    )
+    g = g.replace(marker, block, 1)
+
+if "signingConfig signingConfigs.salli" not in g:
+    if "buildTypes {" not in g:
+        sys.exit("buildTypes block not found in build.gradle")
+    g = g.replace("buildTypes {", "buildTypes {\n        debug {\n            signingConfig signingConfigs.salli\n        }", 1)
+
+import re as _re
+if not _re.search(r"versionCode\s+\d+", g) or not _re.search(r'versionName\s+"[^"]*"', g):
+    sys.exit("versionCode/versionName not found in build.gradle")
+g2 = _re.sub(r"versionCode\s+\d+", "versionCode %d" % VERSION_CODE, g, count=1)
+g2 = _re.sub(r'versionName\s+"[^"]*"', 'versionName "%s"' % VERSION_NAME, g2, count=1)
+gradle_path.write_text(g2, encoding="utf-8")
+print("signing: fixed keystore wired, versionCode =", VERSION_CODE)
