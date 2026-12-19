@@ -5,6 +5,7 @@ import { BookReader } from '@/components/BookReader';
 import { SectionGrid } from '@/components/SectionGrid';
 import { lsGet, lsSet } from '@/components/quran/data';
 import { PdfBook } from './PdfBook';
+import { Paragraf } from './Paragraf';
 import { BOOKLET, BOOKLET_GROUPS, CURR, EXAMS, EXAM_GROUPS, GRADES, MISSING, OFFICIAL, PORTAL, type Book, type ExamSubject, type Grade, type Stage } from './data';
 
 // نسختنا من كتب الصفوف: manifest يسجّل ملف كل كتاب رسمي بعد تنزيله إلى التطبيق
@@ -194,8 +195,16 @@ function GradeView({ g }: { g: Grade }) {
   const without = g.subjects.filter((s) => !s.b || s.b.length === 0).length;
   const [done, toggle] = useDone(g.id);
   const [openBk, setOpenBk] = useState<Book | null>(null);
+  const [par, setPar] = useState(false);
   const bookFiles = useBookFiles();
   const pct = g.subjects.length ? Math.round((done.filter((n) => g.subjects.some((s) => s.n === n)).length / g.subjects.length) * 100) : 0;
+  if (par) {
+    return (
+      <section className="content-card az-card">
+        <Paragraf stage={g.stage} onBack={() => setPar(false)} />
+      </section>
+    );
+  }
   if (openBk && bookFiles.files[openBk.u]) {
     return (
       <section className="content-card az-card">
@@ -215,6 +224,10 @@ function GradeView({ g }: { g: Grade }) {
         <span>أنهيت {pct.toLocaleString('ar-EG')}٪ من مواد الصف</span>
       </div>
       {g.note && <p className="az-note">{g.note}</p>}
+      <button type="button" className="az-par" onClick={() => setPar(true)}>
+        ✍️ براجراف
+        <span>جمل جاهزة وطريقة كتابة البراجراف الإنجليزي لمستوى {g.short}</span>
+      </button>
       <Subjects g={g} done={done} toggle={toggle} files={bookFiles.files} onOpen={setOpenBk} />
       <div className="az-off">
         <b>خطة الدراسة ٢٠٢٦/٢٠٢٧ (ملفات المقررات الرسمية)</b>
@@ -347,6 +360,8 @@ const AZ_STYLE = `
         .az-open { text-align: right; background: rgba(232,194,90,.1); border: 1px solid rgba(232,194,90,.35); border-radius: 10px; padding: 7px 11px; font-family: inherit; cursor: pointer; }
         .az-rel { text-align: right; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(232,194,90,.3); background: rgba(232,194,90,.07); color: #f7ebc1; font-family: inherit; font-size: 13.5px; }
         .az-rel span { opacity: .7; font-size: 12px; }
+        .az-par { display: grid; gap: 3px; text-align: right; margin: 2px 0 10px; padding: 13px 15px; border-radius: 16px; border: 1.5px solid rgba(232,194,90,.7); background: linear-gradient(180deg, rgba(232,194,90,.22), rgba(232,194,90,.08)); color: #f1d77a; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+        .az-par span { font-size: 12px; font-weight: 400; opacity: .82; }
         .az-portal { display: block; margin-top: 10px; text-align: center; padding: 11px; border-radius: 14px; border: 1px solid rgba(232,194,90,.55); background: rgba(232,194,90,.15); color: #f1d77a; text-decoration: none; font-size: 14px; }
 `;
 
