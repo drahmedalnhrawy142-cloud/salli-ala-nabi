@@ -120,7 +120,10 @@ export function EnglishChat() {
   const [done, setDone] = useState<Record<string, number>>(() => lsGet<Record<string, number>>('en.done', {}));
   const [off, setOff] = useState<boolean>(() => !!(lsGet<Record<string, number>>(OFF_KEY, {}) || {}).english);
   const [dl, setDl] = useState<number | null>(null);
+  const [audio, setAudio] = useState<Record<string, string[]>>({});
   const run = useRef(0);
+  const aud = useRef<HTMLAudioElement | null>(null);
+  const objUrl = useRef<string | null>(null);
   const { speak, stop, ok } = useVoice();
 
   useEffect(() => {
@@ -132,6 +135,70 @@ export function EnglishChat() {
       stop();
     };
   }, [stop]);
+
+  // تسجيلات صوتية جاهزة للجمل (لو موجودة) — بتغلب صوت الجهاز
+  useEffect(() => {
+    getJson<Record<string, string[]>>('/english/audio.json')
+      .then(setAudio)
+      .catch(() => setAudio({}));
+  }, []);
+
+  const stopAudio = useCallback(() => {
+    try {
+      aud.current?.pause();
+    } catch {}
+    aud.current = null;
+    if (objUrl.current) {
+      try {
+        URL.revokeObjectURL(objUrl.current);
+      } catch {}
+      objUrl.current = null;
+    }
+  }, []);
+  const haltAll = useCallback(() => {
+    stop();
+    stopAudio();
+  }, [stop, stopAudio]);
+  useEffect(() => () => stopAudio(), [stopAudio]);
+
+  // يشغّل ملف الصوت لو موجود (من الكاش أو الشبكة)، ولو مفيش يرجع لصوت الجهاز
+  const playOne = useCallback(
+    async (convId: string, n: number, text: string, who: string, fileRate: number, voiceRate: number, onend?: () => void) => {
+      const url = audio[convId]?.[n];
+      const fallback = () => speak(text, { rate: voiceRate, pitch: PITCH[who] ?? 0.85, onend });
+      if (!url) {
+        fallback();
+        return;
+      }
+      stopAudio();
+      let src = url;
+      try {
+        if (typeof window !== 'undefined' && 'caches' in window) {
+          const c = await caches.open(CACHE);
+          const m = await c.match(url);
+          if (m) {
+            src = URL.createObjectURL(await m.blob());
+            objUrl.current = src;
+          }
+        }
+      } catch {}
+      try {
+        const a = new Audio(src);
+        a.playbackRate = fileRate;
+        a.onended = () => onend?.();
+        a.onerror = () => {
+          stopAudio();
+          fallback();
+        };
+        aud.current = a;
+        await a.play();
+      } catch {
+        stopAudio();
+        fallback();
+      }
+    },
+    [audio, speak, stopAudio],
+  );
 
   const openConv = async (i: Idx) => {
     setErr('');
@@ -150,7 +217,7 @@ export function EnglishChat() {
 
   const back = () => {
     run.current++;
-    stop();
+    haltAll();
     setPlaying(null);
     setCur(null);
   };
@@ -166,12 +233,14 @@ export function EnglishChat() {
     run.current++;
     setPlaying(null);
     setOpen(n);
-    speak(cur.l[n][1], { rate: 0.9, pitch: PITCH[cur.l[n][0]] ?? 0.85 });
+    haltAll();
+    playOne(cur.id, n, cur.l[n][1], cur.l[n][0], 0.9, 0.9);
   };
   const sayLineSlow = (n: number) => {
     if (!cur) return;
     run.current++;
-    speak(cur.l[n][1], { rate: 0.55, pitch: PITCH[cur.l[n][0]] ?? 0.85 });
+    haltAll();
+    playOne(cur.id, n, cur.l[n][1], cur.l[n][0], 0.75, 0.55);
   };
 
   const playAll = () => {
@@ -187,13 +256,13 @@ export function EnglishChat() {
       setPlaying(n);
       setOpen(n);
       const [who, en] = cur.l[n];
-      speak(en, { rate: 0.9, pitch: PITCH[who] ?? 0.85, onend: () => setTimeout(() => step(n + 1), 380) });
+      playOne(cur.id, n, en, who, 0.9, 0.9, () => setTimeout(() => step(n + 1), 380));
     };
     step(0);
   };
   const stopAll = () => {
     run.current++;
-    stop();
+    haltAll();
     setPlaying(null);
   };
 
@@ -207,7 +276,12 @@ export function EnglishChat() {
     setErr('');
     try {
       const c = await caches.open(CACHE);
-      const files = ['/english/index.json', ...idx.map((i) => `/english/${i.id}.json`)];
+      const files = [
+        '/english/index.json',
+        '/english/audio.json',
+        ...idx.map((i) => `/english/${i.id}.json`),
+        ...Object.values(audio).flat(),
+      ];
       let n = 0;
       let fail = 0;
       for (const f of files) {
