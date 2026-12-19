@@ -667,6 +667,19 @@ export function MushafReader({
         const pageEl = (
           <>
       <div className={`mr-page${fit ? ' mr-fit' : ''}`} ref={pageRef} onClick={onTap} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        {fit && (
+          <button
+            type="button"
+            className="mr-home"
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleFit();
+            }}
+            aria-label="الرجوع إلى التطبيق"
+          >
+            ⌂ التطبيق
+          </button>
+        )}
         <div className="mr-head" ref={headRef}>
           <span>{suraNames}</span>
           <span>الجزء {toAr(juz)}</span>
@@ -901,6 +914,8 @@ export function MushafReader({
         .mr-night .mr-page.mr-fit { background: #000; }
         .mr-fit .mr-head { padding-bottom: 4px; }
         .mr-fit .mr-foot { margin-top: auto; padding: 4px 0 0; }
+        .mr-home { position: fixed; top: calc(6px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 60; padding: 5px 14px; border-radius: 999px; border: 1px solid rgba(232,194,90,.45); background: rgba(20,12,4,.72); color: rgba(247,223,160,.95); font-family: var(--font-kufi), sans-serif; font-size: 12.5px; -webkit-tap-highlight-color: transparent; backdrop-filter: blur(4px); }
+        .mr-paper .mr-home { background: rgba(255,248,226,.85); color: #7a5814; border-color: rgba(160,122,34,.5); }
         .mr-handle {
           position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 5px); transform: translateX(-50%);
           z-index: 61; display: flex; align-items: center; justify-content: center;
