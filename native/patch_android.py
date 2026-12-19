@@ -216,9 +216,12 @@ else:
 VERSION_CODE = 2
 VERSION_NAME = "1.1"
 
-gradle_path = MAIN.parent / "build.gradle"          # android/app/build.gradle
+APP_DIR = MAIN.parent.parent                        # android/app  (MAIN = android/app/src/main)
+if APP_DIR.name != "app":
+    sys.exit("unexpected android layout: app dir is " + str(APP_DIR))
+gradle_path = APP_DIR / "build.gradle"
 if not gradle_path.exists():
-    gradle_path = MAIN.parent / "build.gradle.kts"
+    gradle_path = APP_DIR / "build.gradle.kts"
 if not gradle_path.exists():
     sys.exit("app/build.gradle not found")
 
@@ -226,7 +229,7 @@ if gradle_path.suffix == ".kts":
     sys.exit("build.gradle.kts detected: التوقيع الثابت محتاج تعديل السكربت لصيغة kotlin")
 
 g = gradle_path.read_text(encoding="utf-8")
-shutil.copyfile(NATIVE / "debug.keystore", MAIN.parent / "app" / "salli.keystore")
+shutil.copyfile(NATIVE / "debug.keystore", APP_DIR / "salli.keystore")
 
 if "signingConfigs" not in g:
     marker = "android {"
@@ -256,4 +259,4 @@ if not _re.search(r"versionCode\s+\d+", g) or not _re.search(r'versionName\s+"[^
 g2 = _re.sub(r"versionCode\s+\d+", "versionCode %d" % VERSION_CODE, g, count=1)
 g2 = _re.sub(r'versionName\s+"[^"]*"', 'versionName "%s"' % VERSION_NAME, g2, count=1)
 gradle_path.write_text(g2, encoding="utf-8")
-print("signing: fixed keystore wired, versionCode =", VERSION_CODE)
+print("signing: fixed keystore wired from", APP_DIR / "salli.keystore", "versionCode =", VERSION_CODE)
