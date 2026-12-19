@@ -51,6 +51,11 @@ export function AyahPlayer({
   const [cont, setCont] = useState(() => lsGet('quran_cont', '1') === '1');
   const [speed, setSpeed] = useState(() => Number(lsGet('quran_speed', '1')) || 1);
   const [sleep, setSleep] = useState(0);
+  // مصغّر افتراضيًا حتى لا يغطي المصحف، وزر ▾/▴ يغيّر الحجم دون إيقاف التلاوة
+  const [mini, setMini] = useState<boolean>(() => lsGet('quran_ap_mini', '1') !== '0');
+  useEffect(() => {
+    lsSet('quran_ap_mini', mini ? '1' : '0');
+  }, [mini]);
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const [playing, setPlaying] = useState(false);
@@ -231,17 +236,30 @@ export function AyahPlayer({
   }
 
   return (
-    <div className="ap" role="region" aria-label="التلاوة">
+    <div className={'ap' + (mini ? ' ap-mini' : '')} role="region" aria-label="التلاوة">
 
       <div className="ap-top">
         <b>
           {sura.name} • آية {toAr(a[1])}
           {rep !== 1 && <em> ({rep === 0 ? '∞' : `${toAr(round)}/${toAr(rep)}`})</em>}
         </b>
-        <button type="button" className="ap-x" onClick={onClose} aria-label="إغلاق المشغّل">
-          ✕
-        </button>
+        {mini && (
+          <span className="ap-mc">
+            <button type="button" onClick={() => step(-1)} aria-label="الآية السابقة">⏭</button>
+            <button type="button" className="ap-mp" onClick={toggle} aria-label={playing ? 'إيقاف مؤقت' : 'تشغيل'}>{playing ? '⏸' : '▶'}</button>
+            <button type="button" onClick={() => step(1)} aria-label="الآية التالية">⏮</button>
+          </span>
+        )}
+        <span className="ap-tb">
+          <button type="button" className="ap-x" onClick={() => setMini(!mini)} aria-label={mini ? 'تكبير المشغّل' : 'تصغير المشغّل مع استمرار التلاوة'}>
+            {mini ? '▴' : '▾'}
+          </button>
+          {mini && (
+            <button type="button" className="ap-x ap-stop" onClick={onClose} aria-label="إيقاف التلاوة وإغلاق المشغّل">⏹</button>
+          )}
+        </span>
       </div>
+      {!mini && (<>
       <div className="ap-ctl">
         <button type="button" onClick={() => step(-1)} aria-label="الآية السابقة">⏭</button>
         <button type="button" className="ap-play" onClick={toggle} aria-label={playing ? 'إيقاف مؤقت' : 'تشغيل'}>
@@ -327,11 +345,23 @@ export function AyahPlayer({
       )}
       {rng[1] > rng[0] && <div className="ap-msg">هذه الآية في هذه الرواية تقابل آيتين أو أكثر في ترقيم التلاوة، وتُقرأ متتابعة.</div>}
       {msg && <div className="ap-msg">{msg}</div>}
+      <div className="ap-row">
+        <button type="button" onClick={onClose}>⏹ إيقاف التلاوة وإغلاق المشغّل</button>
+      </div>
       <div className="ap-n">التلاوات من everyayah.com — حقوقها لأصحابها.</div>
+      </>)}
       <style>{`
         .ap { position: fixed; left: 8px; right: 8px; bottom: 76px; z-index: 28; padding: 10px 12px; border-radius: 18px; border: 1px solid rgba(232,194,90,.5); background: rgba(42,9,21,.97); box-shadow: 0 8px 30px rgba(0,0,0,.6); font-family: var(--font-kufi), sans-serif; color: #f7ebc1; }
         .ap-top { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #f1d77a; }
         .ap-top em { font-style: normal; color: #7fe0c0; }
+        .ap-mini { padding: 6px 10px; bottom: 70px; }
+        .ap-mini .ap-top { gap: 8px; font-size: 13px; }
+        .ap-mini .ap-top b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ap-mc { display: flex; gap: 6px; }
+        .ap-mc button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(232,194,90,.45); background: rgba(232,194,90,.1); color: #f1d77a; font-size: 14px; padding: 0; }
+        .ap-mc .ap-mp { background: rgba(232,194,90,.28); }
+        .ap-tb { display: flex; }
+        .ap-stop { color: #ffb4a0; }
         .ap-x { background: none; border: 0; color: #f1d77a; font-size: 16px; padding: 4px 8px; }
         .ap-ctl { display: flex; justify-content: center; gap: 18px; margin: 6px 0; }
         .ap-ctl button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(232,194,90,.45); background: rgba(232,194,90,.08); color: #f1d77a; font-size: 18px; }
