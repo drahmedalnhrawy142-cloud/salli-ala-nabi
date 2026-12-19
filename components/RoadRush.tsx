@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toAr, useQuran } from '@/components/quran/data';
-import { ayahUrl, RECITERS } from '@/components/quran/audio';
+import { RECITERS } from '@/components/quran/audio';
+import { SurahLoop } from '@/components/quran/surahLoop';
 
 /**
  * سباق الطريق: لعبة للكبار. طريق ليلي بمنظور ثلاثي الأبعاد، تتجاوز السيارات وتجمع النجوم.
@@ -83,25 +84,15 @@ export function RoadRush() {
   const { data } = useQuran();
   const [sura, setSura] = useState(55); // 0 = بدون تلاوة
   const [rec, setRec] = useState('husary');
-  const audio = useRef<HTMLAudioElement | null>(null);
+  const audio = useRef<SurahLoop | null>(null);
   const ay = useRef(1);
   const cfg = useRef({ sura: 55, rec: 'husary', n: 78 });
   cfg.current = { sura, rec, n: data?.suras[sura - 1]?.ayas ?? 78 };
   const playAyah = useCallback(() => {
     const c = cfg.current;
     if (!c.sura) return;
-    const r = RECITERS.find((x) => x.id === c.rec) ?? RECITERS[0];
-    if (!audio.current) {
-      audio.current = new Audio();
-      audio.current.onended = () => {
-        ay.current = ay.current >= cfg.current.n ? 1 : ay.current + 1;
-        if (st.current.run) playAyah();
-      };
-    }
-    const a = audio.current;
-    const src = ayahUrl(r, c.sura, ay.current);
-    if (a.src !== src) a.src = src;
-    a.play().catch(() => {});
+    if (!audio.current) audio.current = new SurahLoop((n) => { ay.current = n; });
+    audio.current.play(c.rec, c.sura, c.n);
   }, []);
   const [last, setLast] = useState({ m: 0, o: 0, stars: 0, rec: false });
   const st = useRef({
@@ -122,7 +113,7 @@ export function RoadRush() {
     setHud({ m: 0, o: 0, lives: 3, stars: 0 });
     setPhase('play');
     ay.current = 1;
-    if (audio.current) audio.current.src = '';
+    audio.current?.stop();
     playAyah();
   }, [playAyah]);
 
@@ -379,7 +370,7 @@ export function RoadRush() {
     }
     raf.current = requestAnimationFrame(frame);
 
-    const vis = () => { if (document.hidden) { cancelAnimationFrame(raf.current); audio.current?.pause(); } else { prev = 0; cancelAnimationFrame(raf.current); raf.current = requestAnimationFrame(frame); if (s.run) audio.current?.play().catch(() => {}); } };
+    const vis = () => { if (document.hidden) { cancelAnimationFrame(raf.current); audio.current?.pause(); } else { prev = 0; cancelAnimationFrame(raf.current); raf.current = requestAnimationFrame(frame); if (s.run) playAyah(); } };
     document.addEventListener('visibilitychange', vis);
     const kd = (e: KeyboardEvent) => {
       if (e.key === 'ArrowLeft') s.tx = Math.max(-0.82, s.tx - 0.4);
@@ -388,7 +379,7 @@ export function RoadRush() {
     window.addEventListener('keydown', kd);
     return () => {
       cancelAnimationFrame(raf.current);
-      if (audio.current) { audio.current.pause(); audio.current.src = ''; }
+      if (audio.current) { audio.current.destroy(); audio.current = null; }
       document.removeEventListener('visibilitychange', vis);
       window.removeEventListener('keydown', kd);
     };

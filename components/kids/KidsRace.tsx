@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { toAr, useQuran } from '@/components/quran/data';
-import { ayahUrl, RECITERS } from '@/components/quran/audio';
+import { RECITERS } from '@/components/quran/audio';
+import { SurahLoop } from '@/components/quran/surahLoop';
 import { addStars, bump } from './store';
 
 /**
@@ -40,7 +41,7 @@ function car(ctx: CanvasRenderingContext2D, x: number, y: number, crashed: boole
 export function KidsRace() {
   const { data } = useQuran();
   const cv = useRef<HTMLCanvasElement>(null);
-  const audio = useRef<HTMLAudioElement | null>(null);
+  const audio = useRef<SurahLoop | null>(null);
   const st = useRef({ lane: 1, tx: LW * 1.5, x: LW * 1.5, objs: [] as Obj[], off: 0, speed: 3, t: 0, score: 0, run: false, over: false, raf: 0 });
   const ay = useRef(1);
   const [sura, setSura] = useState(112);
@@ -57,20 +58,13 @@ export function KidsRace() {
   cnt.current = count;
 
   function playAyah() {
-    const r = RECITERS.find((x) => x.id === cfg.current.rec) ?? RECITERS[0];
     if (!audio.current) {
-      audio.current = new Audio();
-      audio.current.onended = () => {
-        const n = cnt.current;
-        ay.current = ay.current >= n ? 1 : ay.current + 1;
-        setStats(`الآية ${toAr(ay.current)}`);
-        if (st.current.run) playAyah();
-      };
+      audio.current = new SurahLoop((n) => {
+        ay.current = n;
+        setStats(`الآية ${toAr(n)}`);
+      });
     }
-    const a = audio.current;
-    const src = ayahUrl(r, cfg.current.sura, ay.current);
-    if (a.src !== src) a.src = src;
-    a.play().catch(() => {});
+    audio.current.play(cfg.current.rec, cfg.current.sura, cnt.current);
   }
   const pauseAudio = () => audio.current?.pause();
 
@@ -78,7 +72,7 @@ export function KidsRace() {
     const s = st.current;
     s.lane = 1; s.tx = s.x = LW * 1.5; s.objs = []; s.off = 0; s.speed = 3; s.t = 0; s.score = 0; s.run = true; s.over = false;
     ay.current = 1;
-    if (audio.current) audio.current.src = '';
+    audio.current?.stop();
     setScore(0);
     setStats('الآية ١');
     setUi('run');
@@ -155,7 +149,7 @@ export function KidsRace() {
   useEffect(() => {
     const c = cv.current?.getContext('2d');
     if (c) draw(c);
-    return () => { cancelAnimationFrame(st.current.raf); st.current.run = false; audio.current?.pause(); };
+    return () => { cancelAnimationFrame(st.current.raf); st.current.run = false; audio.current?.destroy(); audio.current = null; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const recs = RECITERS.filter((r) => KID_RECITERS.includes(r.id));
