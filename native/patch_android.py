@@ -216,9 +216,9 @@ else:
 VERSION_CODE = 2
 VERSION_NAME = "1.1"
 
-gradle_path = MAIN.parent / "app" / "build.gradle"
+gradle_path = MAIN.parent / "build.gradle"          # android/app/build.gradle
 if not gradle_path.exists():
-    gradle_path = MAIN.parent / "app" / "build.gradle.kts"
+    gradle_path = MAIN.parent / "build.gradle.kts"
 if not gradle_path.exists():
     sys.exit("app/build.gradle not found")
 
