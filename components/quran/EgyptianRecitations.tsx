@@ -110,7 +110,7 @@ const LANDMARKS: Record<string, Passage[]> = {
       to: 44,
       mins: 6,
       note: '٥:٣٦ · ما تيسّر من سورة النمل · ساوند كلاود (أرشيف التلاوات)',
-      file: '/audio/bahtimi-naml.mp3',
+      file: 'https://raw.githubusercontent.com/drahmedalnhrawy142-cloud/salli-ala-nabi/feature/arabic-frontend/bahtimi_naml.mp3',
     },
   ],
   rifat: [
