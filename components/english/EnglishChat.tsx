@@ -161,6 +161,33 @@ export function EnglishChat({ lang = 'en' }: { lang?: string } = {}) {
       .catch(() => setAudio({}));
   }, [BASE, CACHE]);
 
+  // مقاطع المشهد بتتحمّل قبل ما يبدأ، فالجملة اللي بعدها تبدأ في نفس لحظة ما اللي قبلها تخلص
+  const blobs = useRef<string[]>([]);
+  const dropBlobs = useCallback(() => {
+    blobs.current.forEach((u) => {
+      try {
+        URL.revokeObjectURL(u);
+      } catch {}
+    });
+    blobs.current = [];
+  }, []);
+  const srcOf = useCallback(
+    async (url: string) => {
+      try {
+        if (typeof window !== 'undefined' && 'caches' in window) {
+          const c = await caches.open(CACHE);
+          const m = await c.match(url);
+          if (m) {
+            const b = URL.createObjectURL(await m.blob());
+            blobs.current.push(b);
+            return b;
+          }
+        }
+      } catch {}
+      return url;
+    },
+    [CACHE],
+  );
   const stopAudio = useCallback(() => {
     try {
       aud.current?.pause();
@@ -176,7 +203,8 @@ export function EnglishChat({ lang = 'en' }: { lang?: string } = {}) {
   const haltAll = useCallback(() => {
     stop();
     stopAudio();
-  }, [stop, stopAudio]);
+    dropBlobs();
+  }, [stop, stopAudio, dropBlobs]);
   useEffect(() => () => stopAudio(), [stopAudio]);
 
   // يشغّل ملف الصوت لو موجود (من الكاش أو الشبكة)، ولو مفيش يرجع لصوت الجهاز
@@ -268,20 +296,56 @@ export function EnglishChat({ lang = 'en' }: { lang?: string } = {}) {
     playOne(cur.id, n, cur.l[n][1], cur.l[n][0], 0.75, 0.55);
   };
 
-  const playAll = () => {
+  // كل مقاطع المشهد بتتجهّز مرة واحدة قبل ما يبدأ، وكل سطر بيبدأ في نفس لحظة ما اللي قبله يخلص
+  const playAll = async () => {
     if (!cur) return;
     const my = ++run.current;
+    const conv = cur;
+    const urls = audio[conv.id] ?? [];
+    const srcs: (string | null)[] = [];
+    for (let n = 0; n < conv.l.length; n++) srcs.push(urls[n] ? await srcOf(urls[n]) : null);
+    if (my !== run.current) {
+      dropBlobs();
+      return;
+    }
+    const els = srcs.map((src) => {
+      if (!src) return null;
+      const a = new Audio(src);
+      a.preload = 'auto';
+      a.playbackRate = 0.9;
+      return a;
+    });
+    els.forEach((a) => {
+      try {
+        a?.load();
+      } catch {}
+    });
     const step = (n: number) => {
       if (my !== run.current) return;
-      if (n >= cur.l.length) {
+      if (n >= conv.l.length) {
         setPlaying(null);
-        markDone(cur.id);
+        markDone(conv.id);
         return;
       }
       setPlaying(n);
       setOpen(n);
-      const [who, en] = cur.l[n];
-      playOne(cur.id, n, en, who, 0.9, 0.9, () => setTimeout(() => step(n + 1), 380));
+      const [who, text] = conv.l[n];
+      const go = () => {
+        if (my === run.current) step(n + 1);
+      };
+      const fallback = () => speak(text, { rate: 0.9, pitch: PITCH[who] ?? 0.85, onend: go });
+      const a = els[n];
+      if (!a) {
+        fallback();
+        return;
+      }
+      a.onended = go;
+      a.onerror = fallback;
+      try {
+        a.currentTime = 0;
+      } catch {}
+      const pr = a.play();
+      if (pr && typeof pr.catch === 'function') pr.catch(fallback);
     };
     step(0);
   };
