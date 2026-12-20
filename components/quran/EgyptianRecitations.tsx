@@ -108,9 +108,9 @@ const LANDMARKS: Record<string, Passage[]> = {
       s: 27,
       from: 30,
       to: 30,
-      mins: 1,
-      note: '١:٢٠ · «إنه من سليمان وإنه بسم الله الرحمن الرحيم» · ساوند كلاود',
-      file: 'https://raw.githubusercontent.com/drahmedalnhrawy142-cloud/salli-ala-nabi/feature/arabic-frontend/bahtimi_sulayman.mp3',
+      mins: 3,
+      note: '٢:٤٩ · الصوت من الفيديو اللي بعته · تيك توك',
+      file: 'https://raw.githubusercontent.com/drahmedalnhrawy142-cloud/salli-ala-nabi/feature/arabic-frontend/bahtimi_tiktok.mp3',
     },
   ],
   omran: [
