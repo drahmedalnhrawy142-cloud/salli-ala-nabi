@@ -316,7 +316,7 @@ export function EgyptianRecitations({ data }: { data: QData | null }) {
         ))}
       </div>
       <div className="egr-bar">
-        <span>محمَّل: {toAr(doneCount)} من {toAr(items.length)}</span>
+        <span>تم التنزيل: {toAr(doneCount)} من {toAr(items.length)}</span>
         <button type="button" onClick={downloadAll} disabled={Object.keys(prog).length > 0 || doneCount === items.length}>
           ⬇ حمّل الكل لهذا القارئ
         </button>
@@ -328,7 +328,7 @@ export function EgyptianRecitations({ data }: { data: QData | null }) {
           <b>{cur.t}</b>
           <span>{rec.name}</span>
           {curAyat.length > 0 && (
-            <div className="egr-passage" ref={passageRef}>
+            <div className={`egr-passage${cur.file ? ' quiet' : ''}`} ref={passageRef}>
               {curAyat.map(([n, txt]) => (
                 <p
                   key={n}
@@ -368,7 +368,7 @@ export function EgyptianRecitations({ data }: { data: QData | null }) {
                   {p.file ? `${toAr(prog[p.id])}٪` : `${toAr(prog[p.id])}/${toAr(n)}`} ✕
                 </button>
               ) : have[p.id] ? (
-                <button type="button" className="egr-dl ok" onClick={() => remove(p)} title="احذف من الجهاز">✅ محمَّل</button>
+                <button type="button" className="egr-dl ok" onClick={() => remove(p)} title="احذف من الجهاز">✅ جاهز</button>
               ) : (
                 <button type="button" className="egr-dl" onClick={() => download(p)}>⬇ تحميل</button>
               )}
@@ -397,6 +397,7 @@ export function EgyptianRecitations({ data }: { data: QData | null }) {
         .egr-ayah { margin: 0; padding: 6px 8px; border-radius: 10px; font-family: var(--font-quran, 'Amiri', serif); font-size: 19px; line-height: 2; text-align: center; color: #f4e8c8; opacity: .62; transition: background .25s, opacity .25s; }
         .egr-ayah.on { opacity: 1; color: #fff8e2; background: rgba(232,194,90,.16); box-shadow: inset 0 0 0 1px rgba(232,194,90,.45); }
         .egr-ayah i { font-style: normal; color: #e8c25a; font-size: 14px; }
+        .egr-passage.quiet .egr-ayah { font-size: 16.5px; opacity: .5; color: #e6dcc0; }
         .egr-sync { margin: 2px 0 0; font-size: 11px; opacity: .6; }
         .egr-ctl { display: flex; gap: 8px; }
         .egr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
