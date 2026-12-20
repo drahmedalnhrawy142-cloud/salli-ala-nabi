@@ -63,6 +63,19 @@ const MUNSHEDS: Munshed[] = [
     ],
   },
   {
+    id: 'toubar',
+    name: 'نصر الدين طوبار',
+    clips: [
+      {
+        id: 'toubar-duha',
+        t: 'الضحى ما غاب عني',
+        note: '٧:٢٢ · ابتهال · ساوند كلاود',
+        file: BASE + 'toubar.mp3',
+        mins: 7,
+      },
+    ],
+  },
+  {
     id: 'fashni',
     name: 'طه الفشني',
     clips: [
