@@ -1,6 +1,11 @@
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = { title: 'حمّل التطبيق | صلّي على النبي ﷺ' };
+export const metadata: Metadata = {
+  title: 'حمّل التطبيق',
+  description:
+    'حمّل تطبيق «صلّي على النبي ﷺ» للأندرويد: مجاني بلا إعلانات، عدّاد للصلاة على النبي، مصحف وتلاوات، أذكار، ومواقيت الصلاة — مع خطوات التثبيت.',
+  alternates: { canonical: '/download' },
+};
 
 // رابط واحد ثابت: بيتحدّث تلقائيًا مع كل تحديث للموقع (GitHub Actions بيبني ويرفع آخر نسخة)
 const APK = 'https://github.com/drahmedalnhrawy142-cloud/salli-ala-nabi/releases/download/latest-apk/salli-ala-nabi.apk';

@@ -5,6 +5,10 @@ import { PwaSetup } from '@/components/PwaSetup';
 
 const SITE = 'https://salli-ala-nabi.vercel.app';
 
+// توكن إثبات الملكية في Google Search Console (خاصية بادئة URL: https://salli-ala-nabi.vercel.app).
+// لو اتعملت خاصية جديدة، غيّر القيمة دي بتوكن "علامة HTML" من صفحة إثبات الملكية.
+const GOOGLE_SITE_VERIFICATION = 'uLFlFyDMvmYrRfKhH3LiUuOCUO627iBA4vgTymG0nmA';
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: {
@@ -20,6 +24,7 @@ export const metadata: Metadata = {
   applicationName: 'صلي على النبي ﷺ',
   alternates: { canonical: '/' },
   robots: { index: true, follow: true },
+  verification: { google: GOOGLE_SITE_VERIFICATION },
   openGraph: {
     type: 'website',
     url: SITE,
@@ -39,6 +44,55 @@ export const metadata: Metadata = {
   },
 };
 
+// بيانات منظمة (JSON-LD) تساعد Google يفهم الموقع والتطبيق
+const JSON_LD = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE}/#website`,
+      url: `${SITE}/`,
+      name: 'صلي على النبي ﷺ',
+      alternateName: ['صل على النبي', 'صلي عالنبي', 'الصلاة على النبي'],
+      description:
+        'موقع وتطبيق مجاني بلا إعلانات للصلاة على النبي محمد ﷺ بعدّاد، مع المصحف والتلاوات والأذكار ومواقيت الصلاة والأذان والتقويم الهجري والمكتبة الإسلامية.',
+      inLanguage: 'ar',
+      publisher: { '@id': `${SITE}/#publisher` },
+    },
+    {
+      '@type': 'Organization',
+      '@id': `${SITE}/#publisher`,
+      name: 'صلي على النبي ﷺ',
+      url: `${SITE}/`,
+      logo: { '@type': 'ImageObject', url: `${SITE}/icons/icon-512.png`, width: 512, height: 512 },
+    },
+    {
+      '@type': 'WebApplication',
+      '@id': `${SITE}/#app`,
+      name: 'صلي على النبي ﷺ',
+      url: `${SITE}/`,
+      applicationCategory: 'LifestyleApplication',
+      applicationSubCategory: 'Religious app',
+      operatingSystem: 'Android, Web',
+      browserRequirements: 'يتطلب JavaScript',
+      inLanguage: 'ar',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'EGP' },
+      description:
+        'تطبيق عربي مجاني للصلاة على النبي ﷺ: عدّاد للصلاة، مصحف وتلاوات، أذكار وسبحة، مواقيت الصلاة والأذان، تقويم هجري، ومكتبة إسلامية.',
+      publisher: { '@id': `${SITE}/#publisher` },
+      featureList: [
+        'عدّاد الصلاة على النبي ﷺ',
+        'المصحف والتلاوات',
+        'الأذكار والسبحة',
+        'مواقيت الصلاة والأذان',
+        'التقويم الهجري والمناسبات',
+        'المكتبة الإسلامية والرواق الأزهري',
+      ],
+    },
+  ],
+};
+
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
@@ -54,6 +108,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="ar" dir="rtl" className={FONT_CLASSES} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: FONT_BOOT }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+        />
       </head>
       <body>
         {children}

@@ -2,7 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = { title: 'سياسة الخصوصية | صلّي على النبي ﷺ' };
+export const metadata: Metadata = {
+  title: 'سياسة الخصوصية',
+  description: 'سياسة الخصوصية الكاملة لتطبيق «صلّي على النبي ﷺ» بالعربية والإنجليزية: ما يُحفظ على جهازك وما لا نجمعه.',
+  alternates: { canonical: '/privacy' },
+};
 
 function inline(t: string) {
   const parts = t.split(/(\*\*[^*]+\*\*|https?:\/\/[^\s)]+)/g);
