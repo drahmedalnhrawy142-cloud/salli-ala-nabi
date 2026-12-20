@@ -886,7 +886,7 @@ const LANDMARKS: Record<string, Passage[]> = {
       to: 111,
       mins: 59,
       note: '٥٨:٥٥',
-      file: 'https://raw.githubusercontent.com/drahmedalnhrawy142-cloud/salli-ala-nabi/feature/arabic-frontend/saeed_yousif_full.mp3',
+      file: 'https://raw.githubusercontent.com/drahmedalnhrawy142-cloud/salli-ala-nabi/feature/arabic-frontend/saeed_yousif_full_v1.mp3',
     },
     {
       id: 'maidah32_excerpt-clip',
