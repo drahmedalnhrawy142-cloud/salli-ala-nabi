@@ -168,3 +168,44 @@ export async function deleteSurah(r: Reciter, s: number, n: number) {
   if (!c) return;
   for (let a = 1; a <= n; a++) await c.delete(ayahUrl(r, s, a));
 }
+
+/* ===== تحميل مقطع (من آية إلى آية) للاستماع بلا نت ===== */
+export async function rangeDownloaded(r: Reciter, s: number, from: number, to: number): Promise<boolean> {
+  const c = await cacheOpen();
+  if (!c) return false;
+  for (let a = from; a <= to; a++) if (!(await c.match(ayahUrl(r, s, a)))) return false;
+  return true;
+}
+
+export async function downloadRange(
+  r: Reciter,
+  s: number,
+  from: number,
+  to: number,
+  onProgress: (done: number) => void,
+  stop: { v: boolean },
+): Promise<'ok' | 'stopped' | 'fail'> {
+  const c = await cacheOpen();
+  if (!c) return 'fail';
+  let done = 0;
+  for (let a = from; a <= to; a++) {
+    if (stop.v) return 'stopped';
+    const url = ayahUrl(r, s, a);
+    try {
+      if (!(await c.match(url))) {
+        const buf = await fetchBytes(url);
+        await c.put(url, new Response(buf, { headers: { 'Content-Type': 'audio/mpeg' } }));
+      }
+      onProgress(++done);
+    } catch {
+      return 'fail';
+    }
+  }
+  return 'ok';
+}
+
+export async function deleteRange(r: Reciter, s: number, from: number, to: number) {
+  const c = await cacheOpen();
+  if (!c) return;
+  for (let a = from; a <= to; a++) await c.delete(ayahUrl(r, s, a));
+}

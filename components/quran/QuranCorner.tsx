@@ -16,6 +16,7 @@ import { AsmaAllah } from '@/components/AsmaAllah';
 import { AsmaSifatBooks } from '@/components/AsmaSifatBooks';
 import { ProphetStories } from '@/components/ProphetStories';
 import { lsGet, lsSet, toAr, useQuran } from './data';
+import { EgyptianRecitations } from './EgyptianRecitations';
 
 export function QuranCorner() {
   const { data, error } = useQuran();
@@ -100,7 +101,7 @@ export function QuranCorner() {
 
       <SectionGrid
         command={cmd}
-        groupOrder={['المصحف', 'الورد والختمة', 'الحفظ والتجويد', 'تدبّر ومعرفة']}
+        groupOrder={['المصحف', 'استماع', 'الورد والختمة', 'الحفظ والتجويد', 'تدبّر ومعرفة']}
         secs={[
           {
             id: 'mushaf',
@@ -152,6 +153,7 @@ export function QuranCorner() {
                 </div>
               )),
           },
+          { id: 'egrec', group: 'استماع', label: 'تلاوات مصرية', icon: '🎧', hint: 'مقاطع مختارة · تحميل بلا نت', render: () => <EgyptianRecitations data={data} /> },
           { id: 'wird', group: 'الورد والختمة', label: 'ورد القرآن', icon: '🗓️', hint: 'خطة الختمة', render: () => need((d) => <QuranWird data={d} currentPage={page} onOpenAt={openAt} />) },
           { id: 'fkhatma', group: 'الورد والختمة', label: 'ختمة مع الأصحاب', icon: '👥', hint: 'وزّع الأجزاء الثلاثين', render: () => <FriendsKhatma /> },
           { id: 'hifzhub', group: 'الحفظ والتجويد', label: 'الحفظ والتسميع', icon: '🧠', hint: 'خطة الحفظ · التسميع على الشيخ · التسميع الذاتي', render: () => (
