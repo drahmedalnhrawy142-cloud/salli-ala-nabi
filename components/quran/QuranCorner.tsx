@@ -85,6 +85,9 @@ export function QuranCorner() {
           background: linear-gradient(180deg, rgba(232,194,90,.22), rgba(232,194,90,.08));
           color: #f7ebc1; font-family: var(--font-kufi), sans-serif; font-size: 14.5px;
         }
+        .qc-quick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
+        .qc-quick button { display: grid; justify-items: center; gap: 2px; padding: 8px 2px; border-radius: 14px; border: 1px solid rgba(232,194,90,.35); background: rgba(232,194,90,.08); color: #f1d77a; font-family: var(--font-kufi), sans-serif; font-size: 11.5px; }
+        .qc-quick button span { font-size: 19px; }
         .qc-go b { font-family: var(--font-ruqaa), serif; font-size: 16px; color: #f1d77a; }
         .qc-go span { font-size: 12.5px; color: rgba(255,241,196,.75); }
       `}</style>
@@ -98,6 +101,19 @@ export function QuranCorner() {
           <b>{page > 1 ? `تابع من صفحة ${toAr(page)}` : 'ابدأ القراءة من الفاتحة'}</b>
           <span>٦٠٤ صفحات</span>
         </button>
+        <div className="qc-quick" role="group" aria-label="اختصارات سريعة">
+          {([
+            ['search', '🔎', 'بحث'],
+            ['egrec', '🎧', 'استماع'],
+            ['wird', '🗓️', 'ورد اليوم'],
+            ['hifzhub', '🧠', 'حفظ'],
+            ['tjhub', '🎓', 'تجويد'],
+          ] as const).map(([id, ic, t]) => (
+            <button key={id} type="button" onClick={() => setCmd((c) => ({ id, n: (c?.n ?? 0) + 1 }))}>
+              <span aria-hidden="true">{ic}</span>{t}
+            </button>
+          ))}
+        </div>
       </div>
 
       <SectionGrid
