@@ -270,6 +270,23 @@ export function EgyptianRecitations({ data }: { data: QData | null }) {
 
   const doneCount = items.filter((p) => have[p.id]).length;
   const cur = items.find((p) => p.id === now);
+  const curAyat: [number, string][] = (() => {
+    const p = cur;
+    if (!p || !data) return [];
+    const out: [number, string][] = [];
+    for (let a = p.from; a <= p.to; a++) {
+      const t = data.ayas.find((x) => x[0] === p.s && x[1] === a)?.[4];
+      if (t) out.push([a, t]);
+    }
+    return out;
+  })();
+  const passageRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!cur || cur.file || !passageRef.current) return;
+    const n = cur.from + curAyah;
+    const el = passageRef.current.querySelector<HTMLElement>(`[data-aya="${n}"]`);
+    if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [cur, curAyah]);
   const curText = (() => {
     if (!cur || !data) return '';
     const n = cur.from + curAyah;
@@ -300,7 +317,20 @@ export function EgyptianRecitations({ data }: { data: QData | null }) {
         <div className="egr-now">
           <b>{cur.t}</b>
           <span>{rec.name}</span>
-          {curText && <p className="egr-ayah">{curText} <i>﴿{toAr(cur.from + curAyah)}﴾</i></p>}
+          {curAyat.length > 0 && (
+            <div className="egr-passage" ref={passageRef}>
+              {curAyat.map(([n, txt]) => (
+                <p
+                  key={n}
+                  className={`egr-ayah${!cur.file && n === cur.from + curAyah ? ' on' : ''}`}
+                  data-aya={n}
+                >
+                  {txt} <i>﴿{toAr(n)}﴾</i>
+                </p>
+              ))}
+            </div>
+          )}
+          {cur.file && <p className="egr-sync">المقطع ملف واحد مش آية بآية — النص معروض بلا تظليل للآية.</p>}
           <div className="egr-ctl">
             <button type="button" onClick={() => play(cur)}>{playing ? '⏸ إيقاف مؤقت' : '▶ كمّل'}</button>
             <button type="button" onClick={stopAll}>⏹ إيقاف</button>
@@ -353,8 +383,11 @@ export function EgyptianRecitations({ data }: { data: QData | null }) {
         .egr-now { display: grid; gap: 4px; padding: 12px; border-radius: 16px; border: 1.5px solid rgba(232,194,90,.55); background: linear-gradient(180deg, rgba(74,14,30,.7), rgba(36,6,16,.8)); position: sticky; top: 4px; z-index: 3; }
         .egr-now > b { color: #f1d77a; font-size: 16px; }
         .egr-now > span { font-size: 12px; opacity: .75; }
-        .egr-ayah { margin: 4px 0; font-family: var(--font-quran, 'Amiri', serif); font-size: 21px; line-height: 2.1; text-align: center; color: #fff3cf; }
-        .egr-ayah i { font-style: normal; color: #e8c25a; font-size: 15px; }
+        .egr-passage { max-height: 34vh; overflow-y: auto; padding: 6px 2px; display: grid; gap: 6px; scroll-behavior: smooth; }
+        .egr-ayah { margin: 0; padding: 6px 8px; border-radius: 10px; font-family: var(--font-quran, 'Amiri', serif); font-size: 19px; line-height: 2; text-align: center; color: #f4e8c8; opacity: .62; transition: background .25s, opacity .25s; }
+        .egr-ayah.on { opacity: 1; color: #fff8e2; background: rgba(232,194,90,.16); box-shadow: inset 0 0 0 1px rgba(232,194,90,.45); }
+        .egr-ayah i { font-style: normal; color: #e8c25a; font-size: 14px; }
+        .egr-sync { margin: 2px 0 0; font-size: 11px; opacity: .6; }
         .egr-ctl { display: flex; gap: 8px; }
         .egr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
         .egr-list li { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 14px; background: rgba(0,0,0,.22); border: 1px solid rgba(232,194,90,.18); }
