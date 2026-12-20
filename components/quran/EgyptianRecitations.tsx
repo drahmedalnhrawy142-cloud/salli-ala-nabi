@@ -6,39 +6,62 @@ import { GaplessPlayer, type Segment } from './gapless';
 import { lsGet, lsSet, toAr, type QData } from './data';
 
 /**
- * «تلاوات مصرية»: مقاطع مختارة من القرآن بأصوات قرّاء المدرسة المصرية، للاستماع والاستمتاع.
+ * «تلاوات مختارة»: المقاطع المشهورة بأصوات قرّاء المدرسة المصرية — لكل قارئ المقطع اللي اتشهر بيه.
  * كل مقطع قابل للتحميل على الجهاز (Cache Storage) فيشتغل بلا نت. الصوت من everyayah.com.
- * اختيار المقاطع هو للسور والآيات المعروفة فقط، والنص المعروض من نص المصحف داخل التطبيق.
+ * النص المعروض من نص المصحف داخل التطبيق.
  */
 
 type Passage = { id: string; t: string; s: number; from: number; to: number; note: string };
 
-const PASSAGES: Passage[] = [
-  { id: 'fatiha', t: 'الفاتحة', s: 1, from: 1, to: 7, note: 'أم الكتاب' },
-  { id: 'kursi', t: 'آية الكرسي', s: 2, from: 255, to: 255, note: 'سورة البقرة' },
-  { id: 'baqara-end', t: 'خواتيم البقرة', s: 2, from: 285, to: 286, note: 'آمن الرسول' },
-  { id: 'kahf-start', t: 'أول الكهف', s: 18, from: 1, to: 10, note: 'سورة الكهف' },
-  { id: 'maryam', t: 'مريم: زكريا ويحيى', s: 19, from: 1, to: 15, note: 'سورة مريم' },
-  { id: 'taha-musa', t: 'طه: حديث موسى', s: 20, from: 9, to: 24, note: 'سورة طه' },
-  { id: 'anbiya', t: 'الأنبياء: أيوب وزكريا', s: 21, from: 83, to: 91, note: 'سورة الأنبياء' },
-  { id: 'yusuf', t: 'يوسف: أول القصة', s: 12, from: 1, to: 20, note: 'سورة يوسف' },
-  { id: 'zumar', t: 'الزمر: يا عبادي', s: 39, from: 53, to: 61, note: 'سورة الزمر' },
-  { id: 'najm', t: 'النجم', s: 53, from: 1, to: 18, note: 'سورة النجم' },
-  { id: 'rahman', t: 'الرحمن', s: 55, from: 1, to: 45, note: 'فبأي آلاء ربكما تكذبان' },
-  { id: 'waqia', t: 'الواقعة', s: 56, from: 1, to: 56, note: 'سورة الواقعة' },
-  { id: 'hashr', t: 'خواتيم الحشر', s: 59, from: 21, to: 24, note: 'لو أنزلنا هذا القرآن' },
-  { id: 'mulk', t: 'الملك', s: 67, from: 1, to: 30, note: 'سورة الملك كاملة' },
-  { id: 'takwir', t: 'التكوير', s: 81, from: 1, to: 29, note: 'إذا الشمس كورت' },
-  { id: 'fajr', t: 'الفجر: النفس المطمئنة', s: 89, from: 15, to: 30, note: 'سورة الفجر' },
-  { id: 'duha', t: 'الضحى', s: 93, from: 1, to: 11, note: 'سورة الضحى' },
-  { id: 'sharh', t: 'الشرح', s: 94, from: 1, to: 8, note: 'ألم نشرح لك صدرك' },
-  { id: 'ikhlas', t: 'الإخلاص', s: 112, from: 1, to: 4, note: 'قل هو الله أحد' },
-  { id: 'falaq', t: 'الفلق', s: 113, from: 1, to: 5, note: 'المعوذتان' },
-  { id: 'nas', t: 'الناس', s: 114, from: 1, to: 6, note: 'المعوذتان' },
-];
+/** المقاطع المشهورة لكل قارئ — المقطع اللي الناس بتعرفه بيه، مش السورة كاملة على العموم. */
+const LANDMARKS: Record<string, Passage[]> = {
+  'basit-mujawwad': [
+    { id: '12-1', t: 'يوسف ١–٢٠', s: 12, from: 1, to: 20, note: 'أشهر ما يُطلب لعبد الباسط' },
+    { id: '75-1', t: 'القيامة', s: 75, from: 1, to: 40, note: 'تلاوة مرجعية' },
+    { id: '69-1', t: 'الحاقة', s: 69, from: 1, to: 52, note: 'ما الحاقة' },
+    { id: '89-1', t: 'الفجر', s: 89, from: 1, to: 30, note: 'يا أيتها النفس المطمئنة' },
+  ],
+  'minshawy-mujawwad': [
+    { id: '55-1', t: 'الرحمن ١–٣٠', s: 55, from: 1, to: 30, note: 'فبأي آلاء ربكما تكذبان' },
+    { id: '19-1', t: 'مريم ١–١٥', s: 19, from: 1, to: 15, note: 'ذكر رحمة ربك' },
+    { id: '75-1', t: 'القيامة', s: 75, from: 1, to: 40, note: 'لا أقسم بيوم القيامة' },
+    { id: '59-21', t: 'خواتيم الحشر', s: 59, from: 21, to: 24, note: 'لو أنزلنا هذا القرآن' },
+  ],
+  husary: [
+    { id: '18-1', t: 'الكهف ١–١٠', s: 18, from: 1, to: 10, note: 'الحمد لله الذي أنزل على عبده الكتاب' },
+    { id: '55-1', t: 'الرحمن ١–٣٠', s: 55, from: 1, to: 30, note: 'الرحمن علم القرآن' },
+    { id: '67-1', t: 'الملك', s: 67, from: 1, to: 30, note: 'تبارك الذي بيده الملك' },
+    { id: '59-22', t: 'خواتيم الحشر', s: 59, from: 22, to: 24, note: 'هو الله الذي لا إله إلا هو' },
+  ],
+  ismail: [
+    { id: '55-1', t: 'الرحمن ١–٣٠', s: 55, from: 1, to: 30, note: 'من مشاهير تسجيلاته' },
+    { id: '59-21', t: 'خواتيم الحشر', s: 59, from: 21, to: 24, note: 'لو أنزلنا هذا القرآن' },
+    { id: '52-1', t: 'الطور', s: 52, from: 1, to: 49, note: 'والطور وكتاب مسطور' },
+  ],
+  banna: [
+    { id: '12-1', t: 'يوسف ١–٢٠', s: 12, from: 1, to: 20, note: 'المقطع اللي اتشهر بيه البنا' },
+    { id: '55-1', t: 'الرحمن ١–٣٠', s: 55, from: 1, to: 30, note: 'فبأي آلاء ربكما تكذبان' },
+    { id: '75-1', t: 'القيامة', s: 75, from: 1, to: 40, note: 'لا أقسم بيوم القيامة' },
+  ],
+  tablawy: [
+    { id: '12-1', t: 'يوسف ١–٢٠', s: 12, from: 1, to: 20, note: 'الرؤيا وتأويلها' },
+    { id: '55-1', t: 'الرحمن ١–٣٠', s: 55, from: 1, to: 30, note: 'فبأي آلاء ربكما تكذبان' },
+  ],
+  abdulkareem: [
+    { id: '55-1', t: 'الرحمن ١–٣٠', s: 55, from: 1, to: 30, note: 'فبأي آلاء ربكما تكذبان' },
+    { id: '36-1', t: 'يس', s: 36, from: 1, to: 83, note: 'يس والقرآن الحكيم' },
+  ],
+  neana: [
+    { id: '55-1', t: 'الرحمن ١–٣٠', s: 55, from: 1, to: 30, note: 'فبأي آلاء ربكما تكذبان' },
+  ],
+  suesy: [
+    { id: '55-1', t: 'الرحمن ١–٣٠', s: 55, from: 1, to: 30, note: 'فبأي آلاء ربكما تكذبان' },
+  ],
+};
 
-/** قرّاء المدرسة المصرية المتاحون في قائمة التطبيق */
-const EG = ['basit-mujawwad', 'minshawy-mujawwad', 'ismail', 'banna', 'tablawy', 'husary', 'basit', 'minshawy']
+/** القرّاء اللي ليهم مقاطع مشهورة في القسم، بترتيب العرض */
+const EG = ['basit-mujawwad', 'minshawy-mujawwad', 'husary', 'ismail', 'banna', 'tablawy', 'abdulkareem', 'neana', 'suesy']
+  .filter((id) => (LANDMARKS[id]?.length ?? 0) > 0)
   .map((id) => RECITERS.find((r) => r.id === id))
   .filter((r): r is NonNullable<typeof r> => !!r);
 
@@ -55,9 +78,10 @@ export function EgyptianRecitations({ data }: { data: QData | null }) {
   const gp = useRef<GaplessPlayer | null>(null);
   const blobs = useRef<string[]>([]);
 
+  const items = LANDMARKS[rec.id] ?? [];
   const refresh = useCallback(async () => {
     const m: Record<string, boolean> = {};
-    for (const p of PASSAGES) m[p.id] = await rangeDownloaded(rec, p.s, p.from, p.to);
+    for (const p of LANDMARKS[rec.id] ?? []) m[p.id] = await rangeDownloaded(rec, p.s, p.from, p.to);
     setHave(m);
   }, [rec]);
   useEffect(() => { refresh(); }, [refresh]);
@@ -117,7 +141,7 @@ export function EgyptianRecitations({ data }: { data: QData | null }) {
   }
 
   async function downloadAll() {
-    for (const p of PASSAGES) {
+    for (const p of items) {
       if (have[p.id]) continue;
       await download(p);
       if (stops.current[p.id]?.v) break;
@@ -130,8 +154,8 @@ export function EgyptianRecitations({ data }: { data: QData | null }) {
     refresh();
   }
 
-  const doneCount = PASSAGES.filter((p) => have[p.id]).length;
-  const cur = PASSAGES.find((p) => p.id === now);
+  const doneCount = items.filter((p) => have[p.id]).length;
+  const cur = items.find((p) => p.id === now);
   const curText = (() => {
     if (!cur || !data) return '';
     const n = cur.from + curAyah;
@@ -141,18 +165,18 @@ export function EgyptianRecitations({ data }: { data: QData | null }) {
   return (
     <div className="egr">
       <p className="egr-lead">
-        مقاطع مختارة بأصوات القرّاء المصريين للاستماع والاستمتاع. حمّل أي مقطع مرة واحدة وهيشتغل بلا نت.
+        المقاطع المشهورة بأصوات قرّاء المدرسة المصرية — لكل قارئ المقطع اللي اتشهر بيه. حمّل أي مقطع مرة واحدة وهيشتغل بلا نت.
       </p>
       <div className="egr-chips">
         {EG.map((r) => (
           <button key={r.id} type="button" className={r.id === rec.id ? 'on' : ''} onClick={() => pick(r.id)}>
-            {r.name.replace(/\s*\(.*\)/, (m) => m)}
+            {r.name.replace(/\s*\(.*?\)/g, '')}
           </button>
         ))}
       </div>
       <div className="egr-bar">
-        <span>محمَّل: {toAr(doneCount)} من {toAr(PASSAGES.length)}</span>
-        <button type="button" onClick={downloadAll} disabled={Object.keys(prog).length > 0 || doneCount === PASSAGES.length}>
+        <span>محمَّل: {toAr(doneCount)} من {toAr(items.length)}</span>
+        <button type="button" onClick={downloadAll} disabled={Object.keys(prog).length > 0 || doneCount === items.length}>
           ⬇ حمّل الكل لهذا القارئ
         </button>
       </div>
@@ -171,7 +195,7 @@ export function EgyptianRecitations({ data }: { data: QData | null }) {
       )}
 
       <ul className="egr-list">
-        {PASSAGES.map((p) => {
+        {items.map((p) => {
           const busy = prog[p.id] !== undefined;
           const n = p.to - p.from + 1;
           return (
