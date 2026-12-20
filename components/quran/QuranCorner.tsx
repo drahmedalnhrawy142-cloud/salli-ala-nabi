@@ -17,6 +17,7 @@ import { AsmaSifatBooks } from '@/components/AsmaSifatBooks';
 import { ProphetStories } from '@/components/ProphetStories';
 import { lsGet, lsSet, toAr, useQuran } from './data';
 import { EgyptianRecitations } from './EgyptianRecitations';
+import { EgyptianIbtihalat } from './EgyptianIbtihalat';
 
 export function QuranCorner() {
   const { data, error } = useQuran();
@@ -154,6 +155,7 @@ export function QuranCorner() {
               )),
           },
           { id: 'egrec', group: 'استماع', label: 'تلاوات مختارة', icon: '🎧', hint: 'مقاطع مشهورة بأصوات القرّاء المصريين · تحميل بلا نت', render: () => <EgyptianRecitations data={data} /> },
+          { id: 'ibtihal', group: 'استماع', label: 'الابتهالات', icon: '🤲', hint: 'ابتهالات مصرية بأصوات مبتهليها · تحميل بلا نت', render: () => <EgyptianIbtihalat /> },
           { id: 'wird', group: 'الورد والختمة', label: 'ورد القرآن', icon: '🗓️', hint: 'خطة الختمة', render: () => need((d) => <QuranWird data={d} currentPage={page} onOpenAt={openAt} />) },
           { id: 'fkhatma', group: 'الورد والختمة', label: 'ختمة مع الأصحاب', icon: '👥', hint: 'وزّع الأجزاء الثلاثين', render: () => <FriendsKhatma /> },
           { id: 'hifzhub', group: 'الحفظ والتجويد', label: 'الحفظ والتسميع', icon: '🧠', hint: 'خطة الحفظ · التسميع على الشيخ · التسميع الذاتي', render: () => (
