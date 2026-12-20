@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { RECITERS, ayahUrl, audioSrc, rangeDownloaded, downloadRange, deleteRange } from './audio';
+import { RECITERS, ayahUrl, audioSrc, rangeDownloaded, downloadRange, deleteRange, clipDownloaded, downloadClip, deleteClip } from './audio';
 import { GaplessPlayer, type Segment } from './gapless';
 import { lsGet, lsSet, toAr, type QData } from './data';
 
@@ -11,7 +11,7 @@ import { lsGet, lsSet, toAr, type QData } from './data';
  * النص المعروض من نص المصحف داخل التطبيق.
  */
 
-type Passage = { id: string; t: string; s: number; from: number; to: number; note: string };
+type Passage = { id: string; t: string; s: number; from: number; to: number; note: string; file?: string; mins?: number };
 
 /** المقاطع المشهورة لكل قارئ — المقطع اللي الناس بتعرفه بيه، مش السورة كاملة على العموم. */
 const LANDMARKS: Record<string, Passage[]> = {
@@ -57,10 +57,125 @@ const LANDMARKS: Record<string, Passage[]> = {
   suesy: [
     { id: '55-1', t: 'الرحمن ١–٣٠', s: 55, from: 1, to: 30, note: 'فبأي آلاء ربكما تكذبان' },
   ],
+  /* دول ملف واحد كامل من archive.org (مش آية-بآية) — بيتشغّل ويتحمّل زي أي مقطع تاني. */
+  bahtimi: [
+    {
+      id: 'ahzab-clip',
+      t: 'الأحزاب',
+      s: 33,
+      from: 1,
+      to: 73,
+      mins: 30,
+      note: 'السورة كاملة · مجموعة «من النوادر العجيبة» على archive.org',
+      file: 'https://archive.org/download/060-albahtimiy-surt-al-ahzab-mp-3/060%20%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D8%A3%D8%AD%D8%B2%D8%A7%D8%A8%F0%9F%8C%BF%20%D9%85%D9%86%20%D8%A7%D9%84%D9%86%D9%88%D8%A7%D8%AF%D8%B1%20%D8%A7%D9%84%D8%B9%D8%AC%D9%8A%D8%A8%D8%A9%20%F0%9F%8C%BF%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D8%A8%D9%83%D9%91%D8%A7%D8%A1%20%20%D9%83%D8%A7%D9%85%D9%84%20%D9%8A%D9%88%D8%B3%D9%81%20%D8%A7%D9%84%D8%A8%D9%87%D8%AA%D9%8A%D9%85%D9%8A%20%20albahtimiy%20-%20surt%20AlAhzab%20%D8%B5%D9%88%D8%AA%D9%8A%20mp3.mp3',
+    },
+  ],
+  shaashai: [
+    {
+      id: 'kahf-clip',
+      t: 'الكهف ١–٢٨',
+      s: 18,
+      from: 1,
+      to: 28,
+      mins: 30,
+      note: 'تلاوة كاملة · مجموعة «تلاوات نادرة للشيخ إبراهيم الشعشاعي» على archive.org',
+      file: 'https://archive.org/download/Rare-recitations-by-Sheikh-Ibrahim-Al-Shaashai/Kehf%201%201-28.mp3',
+    },
+  ],
+  rifat: [
+    {
+      id: 'rahman-clip',
+      t: 'الرحمن والضحى',
+      s: 55,
+      from: 1,
+      to: 78,
+      mins: 28,
+      note: 'تلاوة إذاعية كاملة · مجموعة «تلاوات محمد رفعت من إذاعة القرآن» على archive.org',
+      file: 'https://archive.org/download/Muhammad.Rifat.Tilawat/005.%D9%85%D8%AD%D9%85%D8%AF%20%D8%B1%D9%81%D8%B9%D8%AA%20-%20%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D9%86%20%D9%88%D9%85%D8%A7%20%D8%AA%D9%8A%D8%B3%D8%B1%20%D9%85%D9%86%20%D8%A7%D9%84%D8%B6%D8%AD%D9%89.mp3',
+    },
+  ],
+  shaisha: [
+    {
+      id: 'isra-clip',
+      t: 'الإسراء ٩',
+      s: 17,
+      from: 9,
+      to: 9,
+      mins: 5,
+      note: 'مقطع إذاعي · «التلاوات الإذاعية للشيخ أبو العينين شعيشع (٣)» على archive.org',
+      file: 'https://archive.org/download/Tilawat-Sheikh-Abu-Al-Anin-Shaisha-From--Egypt-Radio-Studio-Part3/%D8%A7%D9%84%D8%A5%D8%B3%D8%B1%D8%A7%D8%A1%209%205%D8%AF.mp3',
+    },
+  ],
+  fashni: [
+    {
+      id: 'sad-clip',
+      t: 'ص ١–٢٥',
+      s: 38,
+      from: 1,
+      to: 25,
+      mins: 13,
+      note: '«التلاوات الإذاعية للشيخ طه الفشني (٣)» على archive.org',
+      file: 'https://archive.org/download/Tilawat-Sheikh-Taha-Al-Fashni-From-Egypt-Radio-Studio-Part3/%D8%B5%201-25.mp3',
+    },
+  ],
+  zaher: [
+    {
+      id: 'naml-clip',
+      t: 'النمل ٢٧–٣٤',
+      s: 27,
+      from: 27,
+      to: 34,
+      mins: 6,
+      note: '«التلاوات الإذاعية للشيخ عبد العظيم زاهر (٢)» على archive.org',
+      file: 'https://archive.org/download/Tilawat-Sheikh-Abdul-Azim-Zaher-From-Egypt-Radio-Studio-Part2/%D8%A7%D9%84%D9%86%D9%85%D9%84%2027-34.mp3',
+    },
+  ],
+  'shaashai-fath': [
+    {
+      id: 'rahman12-clip',
+      t: 'الرحمن ١–١٢',
+      s: 55,
+      from: 1,
+      to: 12,
+      mins: 6,
+      note: '«التلاوات الخارجية للشيخ عبد الفتاح الشعشاعي (٣)» على archive.org',
+      file: 'https://archive.org/download/Al-Tilawat-Al-Kharijia-Sheikh-Abdel-Fattah-Al-Shashai-Part3/%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D9%86%201-12.mp3',
+    },
+  ],
+  faraj: [
+    {
+      id: 'qamar-clip',
+      t: 'القمر',
+      s: 54,
+      from: 1,
+      to: 55,
+      mins: 14,
+      note: 'تلاوة كاملة · مجموعة «عبد العزيز علي فرج» على archive.org',
+      file: 'https://archive.org/download/abdulaziz-ali-faraj/054.mp3',
+    },
+  ],
 };
 
 /** القرّاء اللي ليهم مقاطع مشهورة في القسم، بترتيب العرض */
-const EG = ['basit-mujawwad', 'minshawy-mujawwad', 'husary', 'ismail', 'banna', 'tablawy', 'abdulkareem', 'neana', 'suesy']
+const EG = [
+  'basit-mujawwad',
+  'minshawy-mujawwad',
+  'husary',
+  'ismail',
+  'rifat',
+  'bahtimi',
+  'shaashai',
+  'shaashai-fath',
+  'banna',
+  'tablawy',
+  'fashni',
+  'abdulkareem',
+  'faraj',
+  'shaisha',
+  'zaher',
+  'neana',
+  'suesy',
+]
   .filter((id) => (LANDMARKS[id]?.length ?? 0) > 0)
   .map((id) => RECITERS.find((r) => r.id === id))
   .filter((r): r is NonNullable<typeof r> => !!r);
@@ -81,7 +196,8 @@ export function EgyptianRecitations({ data }: { data: QData | null }) {
   const items = LANDMARKS[rec.id] ?? [];
   const refresh = useCallback(async () => {
     const m: Record<string, boolean> = {};
-    for (const p of LANDMARKS[rec.id] ?? []) m[p.id] = await rangeDownloaded(rec, p.s, p.from, p.to);
+    for (const p of LANDMARKS[rec.id] ?? [])
+      m[p.id] = p.file ? await clipDownloaded(p.file) : await rangeDownloaded(rec, p.s, p.from, p.to);
     setHave(m);
   }, [rec]);
   useEffect(() => { refresh(); }, [refresh]);
@@ -116,10 +232,16 @@ export function EgyptianRecitations({ data }: { data: QData | null }) {
     blobs.current.forEach((u) => URL.revokeObjectURL(u));
     blobs.current = [];
     const segs: Segment[] = [];
-    for (let a = p.from; a <= p.to; a++) {
-      const r = await audioSrc(ayahUrl(rec, p.s, a));
+    if (p.file) {
+      const r = await audioSrc(p.file);
       if (r.local) blobs.current.push(r.src);
-      segs.push({ url: r.src, ai: a, part: 0 });
+      segs.push({ url: r.src, ai: p.from, part: 0 });
+    } else {
+      for (let a = p.from; a <= p.to; a++) {
+        const r = await audioSrc(ayahUrl(rec, p.s, a));
+        if (r.local) blobs.current.push(r.src);
+        segs.push({ url: r.src, ai: a, part: 0 });
+      }
     }
     setNow(p.id);
     setCurAyah(0);
@@ -134,7 +256,9 @@ export function EgyptianRecitations({ data }: { data: QData | null }) {
     stops.current[key] = stop;
     setProg((x) => ({ ...x, [key]: 0 }));
     setMsg('');
-    const res = await downloadRange(rec, p.s, p.from, p.to, (d) => setProg((x) => ({ ...x, [key]: d })), stop);
+    const res = p.file
+      ? await downloadClip(p.file, (pct) => setProg((x) => ({ ...x, [key]: pct })), stop)
+      : await downloadRange(rec, p.s, p.from, p.to, (d) => setProg((x) => ({ ...x, [key]: d })), stop);
     setProg((x) => { const n = { ...x }; delete n[key]; return n; });
     if (res === 'fail') setMsg('تعذّر التحميل، تأكد من النت وجرّب تاني.');
     refresh();
@@ -149,7 +273,8 @@ export function EgyptianRecitations({ data }: { data: QData | null }) {
   }
 
   async function remove(p: Passage) {
-    await deleteRange(rec, p.s, p.from, p.to);
+    if (p.file) await deleteClip(p.file);
+    else await deleteRange(rec, p.s, p.from, p.to);
     if (now === p.id) stopAll();
     refresh();
   }
@@ -205,11 +330,13 @@ export function EgyptianRecitations({ data }: { data: QData | null }) {
               </button>
               <div className="egr-info">
                 <b>{p.t}</b>
-                <span>{p.note} · {toAr(n)} {n === 1 ? 'آية' : 'آيات'}</span>
+                <span>
+                  {p.note} · {p.mins ? `${toAr(p.mins)} دقيقة` : `${toAr(n)} ${n === 1 ? 'آية' : 'آيات'}`}
+                </span>
               </div>
               {busy ? (
                 <button type="button" className="egr-dl" onClick={() => { stops.current[p.id].v = true; }}>
-                  {toAr(prog[p.id])}/{toAr(n)} ✕
+                  {p.file ? `${toAr(prog[p.id])}٪` : `${toAr(prog[p.id])}/${toAr(n)}`} ✕
                 </button>
               ) : have[p.id] ? (
                 <button type="button" className="egr-dl ok" onClick={() => remove(p)} title="احذف من الجهاز">✅ محمَّل</button>
@@ -220,7 +347,10 @@ export function EgyptianRecitations({ data }: { data: QData | null }) {
           );
         })}
       </ul>
-      <p className="egr-note">الصوت من موقع everyayah.com، وحقوق التلاوات لأصحابها. التطبيق مجاني بلا إعلانات.</p>
+      <p className="egr-note">
+        الصوت من everyayah.com، ومقاطع الرعيل الأول (رفعت، البهتيمي، الشعشاعي، الفشني، زاهر، شعيشع، فرج) ملفات كاملة
+        من archive.org. حقوق التلاوات لأصحابها. التطبيق مجاني بلا إعلانات.
+      </p>
       <style>{`
         .egr { display: grid; gap: 10px; }
         .egr-lead { margin: 0; font-size: 13.5px; line-height: 1.95; color: #f7ebc1; background: rgba(232,194,90,.07); border: 1px solid rgba(232,194,90,.22); border-radius: 14px; padding: 10px 13px; }
