@@ -274,3 +274,64 @@ export async function deleteClip(url: string) {
   if (!c) return;
   await c.delete(url);
 }
+
+/* ===== مقتطف من ملف طويل: بنجيب أول N ثانية بـ Range ونخزّنها لوحدها ===== */
+
+export function clipSliceKey(url: string, secs: number) {
+  return `${url}#t0-${secs}`;
+}
+
+export async function sliceDownloaded(url: string, secs: number): Promise<boolean> {
+  const c = await cacheOpen();
+  if (!c) return false;
+  return !!(await c.match(clipSliceKey(url, secs)));
+}
+
+export async function clipSlice(url: string, secs: number, bps: number): Promise<{ src: string; local: boolean }> {
+  const c = await cacheOpen();
+  const key = clipSliceKey(url, secs);
+  if (c) {
+    const m = await c.match(key);
+    if (m) return { src: URL.createObjectURL(await m.blob()), local: true };
+  }
+  const bytes = Math.max(1024, Math.floor((bps / 8) * secs));
+  const res = await fetch(url, { headers: { Range: `bytes=0-${bytes - 1}` } });
+  if (!res.ok && res.status !== 206) throw new Error('http ' + res.status);
+  const blob = await res.blob();
+  return { src: URL.createObjectURL(blob), local: false };
+}
+
+export async function downloadClipSlice(
+  url: string,
+  secs: number,
+  bps: number,
+  onProgress: (pct: number) => void,
+  stop: { v: boolean },
+): Promise<'ok' | 'stopped' | 'fail'> {
+  const c = await cacheOpen();
+  if (!c) return 'fail';
+  const key = clipSliceKey(url, secs);
+  try {
+    if (await c.match(key)) {
+      onProgress(100);
+      return 'ok';
+    }
+    if (stop.v) return 'stopped';
+    const bytes = Math.max(1024, Math.floor((bps / 8) * secs));
+    const res = await fetch(url, { headers: { Range: `bytes=0-${bytes - 1}` } });
+    if (!res.ok && res.status !== 206) return 'fail';
+    const blob = await res.blob();
+    if (stop.v) return 'stopped';
+    await c.put(key, new Response(blob, { headers: { 'Content-Type': 'audio/mpeg' } }));
+    onProgress(100);
+    return 'ok';
+  } catch {
+    return 'fail';
+  }
+}
+
+export async function deleteClipSlice(url: string, secs: number) {
+  const c = await cacheOpen();
+  if (!c) return;
+  await c.delete(clipSliceKey(url, secs));
+}
