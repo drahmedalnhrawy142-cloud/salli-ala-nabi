@@ -495,6 +495,18 @@ const LANDMARKS: Record<string, Passage[]> = {
       file: 'https://raw.githubusercontent.com/drahmedalnhrawy142-cloud/salli-ala-nabi/feature/arabic-frontend/omran_ghafir16.mp3',
     },
   ],
+  'mahmoud-ramadan': [
+    {
+      id: 'alimran44_45-clip',
+      t: 'آل عمران ٤٤–٤٥ (مقتطف)',
+      s: 3,
+      from: 44,
+      to: 45,
+      mins: 1,
+      note: '١:١١ · الصوت من الفيديو اللي بعته · تيك توك',
+      file: 'https://raw.githubusercontent.com/drahmedalnhrawy142-cloud/salli-ala-nabi/feature/arabic-frontend/mahmoudramadan_alimran44_45.mp3',
+    },
+  ],
   rifat: [
     {
       id: 'rahman-clip',
@@ -916,6 +928,7 @@ const LANDMARKS: Record<string, Passage[]> = {
 /** القرّاء اللي ليهم مقاطع مشهورة في القسم، بترتيب العرض */
 const EG = [
   'omran',
+  'mahmoud-ramadan',
   'shehat',
   'tantawy',
   'shabib',

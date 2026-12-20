@@ -52,6 +52,7 @@ export const RECITERS: Reciter[] = [
   { id: 'zaher', name: 'عبد العظيم زاهر', folder: '', riwaya: 'hafs' },
   { id: 'shaashai-fath', name: 'عبد الفتاح الشعشاعي', folder: '', riwaya: 'hafs' },
   { id: 'omran', name: 'محمد عمران', folder: '', riwaya: 'hafs' },
+  { id: 'mahmoud-ramadan', name: 'محمود محمد رمضان', folder: '', riwaya: 'hafs' },
   { id: 'shabib', name: 'محمد أحمد شبيب', folder: '', riwaya: 'hafs' },
   { id: 'shehat', name: 'الشحات محمد أنور', folder: '', riwaya: 'hafs' },
   { id: 'mahmoud-shehat', name: 'محمود الشحات أنور', folder: '', riwaya: 'hafs' },
