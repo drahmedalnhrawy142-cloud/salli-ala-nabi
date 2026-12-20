@@ -22,10 +22,14 @@ const LV = [
 ];
 
 // أصوات إنجليزية معروفة بأنها رجالية: نفضّلها حتى لا يخرج صوت أنثوي من الجهاز
-const MALE = /(alex|aaron|daniel|fred|tom\b|david|mark\b|james|guy|ryan|brian|christopher|eric|matthew|nathan|oliver|arthur|george|liam|ravi|rishi|diego|jorge|juan|carlos|miguel|mohamed|omar|tarik|ali|hassan|youssef|karim|maged|majed|hazem|hamza|adam|andrew|jason|justin|kevin|marcus|paul|peter|richard|robert|steven|stephen|thomas|tony|william)/i;
-const FEMALE = /(samantha|victoria|karen|moira|tessa|fiona|susan|allison|ava|nicky|joanna|salli|kendra|kimberly|ivy|zira|aria|jenny|michelle|sonia|libby|natasha|female|woman|zoe|sara|emma|olivia|amy|anna|kate|kathy|claire|serena|veena|lekha|paulina|monica|luciana|isabela|renata|camila|alice|amelie|audrey|chantal|gabrielle|julie|lea|marie|sophie|amelia|catherine|linda|heather|samantha)/i;
+const MALE = /(alex|aaron|daniel|fred|tom\b|david|mark\b|james|guy|ryan|brian|christopher|eric|matthew|nathan|oliver|arthur|george|liam|ravi|rishi|diego|jorge|juan|carlos|miguel|mohamed|omar|tarik|ali|hassan|youssef|karim|maged|majed|hazem|hamza|adam|andrew|jason|justin|kevin|marcus|paul|peter|richard|robert|steven|stephen|thomas|tony|william|yuri|juri|dmitri|dmitry|pavel|maksim|maxim|aleksandr|alexandr|sergei|sergey|andrei|ivan|artem|nikolai|pablo|enrique|javier|alejandro|klaus|stefan|hans|dieter|markus|wolfgang|lukas|jonas|felix)/i;
+const FEMALE = /(samantha|victoria|karen|moira|tessa|fiona|susan|allison|ava|nicky|joanna|salli|kendra|kimberly|ivy|zira|aria|jenny|michelle|sonia|libby|natasha|female|woman|zoe|sara|emma|olivia|amy|anna|kate|kathy|claire|serena|veena|lekha|paulina|monica|luciana|isabela|renata|camila|alice|amelie|audrey|chantal|gabrielle|julie|lea|marie|sophie|amelia|catherine|linda|heather|samantha|milena|katya|tatiana|tatyana|irina|alena|yelena|elena|olga|helena|katja|julia|mariska|vicki|aleksandra)/i;
 
-function useVoice() {
+// لغة النطق: كل لغة بتتنطق بصوتها هي، مش بصوت إنجليزي
+const LOCALE: Record<string, string> = { en: 'en-US', ru: 'ru-RU', es: 'es-ES', de: 'de-DE' };
+const LNAME: Record<string, string> = { ru: 'روسي', es: 'إسباني', de: 'ألماني' };
+
+function useVoice(loc: string) {
   const [voice, setVoice] = useState<SpeechSynthesisVoice | null>(null);
   const [ok, setOk] = useState(true);
   useEffect(() => {
@@ -33,18 +37,12 @@ function useVoice() {
       setOk(false);
       return;
     }
+    const pre = loc.slice(0, 2).toLowerCase();
+    const re = new RegExp('^' + pre + '([-_]|$)', 'i');
     const pick = () => {
-      const all = window.speechSynthesis.getVoices().filter((v) => /^en([-_]|$)/i.test(v.lang));
+      const all = window.speechSynthesis.getVoices().filter((v) => re.test(v.lang));
       const male = all.filter((v) => MALE.test(v.name) && !FEMALE.test(v.name));
-      const us = (v: SpeechSynthesisVoice) => /en[-_]US/i.test(v.lang);
-      const best =
-        male.find((v) => us(v) && v.localService) ||
-        male.find(us) ||
-        male[0] ||
-        all.find((v) => us(v) && !FEMALE.test(v.name)) ||
-        all.find(us) ||
-        all[0] ||
-        null;
+      const best = male.find((v) => v.localService) || male[0] || all.find((v) => !FEMALE.test(v.name)) || all[0] || null;
       setVoice(best);
       if (all.length) setOk(true);
     };
@@ -57,14 +55,14 @@ function useVoice() {
       window.speechSynthesis.removeEventListener?.('voiceschanged', pick);
       clearTimeout(t);
     };
-  }, []);
+  }, [loc]);
   const speak = useCallback(
     (text: string, opt: { rate?: number; pitch?: number; onend?: () => void } = {}) => {
       try {
         const ss = window.speechSynthesis;
         ss.cancel();
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'en-US';
+        u.lang = loc;
         if (voice) u.voice = voice;
         u.rate = opt.rate ?? 0.92;
         u.pitch = opt.pitch ?? 0.85;
@@ -75,7 +73,7 @@ function useVoice() {
         opt.onend?.();
       }
     },
-    [voice],
+    [voice, loc],
   );
   const stop = useCallback(() => {
     try {
@@ -131,7 +129,9 @@ export function EnglishChat({ lang = 'en' }: { lang?: string } = {}) {
   const run = useRef(0);
   const aud = useRef<HTMLAudioElement | null>(null);
   const objUrl = useRef<string | null>(null);
-  const { speak, stop, ok } = useVoice();
+  const LOC = LOCALE[lang] ?? 'en-US';
+  const lname = LNAME[lang] ?? '';
+  const { speak, stop, ok } = useVoice(LOC);
 
   useEffect(() => {
     if (!EN) {
@@ -142,25 +142,24 @@ export function EnglishChat({ lang = 'en' }: { lang?: string } = {}) {
   }, [EN, PACK_URL, CACHE]);
 
   useEffect(() => {
-    getJson<Idx[]>('/english/index.json', CACHE)
-      .then(setIdx)
-      .catch(() => setErr('تعذّر تحميل المشاهد. اتصل بالإنترنت مرة، أو حمّلها من زر التحميل.'));
+    const fail = () => setErr('تعذّر تحميل المشاهد. اتصل بالإنترنت مرة، أو حمّلها من زر التحميل.');
+    if (EN) getJson<Idx[]>('/english/index.json', CACHE).then(setIdx).catch(fail);
+    else
+      getJson<Idx[]>(`/lang/${lang}.index.json`, CACHE)
+        .then(setIdx)
+        .catch(() => getJson<Idx[]>('/english/index.json', CACHE).then(setIdx).catch(fail));
     return () => {
       run.current++;
       stop();
     };
-  }, [stop]);
+  }, [EN, lang, CACHE, stop]);
 
-  // تسجيلات صوتية جاهزة للجمل (لو موجودة) — بتغلب صوت الجهاز
+  // تسجيلات صوتية جاهزة للجمل (لو موجودة) — بتغلب صوت الجهاز. أي لغة ينزل لها ملف صوت بتقرأه لوحدها
   useEffect(() => {
-    if (!EN) {
-      setAudio({});
-      return;
-    }
-    getJson<Record<string, string[]>>('/english/audio.json', CACHE)
+    getJson<Record<string, string[]>>(`${BASE}/audio.json`, CACHE)
       .then(setAudio)
       .catch(() => setAudio({}));
-  }, [EN]);
+  }, [BASE, CACHE]);
 
   const stopAudio = useCallback(() => {
     try {
@@ -302,11 +301,12 @@ export function EnglishChat({ lang = 'en' }: { lang?: string } = {}) {
     setErr('');
     try {
       const c = await caches.open(CACHE);
+      const hasAudio = Object.keys(audio).length > 0;
       const files = [
-        '/english/index.json',
-        ...(EN ? ['/english/audio.json'] : []),
+        EN ? '/english/index.json' : `/lang/${lang}.index.json`,
+        ...(hasAudio ? [`${BASE}/audio.json`] : []),
         ...(EN ? idx.map((i) => `${BASE}/${i.id}.json`) : [PACK_URL]),
-        ...(EN ? Object.values(audio).flat() : []),
+        ...(hasAudio ? Object.values(audio).flat() : []),
       ];
       let n = 0;
       let fail = 0;
@@ -359,7 +359,7 @@ export function EnglishChat({ lang = 'en' }: { lang?: string } = {}) {
           <button type="button" className={`en-dl${off ? ' ok' : ''}`} onClick={download} disabled={dl !== null}>
             {dl !== null ? `جارٍ التحميل… ${toAr(dl)}٪` : off ? '✅ محمّلة للاستخدام بدون نت · اضغط للتحديث' : '⬇️ حمّل كل المشاهد للاستخدام بدون نت (مرة واحدة)'}
           </button>
-          {EN && !ok && <p className="en-note">جهازك لا يدعم النطق الصوتي، لكن الترجمة وطريقة النطق مكتوبتان.</p>}
+          {!ok && <p className="en-note">جهازك لا يدعم النطق الصوتي، لكن الترجمة وطريقة النطق مكتوبتان.</p>}
           <input className="en-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن موقف: مطار، مقابلة شغل، ورشة…" />
           <div className="en-lv">
             <button type="button" className={!lv ? 'on' : ''} onClick={() => setLv(0)}>الكل</button>
@@ -385,7 +385,7 @@ export function EnglishChat({ lang = 'en' }: { lang?: string } = {}) {
           {EN ? (
             <p className="en-note">كل مشهد موقف حقيقي بحوار بين رجالة، من أول الكلام لآخره. المس أي جملة داخل المشهد لتظهر ترجمتها ونطقها وتسمعها. النطق بالحروف العربية تقريبي للمساعدة، والصوت الإنجليزي من جهازك.</p>
           ) : (
-            <p className="en-note">نفس المشاهد الـ١٠٢ مترجمة كلمة بكلمة، بالعنوان العربي وتحته لغة المشهد. المس أي جملة لتظهر ترجمتها العربية وطريقة نطقها. التسجيل الصوتي للغة دي لسه بيُسجَّل.</p>
+            <p className="en-note">نفس المشاهد الـ١٠٢ مترجمة، بالعنوان العربي وتحته لغة المشهد. المس أي جملة تظهر ترجمتها ونطقها بالحروف العربية وتسمعها بصوت جهازك بلغة المشهد.{ok ? ` التسجيل البشري لسه بيُسجَّل، وصوت ${lname} من جهازك دلوقتي.` : ` جهازك مالوش صوت ${lname} مثبّت، فالترجمة والنطق مكتوبين.`}</p>
           )}
         </>
       )}
@@ -398,9 +398,7 @@ export function EnglishChat({ lang = 'en' }: { lang?: string } = {}) {
           </div>
           {cur.d && <p className="en-brief">{cur.d}</p>}
           <div className="en-ctl">
-            {!EN ? (
-              <span className="en-soon wide">🔊 الصوت قريبًا — النص مترجم كامل، والتسجيل بعد ما يخلص الإنجليزي</span>
-            ) : playing === null ? (
+            {playing === null ? (
               <button type="button" className="en-play" onClick={playAll}>▶ شغّل المشهد كامل</button>
             ) : (
               <button type="button" className="en-play stop" onClick={stopAll}>⏹ إيقاف</button>
@@ -411,22 +409,16 @@ export function EnglishChat({ lang = 'en' }: { lang?: string } = {}) {
             {cur.l.map((ln, n) => (
               <div key={n} className={`en-row ${ln[0] === 'B' || ln[0] === 'D' ? 'b' : 'a'}${playing === n ? ' now' : ''}`}>
                 {cur.ch?.[ln[0]] && <span className="en-who">{cur.ch[ln[0]]}</span>}
-                <button type="button" className="en-b" onClick={() => (open === n ? setOpen(null) : EN ? sayLine(n) : setOpen(n))}>
-                  <span dir="ltr" lang="en">{ln[1]}</span>
+                <button type="button" className="en-b" onClick={() => (open === n ? setOpen(null) : sayLine(n))}>
+                  <span dir="ltr" lang={LOC.slice(0, 2)}>{ln[1]}</span>
                 </button>
                 {open === n && (
                   <div className="en-det">
                     <p className="ar">{ln[2]}</p>
                     <p className="pr">{ln[3]}</p>
                     <div className="en-acts">
-                      {EN ? (
-                        <>
-                          <button type="button" onClick={() => sayLine(n)}>🔊 اسمع</button>
-                          <button type="button" onClick={() => sayLineSlow(n)}>🐢 ببطء</button>
-                        </>
-                      ) : (
-                        <span className="en-soon">🔊 الصوت قريبًا</span>
-                      )}
+                      <button type="button" onClick={() => sayLine(n)}>🔊 اسمع</button>
+                      <button type="button" onClick={() => sayLineSlow(n)}>🐢 ببطء</button>
                     </div>
                   </div>
                 )}
