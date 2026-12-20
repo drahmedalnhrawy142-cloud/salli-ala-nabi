@@ -1,7 +1,21 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { RECITERS, ayahUrl, audioSrc, rangeDownloaded, downloadRange, deleteRange, clipDownloaded, downloadClip, deleteClip } from './audio';
+import {
+  RECITERS,
+  ayahUrl,
+  audioSrc,
+  rangeDownloaded,
+  downloadRange,
+  deleteRange,
+  clipDownloaded,
+  downloadClip,
+  deleteClip,
+  sliceDownloaded,
+  clipSlice,
+  downloadClipSlice,
+  deleteClipSlice,
+} from './audio';
 import { GaplessPlayer, type Segment } from './gapless';
 import { lsGet, lsSet, toAr, type QData } from './data';
 
@@ -11,7 +25,7 @@ import { lsGet, lsSet, toAr, type QData } from './data';
  * النص المعروض من نص المصحف داخل التطبيق.
  */
 
-type Passage = { id: string; t: string; s: number; from: number; to: number; note: string; file?: string; mins?: number };
+type Passage = { id: string; t: string; s: number; from: number; to: number; note: string; file?: string; mins?: number; secs?: number; bps?: number };
 
 /** المقاطع المشهورة لكل قارئ — المقطع اللي الناس بتعرفه بيه، مش السورة كاملة على العموم. */
 const LANDMARKS: Record<string, Passage[]> = {
@@ -94,8 +108,10 @@ const LANDMARKS: Record<string, Passage[]> = {
       s: 33,
       from: 1,
       to: 73,
-      mins: 30,
-      note: 'تسجيل إذاعي تاريخي · «من النوادر العجيبة» على archive.org',
+      mins: 5,
+      secs: 300,
+      bps: 128009,
+      note: 'أول ٥ دقايق · تسجيل إذاعي تاريخي · «من النوادر العجيبة» على archive.org',
       file: 'https://archive.org/download/060-albahtimiy-surt-al-ahzab-mp-3/060%20%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D8%A3%D8%AD%D8%B2%D8%A7%D8%A8%F0%9F%8C%BF%20%D9%85%D9%86%20%D8%A7%D9%84%D9%86%D9%88%D8%A7%D8%AF%D8%B1%20%D8%A7%D9%84%D8%B9%D8%AC%D9%8A%D8%A8%D8%A9%20%F0%9F%8C%BF%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D8%A8%D9%83%D9%91%D8%A7%D8%A1%20%20%D9%83%D8%A7%D9%85%D9%84%20%D9%8A%D9%88%D8%B3%D9%81%20%D8%A7%D9%84%D8%A8%D9%87%D8%AA%D9%8A%D9%85%D9%8A%20%20albahtimiy%20-%20surt%20AlAhzab%20%D8%B5%D9%88%D8%AA%D9%8A%20mp3.mp3',
     },
   ],
@@ -106,8 +122,10 @@ const LANDMARKS: Record<string, Passage[]> = {
       s: 55,
       from: 1,
       to: 78,
-      mins: 28,
-      note: 'تسجيل إذاعي تاريخي · «تلاوات محمد رفعت من إذاعة القرآن» على archive.org',
+      mins: 5,
+      secs: 300,
+      bps: 152000,
+      note: 'أول ٥ دقايق (الرحمن) · تسجيل إذاعي تاريخي · «تلاوات محمد رفعت» على archive.org',
       file: 'https://archive.org/download/Muhammad.Rifat.Tilawat/005.%D9%85%D8%AD%D9%85%D8%AF%20%D8%B1%D9%81%D8%B9%D8%AA%20-%20%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D9%86%20%D9%88%D9%85%D8%A7%20%D8%AA%D9%8A%D8%B3%D8%B1%20%D9%85%D9%86%20%D8%A7%D9%84%D8%B6%D8%AD%D9%89.mp3',
     },
   ],
@@ -150,7 +168,11 @@ export function EgyptianRecitations({ data }: { data: QData | null }) {
   const refresh = useCallback(async () => {
     const m: Record<string, boolean> = {};
     for (const p of LANDMARKS[rec.id] ?? [])
-      m[p.id] = p.file ? await clipDownloaded(p.file) : await rangeDownloaded(rec, p.s, p.from, p.to);
+      m[p.id] = p.file
+        ? p.secs
+          ? await sliceDownloaded(p.file, p.secs)
+          : await clipDownloaded(p.file)
+        : await rangeDownloaded(rec, p.s, p.from, p.to);
     setHave(m);
   }, [rec]);
   useEffect(() => { refresh(); }, [refresh]);
@@ -186,7 +208,7 @@ export function EgyptianRecitations({ data }: { data: QData | null }) {
     blobs.current = [];
     const segs: Segment[] = [];
     if (p.file) {
-      const r = await audioSrc(p.file);
+      const r = p.secs && p.bps ? await clipSlice(p.file, p.secs, p.bps) : await audioSrc(p.file);
       if (r.local) blobs.current.push(r.src);
       segs.push({ url: r.src, ai: p.from, part: 0 });
     } else {
@@ -210,7 +232,9 @@ export function EgyptianRecitations({ data }: { data: QData | null }) {
     setProg((x) => ({ ...x, [key]: 0 }));
     setMsg('');
     const res = p.file
-      ? await downloadClip(p.file, (pct) => setProg((x) => ({ ...x, [key]: pct })), stop)
+      ? p.secs && p.bps
+        ? await downloadClipSlice(p.file, p.secs, p.bps, (pct) => setProg((x) => ({ ...x, [key]: pct })), stop)
+        : await downloadClip(p.file, (pct) => setProg((x) => ({ ...x, [key]: pct })), stop)
       : await downloadRange(rec, p.s, p.from, p.to, (d) => setProg((x) => ({ ...x, [key]: d })), stop);
     setProg((x) => { const n = { ...x }; delete n[key]; return n; });
     if (res === 'fail') setMsg('تعذّر التحميل، تأكد من النت وجرّب تاني.');
@@ -226,7 +250,8 @@ export function EgyptianRecitations({ data }: { data: QData | null }) {
   }
 
   async function remove(p: Passage) {
-    if (p.file) await deleteClip(p.file);
+    if (p.file && p.secs) await deleteClipSlice(p.file, p.secs);
+    else if (p.file) await deleteClip(p.file);
     else await deleteRange(rec, p.s, p.from, p.to);
     if (now === p.id) stopAll();
     refresh();
