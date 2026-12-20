@@ -453,7 +453,7 @@ const CSS = `
 .en-card{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 8px;border-radius:16px;border:1px solid rgba(232,194,90,.35);
   background:linear-gradient(180deg,rgba(74,14,30,.95),rgba(34,6,16,.95));color:#f7dfa0;font-family:inherit}
 .en-card.d{border-color:rgba(120,220,160,.5)}
-.en-ic{font-size:28px}.en-card b{font-size:13.5px;line-height:1.35;text-align:center}.en-card i{font-style:normal;font-size:11px;opacity:.65}
+.en-ic{font-size:28px}.en-card b{font-size:13.5px;line-height:1.35;text-align:center}.en-card i{font-style:normal;font-size:10.5px;opacity:.65;white-space:nowrap;letter-spacing:0}
 .en-note{margin:0;font-size:11.5px;line-height:1.8;opacity:.65;text-align:center}
 .en-err{margin:0;padding:8px 12px;border-radius:12px;background:rgba(120,20,20,.5);font-size:12.5px;color:#ffd0c0}
 .en-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
