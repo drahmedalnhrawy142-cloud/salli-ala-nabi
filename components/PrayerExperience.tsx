@@ -2172,7 +2172,117 @@ export function PrayerExperience() {
           </div>
         </section>
             ) },
-            { id: 'times', group: 'مواقيت الصلاة', label: 'المواقيت', icon: '🕋', keepMounted: true, render: () => <PrayerTimes /> },
+            { id: 'times', group: 'مواقيت الصلاة', label: 'المواقيت والأذان والتقويم', icon: '🕋', hint: 'المواقيت · الأذان وتنبيهاته · التقويم الهجري · أيام الفضل', keepMounted: true, render: () => (
+              <SectionGrid
+                secs={[
+                  { id: 'pt', label: 'المواقيت والأذان', icon: '🕋', hint: 'مواقيت موقعك وصوت الأذان وتنبيهه', keepMounted: true, render: () => <PrayerTimes /> },
+                { id: 'rem', label: 'تذكير الصلاة', icon: '⏰', hidden: !remSupported, render: () => (
+          <section className="content-card" id="s-rem">
+            <h2 className="section-title">تذكير الصلاة على النبي ﷺ</h2>
+            <p className="float-note">
+              إشعار بصوت جميل يفكّرك بالصلاة على النبي ﷺ في الأوقات اللي
+              تختارها، وبدون إزعاج خارجها.
+            </p>
+
+            <button
+              type="button"
+              className={`haptic-toggle rem-main${remOn ? ' rem-on' : ''}`}
+              onClick={() => saveReminder({ on: !remOn })}
+            >
+              {remOn ? '🔔 التذكير شغّال (دوس للإيقاف)' : '🔕 تشغيل التذكير'}
+            </button>
+
+            {!remPerm && remOn && (
+              <p className="float-note">
+                فعّل إذن الإشعارات للتطبيق من إعدادات الموبايل علشان التذكير
+                يظهر.
+              </p>
+            )}
+
+            <div className="rem-row">
+              <label className="rem-field">
+                <span>من الساعة</span>
+                <select
+                  value={remStart}
+                  onChange={(e) =>
+                    saveReminder({ start: Number(e.target.value) })
+                  }
+                >
+                  {Array.from({ length: 24 }, (_, h) => (
+                    <option key={h} value={h}>
+                      {hourLabel(h)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="rem-field">
+                <span>إلى الساعة</span>
+                <select
+                  value={remEnd}
+                  onChange={(e) =>
+                    saveReminder({ end: Number(e.target.value) })
+                  }
+                >
+                  {Array.from({ length: 24 }, (_, h) => (
+                    <option key={h} value={h}>
+                      {hourLabel(h)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <p className="float-note rem-label">كل قد إيه؟</p>
+            <div className="goal-options">
+              {reminderIntervals.map((o) => (
+                <button
+                  key={o.min}
+                  type="button"
+                  className={`goal-chip${remInterval === o.min ? ' goal-chip-on' : ''}`}
+                  onClick={() => saveReminder({ interval: o.min })}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+
+            <p className="float-note rem-label">صوت التذكير</p>
+            <div className="goal-options">
+              <button
+                type="button"
+                className={`goal-chip${remSound === 'full' ? ' goal-chip-on' : ''}`}
+                onClick={() => saveReminder({ sound: 'full' })}
+              >
+                الصوت كامل: محمد رسول الله صلى الله عليه وسلم
+              </button>
+              <button
+                type="button"
+                className={`goal-chip${remSound === 'short' ? ' goal-chip-on' : ''}`}
+                onClick={() => saveReminder({ sound: 'short' })}
+              >
+                صلى الله عليه وسلم فقط
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className="haptic-toggle"
+              onClick={() => {
+                const fp = getFloating();
+                if (!fp) return;
+                if (!remPerm) fp.reminderRequestPermission().catch(() => {});
+                fp.reminderTest().catch(() => {});
+              }}
+            >
+              🔊 جرّب الإشعار الآن
+            </button>
+          </section>
+                ) },
+                  { id: 'hijri', label: 'التقويم الهجري ورمضان', icon: '🗓️', hint: 'المناسبات وإمساكية رمضان', render: () => <HijriCalendar /> },
+                  { id: 'virtue', label: 'أيام الفضل', icon: '🌙', hint: 'عرفة وعاشوراء والبيض…', render: () => <VirtueDays /> },
+                ]}
+              />
+            ) },
             { id: 'khatma', group: 'الصلاة على النبي ﷺ', label: 'الختمة', icon: '🌍', render: () => <GlobalKhatma total={globalCount} loading={globalLoading} /> },
             { id: 'goal', group: 'الصلاة على النبي ﷺ', label: 'هدفك', icon: '🎯', render: () => (
         <section className="content-card" id="s-goal">
@@ -2333,8 +2443,6 @@ export function PrayerExperience() {
                 { id: 'interactive', group: 'الرواق الأزهري', label: 'المكتبة التفاعلية', icon: '🧸', hint: 'رياض الأطفال والصف الرابع: برامج تُنزَّل وتُفتح على الكمبيوتر', render: () => <InteractiveLibrary /> },
                 { id: 'fard', group: 'الفروض وحلقات العلم', label: 'تعلّم الفروض', icon: '🕌', hint: 'الصلاة والوضوء وغيرها مصوّرة خطوة خطوة بأدلتها', render: () => <LearnFard /> },
                 { id: 'levels', group: 'الفروض وحلقات العلم', label: 'حلقات العلم', icon: '🪜', hint: 'مسار متدرّج بكتب وشروح مرئية', render: () => <TalabIlm /> },
-              { id: 'virtue', group: 'مناسبات وفضائل', label: 'أيام الفضل', icon: '🌙', hint: 'عرفة وعاشوراء والبيض…', render: () => <VirtueDays /> },
-              { id: 'hijri', group: 'مناسبات وفضائل', label: 'التقويم الهجري ورمضان', icon: '🗓️', hint: 'المناسبات وإمساكية رمضان', render: () => <HijriCalendar /> },
               { id: 'jumua', group: 'مناسبات وفضائل', label: 'الجمعة والجنازة', icon: '🕌', hint: 'أحاديث الصحيحين', render: () => <JumuaJanaza /> },
               ]}
             />
@@ -2463,7 +2571,7 @@ export function PrayerExperience() {
             <FloatTarget />
           </section>
                 ) },
-                { id: 'remind', group: 'تنبيهات الصلاة والأذكار', label: 'التذكيرات', icon: '🔔', hint: 'الصلاة والأذكار', hidden: !remSupported, render: () => (
+                { id: 'remind', group: 'تنبيهات الصلاة والأذكار', label: 'التذكيرات', icon: '🔔', hint: 'تذكير الأذكار', hidden: !remSupported, render: () => (
                 <SectionGrid
                   secs={[
                 { id: 'adhkar-rem', label: 'تذكير الأذكار', icon: '🔔', hidden: !remSupported, render: () => (
@@ -2509,108 +2617,6 @@ export function PrayerExperience() {
                 </div>
               );
             })}
-          </section>
-                ) },
-                { id: 'rem', label: 'تذكير الصلاة', icon: '⏰', hidden: !remSupported, render: () => (
-          <section className="content-card" id="s-rem">
-            <h2 className="section-title">تذكير الصلاة على النبي ﷺ</h2>
-            <p className="float-note">
-              إشعار بصوت جميل يفكّرك بالصلاة على النبي ﷺ في الأوقات اللي
-              تختارها، وبدون إزعاج خارجها.
-            </p>
-
-            <button
-              type="button"
-              className={`haptic-toggle rem-main${remOn ? ' rem-on' : ''}`}
-              onClick={() => saveReminder({ on: !remOn })}
-            >
-              {remOn ? '🔔 التذكير شغّال (دوس للإيقاف)' : '🔕 تشغيل التذكير'}
-            </button>
-
-            {!remPerm && remOn && (
-              <p className="float-note">
-                فعّل إذن الإشعارات للتطبيق من إعدادات الموبايل علشان التذكير
-                يظهر.
-              </p>
-            )}
-
-            <div className="rem-row">
-              <label className="rem-field">
-                <span>من الساعة</span>
-                <select
-                  value={remStart}
-                  onChange={(e) =>
-                    saveReminder({ start: Number(e.target.value) })
-                  }
-                >
-                  {Array.from({ length: 24 }, (_, h) => (
-                    <option key={h} value={h}>
-                      {hourLabel(h)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="rem-field">
-                <span>إلى الساعة</span>
-                <select
-                  value={remEnd}
-                  onChange={(e) =>
-                    saveReminder({ end: Number(e.target.value) })
-                  }
-                >
-                  {Array.from({ length: 24 }, (_, h) => (
-                    <option key={h} value={h}>
-                      {hourLabel(h)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-
-            <p className="float-note rem-label">كل قد إيه؟</p>
-            <div className="goal-options">
-              {reminderIntervals.map((o) => (
-                <button
-                  key={o.min}
-                  type="button"
-                  className={`goal-chip${remInterval === o.min ? ' goal-chip-on' : ''}`}
-                  onClick={() => saveReminder({ interval: o.min })}
-                >
-                  {o.label}
-                </button>
-              ))}
-            </div>
-
-            <p className="float-note rem-label">صوت التذكير</p>
-            <div className="goal-options">
-              <button
-                type="button"
-                className={`goal-chip${remSound === 'full' ? ' goal-chip-on' : ''}`}
-                onClick={() => saveReminder({ sound: 'full' })}
-              >
-                الصوت كامل: محمد رسول الله صلى الله عليه وسلم
-              </button>
-              <button
-                type="button"
-                className={`goal-chip${remSound === 'short' ? ' goal-chip-on' : ''}`}
-                onClick={() => saveReminder({ sound: 'short' })}
-              >
-                صلى الله عليه وسلم فقط
-              </button>
-            </div>
-
-            <button
-              type="button"
-              className="haptic-toggle"
-              onClick={() => {
-                const fp = getFloating();
-                if (!fp) return;
-                if (!remPerm) fp.reminderRequestPermission().catch(() => {});
-                fp.reminderTest().catch(() => {});
-              }}
-            >
-              🔊 جرّب الإشعار الآن
-            </button>
           </section>
                 ) },
                   ]}
