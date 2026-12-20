@@ -13,7 +13,7 @@ export type Segment = { url: string; ai: number; part: number };
 /** كم مللي ثانية قبل نهاية الآية نبدأ التالية: صغيرة كافك لئلا تُسمع، وكبيرة كفاية لتغطية تأخر play() */
 export const HANDOFF_MS = 90;
 
-import { trimmedNow, primeTrim, type Edges } from './trim';
+import { trimmedNow, primeTrim, trimmedOrRaw, type Edges } from './trim';
 
 export {
   SILENCE_DB,
@@ -99,6 +99,8 @@ export class GaplessPlayer {
     this.segs = segs;
     this.index = -1;
     this.cur = -1;
+    // نجهّز ملف الآية الأولى قبل التشغيل، فأول آية تبدأ بلا صمت أيضًا
+    if (segs[from]) void primeTrim(segs[from].url);
     if (segs.length) this.start(from);
   }
 
@@ -177,6 +179,16 @@ export class GaplessPlayer {
     } else {
       this.trimmedIdx.delete(i);
       el.src = this.resolve(url0);
+      // مهلة قصيرة: لو جهز الملف المقصوص الآن نبدأ به، فتختفي سكتة أول آية
+      void trimmedOrRaw(url0, 600).then((src) => {
+        if (this.cur !== i || !this.playing) return;
+        if (src === url0 || el.currentTime > 0.05) return;
+        const t = trimmedNow(url0);
+        if (!t) return;
+        this.trimmedIdx.add(i);
+        el.src = t.src;
+        el.load();
+      });
     }
     this.warmAhead();
     const lead = this.leadOf(i) / 1000;

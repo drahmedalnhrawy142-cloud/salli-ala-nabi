@@ -156,7 +156,7 @@ export function silenceEdges(buf: AudioBuffer): Edges {
 
 /** يبني WAV 16-bit من عيّنات المفكوك بين موضعين */
 function pcm16(buf: AudioBuffer, from: number, to: number): ArrayBuffer {
-  const chans = Math.min(2, buf.numberOfChannels);
+  const chans = 1; // صوت التلاوة أحادي أصلًا؛ التحويل إلى قناة واحدة يقلّل العمل والحجم
   const n = Math.max(1, to - from);
   const out = new ArrayBuffer(44 + n * chans * 2);
   const v = new DataView(out);
@@ -176,15 +176,15 @@ function pcm16(buf: AudioBuffer, from: number, to: number): ArrayBuffer {
   v.setUint16(34, 16, true);
   tag(36, 'data');
   v.setUint32(40, n * chans * 2, true);
-  const data: Float32Array[] = [];
-  for (let c = 0; c < chans; c++) data.push(buf.getChannelData(c));
+  const ch = buf.numberOfChannels;
+  const d0 = buf.getChannelData(0);
+  const d1 = ch > 1 ? buf.getChannelData(1) : null;
   let o = 44;
   for (let i = 0; i < n; i++) {
-    for (let c = 0; c < chans; c++) {
-      const s = Math.max(-1, Math.min(1, data[c][from + i] || 0));
-      v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true);
-      o += 2;
-    }
+    const mix = d1 ? (d0[from + i] + d1[from + i]) * 0.5 : d0[from + i];
+    const s = Math.max(-1, Math.min(1, mix || 0));
+    v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+    o += 2;
   }
   return out;
 }
