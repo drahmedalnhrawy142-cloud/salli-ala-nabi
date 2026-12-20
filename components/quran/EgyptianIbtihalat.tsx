@@ -237,7 +237,7 @@ export function EgyptianIbtihalat() {
         ))}
       </div>
       <div className="ibt-bar">
-        <span>محمَّل: {toAr(doneCount)} من {toAr(m.clips.length)}</span>
+        <span>تم التنزيل: {toAr(doneCount)} من {toAr(m.clips.length)}</span>
       </div>
       {msg && <p className="ibt-msg">{msg}</p>}
 
@@ -269,7 +269,7 @@ export function EgyptianIbtihalat() {
                   {toAr(prog[c.id])}٪ ✕
                 </button>
               ) : have[c.id] ? (
-                <button type="button" className="ibt-dl ok" onClick={() => remove(c)} title="احذف من الجهاز">✅ محمَّل</button>
+                <button type="button" className="ibt-dl ok" onClick={() => remove(c)} title="احذف من الجهاز">✅ جاهز</button>
               ) : (
                 <button type="button" className="ibt-dl" onClick={() => download(c)}>⬇ تحميل</button>
               )}
