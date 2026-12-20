@@ -115,6 +115,100 @@ const LANDMARKS: Record<string, Passage[]> = {
   ],
   omran: [
     {
+      id: 'ghafir3-clip',
+      t: 'غافر ٣',
+      s: 40,
+      from: 3,
+      to: 3,
+      mins: 1,
+      note: '٠:٢٧ · الصوت من الفيديو اللي بعته · تيك توك',
+      file: 'https://raw.githubusercontent.com/drahmedalnhrawy142-cloud/salli-ala-nabi/feature/arabic-frontend/omran_ghafir3.mp3',
+    },
+    {
+      id: 'ghafir16-clip',
+      t: 'غافر ١٦',
+      s: 40,
+      from: 16,
+      to: 16,
+      mins: 1,
+      note: '٠:٤٤ · الصوت من الفيديو اللي بعته · تيك توك',
+      file: 'https://raw.githubusercontent.com/drahmedalnhrawy142-cloud/salli-ala-nabi/feature/arabic-frontend/omran_ghafir16.mp3',
+    },
+  ],
+  tablawy: [
+    { id: '67-1', t: 'الملك', s: 67, from: 1, to: 30, note: 'تبارك الذي بيده الملك' },
+  ],
+  abdulkareem: [
+    { id: '55-1', t: 'الرحمن ١–٣٠', s: 55, from: 1, to: 30, note: 'فبأي آلاء ربكما تكذبان' },
+  ],
+  neana: [
+    { id: '55-1', t: 'الرحمن ١–١٣', s: 55, from: 1, to: 13, note: 'الرحمن علم القرآن' },
+  ],
+  suesy: [
+    { id: '55-1', t: 'الرحمن ١–١٣', s: 55, from: 1, to: 13, note: 'الرحمن علم القرآن' },
+  ],
+  shaashai: [
+    {
+      id: 'shems-clip',
+      t: 'الشمس ١–١٥',
+      s: 91,
+      from: 1,
+      to: 15,
+      mins: 4,
+      note: '٤:١٣ · بدون صدى · «تلاوات نادرة للشيخ إبراهيم الشعشاعي» على archive.org',
+      file: 'https://archive.org/download/Rare-recitations-by-Sheikh-Ibrahim-Al-Shaashai/Sems%201-15%20%20%D8%A8%D8%AF%D9%88%D9%86%20%D8%B5%D8%AF%D9%89.mp3',
+    },
+  ],
+  fashni: [
+    {
+      id: 'yunus-clip',
+      t: 'يونس ١١–١٤',
+      s: 10,
+      from: 11,
+      to: 14,
+      mins: 5,
+      note: '٤:٣٨ · ١٩٢k · «التلاوات الإذاعية للشيخ طه الفشني (٣)» على archive.org',
+      file: 'https://archive.org/download/Tilawat-Sheikh-Taha-Al-Fashni-From-Egypt-Radio-Studio-Part3/%D9%8A%D9%88%D9%86%D8%B3%2011-14.mp3',
+    },
+  ],
+  zaher: [
+    {
+      id: 'naml-clip',
+      t: 'النمل ٢٧–٣٤',
+      s: 27,
+      from: 27,
+      to: 34,
+      mins: 6,
+      note: '٥:٣٥ · ١٩٢k · «التلاوات الإذاعية للشيخ عبد العظيم زاهر (٢)» على archive.org',
+      file: 'https://archive.org/download/Tilawat-Sheikh-Abdul-Azim-Zaher-From-Egypt-Radio-Studio-Part2/%D8%A7%D9%84%D9%86%D9%85%D9%84%2027-34.mp3',
+    },
+  ],
+  shaisha: [
+    {
+      id: 'isra-clip',
+      t: 'الإسراء ٩',
+      s: 17,
+      from: 9,
+      to: 9,
+      mins: 5,
+      note: '٤:٥٨ · ١٩٢k · «التلاوات الإذاعية للشيخ أبو العينين شعيشع (٣)» على archive.org',
+      file: 'https://archive.org/download/Tilawat-Sheikh-Abu-Al-Anin-Shaisha-From--Egypt-Radio-Studio-Part3/%D8%A7%D9%84%D8%A5%D8%B3%D8%B1%D8%A7%D8%A1%209%205%D8%AF.mp3',
+    },
+  ],
+  bahtimi: [
+    {
+      id: 'sulayman-clip',
+      t: 'النمل — إنه من سليمان',
+      s: 27,
+      from: 30,
+      to: 30,
+      mins: 3,
+      note: '٢:٤٩ · الصوت من الفيديو اللي بعته · تيك توك',
+      file: 'https://raw.githubusercontent.com/drahmedalnhrawy142-cloud/salli-ala-nabi/feature/arabic-frontend/bahtimi_tiktok.mp3',
+    },
+  ],
+  omran: [
+    {
       id: 'ghafir-clip',
       t: 'غافر ١–١٦',
       s: 40,
