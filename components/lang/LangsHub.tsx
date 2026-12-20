@@ -13,7 +13,7 @@ const LANGS: { id: string; label: string; icon: string; hint: string; ready: boo
   { id: 'en', label: 'الإنجليزية', icon: '🇬🇧', hint: '١٠٢ مشهد · ١٠٢١ جملة · بالصوت المسجّل', ready: true },
   { id: 'de', label: 'الألمانية', icon: '🇩🇪', hint: '١٠٢ مشهد · ١٠٢١ جملة · نص وشرح ونطق', ready: true },
   { id: 'ru', label: 'الروسية', icon: '🇷🇺', hint: '١٠٢ مشهد · ١٠٢١ جملة · بالصوت المسجّل', ready: true },
-  { id: 'es', label: 'الإسبانية', icon: '🇪🇸', hint: '١٠٢ مشهد · ١٠٢١ جملة · نص وشرح ونطق', ready: true },
+  { id: 'es', label: 'الإسبانية', icon: '🇪🇸', hint: '١٠٢ مشهد · ١٠٢١ جملة · بالصوت المسجّل', ready: true },
 ];
 
 export function LangsHub() {
