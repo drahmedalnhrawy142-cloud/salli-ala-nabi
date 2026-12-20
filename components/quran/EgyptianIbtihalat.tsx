@@ -28,6 +28,13 @@ const MUNSHEDS: Munshed[] = [
         mins: 5,
       },
       {
+        id: 'naqsh-aghib',
+        t: 'أغيب وذو اللطائف لا يغيب',
+        note: '٣:٣٧ · ابتهال · ساوند كلاود',
+        file: BASE + 'naqsh_aghib.mp3',
+        mins: 4,
+      },
+      {
         id: 'naqsh-mawlay',
         t: 'مولاي إني ببابك',
         note: '٦:١٢ · ابتهال · ساوند كلاود',
@@ -71,6 +78,19 @@ const MUNSHEDS: Munshed[] = [
         t: 'الضحى ما غاب عني',
         note: '٧:٢٢ · ابتهال · ساوند كلاود',
         file: BASE + 'toubar.mp3',
+        mins: 7,
+      },
+    ],
+  },
+  {
+    id: 'fayoumi',
+    name: 'محمد الفيومي',
+    clips: [
+      {
+        id: 'fayoumi-ilahi',
+        t: 'إلهي يا سميع ويا بصير',
+        note: '٧:١٥ · ابتهال · ساوند كلاود',
+        file: BASE + 'fayoumi_ibt.mp3',
         mins: 7,
       },
     ],
