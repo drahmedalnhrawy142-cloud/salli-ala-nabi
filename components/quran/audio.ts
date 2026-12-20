@@ -42,6 +42,15 @@ export const RECITERS: Reciter[] = [
   { id: 'alili', name: 'عزيز عليلي', folder: 'Aziz_Alili_128kbps', riwaya: 'hafs' },
   { id: 'neana', name: 'أحمد نعينع', folder: 'Ahmed_Neana_128kbps', riwaya: 'hafs' },
   { id: 'suesy', name: 'علي حجاج السويسي', folder: 'Ali_Hajjaj_AlSuesy_128kbps', riwaya: 'hafs' },
+  /* القرّاء دول مالهمش مجلد آية-بآية على everyayah، فتلاواتهم ملف واحد كامل من archive.org (folder فاضي). */
+  { id: 'bahtimi', name: 'كامل يوسف البهتيمي', folder: '', riwaya: 'hafs' },
+  { id: 'shaashai', name: 'إبراهيم الشعشاعي', folder: '', riwaya: 'hafs' },
+  { id: 'faraj', name: 'عبد العزيز علي فرج', folder: '', riwaya: 'hafs' },
+  { id: 'rifat', name: 'محمد رفعت', folder: '', riwaya: 'hafs' },
+  { id: 'shaisha', name: 'أبو العينين شعيشع', folder: '', riwaya: 'hafs' },
+  { id: 'fashni', name: 'طه الفشني', folder: '', riwaya: 'hafs' },
+  { id: 'zaher', name: 'عبد العظيم زاهر', folder: '', riwaya: 'hafs' },
+  { id: 'shaashai-fath', name: 'عبد الفتاح الشعشاعي', folder: '', riwaya: 'hafs' },
 ];
 
 const pad = (n: number, w = 3) => String(n).padStart(w, '0');
@@ -210,4 +219,58 @@ export async function deleteRange(r: Reciter, s: number, from: number, to: numbe
   const c = await cacheOpen();
   if (!c) return;
   for (let a = from; a <= to; a++) await c.delete(ayahUrl(r, s, a));
+}
+
+/* ===== مقاطع الملف الواحد (archive.org): مقطع كامل في ملف mp3 واحد بدل آية-بآية ===== */
+
+export async function clipDownloaded(url: string): Promise<boolean> {
+  const c = await cacheOpen();
+  if (!c) return false;
+  return !!(await c.match(url));
+}
+
+export async function downloadClip(
+  url: string,
+  onProgress: (pct: number) => void,
+  stop: { v: boolean },
+): Promise<'ok' | 'stopped' | 'fail'> {
+  const c = await cacheOpen();
+  if (!c) return 'fail';
+  try {
+    if (await c.match(url)) {
+      onProgress(100);
+      return 'ok';
+    }
+    const res = await fetch(url);
+    if (!res.ok || !res.body) return 'fail';
+    const total = Number(res.headers.get('content-length') || 0);
+    const reader = res.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let got = 0;
+    for (;;) {
+      if (stop.v) {
+        try { await reader.cancel(); } catch {}
+        return 'stopped';
+      }
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) {
+        chunks.push(value);
+        got += value.length;
+        if (total > 0) onProgress(Math.min(99, Math.round((got / total) * 100)));
+      }
+    }
+    const blob = new Blob(chunks as BlobPart[], { type: 'audio/mpeg' });
+    await c.put(url, new Response(blob, { headers: { 'Content-Type': 'audio/mpeg' } }));
+    onProgress(100);
+    return 'ok';
+  } catch {
+    return 'fail';
+  }
+}
+
+export async function deleteClip(url: string) {
+  const c = await cacheOpen();
+  if (!c) return;
+  await c.delete(url);
 }
