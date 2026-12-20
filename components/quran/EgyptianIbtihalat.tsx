@@ -27,6 +27,13 @@ const MUNSHEDS: Munshed[] = [
         file: BASE + 'naqshabandi.mp3',
         mins: 5,
       },
+      {
+        id: 'naqsh-mawlay',
+        t: 'مولاي إني ببابك',
+        note: '٦:١٢ · ابتهال · ساوند كلاود',
+        file: BASE + 'naqsh_mawlay.mp3',
+        mins: 6,
+      },
     ],
   },
   {
@@ -39,6 +46,19 @@ const MUNSHEDS: Munshed[] = [
         note: '٧:٣٩ · ابتهال · ساوند كلاود',
         file: BASE + 'bahtimi_ibt.mp3',
         mins: 8,
+      },
+    ],
+  },
+  {
+    id: 'rifat',
+    name: 'محمد رفعت',
+    clips: [
+      {
+        id: 'rifat-umri',
+        t: 'عمري عليك تشوقا قضيته',
+        note: '٢:٠٢ · ابتهال · ساوند كلاود',
+        file: BASE + 'rifat_ibt.mp3',
+        mins: 2,
       },
     ],
   },
@@ -65,6 +85,13 @@ const MUNSHEDS: Munshed[] = [
         note: '٤:٢١ · ابتهال · ساوند كلاود',
         file: BASE + 'omran_ibt.mp3',
         mins: 4,
+      },
+      {
+        id: 'omran-antalladhi',
+        t: 'أنت الذي لما رفعت إلى السماء',
+        note: '٥:١٦ · ابتهال · ساوند كلاود',
+        file: BASE + 'omran_antalladhi.mp3',
+        mins: 5,
       },
     ],
   },
