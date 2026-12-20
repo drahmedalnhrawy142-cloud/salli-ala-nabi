@@ -51,6 +51,8 @@ export const RECITERS: Reciter[] = [
   { id: 'fashni', name: 'طه الفشني', folder: '', riwaya: 'hafs' },
   { id: 'zaher', name: 'عبد العظيم زاهر', folder: '', riwaya: 'hafs' },
   { id: 'shaashai-fath', name: 'عبد الفتاح الشعشاعي', folder: '', riwaya: 'hafs' },
+  { id: 'ghalwash', name: 'راغب مصطفى غلوش', folder: '', riwaya: 'hafs' },
+  { id: 'zamil', name: 'حمدي محمود الزامل', folder: '', riwaya: 'hafs' },
 ];
 
 const pad = (n: number, w = 3) => String(n).padStart(w, '0');
