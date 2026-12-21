@@ -243,6 +243,8 @@ export const UI_EN: Record<string, string> = {
  "عشرًا": "ten times",
  "عليك": "upon you",
  "عن التطبيق": "About the app",
+ "الإصدار ٠٫٢٫٠ · ٢١ ديسمبر ٢٠٢٦": "Version 0.2.0 · 21 December 2026",
+ "الجديد في الإصدار ده: محادثات الإنجليزية بقت ١٢٣ مشهد و١٤٧٦ سطر بصوت مسجّل، وأسماء المتكلمين بقت فوق السطور في الروسي والإسباني والألماني، وملاحظات المقاطع في «تلاوات مختارة» اتظبطت.": "New in this release: the English conversations are now 123 scenes and 1,476 lines with recorded audio, speaker names appear above the lines in Russian, Spanish and German, and the clip notes in selected recitations are corrected.",
  "فضل الصلاة": "Virtue of blessings",
  "الجمعة والجنازة": "Friday and funeral",
  "أحاديث الصحيحين": "Hadith from the Sahihayn",
