@@ -2503,7 +2503,7 @@ export function PrayerExperience() {
         <div className="tab-pane" hidden={tab !== 'langs'}>
           <header className="tab-head">
             <h1>اللغات</h1>
-            <p>نفس المشاهد الـ١٠٢ بأربع لغات، بالعنوان العربي وتحته لغة المشهد</p>
+            <p>محادثات حقيقية بمستويات، بالعنوان العربي وتحته لغة المشهد</p>
           </header>
           {seen.langs && (
             <Suspense fallback={null}>
