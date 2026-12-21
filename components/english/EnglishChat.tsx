@@ -471,7 +471,7 @@ export function EnglishChat({ lang = 'en' }: { lang?: string } = {}) {
           </div>
           <div className="en-chat">
             {cur.l.map((ln, n) => (
-              <div key={n} className={`en-row ${ln[0] === 'B' || ln[0] === 'D' ? 'b' : 'a'}${playing === n ? ' now' : ''}`}>
+              <div key={n} className={`en-row ${ln[0] === 'B' || ln[0] === 'D' ? 'b' : ln[0] === 'C' || ln[0] === 'E' ? 'c' : 'a'}${playing === n ? ' now' : ''}`}>
                 {cur.ch?.[ln[0]] && <span className="en-who">{cur.ch[ln[0]]}</span>}
                 <button type="button" className="en-b" onClick={() => (open === n ? setOpen(null) : sayLine(n))}>
                   <span dir="ltr" lang={LOC.slice(0, 2)}>{ln[1]}</span>
@@ -522,11 +522,11 @@ const CSS = `
 .en-play.stop{background:linear-gradient(180deg,#ffb4a0,#d6573a)}
 .en-chat{display:flex;flex-direction:column;gap:10px;padding-bottom:20px}
 .en-row{display:flex;flex-direction:column;max-width:88%;gap:4px}
-.en-row.a{align-self:flex-start;align-items:flex-start}.en-row.b{align-self:flex-end;align-items:flex-end}
+.en-row.a{align-self:flex-start;align-items:flex-start}.en-row.b{align-self:flex-end;align-items:flex-end}.en-row.c{align-self:center;align-items:center}
 .en-who{font-size:11px;color:#f3d77a;opacity:.85;padding:0 6px}
 .en-b{padding:10px 14px;border-radius:16px;border:1px solid rgba(232,194,90,.3);font-family:inherit;font-size:15.5px;line-height:1.5;text-align:left;color:#fff4d8}
 .en-row.a .en-b{background:linear-gradient(180deg,#4a0e1e,#2c0812);border-top-right-radius:4px}
-.en-row.b .en-b{background:linear-gradient(180deg,#1d3a2c,#0f2219);border-top-left-radius:4px}
+.en-row.b .en-b{background:linear-gradient(180deg,#1d3a2c,#0f2219);border-top-left-radius:4px}.en-row.c .en-b{background:linear-gradient(180deg,#16324a,#0b1c2a);border-radius:16px 16px 16px 16px;border-color:rgba(160,210,240,.35)}
 .en-row.now .en-b{box-shadow:0 0 0 2px #f3d77a,0 0 18px rgba(243,215,122,.4)}
 .en-det{padding:10px 12px;border-radius:14px;background:rgba(18,6,10,.9);border:1px solid rgba(232,194,90,.25);display:flex;flex-direction:column;gap:5px}
 .en-det p{margin:0}.en-det .ar{font-size:15px;color:#fff1d0}.en-det .pr{font-size:13.5px;color:#9fe6c8}
