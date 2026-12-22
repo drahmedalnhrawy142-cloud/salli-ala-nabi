@@ -26,7 +26,7 @@ import { FontFamily } from '@/components/FontFamily';
 import { PrayerTimes } from '@/components/PrayerTimes';
 import { VolumeKeys } from '@/components/VolumeKeys';
 import { LangSwitch } from '@/components/LangSwitch';
-import { initI18n, useLang } from '@/components/i18n';
+import { initI18n, langDir, useLang } from '@/components/i18n';
 
 // بنك الأسئلة تقيل: بيتحمّل لما تفتح السيرة أو وردي
 // تحميل كسول: المكوّن لا يُحمَّل إلا عند فتحه فيخفّ التشغيل الأول
@@ -820,7 +820,7 @@ export function PrayerExperience() {
   return (
     <main
       className="prayer-experience"
-      dir={lang === 'en' ? 'ltr' : 'rtl'}
+      dir={langDir(lang)}
       style={{ visibility: ready ? 'visible' : 'hidden' }}
     >
       {bootPhase !== 'gone' && (

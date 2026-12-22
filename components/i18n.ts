@@ -3,7 +3,25 @@
 // بتفضل عربي زي ما هي، والترجمة بتظهر تحتها (data-en).
 import { useSyncExternalStore } from 'react';
 
-export type Lang = 'ar' | 'en';
+export type Lang = 'ar' | 'en' | 'ru' | 'es' | 'fr' | 'de' | 'ms' | 'id' | 'tr' | 'ur' | 'bn' | 'fa';
+
+/** اللغات المدعومة: الاسم بلغته، واتجاه الكتابة */
+export const LANGS: { code: Lang; name: string; dir: 'rtl' | 'ltr'; soon?: boolean }[] = [
+  { code: 'ar', name: 'العربية', dir: 'rtl' },
+  { code: 'en', name: 'English', dir: 'ltr' },
+  { soon: true, code: 'ms', name: 'Bahasa Melayu', dir: 'ltr' },
+  { soon: true, code: 'id', name: 'Bahasa Indonesia', dir: 'ltr' },
+  { soon: true, code: 'tr', name: 'Türkçe', dir: 'ltr' },
+  { soon: true, code: 'ur', name: 'اردو', dir: 'rtl' },
+  { soon: true, code: 'bn', name: 'বাংলা', dir: 'ltr' },
+  { soon: true, code: 'fa', name: 'فارسی', dir: 'rtl' },
+  { code: 'ru', name: 'Русский', dir: 'ltr' },
+  { code: 'es', name: 'Español', dir: 'ltr' },
+  { code: 'fr', name: 'Français', dir: 'ltr' },
+  { code: 'de', name: 'Deutsch', dir: 'ltr' },
+];
+const CODES = LANGS.map((l) => l.code) as string[];
+export const langDir = (l: Lang): 'rtl' | 'ltr' => LANGS.find((x) => x.code === l)?.dir ?? 'rtl';
 const KEY = 'ui_lang';
 const AR = /[؀-ۿ]/;
 const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
@@ -14,10 +32,12 @@ const subs = new Set<() => void>();
 function detect(): Lang {
   try {
     const v = localStorage.getItem(KEY);
-    if (v === 'ar' || v === 'en') return v;
+    if (v && CODES.includes(v)) return v as Lang;
   } catch {}
-  const n = (typeof navigator !== 'undefined' && (navigator.languages?.[0] || navigator.language)) || 'ar';
-  return n.toLowerCase().startsWith('ar') ? 'ar' : 'en';
+  const n = ((typeof navigator !== 'undefined' && (navigator.languages?.[0] || navigator.language)) || 'ar').toLowerCase();
+  if (n.startsWith('ar')) return 'ar';
+  const hit = CODES.find((c) => c !== 'ar' && n.startsWith(c));
+  return (hit as Lang) || 'en';
 }
 
 export function getLang(): Lang {
@@ -48,24 +68,39 @@ const WORDS: Record<string, string> = {
 const exact = new Map<string, string>();
 const patterns: { re: RegExp; out: string }[] = [];
 const trExact = new Map<string, string>();
-let loaded = false;
+const loadedFor = new Set<string>();
 let loading: Promise<void> | null = null;
-// القواميس ثقيلة (~٣٠٠ك): بنحمّلها بس لما اللغة تبقى إنجليزي
-function loadDict(): Promise<void> {
-  if (loaded) return Promise.resolve();
-  if (!loading) {
-    loading = Promise.all([import('./en/ui'), import('./en/tr')]).then(([u, t]) => {
-      for (const [k, v] of Object.entries(u.UI_EN)) {
-        const nk = norm(k);
-        if (/\{\d\}/.test(nk)) {
-          const esc = nk.replace(/[.*+?^$|\\()[\]]/g, '\\$&').replace(/\{\d\}/g, '(.+?)');
-          patterns.push({ re: new RegExp('^' + esc + '$'), out: v });
-        } else exact.set(nk, v);
-      }
-      for (const [k, v] of Object.entries(t.TR_EN)) trExact.set(norm(k), v);
-      loaded = true;
-    });
+let loadingFor = '';
+// ملفات اللغات: components/l/<code>.ts (UI فقط). القواميس ثقيلة فبنحمّلها بس للغة المختارة.
+// الإنجليزي هو الأساس: أي نص ملوش ترجمة في اللغة المختارة بيظهر إنجليزي بدل العربي.
+const LOADERS: Partial<Record<Lang, () => Promise<{ default: Record<string, string> }>>> = {
+  ru: () => import('./l/ru'), es: () => import('./l/es'), fr: () => import('./l/fr'), de: () => import('./l/de'),
+  ms: () => import('./l/ms'), id: () => import('./l/id'), tr: () => import('./l/tr'),
+  ur: () => import('./l/ur'), bn: () => import('./l/bn'), fa: () => import('./l/fa'),
+};
+function addDict(d: Record<string, string>) {
+  for (const [k, v] of Object.entries(d)) {
+    const nk = norm(k);
+    if (/\{\d\}/.test(nk)) {
+      const esc = nk.replace(/[.*+?^$|\\()[\]]/g, '\\$&').replace(/\{\d\}/g, '(.+?)');
+      patterns.push({ re: new RegExp('^' + esc + '$'), out: v });
+    } else if (!exact.has(nk)) exact.set(nk, v); // الأول بيكسب: ترجمة اللغة المختارة قبل الإنجليزي
   }
+}
+function loadDict(l: Lang): Promise<void> {
+  if (loadingFor === l && loading) return loading;
+  loadingFor = l;
+  exact.clear();
+  patterns.length = 0;
+  trExact.clear();
+  loading = (async () => {
+    const [u, t] = await Promise.all([import('./en/ui'), import('./en/tr')]);
+    const ld = LOADERS[l];
+    if (ld) addDict((await ld()).default); // لغة الواجهة أولًا
+    addDict(u.UI_EN); // وبعدها الإنجليزي لأي نص ملوش ترجمة
+    if (l === 'en') for (const [k, v] of Object.entries(t.TR_EN)) trExact.set(norm(k), v);
+    loadedFor.add(l);
+  })();
   return loading;
 }
 
@@ -185,7 +220,7 @@ let obs: MutationObserver | null = null;
 function startObs() {
   if (obs) return;
   obs = new MutationObserver((muts) => {
-    if (lang !== 'en') return;
+    if (lang === 'ar') return;
     for (const m of muts) {
       if (m.type === 'characterData') doText(m.target as Text);
       else if (m.type === 'attributes') doAttrs(m.target as Element);
@@ -204,12 +239,14 @@ function startObs() {
 function apply() {
   const html = document.documentElement;
   html.lang = lang;
-  html.dir = lang === 'en' ? 'ltr' : 'rtl';
-  if (lang === 'en') {
+  html.dir = langDir(lang);
+  if (lang !== 'ar') {
     document.title = 'Salli ala Nabi ﷺ — Send Blessings upon the Prophet';
-    loadDict().then(() => {
-      if (lang !== 'en') return;
+    const mine = lang;
+    loadDict(mine).then(() => {
+      if (lang !== mine) return;
       startObs();
+      restore();
       walk(document.body);
     });
   } else {

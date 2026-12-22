@@ -1,28 +1,28 @@
 'use client';
 
 import { memo as __memo } from 'react';
-import { setLang, useLang } from '@/components/i18n';
+import { LANGS, setLang, useLang } from '@/components/i18n';
 
 function LangSwitch() {
   const lang = useLang();
   return (
     <section className="content-card" id="s-lang">
       <h2 className="section-title">اللغة · Language</h2>
-      <div style={{ display: 'flex', gap: 10 }}>
-        {(['ar', 'en'] as const).map((l) => (
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
+        {LANGS.filter((l) => !l.soon).map((l) => (
           <button
-            key={l}
+            key={l.code}
             type="button"
-            className={`haptic-toggle rem-main${lang === l ? ' rem-on' : ''}`}
-            style={{ flex: 1 }}
-            onClick={() => setLang(l)}
+            className={`haptic-toggle rem-main${lang === l.code ? ' rem-on' : ''}`}
+            onClick={() => setLang(l.code)}
+            lang={l.code}
           >
-            {l === 'ar' ? 'العربية' : 'English'}
+            {l.name}
           </button>
         ))}
       </div>
       <style>{`
-        html[lang='en'] [data-en]::after {
+        html:not([lang='ar']) [data-en]::after {
           content: attr(data-en);
           display: block;
           margin-top: 8px;
@@ -35,10 +35,10 @@ function LangSwitch() {
           text-align: left;
           color: rgba(255, 241, 196, 0.85);
         }
-        html[lang='en'] .celebration-message { direction: ltr; }
-        html[lang='en'] .pq-question,
-        html[lang='en'] .pq-option,
-        html[lang='en'] .rem-field { text-align: left; }
+        html:not([lang='ar']) .celebration-message { direction: ltr; }
+        html:not([lang='ar']) .pq-question,
+        html:not([lang='ar']) .pq-option,
+        html:not([lang='ar']) .rem-field { text-align: left; }
       `}</style>
     </section>
   );
