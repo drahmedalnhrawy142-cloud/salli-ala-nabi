@@ -54,7 +54,10 @@ jobs:
         run: npm run build
 
       - name: Keep old APK files out of the app (size)
-        run: rm -rf out/apk public/apk
+        run: |
+          rm -rf out/apk public/apk
+          # ملفات صوت المحادثات (~٩٦ ميجا) بتتحمّل من الموقع بدل ما تتحشّى في التطبيق
+          rm -rf out/english/audio out/lang/*/audio
 
       - name: Create Android project, app icons, and sync
         run: |

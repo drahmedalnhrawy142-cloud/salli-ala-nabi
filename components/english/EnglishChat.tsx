@@ -106,6 +106,18 @@ async function getJson<T>(url: string, cacheName: string): Promise<T> {
   throw new Error('offline');
 }
 
+// في تطبيق الأندرويد ملفات الصوت (٩٦ ميجا) مش جوّه التطبيق، بتتحمّل من الموقع وقت الاستماع أو زر «تحميل للاستخدام بدون نت».
+const SITE = 'https://salli-ala-nabi.vercel.app';
+const isNativeApp = () => {
+  try {
+    return !!(window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.();
+  } catch {
+    return false;
+  }
+};
+const audioUrl = (u: string) =>
+  typeof window !== 'undefined' && /^\/(english|lang\/[a-z]+)\/audio\//.test(u) && isNativeApp() ? SITE + u : u;
+
 export function EnglishChat({ lang = 'en' }: { lang?: string } = {}) {
   // الإنجليزية ليها تسجيلات صوتية ومخزنها الخاص؛ باقي اللغات نصّية لحد ما صوتها يخلص
   const EN = lang === 'en';
@@ -172,7 +184,8 @@ export function EnglishChat({ lang = 'en' }: { lang?: string } = {}) {
     blobs.current = [];
   }, []);
   const srcOf = useCallback(
-    async (url: string) => {
+    async (rawUrl: string) => {
+      const url = audioUrl(rawUrl);
       try {
         if (typeof window !== 'undefined' && 'caches' in window) {
           const c = await caches.open(CACHE);
@@ -210,7 +223,8 @@ export function EnglishChat({ lang = 'en' }: { lang?: string } = {}) {
   // يشغّل ملف الصوت لو موجود (من الكاش أو الشبكة)، ولو مفيش يرجع لصوت الجهاز
   const playOne = useCallback(
     async (convId: string, n: number, text: string, who: string, fileRate: number, voiceRate: number, onend?: () => void) => {
-      const url = audio[convId]?.[n];
+      const rawUrl = audio[convId]?.[n];
+      const url = rawUrl ? audioUrl(rawUrl) : rawUrl;
       const fallback = () => speak(text, { rate: voiceRate, pitch: PITCH[who] ?? 0.85, onend });
       if (!url) {
         fallback();
@@ -370,7 +384,7 @@ export function EnglishChat({ lang = 'en' }: { lang?: string } = {}) {
         EN ? '/english/index.json' : `/lang/${lang}.index.json`,
         ...(hasAudio ? [`${BASE}/audio.json`] : []),
         ...(EN ? idx.map((i) => `${BASE}/${i.id}.json`) : [PACK_URL]),
-        ...(hasAudio ? Object.values(audio).flat() : []),
+        ...(hasAudio ? Object.values(audio).flat().map(audioUrl) : []),
       ];
       let n = 0;
       let fail = 0;

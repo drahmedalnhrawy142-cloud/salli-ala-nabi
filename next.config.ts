@@ -12,7 +12,15 @@ const nextConfig: NextConfig = {
         images: { unoptimized: true },
         trailingSlash: true,
       }
-    : {}),
+    : {
+        // تطبيق الأندرويد بيحمّل ملفات الصوت من الموقع، فمحتاجة CORS
+        async headers() {
+          return [
+            { source: '/english/audio/:path*', headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }] },
+            { source: '/lang/:l/audio/:path*', headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }] },
+          ];
+        },
+      }),
 };
 
 export default nextConfig;
