@@ -8,6 +8,7 @@ import { noteMushafPage } from '@/components/autoTrack';
 import { BASMALA, RIWAYAT, loadRiwaya, loadAudioMap, loadAsbab, type AsbabData, loadQiraat, loadTajweed, loadTafsir, loadSaadi, loadGharib, loadGharibIndex, type TJ, lsGet, lsSet, pageAyas, toAr, type QData, type QV } from './data';
 import { VerseShare } from './VerseShare';
 import { QuranSearch } from './QuranSearch';
+import { WordCard } from './WordCard';
 
 type Theme = 'night' | 'paper';
 
@@ -126,7 +127,8 @@ export function MushafReader({
   // إزاحة الصفحة لأعلى حتى تبقى الآية المختارة ظاهرة فوق النافذة
   const [shift, setShift] = useState(0);
   // التفسير يبدأ مفتوحًا؛ وبقية الأقسام تابات تبدّل المتن في مكانه
-  const [tab, setTab] = useState<'taf' | 'gh' | 'asb' | 'tj' | 'q'>('taf');
+  const [tab, setTab] = useState<'taf' | 'gh' | 'asb' | 'tj' | 'q' | 'wd'>('taf');
+  const [wSel, setWSel] = useState<number | null>(null);
   const swiped = useRef(0);
   // القراءة تملأ الشاشة: نعلّم الصفحة أن المصحف مفتوح حتى يخفي رأس التبويب الكبير
   useEffect(() => {
@@ -377,7 +379,7 @@ export function MushafReader({
     if (p < 1 || p > 604) return;
     setPage(p);
   }
-  function pickTab(t: 'taf' | 'gh' | 'asb' | 'tj' | 'q') {
+  function pickTab(t: 'taf' | 'gh' | 'asb' | 'tj' | 'q' | 'wd') {
     setTab(t);
     setTafOpen(t === 'taf');
     setGhOpen(t === 'gh');
@@ -407,6 +409,15 @@ export function MushafReader({
     setTjName(te ? te.dataset.tj || '' : '');
     const qe = (e.target as HTMLElement).closest('[data-q]') as HTMLElement | null;
     setQSel(qe ? Number(qe.dataset.q) : null);
+    const we = isH ? ((e.target as HTMLElement).closest('[data-w]') as HTMLElement | null) : null;
+    if (we) {
+      // المس كلمة: تفتح بطاقة الكلمة (معنى / إعراب / تصريف)، ولمس كلمة تانية في نفس الآية ما يقفلش اللوحة
+      setWSel(Number(we.dataset.w));
+      pickTab('wd');
+      setSel(i);
+      return;
+    }
+    if (tab === 'wd' && sel === i) setWSel(null);
     setSel((cur) => (cur === i && !qe ? null : i));
   }
 
@@ -502,11 +513,11 @@ export function MushafReader({
             return (
               <Fragment key={k}>
                 {k2 != null ? (
-                  <span className="qw qw-q" data-q={k2}>
+                  <span className={`qw qw-q${sel === i && wSel === k ? ' qw-sel' : ''}`} data-q={k2} data-w={k}>
                     {inner}
                   </span>
                 ) : (
-                  <span className="qw">{inner}</span>
+                  <span className={`qw${sel === i && wSel === k && tab === 'wd' ? ' qw-sel' : ''}`} data-w={k}>{inner}</span>
                 )}{' '}
               </Fragment>
             );
@@ -758,6 +769,11 @@ export function MushafReader({
           </div>
           <div className="mr-sheet-tabs" role="tablist" aria-label="أقسام الآية">
             {isH && (
+              <button type="button" className={tab === 'wd' ? 'on' : ''} onClick={() => pickTab('wd')}>
+                الكلمة
+              </button>
+            )}
+            {isH && (
               <button type="button" className={tab === 'taf' ? 'on' : ''} onClick={() => pickTab('taf')}>
                 التفسير
               </button>
@@ -815,6 +831,17 @@ export function MushafReader({
                 ))}
               </div>
               <div className="mr-q-n">أحاديث من البخاري ومسلم ذُكر فيها نزول الآية، رُبطت بها بمطابقة نص الآية. قد يكون المذكور سببًا أو وقتَ نزول، فاقرأ الحديث كاملًا.</div>
+            </div>
+          )}
+          {isH && tab === 'wd' && sel != null && (
+            <div className="mr-taf">
+              <WordCard
+                sura={data.ayas[sel][0]}
+                ayah={data.ayas[sel][1]}
+                words={data.ayas[sel][4].split(' ')}
+                wi={wSel}
+                onPick={(k) => setWSel(k)}
+              />
             </div>
           )}
           {isH && ghOpen && (
@@ -1067,6 +1094,7 @@ export function MushafReader({
         }
         @keyframes mr-sheet-up { from { transform: translateY(30px); opacity: .35; } to { transform: none; opacity: 1; } }
         body:has(.mr-fit) .mr-sheet { left: 0; right: 0; bottom: 0; border-radius: 22px 22px 0 0; max-height: 60vh; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+        .qw-sel { background: rgba(124,196,255,.28); border-radius: 6px; }
         .mr-sheet-grip { width: 44px; height: 4px; border-radius: 999px; margin: 2px auto 10px; background: rgba(232,194,90,.38); }
         .mr-sheet-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
         .mr-sheet-x { margin-inline-start: auto; width: 32px; height: 32px; flex: 0 0 auto; border-radius: 50%; border: 1px solid rgba(232,194,90,.4); background: transparent; color: #f1d77a; font-size: 14px; }

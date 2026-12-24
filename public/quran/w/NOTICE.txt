@@ -1,0 +1,3 @@
+Per-word morphology derived from the Quranic Arabic Corpus. Copyright (c) Kais Dukes, 2009-2017. https://corpus.quran.com
+Licensed under the GNU General Public License v3. MODIFIED: converted to a compact per-word format (tools/quran/build_words.py). No warranty.
+The i'rab (field 1 of each word) comes from "I'rab of the Holy Quran (word level)" by the Center for Quranic Studies - Tafsir (https://tafsir.net), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Aligned to this app's Mushaf word order; texts not altered.

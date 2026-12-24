@@ -4,6 +4,7 @@ import os, json
 P = 'public'
 PACKS = [
   ('quran', 'نص المصحف وعلومه (التجويد وأسباب النزول والقراءات)', ['quran'], []),
+  ('qwords', 'إعراب وتصريف كلمات القرآن (للمس على الكلمة في المصحف)', ['quran/w'], []),
   ('tafsir', 'التفسير الميسّر وتفسير السعدي وغريب القرآن والمعجم', ['tafsir', 'saadi', 'gharib', 'lugha'], []),
   ('hadith', 'كتب الحديث والأحاديث القدسية والأذكار', ['hadith', 'adhkar'], ['qudsi.json']),
   ('sahih', 'الأحاديث الصحيحة وتجميعاتها (الأدعية، الهدي، جوامع الكلم…)', ['sahih'], []),
@@ -18,7 +19,7 @@ for pid, t, dirs, extra in PACKS:
     for d in dirs:
         for r, _, fs in os.walk(os.path.join(P, d)):
             for f in fs:
-                if f.endswith('.json'):
+                if f.endswith('.json') and not (pid == 'quran' and os.path.join(P, 'quran', 'w') in r):
                     files.append('/' + os.path.relpath(os.path.join(r, f), P).replace(os.sep, '/'))
     files += ['/' + e for e in extra if os.path.exists(os.path.join(P, e))]
     files.sort()
