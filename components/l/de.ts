@@ -2132,6 +2132,7 @@ const D: Record<string, string> = {
  "كتابًا ·": "Bücher ·",
  "مؤلفًا ·": "Autoren ·",
  "فنًّا": "Fächer",
- "لا نتائج": "Keine Treffer"
+ "لا نتائج": "Keine Treffer",
+ "صلِّ على النبي": "Segne den Propheten"
 };
 export default D;
