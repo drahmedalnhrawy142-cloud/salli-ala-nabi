@@ -73,7 +73,7 @@ function lz(f: () => Promise<any>, n: string) {
 const ProphetLineage = lz(() => import('@/components/ProphetLineage'), 'ProphetLineage');
 const ProphetDescription = lz(() => import('@/components/ProphetDescription'), 'ProphetDescription');
 const ProphetTimeline = lz(() => import('@/components/ProphetTimeline'), 'ProphetTimeline');
-const MadinahOneAH = lz(() => import('@/components/madinah/MadinahOneAH'), 'MadinahOneAH');
+const Madinah3DGrid = lz(() => import('@/components/madinah/Madinah3DGrid'), 'Madinah3DGrid');
 const ProphetNames = lz(() => import('@/components/ProphetNames'), 'ProphetNames');
 const AzharRiwaq = lz(() => import('@/components/azhar/AzharRiwaq'), 'AzharRiwaq');
 const AzharExams = lz(() => import('@/components/azhar/AzharRiwaq'), 'AzharExams');
@@ -2147,7 +2147,6 @@ export function PrayerExperience() {
                   { id: 'lineage', label: 'النسب', icon: '🌿', render: () => <ProphetLineage /> },
                   { id: 'desc', label: 'الصفات', icon: '✨', render: () => <ProphetDescription /> },
                   { id: 'timeline', label: 'السيرة', icon: '⏳', render: () => <ProphetTimeline /> },
-                  { id: 'madinah', label: 'المدينة المنورة', icon: '🕌', hint: 'المسجد النبوي في السنة الأولى: ثلاثي الأبعاد ومخطط وخريطة المدينة، بمواضعها من المصادر', render: () => <MadinahOneAH /> },
                   { id: 'moments', label: 'مواقف', icon: '🕌', render: () => <ProphetMoments /> },
                   { id: 'names', label: 'أسماء النبي ﷺ', icon: '🏷️', render: () => <ProphetNames /> },
                   { id: 'quiz', label: 'اختبر نفسك', icon: '❓', render: () => (
@@ -2158,6 +2157,7 @@ export function PrayerExperience() {
                 ]}
               />
             ) },
+            { id: 'madinah3d', group: 'الصلاة على النبي ﷺ', label: '3D', icon: '🕌', render: () => <Madinah3DGrid /> },
             { id: 'poems', group: 'الصلاة على النبي ﷺ', label: 'أبيات', icon: '✨', render: () => (
         <section className="content-card" id="s-poems">
           <h2 className="section-title">من مدح رسول الله ﷺ</h2>
