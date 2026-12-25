@@ -2501,12 +2501,12 @@ export function PrayerExperience() {
                   <SectionGrid
                     groupOrder={['ذكر وصلاة على النبي ﷺ', 'حركة وسباق', 'القرآن', 'معلومات ومسابقات']}
                     secs={[
-                      { id: 'g1', group: 'ذكر وصلاة على النبي ﷺ', label: 'نجوم الصلاة', icon: '🌟', hint: 'المس النجوم وصلِّ عليه ﷺ', render: () => <div className="solo-game"><KidsSalawat start="stars" /></div> },
+                      { id: 'g1', group: 'ذكر وصلاة على النبي ﷺ', label: 'نجوم الصلاة', icon: '🌟', hint: 'المس النجوم وصلِّ عليه ﷺ', hidden: true, render: () => <div className="solo-game"><KidsSalawat start="stars" /></div> },
                       { id: 'g20', group: 'ذكر وصلاة على النبي ﷺ', label: 'سبحة النور', icon: '💫', hint: 'حرّك السبحة وقل: صلى الله عليه وسلم', render: () => <div className="solo-game"><SalawatGame onPrayer={addPrayer} /></div> },
-                      { id: 'g2', group: 'ذكر وصلاة على النبي ﷺ', label: 'بالونات النور', icon: '🎈', hint: 'فقّع البالونات واذكر الله', render: () => <div className="solo-game"><KidsNoor start="bal" /></div> },
+                      { id: 'g2', group: 'ذكر وصلاة على النبي ﷺ', label: 'بالونات النور', icon: '🎈', hint: 'فقّع البالونات واذكر الله', hidden: true, render: () => <div className="solo-game"><KidsNoor start="bal" /></div> },
                       { id: 'g3', group: 'ذكر وصلاة على النبي ﷺ', label: 'بطاقات الأذكار', icon: '🏮', hint: 'ذاكرة ومطابقة بالأذكار', render: () => <div className="solo-game"><KidsNoor start="cards" /></div> },
-                      // «بيانو الذكر» و«ارسم بنجوم الصلاة» مخفيّان بطلب صاحب التطبيق (hidden: true)،
-                      // ومكوّنهما باقٍ في components/kids/KidsNoor2.tsx؛ لإرجاع أيّهما احذف hidden: true من سطره.
+                      // «نجوم الصلاة» و«بالونات النور» و«بيانو الذكر» و«ارسم بنجوم الصلاة» مخفيّة بطلب صاحب التطبيق (hidden: true)،
+                      // ومكوّناتها باقية في components/kids/؛ لإرجاع أيّها احذف hidden: true من سطره.
                       { id: 'g4', group: 'ذكر وصلاة على النبي ﷺ', label: 'بيانو الذكر', icon: '🎹', hint: 'إيقاع ونغمات هادئة', hidden: true, render: () => <div className="solo-game"><KidsNoor2 start="piano" /></div> },
                       { id: 'g5', group: 'ذكر وصلاة على النبي ﷺ', label: 'ارسم بنجوم الصلاة', icon: '✨', hint: 'وصّل النجوم وارسم', hidden: true, render: () => <div className="solo-game"><KidsNoor2 start="dots" /></div> },
                       { id: 'g6', group: 'حركة وسباق', label: 'الطير المسبّح', icon: '🐦', hint: 'سبّح ليطير', render: () => <div className="solo-game"><KidsFly start="bird" /></div> },
