@@ -323,7 +323,7 @@ export function buildScene(reg: Registry, state: StateId, preset: PresetId) {
 
   // ===== الكاميرا =====
   const cams: Record<PresetId, Cam> = {
-    all: { theta: 0.62, phi: 0.9, r: 400, tx: 20, ty: 3, tz: 10 },
+    all: { theta: 0.62, phi: 0.9, r: 270, tx: 20, ty: 3, tz: 10 },
     front: { theta: 0.95, phi: 1.08, r: 40, tx: 0, ty: 4.5, tz: 0 },
     above_kaaba: { theta: 0.35, phi: 0.24, r: 85, tx: 0, ty: 0, tz: 0 },
     map: { theta: 0, phi: 0.03, r: 700, tx: 30, ty: 0, tz: 20 },

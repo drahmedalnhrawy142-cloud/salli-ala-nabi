@@ -467,6 +467,7 @@ export function MadinahOneAH() {
             padding: '12px 14px 16px',
             // مساحة تحت المحتوى علشان شريط «صلّ على النبي» العايم ما يغطّيش آخر سطر
             paddingBottom: 96,
+            color: '#43362a',
             maxHeight: '62vh',
             overflow: 'auto',
             scrollPaddingBottom: 96,
@@ -528,6 +529,7 @@ export function MadinahOneAH() {
             padding: '12px 14px 16px',
             // مساحة تحت المحتوى علشان شريط «صلّ على النبي» العايم ما يغطّيش آخر سطر
             paddingBottom: 96,
+            color: '#43362a',
             maxHeight: '62vh',
             overflow: 'auto',
             scrollPaddingBottom: 96,

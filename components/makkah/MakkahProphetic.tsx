@@ -45,7 +45,7 @@ const chip = (bg: string, fg: string, border: string): React.CSSProperties => ({
 
 export default function MakkahProphetic() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [preset, setPreset] = useState<PresetId>('all');
+  const [preset, setPreset] = useState<PresetId>('front');
   const [stateId, setStateId] = useState<StateId>('quraysh');
   const [sel, setSel] = useState<{ kind: 'place' | 'state'; id: string } | null>(null);
   const [labelsOn, setLabelsOn] = useState(true);
