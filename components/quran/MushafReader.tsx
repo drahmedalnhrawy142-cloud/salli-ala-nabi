@@ -115,6 +115,9 @@ export function MushafReader({
   const [jump, setJump] = useState('');
   const [srch, setSrch] = useState(false);
   const [tmo, setTmo] = useState(false);
+  const [auto, setAuto] = useState(false);
+  const [autoSec, setAutoSec] = useState<number>(() => Number(lsGet('mr.autosec', 25)) || 25);
+  const [scrub, setScrub] = useState<number | null>(null);
   // القراءة تبدأ دائمًا على ملء الشاشة: لا نقرأ قيمة قديمة محفوظة من نسخة سابقة
   const [fit, setFit] = useState<boolean>(true);
   const [bar, setBar] = useState(false);
@@ -291,7 +294,7 @@ export function MushafReader({
     document.body.style.overflow = 'hidden';
     const run = () => {
       const cs = getComputedStyle(pg);
-      const avail = pg.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (headRef.current?.offsetHeight ?? 0) - (footRef.current?.offsetHeight ?? 0) - 6;
+      const avail = pg.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (headRef.current?.offsetHeight ?? 0) - (footRef.current?.offsetHeight ?? 0) - 10;
       el.style.lineHeight = '2.05';
       let lo = 12;
       let hi = 46;
@@ -301,9 +304,17 @@ export function MushafReader({
         if (el.scrollHeight <= avail) lo = mid;
         else hi = mid;
       }
-      el.style.fontSize = `${Math.round(lo * zScale)}px`;
+      let fs = Math.floor(lo * zScale);
+      el.style.fontSize = `${fs}px`;
       el.style.overflowY = zScale > 1.001 ? 'auto' : 'hidden';
       el.style.maxHeight = `${avail}px`;
+      if (zScale <= 1.001) {
+        el.style.lineHeight = '2.05';
+        while (el.scrollHeight > avail + 1 && fs > 11) {
+          fs -= 1;
+          el.style.fontSize = `${fs}px`;
+        }
+      }
       const h = el.scrollHeight;
       if (h > 0) {
         const lh = Math.min(2.9, Math.max(1.6, (2.05 * avail) / h));
@@ -330,7 +341,7 @@ export function MushafReader({
     if (!fit || !bar) return;
     const t = setTimeout(() => setBar(false), 7000);
     return () => clearTimeout(t);
-  }, [fit, bar, page]);
+  }, [fit, bar, page, scrub]);
 
   useLayoutEffect(() => {
     if (sel == null || !fit) {
@@ -534,6 +545,25 @@ export function MushafReader({
     .map((n) => data.suras[n - 1].name)
     .join(' • ');
 
+  // تمرير تلقائي: ينتقل للصفحة التالية كل بضع ثوانٍ، ويتوقف عند آخر صفحة
+  useEffect(() => {
+    if (!auto) return;
+    const t = setInterval(() => {
+      if (page >= 604) setAuto(false);
+      else go(page + 1);
+    }, autoSec * 1000);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auto, autoSec, page]);
+  const pageSura = useMemo(() => {
+    const m: string[] = [];
+    for (let p = 1; p <= 604; p++) {
+      const a = data.ayas[data.pageIndex[p]];
+      m[p] = a ? `${a[0]}. سورة ${data.suras[a[0] - 1].name}` : '';
+    }
+    return m;
+  }, [data]);
+
   const toolsPanel = (
     <>
       <div className="mr-tools">
@@ -565,6 +595,48 @@ export function MushafReader({
             ملء
           </button>
         </div>
+        <div className="mr-scrub">
+          {scrub != null && (
+            <div className="mr-bub" style={{ right: `${((scrub - 1) / 603) * 100}%` }}>
+              {pageSura[scrub]}
+              <small>ص {toAr(scrub)}</small>
+            </div>
+          )}
+          <input
+            type="range"
+            min={1}
+            max={604}
+            value={scrub ?? page}
+            dir="rtl"
+            aria-label="التنقل السريع بين الصفحات"
+            onChange={(e) => setScrub(Number(e.target.value))}
+            onPointerUp={() => {
+              if (scrub != null) go(scrub);
+              setScrub(null);
+            }}
+            onTouchEnd={() => {
+              if (scrub != null) go(scrub);
+              setScrub(null);
+            }}
+          />
+        </div>
+        {auto && (
+          <label className="mr-autosp">
+            كل {toAr(autoSec)} ثانية
+            <input
+              type="range"
+              min={5}
+              max={90}
+              step={5}
+              value={autoSec}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                setAutoSec(v);
+                lsSet('mr.autosec', v);
+              }}
+            />
+          </label>
+        )}
         <div className="mr-acts">
           <button type="button" className="mr-act" onClick={() => setSrch(true)} aria-label="ابحث عن آية">
             <b>🔎</b>
@@ -577,6 +649,10 @@ export function MushafReader({
           <button type="button" className="mr-act" onClick={() => changeFs(1)} aria-label="تكبير الخط">
             <b>أ+</b>
             <small>تكبير</small>
+          </button>
+          <button type="button" className={`mr-act${auto ? ' mr-on' : ''}`} onClick={() => setAuto(!auto)} aria-label="تمرير تلقائي">
+            <b>⏬</b>
+            <small>{auto ? 'إيقاف' : 'تلقائي'}</small>
           </button>
           {isH && (
             <button type="button" className="mr-act" onClick={() => setTmo(true)} aria-label="تجويد متحرك">
@@ -989,6 +1065,12 @@ export function MushafReader({
         .mr-panel .mr-leg { margin: 8px 0 0; }
         body:has(.mr-fit) .mr-sheet { z-index: 65; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
         body:has(.mr-fit) .ap { z-index: 64; bottom: 10px; }
+        .mr-scrub { position: relative; padding: 14px 4px 0; }
+        .mr-scrub input { width: 100%; accent-color: #e8c25a; }
+        .mr-bub { position: absolute; top: -34px; transform: translateX(50%); padding: 4px 10px; border-radius: 10px; background: #e8c25a; color: #1a1204; font-family: var(--font-kufi), sans-serif; font-size: 13px; white-space: nowrap; text-align: center; pointer-events: none; }
+        .mr-bub small { display: block; font-size: 11px; opacity: .75; }
+        .mr-autosp { display: flex; align-items: center; gap: 8px; color: #f7ebc1; font-family: var(--font-kufi), sans-serif; font-size: 12.5px; }
+        .mr-autosp input { flex: 1; accent-color: #e8c25a; }
         .mr-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
         .mr-btn {
           height: 42px; border-radius: 14px; border: 1px solid rgba(232,194,90,.4); background: rgba(232,194,90,.1);
