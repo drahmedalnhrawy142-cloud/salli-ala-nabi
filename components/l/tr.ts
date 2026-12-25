@@ -2154,6 +2154,9 @@ const D: Record<string, string> = {
  "أتممت {0} صلاة على النبي ﷺ": "Peygamber'e ﷺ {0} salavat tamamladın",
  "دورة جديدة": "Yeni tur",
  "انتهت الدورة": "Tur bitti",
- "مكتوم": "Mektûm"
+ "مكتوم": "Mektûm",
+ "تنبيهات الصلاة والأذكار": "Namaz ve zikir hatırlatmaları",
+ "ذكر وصلاة على النبي ﷺ": "Zikir ve Peygamber'e ﷺ salavat",
+ "معلومات ومسابقات": "Bilgi ve yarışmalar"
 };
 export default D;

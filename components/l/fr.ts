@@ -2155,6 +2155,9 @@ const D: Record<string, string> = {
  "رواه مسلم (٤٠٨)": "Rapporté par Muslim (408)",
  "أتممت {0} صلاة على النبي ﷺ": "Vous avez accompli {0} bénédictions sur le Prophète ﷺ",
  "دورة جديدة": "Nouveau tour",
- "انتهت الدورة": "Le tour est terminé"
+ "انتهت الدورة": "Le tour est terminé",
+ "تنبيهات الصلاة والأذكار": "Rappels de prière et de dhikr",
+ "ذكر وصلاة على النبي ﷺ": "Dhikr et bénédictions sur le Prophète ﷺ",
+ "معلومات ومسابقات": "Savoirs et quiz"
 };
 export default D;

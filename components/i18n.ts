@@ -10,7 +10,7 @@ export const LANGS: { code: Lang; name: string; dir: 'rtl' | 'ltr'; soon?: boole
   { code: 'ar', name: 'العربية', dir: 'rtl' },
   { code: 'en', name: 'English', dir: 'ltr' },
   { soon: true, code: 'ms', name: 'Bahasa Melayu', dir: 'ltr' },
-  { soon: true, code: 'id', name: 'Bahasa Indonesia', dir: 'ltr' },
+  { code: 'id', name: 'Bahasa Indonesia', dir: 'ltr' },
   { code: 'tr', name: 'Türkçe', dir: 'ltr' },
   { soon: true, code: 'ur', name: 'اردو', dir: 'rtl' },
   { soon: true, code: 'bn', name: 'বাংলা', dir: 'ltr' },

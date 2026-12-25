@@ -2157,4 +2157,7 @@ export const UI_EN: Record<string, string> = {
  "أتممت {0} صلاة على النبي ﷺ": "You completed {0} blessings upon the Prophet ﷺ",
  "دورة جديدة": "New round",
  "انتهت الدورة": "The round is complete",
+ "تنبيهات الصلاة والأذكار": "Prayer and adhkar alerts",
+ "ذكر وصلاة على النبي ﷺ": "Dhikr and blessings upon the Prophet ﷺ",
+ "معلومات ومسابقات": "Facts and quizzes",
 };
