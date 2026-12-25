@@ -2063,6 +2063,27 @@ const D: Record<string, string> = {
  "والخلة لله وحده.": "«والخلة لله وحده» — Y la amistad íntima (khulla) es solo para Allah",
  "ومن أغلق بابه فهو آمن كذلك.": "«ومن أغلق بابه فهو آمن كذلك» — Y quien cierre su puerta también está a salvo.",
  "الإصدار ٠٫٢٫٠ · ٢١ ديسمبر ٢٠٢٦": "Versión 0.2.0 · 21 de diciembre de 2026",
- "الجديد في الإصدار ده: محادثات الإنجليزية بقت ١٢٣ مشهد و١٤٧٦ سطر بصوت مسجّل، وأسماء المتكلمين بقت فوق السطور في الروسي والإسباني والألماني، وملاحظات المقاطع في «تلاوات مختارة» اتظبطت.": "Novedades de esta versión: las conversaciones en inglés ya son 123 escenas y 1476 líneas con audio grabado, los nombres de los hablantes aparecen sobre las líneas en ruso, español y alemán, y se han corregido las notas de los fragmentos en «Recitaciones seleccionadas»."
+ "الجديد في الإصدار ده: محادثات الإنجليزية بقت ١٢٣ مشهد و١٤٧٦ سطر بصوت مسجّل، وأسماء المتكلمين بقت فوق السطور في الروسي والإسباني والألماني، وملاحظات المقاطع في «تلاوات مختارة» اتظبطت.": "Novedades de esta versión: las conversaciones en inglés ya son 123 escenas y 1476 líneas con audio grabado, los nombres de los hablantes aparecen sobre las líneas en ruso, español y alemán, y se han corregido las notas de los fragmentos en «Recitaciones seleccionadas».",
+ "سبحة النور": "Cuentas de luz",
+ "حرّك السبحة وقل: صلى الله عليه وسلم": "Mueve las cuentas y di: la paz y las bendiciones sean con él",
+ "المرحلة {0} من ٨": "Etapa {0} de 8",
+ "اللازورد": "Lapislázuli",
+ "خشب الكوكا": "Madera de kuka",
+ "العنبر": "Ámbar",
+ "اليشم": "Jade",
+ "اللؤلؤ": "Perla",
+ "حجر الأولتو": "Piedra de Oltu",
+ "الفضة": "Plata",
+ "نور خالص": "Luz pura",
+ "السجود": "Postración",
+ "الهدف": "Objetivo",
+ "الصوت: {0}": "Sonido: {0}",
+ "مكتوم": "Silenciado",
+ "مفعّل": "Activado",
+ "كل حبّة خطوة نحو السجود": "Cada cuenta es un paso hacia la postración",
+ "رواه مسلم (٤٠٨)": "Narrado por Muslim (408)",
+ "أتممت {0} صلاة على النبي ﷺ": "Has completado {0} bendiciones sobre el Profeta ﷺ",
+ "دورة جديدة": "Nueva ronda",
+ "انتهت الدورة": "La ronda ha terminado"
 };
 export default D;

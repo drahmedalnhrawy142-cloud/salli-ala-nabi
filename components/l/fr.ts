@@ -2064,6 +2064,27 @@ const D: Record<string, string> = {
  "لا نُورَث ما تركنا صدقة": "«لا نُورَث ما تركنا صدقة» — Nous ne sommes pas hérités ; ce que nous laissons est une aumône",
  "والخلة لله وحده.": "«والخلة لله وحده» — Et l'amitié intime (khulla) est pour Allah seul",
  "الإصدار ٠٫٢٫٠ · ٢١ ديسمبر ٢٠٢٦": "Version 0.2.0 · 21 décembre 2026",
- "الجديد في الإصدار ده: محادثات الإنجليزية بقت ١٢٣ مشهد و١٤٧٦ سطر بصوت مسجّل، وأسماء المتكلمين بقت فوق السطور في الروسي والإسباني والألماني، وملاحظات المقاطع في «تلاوات مختارة» اتظبطت.": "Nouveautés de cette version : les conversations en anglais comptent désormais 123 scènes et 1476 lignes avec un son enregistré, le nom des locuteurs apparaît au-dessus des lignes en russe, en espagnol et en allemand, et les notes des extraits dans « Récitations choisies » ont été corrigées."
+ "الجديد في الإصدار ده: محادثات الإنجليزية بقت ١٢٣ مشهد و١٤٧٦ سطر بصوت مسجّل، وأسماء المتكلمين بقت فوق السطور في الروسي والإسباني والألماني، وملاحظات المقاطع في «تلاوات مختارة» اتظبطت.": "Nouveautés de cette version : les conversations en anglais comptent désormais 123 scènes et 1476 lignes avec un son enregistré, le nom des locuteurs apparaît au-dessus des lignes en russe, en espagnol et en allemand, et les notes des extraits dans « Récitations choisies » ont été corrigées.",
+ "سبحة النور": "Chapelet de lumière",
+ "حرّك السبحة وقل: صلى الله عليه وسلم": "Fais glisser les perles et dis : que la paix et les bénédictions soient sur lui",
+ "المرحلة {0} من ٨": "Étape {0} sur 8",
+ "اللازورد": "Lapis-lazuli",
+ "خشب الكوكا": "Bois de kuka",
+ "العنبر": "Ambre",
+ "اليشم": "Jade",
+ "اللؤلؤ": "Perle",
+ "حجر الأولتو": "Pierre d'Oltu",
+ "الفضة": "Argent",
+ "نور خالص": "Lumière pure",
+ "السجود": "Prosternation",
+ "الهدف": "Objectif",
+ "الصوت: {0}": "Son : {0}",
+ "مكتوم": "Coupé",
+ "مفعّل": "Activé",
+ "كل حبّة خطوة نحو السجود": "Chaque perle est un pas vers la prosternation",
+ "رواه مسلم (٤٠٨)": "Rapporté par Muslim (408)",
+ "أتممت {0} صلاة على النبي ﷺ": "Vous avez accompli {0} bénédictions sur le Prophète ﷺ",
+ "دورة جديدة": "Nouveau tour",
+ "انتهت الدورة": "Le tour est terminé"
 };
 export default D;

@@ -2063,6 +2063,27 @@ const D: Record<string, string> = {
  "لا نُورَث ما تركنا صدقة": "«لا نُورَث ما تركنا صدقة» — Wir werden nicht beerbt; was wir hinterlassen, ist Sadaqa (Almosen)",
  "من دخل دار أبي سفيان فهو آمن": "«من دخل دار أبي سفيان فهو آمن» — Wer das Haus Abu Sufyans betritt, ist sicher",
  "والخلة لله وحده.": "«والخلة لله وحده» — Und die innige Freundschaft (Chulla) gehört allein Allah",
- "ومن أغلق بابه فهو آمن كذلك.": "«ومن أغلق بابه فهو آمن كذلك» — Und wer seine Tür schließt, ist ebenso sicher"
+ "ومن أغلق بابه فهو آمن كذلك.": "«ومن أغلق بابه فهو آمن كذلك» — Und wer seine Tür schließt, ist ebenso sicher",
+ "سبحة النور": "Gebetskette aus Licht",
+ "حرّك السبحة وقل: صلى الله عليه وسلم": "Bewege die Kette und sage: Friede und Segen auf ihm",
+ "المرحلة {0} من ٨": "Stufe {0} von 8",
+ "اللازورد": "Lapislazuli",
+ "خشب الكوكا": "Kukaholz",
+ "العنبر": "Bernstein",
+ "اليشم": "Jade",
+ "اللؤلؤ": "Perle",
+ "حجر الأولتو": "Oltu-Stein",
+ "الفضة": "Silber",
+ "نور خالص": "Reines Licht",
+ "السجود": "Niederwerfung",
+ "الهدف": "Ziel",
+ "الصوت: {0}": "Ton: {0}",
+ "مكتوم": "Stumm",
+ "مفعّل": "An",
+ "كل حبّة خطوة نحو السجود": "Jede Perle ist ein Schritt zur Niederwerfung",
+ "رواه مسلم (٤٠٨)": "Überliefert von Muslim (408)",
+ "أتممت {0} صلاة على النبي ﷺ": "Du hast {0} Segensgebete auf den Propheten ﷺ gesprochen",
+ "دورة جديدة": "Neue Runde",
+ "انتهت الدورة": "Die Runde ist beendet"
 };
 export default D;

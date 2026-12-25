@@ -266,7 +266,7 @@ function Tasbeeh({ mode = 'plain' }: { mode?: 'plain' | 'multi' }) {
               onTap={tap}
             />
             <div className="tb-chips" style={{ marginTop: 4 }}>
-              {BEAD_STYLES.map((b) => (
+              {BEAD_STYLES.filter((b) => !b.game).map((b) => (
                 <button key={b.id} type="button" className={b.id === bstyle ? 'tb-chip tb-on' : 'tb-chip'} onClick={() => pickBead(b.id)}>{b.label}</button>
               ))}
             </div>
