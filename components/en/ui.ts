@@ -2160,4 +2160,12 @@ export const UI_EN: Record<string, string> = {
  "تنبيهات الصلاة والأذكار": "Prayer and adhkar alerts",
  "ذكر وصلاة على النبي ﷺ": "Dhikr and blessings upon the Prophet ﷺ",
  "معلومات ومسابقات": "Facts and quizzes",
+ "عربي تعليمي": "Arabic for learners",
+ "مشهد تجريبي: جمل عربية منطوقة وترجمتها تحتها": "Sample scene: spoken Arabic sentences with the translation underneath",
+ "شغّل المشهد": "Play the scene",
+ "ببطء": "Slowly",
+ "اسمع الجملة": "Play the sentence",
+ "صوت الجهاز": "Device voice",
+ "{0} جملة · عربي فصيح": "{0} sentences · Modern Standard Arabic",
+ "المشهد لسه ما نزلش": "The scene has not loaded yet",
 };

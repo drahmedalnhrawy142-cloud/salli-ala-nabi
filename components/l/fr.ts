@@ -2158,6 +2158,14 @@ const D: Record<string, string> = {
  "انتهت الدورة": "Le tour est terminé",
  "تنبيهات الصلاة والأذكار": "Rappels de prière et de dhikr",
  "ذكر وصلاة على النبي ﷺ": "Dhikr et bénédictions sur le Prophète ﷺ",
- "معلومات ومسابقات": "Savoirs et quiz"
+ "معلومات ومسابقات": "Savoirs et quiz",
+ "عربي تعليمي": "Arabe pour apprenants",
+ "مشهد تجريبي: جمل عربية منطوقة وترجمتها تحتها": "Scène d'essai : phrases arabes audio avec leur traduction en dessous",
+ "شغّل المشهد": "Écouter la scène",
+ "ببطء": "Lentement",
+ "اسمع الجملة": "Écouter la phrase",
+ "صوت الجهاز": "Voix de l'appareil",
+ "{0} جملة · عربي فصيح": "{0} phrases · arabe standard moderne",
+ "المشهد لسه ما نزلش": "La scène n'est pas encore chargée"
 };
 export default D;

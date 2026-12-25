@@ -2,6 +2,7 @@
 
 import { SectionGrid } from '@/components/SectionGrid';
 import { EnglishChat } from '@/components/english/EnglishChat';
+import { ArabicLearn } from '@/components/lang/ArabicLearn';
 
 /**
  * قسم «اللغات»: نفس المشاهد الـ١٠٢ لكل لغة، بالعنوان العربي وتحته لغة المشهد.
@@ -10,6 +11,8 @@ import { EnglishChat } from '@/components/english/EnglishChat';
  */
 // اللغة بتتفتح لما ملفاتها الـ١٠٢ تبقى كاملة — مفيش قسم فاضي ولا مشهد ناقص
 const LANGS: { id: string; label: string; icon: string; hint: string; ready: boolean }[] = [
+  // العربي هو اللغة الهدف هنا: الجملة العربية هي اللي بتتنطق، وتحتها ترجمتها
+  { id: 'arteach', label: 'عربي تعليمي', icon: '🇪🇬', hint: 'مشهد تجريبي: جمل عربية منطوقة وترجمتها تحتها', ready: true },
   { id: 'en', label: 'الإنجليزية', icon: '🇬🇧', hint: '١٢٣ مشهد · ١٤٧٦ جملة · بالصوت المسجّل', ready: true },
   { id: 'de', label: 'الألمانية', icon: '🇩🇪', hint: '١٠٢ مشهد · ١٠٢١ جملة · بالصوت المسجّل', ready: true },
   { id: 'ru', label: 'الروسية', icon: '🇷🇺', hint: '١٠٢ مشهد · ١٠٢١ جملة · بالصوت المسجّل', ready: true },
@@ -25,7 +28,7 @@ export function LangsHub() {
           label: l.label,
           icon: l.icon,
           hint: l.hint,
-          render: () => <EnglishChat lang={l.id} />,
+          render: () => (l.id === 'arteach' ? <ArabicLearn /> : <EnglishChat lang={l.id} />),
         }))}
       />
     </div>
