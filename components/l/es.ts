@@ -2119,6 +2119,19 @@ const D: Record<string, string> = {
  "أصول الفقه": "Usul al-fiqh",
  "القواعد الفقهية": "Máximas legales",
  "العلم وآدابه": "Conocimiento y sus modales",
- "اللغة العربية": "Lengua árabe"
+ "اللغة العربية": "Lengua árabe",
+ "الساعة {0}": "Hora {0}",
+ "رياض الأطفال والصف الرابع: برامج تُنزَّل وتُفتح على الكمبيوتر": "Jardín de infancia y cuarto grado: programas que se descargan y se abren en el ordenador",
+ "الإنجليزية": "Inglés",
+ "الألمانية": "Alemán",
+ "الروسية": "Ruso",
+ "الإسبانية": "Español",
+ "١٢٣ مشهد · ١٤٧٦ جملة · بالصوت المسجّل": "123 escenas · 1476 frases · con audio grabado",
+ "١٠٢ مشهد · ١٠٢١ جملة · بالصوت المسجّل": "102 escenas · 1021 frases · con audio grabado",
+ "اضغط هنا للصلاة على النبي ﷺ": "Toca aquí para bendecir al Profeta ﷺ",
+ "كتابًا ·": "libros ·",
+ "مؤلفًا ·": "autores ·",
+ "فنًّا": "materias",
+ "لا نتائج": "Sin resultados"
 };
 export default D;
