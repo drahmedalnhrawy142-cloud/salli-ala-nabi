@@ -13,11 +13,12 @@ type Idx = { id: string; t: string; ic: string; n: number; lv?: number; k?: stri
 type Line = [string, string, ...string[]]; // [المتحدث، النص، ثم الترجمات]
 
 // عربي تعليمي: الجملة عربية منطوقة، والترجمات في الأعمدة ٢ وما بعدها
+// الإنجليزية أولًا (تحت العربية مباشرة)، وبعدها باقي اللغات بالترتيب
 const TRS = [
+  { i: 5, code: 'EN' },
   { i: 2, code: 'DE' },
   { i: 3, code: 'RU' },
   { i: 4, code: 'ES' },
-  { i: 5, code: 'EN' },
   { i: 6, code: 'TR' },
   { i: 7, code: 'ID' },
   { i: 8, code: 'MS' },
