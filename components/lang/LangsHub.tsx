@@ -2,7 +2,6 @@
 
 import { SectionGrid } from '@/components/SectionGrid';
 import { EnglishChat } from '@/components/english/EnglishChat';
-import { ArabicLearn } from '@/components/lang/ArabicLearn';
 
 /**
  * قسم «اللغات»: نفس المشاهد الـ١٠٢ لكل لغة، بالعنوان العربي وتحته لغة المشهد.
@@ -28,7 +27,7 @@ export function LangsHub() {
           label: l.label,
           icon: l.icon,
           hint: l.hint,
-          render: () => (l.id === 'arteach' ? <ArabicLearn /> : <EnglishChat lang={l.id} />),
+          render: () => (l.id === 'arteach' ? <EnglishChat teach /> : <EnglishChat lang={l.id} />),
         }))}
       />
     </div>
