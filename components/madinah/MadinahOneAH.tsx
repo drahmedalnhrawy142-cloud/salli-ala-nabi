@@ -7,7 +7,35 @@ import type { Place, Registry, Well } from './types';
 import { CityMap } from './CityMap';
 import { PlanView } from './PlanView';
 import { MD, MW, WH, WT, placeItems } from './geometry';
-import { drawScene, pick, type Box, type Cam, type RGB } from './renderer';
+import { drawScene, facesOf, makeProjector, type Prim, type Cam, type RGB } from '@/components/scene3d/renderer';
+
+type Box = { id: string; x: number; z: number; w: number; d: number; h: number; color: RGB; alpha: number; hatch?: boolean };
+
+/** الصندوق القديم كما هو، وتحويله إلى شكل المحرّك المشترك عند الرسم والالتقاط */
+const asPrim = (b: Box): Prim => ({ kind: 'box', ...b });
+
+/** أقرب شكل تحت الإصبع: نفس منطق المنتقي القديم لكن على أي شكل، لا الصندوق وحده */
+function pick(W: number, H: number, cam: Cam, boxes: Box[], px: number, py: number): string | null {
+  const { eye, project } = makeProjector(cam, W, H);
+  const hits: { id: string; z: number }[] = [];
+  for (const f of facesOf(boxes.map(asPrim))) {
+    const c = f.pts.reduce((a, p) => [a[0] + p[0] / f.pts.length, a[1] + p[1] / f.pts.length, a[2] + p[2] / f.pts.length], [0, 0, 0]);
+    const v = [eye[0] - c[0], eye[1] - c[1], eye[2] - c[2]];
+    if (f.n[0] * v[0] + f.n[1] * v[1] + f.n[2] * v[2] <= 0) continue;
+    const proj = f.pts.map((p) => project(p));
+    if (proj.some((p) => !p)) continue;
+    let inside = false;
+    for (let i = 0, j = proj.length - 1; i < proj.length; j = i++) {
+      const a = proj[i]!;
+      const b = proj[j]!;
+      if (a.y > py !== b.y > py && px < ((b.x - a.x) * (py - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+    }
+    if (!inside) continue;
+    hits.push({ id: f.prim.id, z: Math.min(...proj.map((p) => p!.z)) });
+  }
+  hits.sort((a, b) => a.z - b.z);
+  return hits[0]?.id ?? null;
+}
 
 /**
  * المدينة المنورة في السنة الأولى: المسجد النبوي وما حوله.
@@ -163,7 +191,7 @@ export function MadinahOneAH() {
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const drawBoxes = boxes.map((b) => (era === '1' ? b : { ...b, alpha: b.alpha * 0.12 }));
-    drawScene(ctx, w, h, cam.current, drawBoxes, era === '1' ? '#efe6d2' : '#d9dad5');
+    drawScene(ctx, w, h, cam.current, drawBoxes.map(asPrim), era === '1' ? '#efe6d2' : '#d9dad5');
   }, [boxes, era]);
 
   useEffect(() => {
@@ -437,8 +465,11 @@ export function MadinahOneAH() {
             borderRadius: '14px 14px 0 0',
             boxShadow: '0 -6px 20px rgba(0,0,0,0.08)',
             padding: '12px 14px 16px',
+            // مساحة تحت المحتوى علشان شريط «صلّ على النبي» العايم ما يغطّيش آخر سطر
+            paddingBottom: 96,
             maxHeight: '62vh',
             overflow: 'auto',
+            scrollPaddingBottom: 96,
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
@@ -495,8 +526,11 @@ export function MadinahOneAH() {
             borderRadius: '14px 14px 0 0',
             boxShadow: '0 -6px 20px rgba(0,0,0,0.08)',
             padding: '12px 14px 16px',
+            // مساحة تحت المحتوى علشان شريط «صلّ على النبي» العايم ما يغطّيش آخر سطر
+            paddingBottom: 96,
             maxHeight: '62vh',
             overflow: 'auto',
+            scrollPaddingBottom: 96,
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>

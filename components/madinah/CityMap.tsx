@@ -156,8 +156,6 @@ export function CityMap({
           lineHeight: 1.5,
           color: '#5b4a33',
           maxWidth: '92%',
-          maxHeight: '48%',
-          overflowY: 'auto',
         }}
       >
         <div style={{ marginBottom: 4 }}>
