@@ -2135,4 +2135,5 @@ export const UI_EN: Record<string, string> = {
  "مؤلفًا ·": "authors ·",
  "فنًّا": "subjects",
  "لا نتائج": "No results",
+ "صلِّ على النبي": "Send blessings upon the Prophet",
 };
