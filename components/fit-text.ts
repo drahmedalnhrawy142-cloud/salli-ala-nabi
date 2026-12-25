@@ -52,7 +52,7 @@ function softHyphen(text: string): string {
 }
 
 /** يظبط مقاس خط العنصر علشان أطول كلمة تدخل في العرض المتاح. */
-export function fitLabel(el: Element | null, minPx: number) {
+export function fitLabel(el: Element | null, minPx: number, allowShy = true) {
   const node = el as HTMLElement | null;
   if (!node) return;
   const avail = node.clientWidth;
@@ -64,7 +64,7 @@ export function fitLabel(el: Element | null, minPx: number) {
   const need = avail / per; // المقاس اللي يخلي أطول كلمة تدخل بالظبط
   const px = Math.min(base, Math.max(minPx, need));
   node.style.fontSize = `${px.toFixed(2)}px`;
-  if (need < minPx && !node.dataset.shy) {
+  if (allowShy && need < minPx && !node.dataset.shy) {
     node.dataset.shy = '1';
     node.textContent = softHyphen(node.textContent || '');
   }
@@ -74,12 +74,12 @@ export function fitLabel(el: Element | null, minPx: number) {
 export function watchFit(
   root: HTMLElement | null,
   containerSel: string,
-  targets: { sel: string; min: number }[],
+  targets: { sel: string; min: number; shy?: boolean }[],
 ): () => void {
   if (!root) return () => {};
   const fit = () => {
     root.querySelectorAll(containerSel).forEach((box) => {
-      for (const t of targets) fitLabel(box.querySelector(t.sel), t.min);
+      for (const t of targets) fitLabel(box.querySelector(t.sel), t.min, t.shy !== false);
     });
   };
   fit();

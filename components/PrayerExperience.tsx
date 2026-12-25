@@ -704,7 +704,7 @@ export function PrayerExperience() {
   }, [lang, plaqueHint]);
   useLayoutEffect(() => {
     if (lang === 'ar') return;
-    return watchFit(navRef.current, '.nav-item', [{ sel: 'span', min: 9.5 }]);
+    return watchFit(navRef.current, '.nav-item', [{ sel: 'span', min: 9.5, shy: false }]);
   }, [lang]);
   useEffect(() => {
     initI18n();
@@ -2004,7 +2004,7 @@ export function PrayerExperience() {
           transition: color 0.2s ease;
         }
         .nav-item svg { width: 24px; height: 24px; }
-        .nav-item span { line-height: 1.15; text-align: center; max-width: 100%; min-width: 0; overflow-wrap: anywhere; word-break: normal; hyphens: auto; -webkit-hyphens: auto; }
+        .nav-item span { line-height: 1.15; text-align: center; max-width: 100%; min-width: 0; overflow-wrap: normal; word-break: keep-all; hyphens: none; -webkit-hyphens: none; }
         @media (max-width: 430px) { .nav-item { font-size: 11.5px; letter-spacing: -.1px; } .nav-item svg { width: 22px; height: 22px; } .app-nav { padding-left: 4px; padding-right: 4px; } }
         @media (max-width: 380px) { .nav-item { font-size: 10.5px; } }
         .nav-on { color: #fff0b8; }
@@ -2724,7 +2724,12 @@ export function PrayerExperience() {
             ['kids', 'الأطفال', <g key="c"><circle cx="12" cy="8" r="3.2" /><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" /><path d="M4 6l1.2 1.2M20 6l-1.2 1.2" /></g>],
             ['more', 'المزيد', <g key="d" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="19" cy="12" r="1.7" /></g>],
           ] as [Tab, string, ReactNode][]
-        ).map(([id, label, icon]) => (
+        ).map(([id, rawLabel, icon]) => {
+          // تبويب المكتبة: «Библиотека/Bibliothèque» أطول من خانة التبويب،
+          // فبنستخدم الكلمة القصيرة الطبيعية في اللغة بدل ما نكسر الكلمة بشرطة.
+          const NAV_SHORT: Partial<Record<string, string>> = { ru: 'Книги', de: 'Bücher', es: 'Libros', fr: 'Livres' };
+          const label = id === 'library' && lang !== 'ar' ? NAV_SHORT[lang] ?? rawLabel : rawLabel;
+          return (
           <button
             key={id}
             type="button"
@@ -2739,7 +2744,8 @@ export function PrayerExperience() {
             </svg>
             <span>{label}</span>
           </button>
-        ))}
+          );
+        })}
       </nav>
 
       {firstHint && (
