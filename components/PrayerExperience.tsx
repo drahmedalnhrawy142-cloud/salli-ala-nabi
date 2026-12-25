@@ -27,7 +27,7 @@ import { PrayerTimes } from '@/components/PrayerTimes';
 import { VolumeKeys } from '@/components/VolumeKeys';
 import { LangSwitch } from '@/components/LangSwitch';
 import { initI18n, langDir, useLang } from '@/components/i18n';
-import { watchFit } from '@/components/fit-text';
+import { clampToViewport, watchFit } from '@/components/fit-text';
 
 // بنك الأسئلة تقيل: بيتحمّل لما تفتح السيرة أو وردي
 // تحميل كسول: المكوّن لا يُحمَّل إلا عند فتحه فيخفّ التشغيل الأول
@@ -688,6 +688,20 @@ export function PrayerExperience() {
   const lang = useLang();
   // تسميات التبويب: تصغير الخط لو الترجمة أطول من الخانة (غير العربي)
   const navRef = useRef<HTMLElement | null>(null);
+  const phTxtRef = useRef<HTMLSpanElement | null>(null);
+  useLayoutEffect(() => {
+    if (lang === 'ar') return;
+    const fit = () => clampToViewport(phTxtRef.current);
+    fit();
+    // الترجمة بتحل النص بعد التحميل، فالمقاس بيتغير: نعيد الضبط مع أي تغيير حجم
+    const ro = new ResizeObserver(fit);
+    if (phTxtRef.current) ro.observe(phTxtRef.current);
+    window.addEventListener('resize', fit);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', fit);
+    };
+  }, [lang, plaqueHint]);
   useLayoutEffect(() => {
     if (lang === 'ar') return;
     return watchFit(navRef.current, '.nav-item', [{ sel: 'span', min: 9.5 }]);
@@ -1061,6 +1075,16 @@ export function PrayerExperience() {
         .ph-hand { position: absolute; left: 50%; top: 58%; font-size: 34px; transform: translateX(-50%); animation: phTap 1.1s ease-in-out infinite; filter: drop-shadow(0 3px 4px rgba(0,0,0,.8)); }
         @keyframes phTap { 0%,100% { transform: translate(-50%, 6px); } 50% { transform: translate(-50%, -6px); } }
         .ph-txt { position: absolute; left: 50%; top: 100%; margin-top: 30px; transform: translateX(-50%); white-space: nowrap; padding: 5px 12px; border-radius: 12px; background: rgba(36, 6, 16, .92); border: 1px solid #d9ae3c; color: #f3d77a; font: 700 13px var(--font-kufi), sans-serif; box-shadow: 0 4px 10px rgba(0,0,0,.6); }
+        /* تلميح اللوحة في اللغات الطويلة: يلف بدل ما يخرج عن الشاشة (العربي زي ما هو) */
+        :is(html:lang(ru), html:lang(de), html:lang(fr), html:lang(es)) .ph-txt {
+          white-space: normal;
+          width: max-content;
+          max-width: min(84vw, 240px);
+          text-align: center;
+          line-height: 1.35;
+          font-size: 12px;
+          padding: 5px 10px;
+        }
         @media (prefers-reduced-motion: reduce) { .ph-ring, .ph-hand { animation: none; } }
         .plaque-tap:active {
           background: rgba(255, 226, 140, 0.18);
@@ -2092,7 +2116,7 @@ export function PrayerExperience() {
                 <span className="ph-ring" />
                 <span className="ph-ring ph-ring2" />
                 <span className="ph-hand">👆</span>
-                <span className="ph-txt">اضغط هنا للصلاة على النبي ﷺ</span>
+                <span className="ph-txt" ref={phTxtRef}>اضغط هنا للصلاة على النبي ﷺ</span>
               </span>
             )}
           </button>
