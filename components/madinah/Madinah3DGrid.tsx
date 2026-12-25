@@ -24,7 +24,7 @@ const SCENES: Scene[] = [
   { id: 'madinah', label: 'المدينة المنورة', icon: '🕌', view: () => <MadinahOneAH /> },
   { id: 'makkah', label: 'مكة المكرمة', icon: '🕋', view: () => <MakkahProphetic /> },
   { id: 'aqsa', label: 'المسجد الأقصى', icon: '🕌', view: null },
-  { id: 'sakhra', label: 'قبة الصخرة', icon: '🪨', view: null },
+  { id: 'sakhra', label: 'قبة الصخرة', icon: '🕌', view: null },
   { id: 'ghazawat', label: 'الغزوات', icon: '⚔️', view: null },
 ];
 

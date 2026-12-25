@@ -53,7 +53,7 @@ const NW: [number, number] = [-D, -D];
 const SW: [number, number] = [-D, D];
 const SE: [number, number] = [D, D];
 
-export const STATE_CAM: Cam = { theta: 3.93, phi: 1.16, r: 47, tx: 0, ty: 5.5, tz: 0 };
+export const STATE_CAM: Cam = { theta: 3.93, phi: 0.33, r: 43, tx: 0, ty: 2.2, tz: 0 };
 
 export const COLORS = {
   sand: '#efe6d2',
@@ -165,10 +165,11 @@ export function buildScene(reg: Registry, state: StateId, preset: PresetId) {
     });
   }
 
-  // ===== الحجر: منطقة على الجدار الشمالي الغربي، تُرسم حيث كان خارج البيت =====
+  // ===== الحجر: شريحة الستة أذرع والشبر. تُرسم في الحالات الثلاث، ولونها يقول
+  // هل هي خارج البيت (فيريق) أم داخله بعد إدخال ابن الزبير (فيدخل في البيت).
   const nwA = quad[1];
   const nwB = quad[2];
-  if (state !== 'zubayr') {
+  {
     const depth = 6.25 * cubit;
     const zone: [number, number][] = [
       nwA,
@@ -176,10 +177,19 @@ export function buildScene(reg: Registry, state: StateId, preset: PresetId) {
       [nwB[0] + depth * NW[0], nwB[1] + depth * NW[1]],
       [nwA[0] + depth * NW[0], nwA[1] + depth * NW[1]],
     ];
-    prims.push({ kind: 'prism', id: 'hijr', pts: zone, h: 0.6, color: [206, 196, 170], alpha: 0.95, hatch: true });
+    const inside = state === 'zubayr';
+    prims.push({
+      kind: 'prism',
+      id: 'hijr',
+      pts: zone,
+      h: 2.0,
+      color: inside ? [140, 59, 46] : [47, 143, 143],
+      alpha: inside ? 0.95 : 0.8,
+      hatch: !inside,
+    });
     labels.push({
       id: 'hijr',
-      text: 'الحجر (خارج البيت)',
+      text: inside ? 'الحجر (داخل البيت)' : 'الحجر (خارج البيت)',
       x: (nwA[0] + nwB[0]) / 2 + depth * NW[0] * 1.45,
       y: 1.6,
       z: (nwA[1] + nwB[1]) / 2 + depth * NW[1] * 1.45,
@@ -319,59 +329,21 @@ export function buildScene(reg: Registry, state: StateId, preset: PresetId) {
     map: { theta: 0, phi: 0.03, r: 700, tx: 30, ty: 0, tz: 20 },
   };
 
-  // ===== علامات: خطوط البيت في الحالات الثلاث، وخط قياس على الجدار الذي يتحرك =====
+  // ===== التلوين المقارن: لا نصوص صغيرة، ثلاثة ألوان فقط =====
+  // الجدار الذي يتحرك بلون، والشريحة التي قُطعت بلون، والحجر بلون ثالث.
   const marks: Mark[] = [];
-  const mid = (a: [number, number], b: [number, number]): [number, number] => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 
-  // جدار ابن الزبير يُرسم دائمًا في موضعه: فحين تكون الحالة الحالية هي بنائه يقع على الجدار نفسه،
-  // وحين تكون قريش أو الحجاج يقف خارج البيت بمقدار ٦ أذرع وشبر — وهو الفرق الذي يجب أن يُرى.
-  const qz = houseQuad('zubayr', cubit);
-  const hz = 27 * cubit;
+  // الجدار الذي يتحرك: سطح بلونه، فوق وجه البيت، وهو الشيء الوحيد الذي ينتقل بين الحالات
+  const wallPts = [quad[1], quad[2]] as [number, number][];
   marks.push({
     pts: [
-      [qz[1][0], 0.15, qz[1][1]],
-      [qz[2][0], 0.15, qz[2][1]],
-      [qz[2][0], hz, qz[2][1]],
-      [qz[1][0], hz, qz[1][1]],
-      [qz[1][0], 0.15, qz[1][1]],
+      [wallPts[0][0], 0.05, wallPts[0][1]],
+      [wallPts[1][0], 0.05, wallPts[1][1]],
+      [wallPts[1][0], h, wallPts[1][1]],
+      [wallPts[0][0], h, wallPts[0][1]],
+      [wallPts[0][0], 0.05, wallPts[0][1]],
     ],
-    text: state === 'zubayr' ? 'جدار ابن الزبير = جدار البيت هنا' : 'جدار ابن الزبير (٢٧ وربع)',
-    fill: 'rgba(138,59,59,0.10)',
-    anchor: [mid(qz[1], qz[2])[0], hz * 0.72, mid(qz[1], qz[2])[1]],
-    dashed: true,
-  });
-  if (state !== 'zubayr') {
-    const a = mid(qz[1], qz[2]);
-    const b = mid(quad[1], quad[2]);
-    marks.push({ pts: [[a[0], 0.15, a[1]], [b[0], 0.15, b[1]]], dim: true, text: '٦ أذرع وشبر', anchor: [(a[0] + b[0]) / 2, 0.9, (a[1] + b[1]) / 2] });
-  } else {
-    // في بناء ابن الزبير: الشريحة التي قُطعت بعدها تُرسم على السطح
-    const qh = houseQuad('hajjaj', cubit);
-    marks.push({
-      pts: [
-        [quad[1][0], h + 0.1, quad[1][1]],
-        [quad[2][0], h + 0.1, quad[2][1]],
-        [qh[2][0], h + 0.1, qh[2][1]],
-        [qh[1][0], h + 0.1, qh[1][1]],
-        [quad[1][0], h + 0.1, quad[1][1]],
-      ],
-      text: '٦ أذرع وشبر قُطعت في ردّ الحجاج',
-      anchor: [mid(qh[1], qh[2])[0], h + 0.1, mid(qh[1], qh[2])[1]],
-      dashed: true,
-    });
-  }
-
-  // خط القياس على الجدار الشمالي الغربي (بين الركن الشامي والغربي)
-  const sideC = st.sides_cubits.shami_gharbi;
-  const out: [number, number] = [NW[0] * 3.6, NW[1] * 3.6];
-  marks.push({
-    pts: [
-      [quad[1][0] + out[0], 0.2, quad[1][1] + out[1]],
-      [quad[2][0] + out[0], 0.2, quad[2][1] + out[1]],
-    ],
-    text: sideC === 21 ? '٢١ ذراعاً' : '٢٧ ذراعاً وربع',
-    anchor: [(quad[1][0] + quad[2][0]) / 2 + out[0], 0.2, (quad[1][1] + quad[2][1]) / 2 + out[1]],
-    dim: true,
+    fill: 'rgba(208,138,44,0.95)',
   });
 
   return { prims, labels, marks, cam: cams[preset], state: st, anonymousCount: placed };
