@@ -2056,6 +2056,13 @@ const D: Record<string, string> = {
  "✅ أنهيتها": "✅ Abgeschlossen",
  "ابحث في الكتب والنماذج والبوكليت ومكتبة التطبيق…": "In Büchern, Prüfungsmodellen, Heften und der App-Bibliothek suchen …",
  "تقدمك في الصف": "Dein Fortschritt in dieser Klasse",
- "📅 خطة اليوم": "📅 Plan für heute"
+ "📅 خطة اليوم": "📅 Plan für heute",
+ "الإصدار ٠٫٢٫٠ · ٢١ ديسمبر ٢٠٢٦": "Version 0.2.0 · 21. Dezember 2026",
+ "الجديد في الإصدار ده: محادثات الإنجليزية بقت ١٢٣ مشهد و١٤٧٦ سطر بصوت مسجّل، وأسماء المتكلمين بقت فوق السطور في الروسي والإسباني والألماني، وملاحظات المقاطع في «تلاوات مختارة» اتظبطت.": "Neu in dieser Version: Die englischen Gespräche umfassen jetzt 123 Szenen und 1476 Zeilen mit aufgezeichnetem Ton, die Namen der Sprecher stehen in der russischen, spanischen und deutschen Fassung über den Zeilen, und die Hinweise zu den Abschnitten in „Ausgewählte Rezitationen“ sind korrigiert.",
+ "فقالت عائشة: لم تصنع هذا وقد غفر الله لك؟ قال: «أفلا أكون عبدًا شكورًا».": "Aischa sagte: „Warum tust du das, wo Allah dir doch vergeben hat?“ Er sagte: „Sollte ich nicht ein dankbarer Diener sein?“",
+ "لا نُورَث ما تركنا صدقة": "«لا نُورَث ما تركنا صدقة» — Wir werden nicht beerbt; was wir hinterlassen, ist Sadaqa (Almosen)",
+ "من دخل دار أبي سفيان فهو آمن": "«من دخل دار أبي سفيان فهو آمن» — Wer das Haus Abu Sufyans betritt, ist sicher",
+ "والخلة لله وحده.": "«والخلة لله وحده» — Und die innige Freundschaft (Chulla) gehört allein Allah",
+ "ومن أغلق بابه فهو آمن كذلك.": "«ومن أغلق بابه فهو آمن كذلك» — Und wer seine Tür schließt, ist ebenso sicher"
 };
 export default D;
