@@ -1,23 +1,27 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toAr } from '@/components/quran/data';
 
 /**
- * «عربي تعليمي»: عربي فصيح بسيط هو اللغة الهدف، بيتنطق بصوت مسجّل،
- * وتحت كل جملة ترجمتها بلغتين أو تلاتة من لغات المشاهد.
+ * «عربي تعليمي»: عربي فصيح هو اللغة الهدف — الجملة العربية هي اللي بتتنطق،
+ * وتحت كل جملة ترجمتها بالألمانية والروسية والإسبانية.
  *
- * البيانات: public/lang/arteach.index.json (المشاهد) و public/lang/arteach.json (المشهد وجمله)
- * و public/lang/arteach/audio.json (ملفات الصوت لكل مشهد).
- * لو الملف الصوتي مش موجود، بيرجع لصوت الجهاز العربي بدل ما يبان مكسور.
+ * البيانات بنفس شكل باقي اللغات: public/lang/arteach.index.json (١٠٢ مشهد)
+ * و public/lang/arteach.json (المشاهد) و public/lang/arteach/audio.json (ملفات الصوت).
+ * سطر الحوار: [المتحدث، الجملة العربية، الألماني، الروسي، الإسباني].
+ * لو الملف الصوتي مش موجود بعد، بيتنطق بصوت الجهاز العربي بدل ما يبان مكسور.
  */
-type Line = [string, string, Record<string, string>]; // [المتحدث، العربي، الترجمة لكل لغة]
-type Scene = { id: string; t: string; ic?: string; lv?: number; d?: string; l: Line[] };
-type Idx = { id: string; t: string; ic?: string; n: number; lv?: number };
+type Line = [string, string, string, string, string];
+type Scene = { id: string; t: string; ic?: string; lv?: number; l: Line[] };
+type Idx = { id: string; t: string; ic?: string; n: number; lv?: number; k?: string };
 
 const BASE = '/lang/arteach';
-const SHOW = ['de', 'ru', 'es'] as const; // الترجمات اللي تظهر تحت كل جملة
-const CODE: Record<string, string> = { de: 'DE', ru: 'RU', es: 'ES' };
+const SHOW: { i: number; code: string }[] = [
+  { i: 2, code: 'DE' },
+  { i: 3, code: 'RU' },
+  { i: 4, code: 'ES' },
+];
 
 // في تطبيق الأندرويد الملفات بتتحمّل من الموقع زي باقي اللغات
 const SITE = 'https://salli-ala-nabi.vercel.app';
@@ -32,8 +36,11 @@ const audioUrl = (u: string) =>
   typeof window !== 'undefined' && /^\/lang\/[a-z]+\/audio\//.test(u) && isNativeApp() ? SITE + u : u;
 
 export function ArabicLearn() {
-  const [scene, setScene] = useState<Scene | null>(null);
+  const [list, setList] = useState<Idx[] | null>(null);
+  const [pack, setPack] = useState<Record<string, Scene> | null>(null);
   const [audio, setAudio] = useState<Record<string, string[]>>({});
+  const [open, setOpen] = useState<string | null>(null);
+  const [q, setQ] = useState('');
   const [playing, setPlaying] = useState<number | null>(null);
   const [slow, setSlow] = useState(false);
   const [rec, setRec] = useState<boolean | null>(null); // null = لسه ما اتجربش
@@ -45,18 +52,18 @@ export function ArabicLearn() {
     let live = true;
     (async () => {
       try {
-        const [i, pack, a] = await Promise.all([
+        const [i, p, a] = await Promise.all([
           fetch(`${BASE}.index.json`).then((r) => (r.ok ? r.json() : [])),
           fetch(`${BASE}.json`).then((r) => (r.ok ? r.json() : null)),
           fetch(`${BASE}/audio.json`).then((r) => (r.ok ? r.json() : {})),
         ]);
         if (!live) return;
-        const first = Array.isArray(i) && i[0] ? (i[0] as Idx) : null;
-        if (!first || !pack || !pack[first.id]) {
+        if (!Array.isArray(i) || !i.length || !p) {
           setErr('empty');
           return;
         }
-        setScene(pack[first.id] as Scene);
+        setList(i as Idx[]);
+        setPack(p as Record<string, Scene>);
         setAudio(a || {});
       } catch {
         if (live) setErr('offline');
@@ -81,7 +88,7 @@ export function ArabicLearn() {
 
   useEffect(() => () => stop(), [stop]);
 
-  /** صوت الجهاز العربي: احتياطي لما الملف المسجّل مش موجود */
+  /** صوت الجهاز العربي: احتياطي لما الملف المسجّل لسه ما نزلش */
   const speak = useCallback((text: string, rate: number, onend?: () => void) => {
     try {
       const ss = window.speechSynthesis;
@@ -105,13 +112,14 @@ export function ArabicLearn() {
     }
   }, []);
 
+  const scene = open && pack ? pack[open] : null;
+
   const playLine = useCallback(
     (n: number, onend?: () => void) => {
       if (!scene) return;
       const line = scene.l[n];
       if (!line) return;
       const url = audio[scene.id]?.[n];
-      const rate = slow ? 0.75 : 1;
       setPlaying(n);
       if (!url) {
         setRec(false);
@@ -124,7 +132,7 @@ export function ArabicLearn() {
       stop();
       setPlaying(n);
       const a = new Audio(audioUrl(url));
-      a.playbackRate = rate;
+      a.playbackRate = slow ? 0.75 : 1;
       a.onended = () => {
         setPlaying((p) => (p === n ? null : p));
         onend?.();
@@ -165,21 +173,92 @@ export function ArabicLearn() {
     step(0);
   }, [scene, playLine]);
 
-  if (err) return <p className="al-msg">المشهد لسه ما نزلش</p>;
-  if (!scene) return <p className="al-msg">…</p>;
+  const shown = useMemo(() => {
+    if (!list) return [];
+    const t = q.trim();
+    if (!t) return list;
+    return list.filter((s) => (s.t + ' ' + (s.k || '')).includes(t));
+  }, [list, q]);
 
   const n = (v: number) => toAr(v);
 
+  function openScene(id: string) {
+    stop();
+    setRec(null);
+    setOpen(id);
+    try {
+      window.scrollTo({ top: 0 });
+    } catch {}
+  }
+  function back() {
+    stop();
+    setOpen(null);
+    setQ('');
+  }
+
+  if (err) return <p className="al-msg">المشهد لسه ما نزلش</p>;
+  if (!list) return <p className="al-msg">…</p>;
+
+  if (!scene) {
+    return (
+      <div className="al-wrap">
+        <input
+          className="al-search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="ابحث في هذا الموضوع…"
+          aria-label="ابحث في هذا الموضوع…"
+        />
+        <ul className="al-scenes">
+          {shown.map((s) => (
+            <li key={s.id}>
+              <button type="button" className="al-scene" onClick={() => openScene(s.id)}>
+                <span className="al-ic" aria-hidden="true">{s.ic || '🗣️'}</span>
+                <span className="al-scene-t">{s.t}</span>
+                <span className="al-scene-n">{`${n(s.n)} جملة`}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <style>{`
+          .al-wrap { display: flex; flex-direction: column; gap: 10px; }
+          .al-msg { text-align: center; padding: 24px 12px; opacity: .8; }
+          .al-search {
+            width: 100%; box-sizing: border-box; padding: 10px 14px; border-radius: 999px;
+            border: 1px solid rgba(232,194,90,.35); background: rgba(255,255,255,.05);
+            color: #fff1c4; font-family: var(--font-ruqaa), serif; font-size: .95rem;
+          }
+          .al-search::placeholder { color: rgba(255,241,196,.45); }
+          .al-scenes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+          .al-scene {
+            width: 100%; display: flex; align-items: center; gap: 10px; text-align: right;
+            padding: 10px 12px; border-radius: 14px; cursor: pointer;
+            border: 1px solid rgba(232,194,90,.18); background: rgba(255,255,255,.035);
+            color: #fff1c4; font-family: var(--font-ruqaa), serif; font-size: 1rem;
+          }
+          .al-scene:hover { border-color: rgba(232,194,90,.5); background: rgba(232,194,90,.08); }
+          .al-ic { font-size: 1.25rem; line-height: 1; }
+          .al-scene-t { flex: 1 1 auto; }
+          .al-scene-n { flex: 0 0 auto; font-family: var(--font-kufi), sans-serif; font-size: .72rem; color: rgba(255,241,196,.55); }
+        `}</style>
+      </div>
+    );
+  }
+
   return (
     <div className="al-wrap">
-      <header className="al-head">
-        <p className="al-ic" aria-hidden="true">{scene.ic || '🗣️'}</p>
+      <div className="al-bar">
+        <button type="button" className="al-back" onClick={back} aria-label="رجوع">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+        <span className="al-ic" aria-hidden="true">{scene.ic || '🗣️'}</span>
         <div className="al-ttl">
           <h2>{scene.t}</h2>
           <p className="al-sub">{`${n(scene.l.length)} جملة · عربي فصيح`}</p>
         </div>
-      </header>
-      {scene.d && <p className="al-desc">{scene.d}</p>}
+      </div>
 
       <div className="al-ctl">
         <button type="button" className="al-btn" onClick={playScene}>
@@ -212,11 +291,11 @@ export function ArabicLearn() {
               </button>
             </div>
             <div className="al-tr">
-              {SHOW.filter((c) => line[2][c]).map((c) => (
-                <p key={c} className="al-tr-row">
-                  <span className="al-code">{CODE[c]}</span>
+              {SHOW.filter((c) => line[c.i]).map((c) => (
+                <p key={c.code} className="al-tr-row">
+                  <span className="al-code">{c.code}</span>
                   <span className="al-tr-txt" dir="ltr">
-                    {line[2][c]}
+                    {line[c.i]}
                   </span>
                 </p>
               ))}
@@ -225,15 +304,17 @@ export function ArabicLearn() {
         ))}
       </ol>
 
-
       <style>{`
         .al-wrap { display: flex; flex-direction: column; gap: 10px; }
-        .al-msg { text-align: center; padding: 24px 12px; opacity: .8; }
-        .al-head { display: flex; align-items: center; gap: 10px; }
-        .al-ic { font-size: 1.9rem; margin: 0; line-height: 1; }
-        .al-ttl h2 { margin: 0; font-family: var(--font-ruqaa), serif; font-size: 1.25rem; color: #fff1c4; }
-        .al-sub { margin: 2px 0 0; font-family: var(--font-kufi), sans-serif; font-size: .78rem; color: rgba(255,241,196,.65); }
-        .al-desc { margin: 0; font-family: var(--font-ruqaa), serif; font-size: .92rem; line-height: 1.85; color: rgba(255,241,196,.8); }
+        .al-bar { display: flex; align-items: center; gap: 8px; }
+        .al-back {
+          flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+          display: grid; place-items: center; transform: scaleX(-1);
+          border: 1px solid rgba(232,194,90,.4); background: transparent; color: #e8c25a;
+        }
+        .al-ic { font-size: 1.6rem; margin: 0; line-height: 1; }
+        .al-ttl h2 { margin: 0; font-family: var(--font-ruqaa), serif; font-size: 1.2rem; color: #fff1c4; }
+        .al-sub { margin: 2px 0 0; font-family: var(--font-kufi), sans-serif; font-size: .75rem; color: rgba(255,241,196,.65); }
         .al-ctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .al-btn {
           font-family: var(--font-kufi), sans-serif; font-weight: 700; font-size: .92rem;
@@ -256,10 +337,7 @@ export function ArabicLearn() {
           display: grid; place-items: center; font: 700 11px var(--font-kufi), sans-serif;
           color: #1b1205; background: linear-gradient(180deg, #ffe9a0, #d6a83a);
         }
-        .al-ar {
-          flex: 1 1 auto; margin: 0; font-family: var(--font-ruqaa), serif;
-          font-size: 1.3rem; line-height: 1.9; color: #fff6d8;
-        }
+        .al-ar { flex: 1 1 auto; margin: 0; font-family: var(--font-ruqaa), serif; font-size: 1.3rem; line-height: 1.9; color: #fff6d8; }
         .al-play {
           flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
           border: 1px solid rgba(232,194,90,.55); background: rgba(232,194,90,.16);

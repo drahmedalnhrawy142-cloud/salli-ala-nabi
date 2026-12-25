@@ -2159,12 +2159,13 @@ const D: Record<string, string> = {
  "ذكر وصلاة على النبي ﷺ": "Dhikr und Segenswünsche für den Propheten ﷺ",
  "معلومات ومسابقات": "Wissen und Quiz",
  "عربي تعليمي": "Arabisch für Lernende",
- "مشهد تجريبي: جمل عربية منطوقة وترجمتها تحتها": "Beispielszene: gesprochene arabische Sätze mit der Übersetzung darunter",
  "شغّل المشهد": "Szene abspielen",
  "ببطء": "Langsam",
  "اسمع الجملة": "Satz abspielen",
  "صوت الجهاز": "Gerätestimme",
  "{0} جملة · عربي فصيح": "{0} Sätze · Modernes Hocharabisch",
- "المشهد لسه ما نزلش": "Die Szene ist noch nicht geladen"
+ "المشهد لسه ما نزلش": "Die Szene ist noch nicht geladen",
+ "رجوع": "Zurück",
+ "١٠٢ مشهد · ١٠٢١ جملة · عربي منطوق وترجمتها تحته": "102 Szenen · 1021 Sätze · Arabisch gesprochen, Übersetzung darunter"
 };
 export default D;

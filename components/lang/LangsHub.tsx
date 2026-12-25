@@ -12,7 +12,7 @@ import { ArabicLearn } from '@/components/lang/ArabicLearn';
 // اللغة بتتفتح لما ملفاتها الـ١٠٢ تبقى كاملة — مفيش قسم فاضي ولا مشهد ناقص
 const LANGS: { id: string; label: string; icon: string; hint: string; ready: boolean }[] = [
   // العربي هو اللغة الهدف هنا: الجملة العربية هي اللي بتتنطق، وتحتها ترجمتها
-  { id: 'arteach', label: 'عربي تعليمي', icon: '🇪🇬', hint: 'مشهد تجريبي: جمل عربية منطوقة وترجمتها تحتها', ready: true },
+  { id: 'arteach', label: 'عربي تعليمي', icon: '🇪🇬', hint: '١٠٢ مشهد · ١٠٢١ جملة · عربي منطوق وترجمتها تحته', ready: true },
   { id: 'en', label: 'الإنجليزية', icon: '🇬🇧', hint: '١٢٣ مشهد · ١٤٧٦ جملة · بالصوت المسجّل', ready: true },
   { id: 'de', label: 'الألمانية', icon: '🇩🇪', hint: '١٠٢ مشهد · ١٠٢١ جملة · بالصوت المسجّل', ready: true },
   { id: 'ru', label: 'الروسية', icon: '🇷🇺', hint: '١٠٢ مشهد · ١٠٢١ جملة · بالصوت المسجّل', ready: true },
