@@ -2070,7 +2070,7 @@ export const UI_EN: Record<string, string> = {
  "القرآن الكريم": "The Holy Quran",
  "اللغات": "Languages",
  "تعلّم": "Learn",
- "العب وتعلّم واجمع النجوم 🌟": "Play, learn and collect the stars 🌟",
+ "العب وسبّح واذكر ربك": "Play, glorify and remember your Lord",
  "المصحف والورد والتسميع وأحكام التجويد": "The mushaf, your daily portion, self-recitation and tajweed rules",
  "الصفوف الأزهرية ومناهجها وكتبها، والفروض والمكتبة": "Azhar grades, their curricula and books, plus the obligations and the library",
  "محادثات حقيقية بمستويات، بالعنوان العربي وتحته لغة المشهد": "Real conversations by level: Arabic title with the scene language below",

@@ -2491,7 +2491,7 @@ export function PrayerExperience() {
         <div className="tab-pane kids-pane" hidden={tab !== 'kids'}>
           <header className="tab-head">
             <h1>الأطفال</h1>
-            <p>العب وتعلّم واجمع النجوم 🌟</p>
+            <p>العب وسبّح واذكر ربك</p>
           </header>
           {seen.kids && (
             <SectionGrid

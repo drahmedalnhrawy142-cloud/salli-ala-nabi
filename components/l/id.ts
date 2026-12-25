@@ -1932,7 +1932,7 @@ const D: Record<string, string> = {
  "القرآن الكريم": "Al-Qur'an yang mulia",
  "اللغات": "Bahasa",
  "تعلّم": "Belajar",
- "العب وتعلّم واجمع النجوم 🌟": "Bermain, belajar, dan kumpulkan bintang 🌟",
+ "العب وسبّح واذكر ربك": "Bermain, bertasbih, dan ingatlah Tuhanmu",
  "المصحف والورد والتسميع وأحكام التجويد": "Mushaf, wirid, tasmi', dan hukum tajwid",
  "الصفوف الأزهرية ومناهجها وكتبها، والفروض والمكتبة": "Kelas Azhar, kurikulum dan kitabnya, serta kewajiban dan perpustakaan",
  "محادثات حقيقية بمستويات، بالعنوان العربي وتحته لغة المشهد": "Percakapan nyata bertingkat, judul Arab dengan bahasa adegan di bawahnya",

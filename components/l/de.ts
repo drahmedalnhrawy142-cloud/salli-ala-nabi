@@ -2068,7 +2068,7 @@ const D: Record<string, string> = {
  "القرآن الكريم": "Der Heilige Koran",
  "اللغات": "Sprachen",
  "تعلّم": "Lernen",
- "العب وتعلّم واجمع النجوم 🌟": "Spielen, lernen und Sterne sammeln 🌟",
+ "العب وسبّح واذكر ربك": "Spielen, lobpreisen und deines Herrn gedenken",
  "المصحف والورد والتسميع وأحكام التجويد": "Mushaf, Tagespensum, Selbstprüfung und Tajweed-Regeln",
  "الصفوف الأزهرية ومناهجها وكتبها، والفروض والمكتبة": "Azhar-Klassen, ihre Lehrpläne und Bücher, dazu die Pflichtgebete und die Bibliothek",
  "محادثات حقيقية بمستويات، بالعنوان العربي وتحته لغة المشهد": "Echte Gespräche nach Niveau: arabischer Titel, darunter die Sprache der Szene",
