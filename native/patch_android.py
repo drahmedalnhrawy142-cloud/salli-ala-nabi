@@ -96,6 +96,12 @@ if "UnlockAyahService" not in text:
     )
     text = text.replace("</application>", ua + "    </application>", 1)
 
+# لوحة المفاتيح: تصغير الصفحة بدل رفعها كلها (adjustResize)
+import re as _re
+if "windowSoftInputMode" not in text:
+    text = _re.sub(r'(<activity\b[^>]*android:name="[^"]*MainActivity")', r'\1\n            android:windowSoftInputMode="adjustResize"', text, count=1)
+print("softInputMode:", "adjustResize" in text)
+
 # صوت وأيقونة التذكيرات
 raw = MAIN / "res" / "raw"
 raw.mkdir(parents=True, exist_ok=True)

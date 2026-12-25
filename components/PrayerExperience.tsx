@@ -1936,6 +1936,7 @@ export function PrayerExperience() {
           min-height: 560px;
           height: calc(100svh - 74px - env(safe-area-inset-bottom, 0px));
         }
+        body:has(input:focus, textarea:focus) .app-nav { display: none; }
         .app-nav {
           position: fixed;
           left: 0;
