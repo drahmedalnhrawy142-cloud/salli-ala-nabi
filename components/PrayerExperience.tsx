@@ -1956,6 +1956,7 @@ export function PrayerExperience() {
           position: relative;
           flex: 1;
           max-width: 140px;
+          min-width: 0;
           display: flex;
           flex-direction: column;
           align-items: center;
@@ -1972,9 +1973,12 @@ export function PrayerExperience() {
           transition: color 0.2s ease;
         }
         .nav-item svg { width: 24px; height: 24px; }
-        .nav-item span { line-height: 1.15; text-align: center; }
+        .nav-item span { line-height: 1.15; text-align: center; max-width: 100%; min-width: 0; overflow-wrap: anywhere; word-break: normal; hyphens: auto; -webkit-hyphens: auto; }
         @media (max-width: 430px) { .nav-item { font-size: 11.5px; letter-spacing: -.1px; } .nav-item svg { width: 22px; height: 22px; } .app-nav { padding-left: 4px; padding-right: 4px; } }
         @media (max-width: 380px) { .nav-item { font-size: 10.5px; } }
+        /* تسميات التبويب في اللغات الطويلة: تصغر مع عرض الخانة وتلف بدل ما تخرج عنها */
+        :is(html:lang(ru), html:lang(de), html:lang(fr), html:lang(es)) .nav-item { container-type: inline-size; }
+        :is(html:lang(ru), html:lang(de), html:lang(fr), html:lang(es)) .nav-item span { font-size: min(11.5px, 21cqw); }
         .nav-on { color: #fff0b8; }
         .nav-on svg { filter: drop-shadow(0 0 5px rgba(232, 194, 90, 0.85)); }
         .nav-on::before {

@@ -220,6 +220,7 @@ export function SectionGrid({
           gap: 8px;
           padding: 16px 6px 13px;
           min-height: 122px;
+          min-width: 0;
           border-radius: 18px;
           border: 1.5px solid #c9a032;
           background:
@@ -255,6 +256,12 @@ export function SectionGrid({
           line-height: 1.4;
           text-align: center;
           text-shadow: 0 1px 2px rgba(0,0,0,.8);
+          max-width: 100%;
+          min-width: 0;
+          overflow-wrap: anywhere;
+          word-break: normal;
+          hyphens: auto;
+          -webkit-hyphens: auto;
         }
         .sg-hint {
           font-family: var(--font-kufi), sans-serif;
@@ -262,6 +269,12 @@ export function SectionGrid({
           line-height: 1.4;
           color: rgba(255, 233, 170, 0.62);
           text-align: center;
+          max-width: 100%;
+          min-width: 0;
+          overflow-wrap: anywhere;
+          word-break: normal;
+          hyphens: auto;
+          -webkit-hyphens: auto;
         }
         .sg-bar {
           display: flex;
@@ -296,7 +309,17 @@ export function SectionGrid({
           font-size: 20px;
           color: #f3d77a;
           text-shadow: 0 1px 2px rgba(0,0,0,.8);
+          min-width: 0;
+          overflow-wrap: anywhere;
+          hyphens: auto;
+          -webkit-hyphens: auto;
         }
+        /* لغات طويلة النصوص (ru/de/fr/es): البطاقة تتسع، والخط يصغر مع عرض البطاقة
+           علشان أطول كلمة تفضل جوه البطاقة بدل ما تتقطع في نصها. العربي مش داخل هنا. */
+        :is(html:lang(ru), html:lang(de), html:lang(fr), html:lang(es)) .sg-tile { container-type: inline-size; }
+        :is(html:lang(ru), html:lang(de), html:lang(fr), html:lang(es)) .sg-lbl { font-size: min(16px, 14cqw); }
+        :is(html:lang(ru), html:lang(de), html:lang(fr), html:lang(es)) .sg-hint { font-size: min(11.5px, 11.5cqw); }
+        :is(html:lang(ru), html:lang(de), html:lang(fr), html:lang(es)) .sg-bar-title { font-size: min(20px, 18cqw); }
         .sg-body[hidden] { display: none; }
       `}</style>
     </div>
