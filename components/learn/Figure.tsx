@@ -31,7 +31,7 @@ const KEYS = ['head', 'sh', 'hip', 'knee', 'ank', 'toe', 'elb', 'wr'] as const;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
-export function Figure({ pose, ms = 700, label }: { pose: string; ms?: number; label?: string }) {
+export function Figure({ pose, ms = 700, label, plain, vb, marks = true }: { pose: string; ms?: number; label?: string; plain?: boolean; vb?: string; marks?: boolean }) {
   const target = POSES[pose] || POSES.stand;
   const [cur, setCur] = useState<Pose>(target);
   const from = useRef<Pose>(target);
@@ -57,24 +57,28 @@ export function Figure({ pose, ms = 700, label }: { pose: string; ms?: number; l
 
   const c = cur;
   const L = (a: P, b: P) => `M${a[0]},${a[1]} L${b[0]},${b[1]}`;
-  const seven = !!target.seven;
+  const seven = marks && !!target.seven;
   const cloth = '#f3ead2';
   const clothFar = '#b9ad8b';
   const skin = '#c99a6b';
   const kneeFar: P = [c.knee[0] - 7, c.knee[1]];
   return (
-    <svg viewBox="0 0 300 260" width="100%" role="img" aria-label={label || 'هيئة المصلّي'} style={{ display: 'block' }}>
+    <svg viewBox={vb || '0 0 300 260'} width="100%" role="img" aria-label={label || 'هيئة المصلّي'} style={{ display: 'block' }}>
       <defs>
         <linearGradient id="fg-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#101830" /><stop offset="1" stopColor="#1a1408" /></linearGradient>
         <pattern id="fg-rug" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#6d2330" /><path d="M0 5 H14 M7 0 V10" stroke="#e8c25a" strokeWidth="1" opacity=".7" /></pattern>
         <radialGradient id="fg-glow"><stop offset="0" stopColor="#ffd24a" stopOpacity=".9" /><stop offset="1" stopColor="#ffd24a" stopOpacity="0" /></radialGradient>
       </defs>
-      <rect width="300" height="260" fill="url(#fg-bg)" rx="16" />
-      <g style={{ direction: 'ltr' }}>
-        <text x="12" y="204" fontSize="30" textAnchor="start">🕋</text>
-        <text x="26" y="224" fontSize="10" fill="#e8c25a" textAnchor="middle" style={{ fontFamily: 'var(--font-kufi)' }}>القبلة</text>
-      </g>
-      <rect x="40" y="232" width="236" height="12" fill="url(#fg-rug)" rx="3" />
+      {!plain && <rect width="300" height="260" fill="url(#fg-bg)" rx="16" />}
+      {!plain && (
+        <>
+          <g style={{ direction: 'ltr' }}>
+            <text x="12" y="204" fontSize="30" textAnchor="start">🕋</text>
+            <text x="26" y="224" fontSize="10" fill="#e8c25a" textAnchor="middle" style={{ fontFamily: 'var(--font-kufi)' }}>القبلة</text>
+          </g>
+          <rect x="40" y="232" width="236" height="12" fill="url(#fg-rug)" rx="3" />
+        </>
+      )}
       {/* الطرف البعيد (أغمق) */}
       <path d={L(c.hip, kneeFar)} stroke={clothFar} strokeWidth="15" strokeLinecap="round" />
       <path d={L(kneeFar, [c.ank[0] - 7, c.ank[1]])} stroke={clothFar} strokeWidth="13" strokeLinecap="round" />

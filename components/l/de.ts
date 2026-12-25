@@ -2133,6 +2133,27 @@ const D: Record<string, string> = {
  "مؤلفًا ·": "Autoren ·",
  "فنًّا": "Fächer",
  "لا نتائج": "Keine Treffer",
- "صلِّ على النبي": "Segne den Propheten"
+ "صلِّ على النبي": "Segne den Propheten",
+ "سبحة النور": "Gebetskette aus Licht",
+ "حرّك السبحة وقل: صلى الله عليه وسلم": "Bewege die Kette und sage: Friede und Segen auf ihm",
+ "المرحلة {0} من ٨": "Stufe {0} von 8",
+ "اللازورد": "Lapislazuli",
+ "خشب الكوكا": "Kukaholz",
+ "العنبر": "Bernstein",
+ "اليشم": "Jade",
+ "اللؤلؤ": "Perle",
+ "حجر الأولتو": "Oltu-Stein",
+ "الفضة": "Silber",
+ "نور خالص": "Reines Licht",
+ "السجود": "Niederwerfung",
+ "الهدف": "Ziel",
+ "الصوت: {0}": "Ton: {0}",
+ "مكتوم": "Stumm",
+ "مفعّل": "An",
+ "كل حبّة خطوة نحو السجود": "Jede Perle ist ein Schritt zur Niederwerfung",
+ "رواه مسلم (٤٠٨)": "Überliefert von Muslim (408)",
+ "أتممت {0} صلاة على النبي ﷺ": "Du hast {0} Segensgebete auf den Propheten ﷺ gesprochen",
+ "دورة جديدة": "Neue Runde",
+ "انتهت الدورة": "Die Runde ist beendet"
 };
 export default D;

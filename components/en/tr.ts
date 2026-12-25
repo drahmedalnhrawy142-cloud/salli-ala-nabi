@@ -213,5 +213,7 @@ export const TR_EN: Record<string, string> = {
  "الباقي": "al-Baqi — The Everlasting",
  "الوارث": "al-Warith — The Inheritor",
  "الرشيد": "ar-Rashid — The Guide to the Right Path",
- "الصبور": "as-Sabur — The Patient"
+ "الصبور": "as-Sabur — The Patient",
+ "صلى الله عليه وسلم": "Peace and blessings be upon him",
+ "«مَنْ صَلَّى عَلَيَّ صَلَاةً وَاحِدَةً صَلَّى اللَّهُ عَلَيْهِ بِهَا عَشْرًا»": "\"Whoever sends one blessing upon me, Allah will send ten blessings upon him.\"",
 };

@@ -2,12 +2,32 @@
 
 import { memo, useEffect, useId, useRef, useState } from 'react';
 
-export type BeadStyle = 'amber' | 'ebony' | 'pearl' | 'turq';
-export const BEAD_STYLES: { id: BeadStyle; label: string; hi: string; mid: string; lo: string; rim: string }[] = [
+export type BeadStyle =
+  | 'amber' | 'ebony' | 'pearl' | 'turq'
+  | 'lapis' | 'kuka' | 'jade' | 'oltu' | 'silver' | 'light';
+export type BeadStyleDef = {
+  id: BeadStyle; label: string; hi: string; mid: string; lo: string; rim: string;
+  /** عدد أشكال العروق المرسومة على الحبّة (٠ = بلا عروق) */
+  veins?: number;
+  /** لون العروق */
+  veinColor?: string;
+  /** حبّة مضيئة من جوّها (مرحلة النور) */
+  glow?: boolean;
+  /** خامة خاصة بلعبة السبحة: ما تظهرش في شرائح السبحة العادية */
+  game?: boolean;
+};
+export const BEAD_STYLES: BeadStyleDef[] = [
   { id: 'amber', label: 'عنبر', hi: '#ffe9a8', mid: '#d4891c', lo: '#5a2f05', rim: '#ffcf6a' },
   { id: 'ebony', label: 'أبنوس', hi: '#7a7a7a', mid: '#242424', lo: '#030303', rim: '#555555' },
   { id: 'pearl', label: 'لؤلؤ', hi: '#ffffff', mid: '#e8dfd0', lo: '#a39682', rim: '#f6dbe4' },
-  { id: 'turq', label: 'فيروز', hi: '#c6fff3', mid: '#1fb5a0', lo: '#06463e', rim: '#7ff0da' },
+  { id: 'turq', label: 'فيروز', hi: '#c6fff3', mid: '#1fb5a0', lo: '#06463e', rim: '#7ff0da', veins: 3 },
+  // خامات «سبحة النور» بترتيب مراحلها
+  { id: 'lapis', label: 'لازورد', hi: '#b9d4ff', mid: '#1f43a8', lo: '#060d24', rim: '#e6c463', veins: 3, veinColor: '#f0d074', game: true },
+  { id: 'kuka', label: 'خشب الكوكا', hi: '#e6c69a', mid: '#8a5a2b', lo: '#241305', rim: '#c79a5e', veins: 2, veinColor: '#3a1f0c', game: true },
+  { id: 'jade', label: 'يشم', hi: '#d8ffee', mid: '#2f9c6a', lo: '#04160f', rim: '#9ff0c8', veins: 3, veinColor: '#0d4a33', game: true },
+  { id: 'oltu', label: 'حجر الأولتو', hi: '#9a9aa2', mid: '#2b2b31', lo: '#000000', rim: '#6a6a70', veins: 2, veinColor: '#8a8a92', game: true },
+  { id: 'silver', label: 'فضة', hi: '#ffffff', mid: '#c9d2da', lo: '#5b666f', rim: '#eaf2f8', game: true },
+  { id: 'light', label: 'نور', hi: '#ffffff', mid: '#ffe9a0', lo: '#e8a91e', rim: '#fff6cf', glow: true, game: true },
 ];
 
 const CX = 150;
@@ -18,15 +38,19 @@ const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 /** حبّة واحدة: ظلّ تلامس، جسم كروي بتدرّج، ضوء منعكس من الأسفل، لمعة، وعروق/دوّامات حسب الخامة */
 const Bead = memo(function Bead({ x, y, r, uid, lit, style, k }: { x: number; y: number; r: number; uid: string; lit: boolean; style: BeadStyle; k: number }) {
   const rr = r * (0.97 + ((k * 7) % 5) * 0.015);
-  const vein = style === 'turq' ? (k % 3) : style === 'amber' ? 9 : style === 'pearl' ? 8 : 7;
+  const def = BEAD_STYLES.find((s) => s.id === style) || BEAD_STYLES[0];
+  const nv = def.veins || 0;
+  const vein = nv ? k % nv : -1;
+  const vc = def.veinColor || '#0a3a33';
   return (
     <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`}>
       <ellipse cx={rr * 0.22} cy={rr * 0.34} rx={rr * 1.04} ry={rr * 1.0} fill="#000" opacity=".5" />
+      {def.glow && <circle r={rr * 1.9} fill={`url(#gl${uid})`} opacity=".85" />}
       {lit && <circle r={rr * 1.22} fill={`url(#gl${uid})`} />}
       <circle r={rr} fill={`url(#b${style}${uid})`} />
-      {vein === 0 && <path d={`M${-rr * 0.7} ${-rr * 0.1} q${rr * 0.5} ${-rr * 0.5} ${rr * 1.1} ${rr * 0.2}`} stroke="#0a3a33" strokeWidth=".9" fill="none" opacity=".55" />}
-      {vein === 1 && <path d={`M${-rr * 0.2} ${-rr * 0.8} q${rr * 0.4} ${rr * 0.7} ${-rr * 0.1} ${rr * 1.5}`} stroke="#0a3a33" strokeWidth=".9" fill="none" opacity=".5" />}
-      {vein === 2 && <path d={`M${rr * 0.5} ${-rr * 0.6} q${-rr * 0.8} ${rr * 0.4} ${-rr * 0.2} ${rr * 1.3}`} stroke="#0a3a33" strokeWidth=".9" fill="none" opacity=".5" />}
+      {vein === 0 && <path d={`M${-rr * 0.7} ${-rr * 0.1} q${rr * 0.5} ${-rr * 0.5} ${rr * 1.1} ${rr * 0.2}`} stroke={vc} strokeWidth=".9" fill="none" opacity=".55" />}
+      {vein === 1 && <path d={`M${-rr * 0.2} ${-rr * 0.8} q${rr * 0.4} ${rr * 0.7} ${-rr * 0.1} ${rr * 1.5}`} stroke={vc} strokeWidth=".9" fill="none" opacity=".5" />}
+      {vein === 2 && <path d={`M${rr * 0.5} ${-rr * 0.6} q${-rr * 0.8} ${rr * 0.4} ${-rr * 0.2} ${rr * 1.3}`} stroke={vc} strokeWidth=".9" fill="none" opacity=".5" />}
       {style === 'amber' && <path d={`M${-rr * 0.5} ${rr * 0.3} a${rr * 0.6} ${rr * 0.6} 0 0 0 ${rr * 0.9} ${rr * 0.3}`} stroke="#fff0b8" strokeWidth=".9" fill="none" opacity=".35" />}
       <ellipse cx={rr * 0.3} cy={rr * 0.42} rx={rr * 0.42} ry={rr * 0.2} fill={BEAD_STYLES.find((s) => s.id === style)!.rim} opacity=".28" transform={`rotate(38 ${rr * 0.3} ${rr * 0.42})`} />
       <ellipse cx={-rr * 0.34} cy={-rr * 0.42} rx={rr * 0.34} ry={rr * 0.19} fill={`url(#sp${uid})`} transform={`rotate(-34 ${-rr * 0.34} ${-rr * 0.42})`} />

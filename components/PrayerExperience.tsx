@@ -98,6 +98,7 @@ const KidsTuhfa = lz(() => import('@/components/kids/KidsTuhfa'), 'KidsTuhfa');
 const KidsGames2 = lz(() => import('@/components/kids/KidsGames2'), 'KidsGames2');
 const KidsHome = lz(() => import('@/components/kids/KidsHome'), 'KidsHome');
 const KidsTasbih = lz(() => import('@/components/kids/KidsHome'), 'KidsTasbih');
+const SalawatGame = lz(() => import('@/components/kids/SalawatGame'), 'SalawatGame');
 const WorshipTracker = lz(() => import('@/components/WorshipTracker'), 'WorshipTracker');
 const CreditsPage = lz(() => import('@/components/CreditsPage'), 'CreditsPage');
 const IslamicLibrary = lz(() => import('@/components/IslamicLibrary'), 'IslamicLibrary');
@@ -2497,6 +2498,7 @@ export function PrayerExperience() {
                     groupOrder={['ذكر وصلاة على النبي ﷺ', 'حركة وسباق', 'القرآن', 'معلومات ومسابقات']}
                     secs={[
                       { id: 'g1', group: 'ذكر وصلاة على النبي ﷺ', label: 'نجوم الصلاة', icon: '🌟', hint: 'المس النجوم وصلِّ عليه ﷺ', render: () => <div className="solo-game"><KidsSalawat start="stars" /></div> },
+                      { id: 'g20', group: 'ذكر وصلاة على النبي ﷺ', label: 'سبحة النور', icon: '💫', hint: 'حرّك السبحة وقل: صلى الله عليه وسلم', render: () => <div className="solo-game"><SalawatGame onPrayer={addPrayer} /></div> },
                       { id: 'g2', group: 'ذكر وصلاة على النبي ﷺ', label: 'بالونات النور', icon: '🎈', hint: 'فقّع البالونات واذكر الله', render: () => <div className="solo-game"><KidsNoor start="bal" /></div> },
                       { id: 'g3', group: 'ذكر وصلاة على النبي ﷺ', label: 'بطاقات الأذكار', icon: '🏮', hint: 'ذاكرة ومطابقة بالأذكار', render: () => <div className="solo-game"><KidsNoor start="cards" /></div> },
                       { id: 'g4', group: 'ذكر وصلاة على النبي ﷺ', label: 'بيانو الذكر', icon: '🎹', hint: 'إيقاع ونغمات هادئة', render: () => <div className="solo-game"><KidsNoor2 start="piano" /></div> },
