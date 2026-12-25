@@ -87,3 +87,16 @@ export function watchFit(
   root.querySelectorAll(containerSel).forEach((box) => ro.observe(box));
   return () => ro.disconnect();
 }
+
+/** يزحزح عنصرًا مطلقًا (بنص translateX(-50%)) علشان ما يخرجش عن حدود الشاشة. */
+export function clampToViewport(el: Element | null, margin = 8) {
+  const node = el as HTMLElement | null;
+  if (!node) return;
+  node.style.transform = 'translateX(-50%)';
+  const r = node.getBoundingClientRect();
+  const vw = document.documentElement.clientWidth || window.innerWidth;
+  let dx = 0;
+  if (r.right > vw - margin) dx = vw - margin - r.right;
+  if (r.left + dx < margin) dx = margin - r.left;
+  if (Math.round(dx) !== 0) node.style.transform = `translateX(calc(-50% + ${Math.round(dx)}px))`;
+}
