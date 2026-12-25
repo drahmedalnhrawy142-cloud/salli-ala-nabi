@@ -1,6 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLang } from './i18n';
+import { watchFit } from './fit-text';
 
 /**
  * إدارة سجل الرجوع: ندفع مدخلًا بنفس state الحالية بالظبط (علشان Next.js ما يشوفش حاجة غريبة ويعمل reload)،
@@ -91,6 +93,21 @@ export function SectionGrid({
   command?: { id: string; n: number } | null;
 }) {
   const gid = useId();
+  const lang = useLang();
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  // عنوان البطاقة ووصفها: تصغير الخط لو الترجمة أطول من عرض البطاقة (غير العربي)
+  useLayoutEffect(() => {
+    if (lang === 'ar') return;
+    const stop = watchFit(gridRef.current, '.sg-tile', [
+      { sel: '.sg-lbl', min: 10.5 },
+      { sel: '.sg-hint', min: 9 },
+    ]);
+    const stopBar = watchFit(gridRef.current, '.sg-bar', [{ sel: '.sg-bar-title', min: 13 }]);
+    return () => {
+      stop();
+      stopBar();
+    };
+  }, [lang]);
   const [open, setOpen] = useState<string | null>(null);
   const cb = useRef(onOpenChange);
   cb.current = onOpenChange;
@@ -149,7 +166,7 @@ export function SectionGrid({
   groups.sort((a, b) => rank(a.t) - rank(b.t));
 
   return (
-    <div className="sg">
+    <div className="sg" ref={gridRef}>
       {!cur && (
         <nav aria-label="الأقسام">
           {groups.map((g) => (
@@ -220,6 +237,7 @@ export function SectionGrid({
           gap: 8px;
           padding: 16px 6px 13px;
           min-height: 122px;
+          min-width: 0;
           border-radius: 18px;
           border: 1.5px solid #c9a032;
           background:
@@ -255,6 +273,12 @@ export function SectionGrid({
           line-height: 1.4;
           text-align: center;
           text-shadow: 0 1px 2px rgba(0,0,0,.8);
+          max-width: 100%;
+          min-width: 0;
+          overflow-wrap: anywhere;
+          word-break: normal;
+          hyphens: auto;
+          -webkit-hyphens: auto;
         }
         .sg-hint {
           font-family: var(--font-kufi), sans-serif;
@@ -262,6 +286,12 @@ export function SectionGrid({
           line-height: 1.4;
           color: rgba(255, 233, 170, 0.62);
           text-align: center;
+          max-width: 100%;
+          min-width: 0;
+          overflow-wrap: anywhere;
+          word-break: normal;
+          hyphens: auto;
+          -webkit-hyphens: auto;
         }
         .sg-bar {
           display: flex;
@@ -296,6 +326,10 @@ export function SectionGrid({
           font-size: 20px;
           color: #f3d77a;
           text-shadow: 0 1px 2px rgba(0,0,0,.8);
+          min-width: 0;
+          overflow-wrap: anywhere;
+          hyphens: auto;
+          -webkit-hyphens: auto;
         }
         .sg-body[hidden] { display: none; }
       `}</style>
