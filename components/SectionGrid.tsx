@@ -1,6 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLang } from './i18n';
+import { watchFit } from './fit-text';
 
 /**
  * إدارة سجل الرجوع: ندفع مدخلًا بنفس state الحالية بالظبط (علشان Next.js ما يشوفش حاجة غريبة ويعمل reload)،
@@ -91,6 +93,21 @@ export function SectionGrid({
   command?: { id: string; n: number } | null;
 }) {
   const gid = useId();
+  const lang = useLang();
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  // عنوان البطاقة ووصفها: تصغير الخط لو الترجمة أطول من عرض البطاقة (غير العربي)
+  useLayoutEffect(() => {
+    if (lang === 'ar') return;
+    const stop = watchFit(gridRef.current, '.sg-tile', [
+      { sel: '.sg-lbl', min: 10.5 },
+      { sel: '.sg-hint', min: 9 },
+    ]);
+    const stopBar = watchFit(gridRef.current, '.sg-bar', [{ sel: '.sg-bar-title', min: 13 }]);
+    return () => {
+      stop();
+      stopBar();
+    };
+  }, [lang]);
   const [open, setOpen] = useState<string | null>(null);
   const cb = useRef(onOpenChange);
   cb.current = onOpenChange;
@@ -149,7 +166,7 @@ export function SectionGrid({
   groups.sort((a, b) => rank(a.t) - rank(b.t));
 
   return (
-    <div className="sg">
+    <div className="sg" ref={gridRef}>
       {!cur && (
         <nav aria-label="الأقسام">
           {groups.map((g) => (
@@ -314,12 +331,6 @@ export function SectionGrid({
           hyphens: auto;
           -webkit-hyphens: auto;
         }
-        /* لغات طويلة النصوص (ru/de/fr/es): البطاقة تتسع، والخط يصغر مع عرض البطاقة
-           علشان أطول كلمة تفضل جوه البطاقة بدل ما تتقطع في نصها. العربي مش داخل هنا. */
-        :is(html:lang(ru), html:lang(de), html:lang(fr), html:lang(es)) .sg-tile { container-type: inline-size; }
-        :is(html:lang(ru), html:lang(de), html:lang(fr), html:lang(es)) .sg-lbl { font-size: min(16px, 14cqw); }
-        :is(html:lang(ru), html:lang(de), html:lang(fr), html:lang(es)) .sg-hint { font-size: min(11.5px, 11.5cqw); }
-        :is(html:lang(ru), html:lang(de), html:lang(fr), html:lang(es)) .sg-bar-title { font-size: min(20px, 18cqw); }
         .sg-body[hidden] { display: none; }
       `}</style>
     </div>

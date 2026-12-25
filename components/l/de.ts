@@ -2063,6 +2063,24 @@ const D: Record<string, string> = {
  "لا نُورَث ما تركنا صدقة": "«لا نُورَث ما تركنا صدقة» — Wir werden nicht beerbt; was wir hinterlassen, ist Sadaqa (Almosen)",
  "من دخل دار أبي سفيان فهو آمن": "«من دخل دار أبي سفيان فهو آمن» — Wer das Haus Abu Sufyans betritt, ist sicher",
  "والخلة لله وحده.": "«والخلة لله وحده» — Und die innige Freundschaft (Chulla) gehört allein Allah",
- "ومن أغلق بابه فهو آمن كذلك.": "«ومن أغلق بابه فهو آمن كذلك» — Und wer seine Tür schließt, ist ebenso sicher"
+ "ومن أغلق بابه فهو آمن كذلك.": "«ومن أغلق بابه فهو آمن كذلك» — Und wer seine Tür schließt, ist ebenso sicher",
+ "القرآن": "Koran",
+ "القرآن الكريم": "Der Heilige Koran",
+ "اللغات": "Sprachen",
+ "تعلّم": "Lernen",
+ "العب وتعلّم واجمع النجوم 🌟": "Spielen, lernen und Sterne sammeln 🌟",
+ "المصحف والورد والتسميع وأحكام التجويد": "Mushaf, Tagespensum, Selbstprüfung und Tajweed-Regeln",
+ "الصفوف الأزهرية ومناهجها وكتبها، والفروض والمكتبة": "Azhar-Klassen, ihre Lehrpläne und Bücher, dazu die Pflichtgebete und die Bibliothek",
+ "محادثات حقيقية بمستويات، بالعنوان العربي وتحته لغة المشهد": "Echte Gespräche nach Niveau: arabischer Titel, darunter die Sprache der Szene",
+ "المواقيت والأذان والتقويم": "Gebetszeiten, Adhan und Kalender",
+ "المواقيت · الأذان وتنبيهاته · التقويم الهجري · أيام الفضل": "Zeiten · Adhan und Hinweise · Hidschri-Kalender · Tage der Tugend",
+ "استماع": "Hören",
+ "تلاوات مختارة": "Ausgewählte Rezitationen",
+ "مقاطع مشهورة بأصوات القرّاء المصريين · تحميل بلا نت": "Berühmte Abschnitte mit ägyptischen Rezitatoren · offline herunterladen",
+ "الابتهالات": "Ibtihalat",
+ "ابتهالات مصرية بأصوات مبتهليها · تحميل بلا نت": "Ägyptische Bittgebete mit den Stimmen ihrer Sänger · offline herunterladen",
+ "الورد والختمة": "Tagespensum und Chatma",
+ "الحفظ والتجويد": "Auswendiglernen und Tajweed",
+ "تدبّر ومعرفة": "Besinnung und Wissen"
 };
 export default D;

@@ -2064,6 +2064,24 @@ const D: Record<string, string> = {
  "لا نُورَث ما تركنا صدقة": "«لا نُورَث ما تركنا صدقة» — Nous ne sommes pas hérités ; ce que nous laissons est une aumône",
  "والخلة لله وحده.": "«والخلة لله وحده» — Et l'amitié intime (khulla) est pour Allah seul",
  "الإصدار ٠٫٢٫٠ · ٢١ ديسمبر ٢٠٢٦": "Version 0.2.0 · 21 décembre 2026",
- "الجديد في الإصدار ده: محادثات الإنجليزية بقت ١٢٣ مشهد و١٤٧٦ سطر بصوت مسجّل، وأسماء المتكلمين بقت فوق السطور في الروسي والإسباني والألماني، وملاحظات المقاطع في «تلاوات مختارة» اتظبطت.": "Nouveautés de cette version : les conversations en anglais comptent désormais 123 scènes et 1476 lignes avec un son enregistré, le nom des locuteurs apparaît au-dessus des lignes en russe, en espagnol et en allemand, et les notes des extraits dans « Récitations choisies » ont été corrigées."
+ "الجديد في الإصدار ده: محادثات الإنجليزية بقت ١٢٣ مشهد و١٤٧٦ سطر بصوت مسجّل، وأسماء المتكلمين بقت فوق السطور في الروسي والإسباني والألماني، وملاحظات المقاطع في «تلاوات مختارة» اتظبطت.": "Nouveautés de cette version : les conversations en anglais comptent désormais 123 scènes et 1476 lignes avec un son enregistré, le nom des locuteurs apparaît au-dessus des lignes en russe, en espagnol et en allemand, et les notes des extraits dans « Récitations choisies » ont été corrigées.",
+ "القرآن": "Coran",
+ "القرآن الكريم": "Le Coran",
+ "اللغات": "Langues",
+ "تعلّم": "Apprendre",
+ "العب وتعلّم واجمع النجوم 🌟": "Jouez, apprenez et collectionnez des étoiles 🌟",
+ "المصحف والورد والتسميع وأحكام التجويد": "Le mushaf, la portion quotidienne, la récitation et les règles du tajwid",
+ "الصفوف الأزهرية ومناهجها وكتبها، والفروض والمكتبة": "Les classes d’Azhar, leurs programmes et livres, ainsi que les obligations et la bibliothèque",
+ "محادثات حقيقية بمستويات، بالعنوان العربي وتحته لغة المشهد": "De vraies conversations par niveau : titre en arabe et, dessous, la langue de la scène",
+ "المواقيت والأذان والتقويم": "Horaires, adhan et calendrier",
+ "المواقيت · الأذان وتنبيهاته · التقويم الهجري · أيام الفضل": "Horaires · adhan et alertes · calendrier hégirien · jours de mérite",
+ "استماع": "Écoute",
+ "تلاوات مختارة": "Récitations choisies",
+ "مقاطع مشهورة بأصوات القرّاء المصريين · تحميل بلا نت": "Passages célèbres dans la voix de récitateurs égyptiens · téléchargement hors ligne",
+ "الابتهالات": "Ibtihalat",
+ "ابتهالات مصرية بأصوات مبتهليها · تحميل بلا نت": "Ibtihalat égyptiens dans la voix de leurs interprètes · téléchargement hors ligne",
+ "الورد والختمة": "Wird et khatma",
+ "الحفظ والتجويد": "Mémorisation et tajwid",
+ "تدبّر ومعرفة": "Méditation et savoir"
 };
 export default D;

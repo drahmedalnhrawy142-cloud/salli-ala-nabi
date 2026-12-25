@@ -2063,6 +2063,24 @@ const D: Record<string, string> = {
  "والخلة لله وحده.": "«والخلة لله وحده» — Y la amistad íntima (khulla) es solo para Allah",
  "ومن أغلق بابه فهو آمن كذلك.": "«ومن أغلق بابه فهو آمن كذلك» — Y quien cierre su puerta también está a salvo.",
  "الإصدار ٠٫٢٫٠ · ٢١ ديسمبر ٢٠٢٦": "Versión 0.2.0 · 21 de diciembre de 2026",
- "الجديد في الإصدار ده: محادثات الإنجليزية بقت ١٢٣ مشهد و١٤٧٦ سطر بصوت مسجّل، وأسماء المتكلمين بقت فوق السطور في الروسي والإسباني والألماني، وملاحظات المقاطع في «تلاوات مختارة» اتظبطت.": "Novedades de esta versión: las conversaciones en inglés ya son 123 escenas y 1476 líneas con audio grabado, los nombres de los hablantes aparecen sobre las líneas en ruso, español y alemán, y se han corregido las notas de los fragmentos en «Recitaciones seleccionadas»."
+ "الجديد في الإصدار ده: محادثات الإنجليزية بقت ١٢٣ مشهد و١٤٧٦ سطر بصوت مسجّل، وأسماء المتكلمين بقت فوق السطور في الروسي والإسباني والألماني، وملاحظات المقاطع في «تلاوات مختارة» اتظبطت.": "Novedades de esta versión: las conversaciones en inglés ya son 123 escenas y 1476 líneas con audio grabado, los nombres de los hablantes aparecen sobre las líneas en ruso, español y alemán, y se han corregido las notas de los fragmentos en «Recitaciones seleccionadas».",
+ "القرآن": "Corán",
+ "القرآن الكريم": "El Corán",
+ "اللغات": "Idiomas",
+ "تعلّم": "Aprender",
+ "العب وتعلّم واجمع النجوم 🌟": "Juega, aprende y colecciona estrellas 🌟",
+ "المصحف والورد والتسميع وأحكام التجويد": "El mushaf, la porción diaria, la recitación y las reglas de taywid",
+ "الصفوف الأزهرية ومناهجها وكتبها، والفروض والمكتبة": "Los grados de Azhar, sus planes y libros, y los deberes y la biblioteca",
+ "محادثات حقيقية بمستويات، بالعنوان العربي وتحته لغة المشهد": "Conversaciones reales por niveles: título en árabe y debajo el idioma de la escena",
+ "المواقيت والأذان والتقويم": "Horarios, adhan y calendario",
+ "المواقيت · الأذان وتنبيهاته · التقويم الهجري · أيام الفضل": "Horarios · adhan y avisos · calendario hiyri · días de virtud",
+ "استماع": "Escuchar",
+ "تلاوات مختارة": "Recitaciones escogidas",
+ "مقاطع مشهورة بأصوات القرّاء المصريين · تحميل بلا نت": "Fragmentos famosos con las voces de recitadores egipcios · descarga sin internet",
+ "الابتهالات": "Ibtihalat",
+ "ابتهالات مصرية بأصوات مبتهليها · تحميل بلا نت": "Ibtihalat egipcios con las voces de sus recitadores · descarga sin internet",
+ "الورد والختمة": "Wird y jatma",
+ "الحفظ والتجويد": "Memorización y taywid",
+ "تدبّر ومعرفة": "Reflexión y conocimiento"
 };
 export default D;

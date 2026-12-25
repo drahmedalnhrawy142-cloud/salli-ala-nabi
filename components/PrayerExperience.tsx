@@ -27,6 +27,7 @@ import { PrayerTimes } from '@/components/PrayerTimes';
 import { VolumeKeys } from '@/components/VolumeKeys';
 import { LangSwitch } from '@/components/LangSwitch';
 import { initI18n, langDir, useLang } from '@/components/i18n';
+import { watchFit } from '@/components/fit-text';
 
 // بنك الأسئلة تقيل: بيتحمّل لما تفتح السيرة أو وردي
 // تحميل كسول: المكوّن لا يُحمَّل إلا عند فتحه فيخفّ التشغيل الأول
@@ -685,6 +686,12 @@ export function PrayerExperience() {
   }
 
   const lang = useLang();
+  // تسميات التبويب: تصغير الخط لو الترجمة أطول من الخانة (غير العربي)
+  const navRef = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (lang === 'ar') return;
+    return watchFit(navRef.current, '.nav-item', [{ sel: 'span', min: 9.5 }]);
+  }, [lang]);
   useEffect(() => {
     initI18n();
     playOpenVoice();
@@ -1976,9 +1983,6 @@ export function PrayerExperience() {
         .nav-item span { line-height: 1.15; text-align: center; max-width: 100%; min-width: 0; overflow-wrap: anywhere; word-break: normal; hyphens: auto; -webkit-hyphens: auto; }
         @media (max-width: 430px) { .nav-item { font-size: 11.5px; letter-spacing: -.1px; } .nav-item svg { width: 22px; height: 22px; } .app-nav { padding-left: 4px; padding-right: 4px; } }
         @media (max-width: 380px) { .nav-item { font-size: 10.5px; } }
-        /* تسميات التبويب في اللغات الطويلة: تصغر مع عرض الخانة وتلف بدل ما تخرج عنها */
-        :is(html:lang(ru), html:lang(de), html:lang(fr), html:lang(es)) .nav-item { container-type: inline-size; }
-        :is(html:lang(ru), html:lang(de), html:lang(fr), html:lang(es)) .nav-item span { font-size: min(11.5px, 21cqw); }
         .nav-on { color: #fff0b8; }
         .nav-on svg { filter: drop-shadow(0 0 5px rgba(232, 194, 90, 0.85)); }
         .nav-on::before {
@@ -2684,7 +2688,7 @@ export function PrayerExperience() {
         </div>
       </div>
 
-      <nav className="app-nav" aria-label="التنقل الرئيسي">
+      <nav className="app-nav" aria-label="التنقل الرئيسي" ref={navRef}>
         {(
           [
             ['home', 'الصلاة', <path key="a" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />],
