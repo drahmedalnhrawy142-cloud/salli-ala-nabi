@@ -9,6 +9,7 @@ import { BASMALA, RIWAYAT, loadRiwaya, loadAudioMap, loadAsbab, type AsbabData, 
 import { VerseShare } from './VerseShare';
 import { QuranSearch } from './QuranSearch';
 import { WordCard } from './WordCard';
+import { TajweedMotion } from './TajweedMotion';
 
 type Theme = 'night' | 'paper';
 
@@ -113,6 +114,7 @@ export function MushafReader({
   const [tafRange, setTafRange] = useState<[number, number] | null>(null);
   const [jump, setJump] = useState('');
   const [srch, setSrch] = useState(false);
+  const [tmo, setTmo] = useState(false);
   // القراءة تبدأ دائمًا على ملء الشاشة: لا نقرأ قيمة قديمة محفوظة من نسخة سابقة
   const [fit, setFit] = useState<boolean>(true);
   const [bar, setBar] = useState(false);
@@ -577,6 +579,12 @@ export function MushafReader({
             <small>تكبير</small>
           </button>
           {isH && (
+            <button type="button" className="mr-act" onClick={() => setTmo(true)} aria-label="تجويد متحرك">
+              <b>🎬</b>
+              <small>متحرك</small>
+            </button>
+          )}
+          {isH && (
             <>
               <button
                 type="button"
@@ -897,6 +905,9 @@ export function MushafReader({
       )}
       {playIdx != null && (rw === 'hafs' || amap?.id === rw) && (
         <AyahPlayer data={data} amap={rw === 'hafs' ? null : amap!.m} hsuras={hdata.suras} rwName={rw} idx={playIdx} setIdx={setPlayIdx} goPage={(p) => setPage(p)} onClose={() => setPlayIdx(null)} />
+      )}
+      {tmo && isH && (
+        <TajweedMotion data={data} startIdx={sel ?? pageAyas(data, page)[0] ?? 0} onClose={() => setTmo(false)} />
       )}
       {srch && (
         <div className="mr-srch" role="dialog" aria-label="بحث في القرآن">
