@@ -12,7 +12,7 @@ import { toAr } from '@/components/quran/data';
  * سطر الحوار: [المتحدث، الجملة العربية، الألماني، الروسي، الإسباني].
  * لو الملف الصوتي مش موجود بعد، بيتنطق بصوت الجهاز العربي بدل ما يبان مكسور.
  */
-type Line = [string, string, string, string, string];
+type Line = [string, string, ...string[]];
 type Scene = { id: string; t: string; ic?: string; lv?: number; l: Line[] };
 type Idx = { id: string; t: string; ic?: string; n: number; lv?: number; k?: string };
 
@@ -21,6 +21,12 @@ const SHOW: { i: number; code: string }[] = [
   { i: 2, code: 'DE' },
   { i: 3, code: 'RU' },
   { i: 4, code: 'ES' },
+  { i: 5, code: 'EN' },
+  { i: 6, code: 'TR' },
+  { i: 7, code: 'ID' },
+  { i: 8, code: 'MS' },
+  { i: 9, code: 'UR' },
+  { i: 10, code: 'BN' },
 ];
 
 // في تطبيق الأندرويد الملفات بتتحمّل من الموقع زي باقي اللغات
@@ -294,7 +300,7 @@ export function ArabicLearn() {
               {SHOW.filter((c) => line[c.i]).map((c) => (
                 <p key={c.code} className="al-tr-row">
                   <span className="al-code">{c.code}</span>
-                  <span className="al-tr-txt" dir="ltr">
+                  <span className="al-tr-txt" dir="auto">
                     {line[c.i]}
                   </span>
                 </p>
