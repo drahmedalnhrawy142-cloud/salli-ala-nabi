@@ -1077,10 +1077,10 @@ export function PrayerExperience() {
         @keyframes phTap { 0%,100% { transform: translate(-50%, 6px); } 50% { transform: translate(-50%, -6px); } }
         .ph-txt { position: absolute; left: 50%; top: 100%; margin-top: 30px; transform: translateX(-50%); white-space: nowrap; padding: 5px 12px; border-radius: 12px; background: rgba(36, 6, 16, .92); border: 1px solid #d9ae3c; color: #f3d77a; font: 700 13px var(--font-kufi), sans-serif; box-shadow: 0 4px 10px rgba(0,0,0,.6); }
         /* تلميح اللوحة في اللغات الطويلة: يلف بدل ما يخرج عن الشاشة (العربي زي ما هو) */
-        :is(html:lang(ru), html:lang(de), html:lang(fr), html:lang(es)) .ph-txt {
+        html:not(:lang(ar)) .ph-txt {
           white-space: normal;
           width: max-content;
-          max-width: min(84vw, 240px);
+          max-width: min(92vw, 360px);
           text-align: center;
           line-height: 1.35;
           font-size: 12px;
@@ -2124,7 +2124,11 @@ export function PrayerExperience() {
         )}
       </section>
 
-      <div className="content-area">
+      {/* المساحة السفلية تزيد وقت ما يظهر تلميح «صل على النبي» العايم، علشان ما يغطّيش آخر صف من الكروت */}
+      <div
+        className="content-area"
+        style={firstHint ? { paddingBottom: 'calc(168px + env(safe-area-inset-bottom, 0px))' } : undefined}
+      >
         {/* ===== الصلاة (مشهد الضريح فوق ممنوع المساس به) ===== */}
         <div className="tab-pane" hidden={tab !== 'home'}>
         <Suspense fallback={null}>
@@ -2729,7 +2733,7 @@ export function PrayerExperience() {
         ).map(([id, rawLabel, icon]) => {
           // تبويب المكتبة: «Библиотека/Bibliothèque» أطول من خانة التبويب،
           // فبنستخدم الكلمة القصيرة الطبيعية في اللغة بدل ما نكسر الكلمة بشرطة.
-          const NAV_SHORT: Partial<Record<string, string>> = { ru: 'Книги', de: 'Bücher', es: 'Libros', fr: 'Livres' };
+          const NAV_SHORT: Partial<Record<string, string>> = { ru: 'Книги', de: 'Bücher', es: 'Libros', fr: 'Livres', tr: 'Kitaplar' };
           const label = id === 'library' && lang !== 'ar' ? NAV_SHORT[lang] ?? rawLabel : rawLabel;
           return (
           <button
