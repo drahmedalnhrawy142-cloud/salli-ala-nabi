@@ -285,8 +285,8 @@ export function buildWalkWorld(): WalkWorld {
         // نخلة بلدي حقيقية في الشارع، أنيميشن «tick» هوا خفيف — أعلى من البيت (٧.١م مقابل ٢.٧م)
         { url: '/models/palm-date-dactylifera.glb', x: -1.9, z: 6.6, rot: 24, scale: 0.58, anim: 'tick', animSpeed: 0.5 },
         // جمل عربي بره بعيد في الشارع، بيمشي (Walk)
-        // الجمل مؤقتًا بره المشهد لحد ما نضبط تحويل إحداثيات الموديلات
-        // { url: '/models/camel-dromedary.glb', x: 2.2, z: -8.2, rot: 20, scale: 0.95, anim: 'Walk', animSpeed: 0.9 },
+        // الجمل متوقف لحد ما نحل إزاحة الميش عن نقطة الأصل (أنيميشن Walk فيه ٢٦ مسار إزاحة)
+        // { url: '/models/camel-dromedary.glb', x: 2.6, z: 3.6, rot: 150, scale: 0.95, anim: 'Walk', animSpeed: 0.9 },
       ],
       air: {
         fogNear: 9,

@@ -930,8 +930,11 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
           });
           // أنيميشن النموذج (مثلًا هوا النخل أو مشي الجمل): يعمل في مكانه
           if (pr.anim && src.animations.length) {
-            const clip = src.animations.find((a) => a.name === pr.anim) ?? src.animations[0];
-            if (clip) {
+            const raw = src.animations.find((a) => a.name === pr.anim) ?? src.animations[0];
+            if (raw) {
+              // بنشيل مسارات الإزاحة (root motion) من الكليب: كانت بتنقل الموديل بعيد عن مكانه
+              const clip = raw.clone();
+              clip.tracks = clip.tracks.filter((t) => !t.name.endsWith('.position'));
               const mixer = new THREE.AnimationMixer(o);
               const act = mixer.clipAction(clip);
               act.setLoop(THREE.LoopRepeat, Infinity);
@@ -1035,17 +1038,29 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   if (typeof location !== 'undefined' && /dbg=1/.test(location.search)) {
     setTimeout(() => {
       const rows: unknown[] = [];
+      const v = new THREE.Vector3();
       scene.traverse((o) => {
-        if (o.userData?.prop) rows.push([o.userData.prop, +o.position.x.toFixed(2), +o.position.z.toFixed(2)]);
+        if (o.userData?.prop) {
+          o.getWorldPosition(v);
+          rows.push([o.userData.prop, +v.x.toFixed(2), +v.z.toFixed(2), +o.scale.x.toFixed(2)]);
+        }
       });
+      const rect = canvas.getBoundingClientRect();
+      const proj = (x: number, y: number, z: number) => {
+        const v = new THREE.Vector3(x, y, z).project(camera);
+        return [Math.round((v.x * 0.5 + 0.5) * rect.width), Math.round((-v.y * 0.5 + 0.5) * rect.height)];
+      };
       console.log(
         'PROPSDBG ' +
           JSON.stringify({
             cam: [+camera.position.x.toFixed(2), +camera.position.y.toFixed(2), +camera.position.z.toFixed(2)],
+            door: proj(0.35, 1.2, 8.0),
+            palmScreen: proj(-1.9, 3, 6.6),
+            camelScreen: proj(2.6, 1.2, 3.6),
             props: rows,
           }),
       );
-    }, 14000);
+    }, 25000);
   }
   let raf = 0;
   let lastT = performance.now();
