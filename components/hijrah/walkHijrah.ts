@@ -209,7 +209,7 @@ export function buildWalkWorld(): WalkWorld {
   // شرط ثابت: مفيش أي شكل ممكن يتلخبط مع إنسان — صخور عريضة أقصر من عرضها، رمل، عتمة.
   // الصخر كله شبكة صخور صغيرة متراكمة مش بلوكات كبيرة: عشان ما يبانش أوضة.
   const CX = -16.0, CZ = 2.0;
-  const ROCK = [0x3c, 0x33, 0x2b] as [number, number, number];
+  const ROCK = [0x6a, 0x4c, 0x34] as [number, number, number];
   // تبديد ثابت (مش عشوائي) عشان الكادر يبقى زي ما هو كل مرة
   const jit = (n: number) => {
     const s = Math.sin(n * 12.9898) * 43758.5453;
@@ -221,8 +221,19 @@ export function buildWalkWorld(): WalkWorld {
       Math.min(255, Math.round(ROCK[1] * k)),
       Math.min(255, Math.round(ROCK[2] * k)),
     ] as [number, number, number];
+  // الصخرة مش صندوق: مضلّع ٥-٧ أضلاع برؤوس مش متساوية، مرفوع لارتفاع h
+  let rc = 0;
   const rock = (id: string, x: number, z: number, w: number, d: number, h: number, y: number, rot: number, k: number) => {
-    prims.push({ id, kind: 'box', x, z, w, d, h, y, rot, color: rockTint(k), flat: true, rough: 1 });
+    const n0 = ++rc;
+    const sides = 5 + Math.floor(jit(n0 * 3.7) * 3);
+    const a0 = (rot * Math.PI) / 180;
+    const pts: [number, number][] = [];
+    for (let i = 0; i < sides; i++) {
+      const a = a0 + (i / sides) * Math.PI * 2;
+      const rr = 0.7 + jit(n0 * 11.3 + i) * 0.55;
+      pts.push([x + Math.cos(a) * (w / 2) * rr, z + Math.sin(a) * (d / 2) * rr]);
+    }
+    prims.push({ id, kind: 'prism', pts, h, y, color: rockTint(k), flat: true, rough: 1 });
   };
 
   // صحرا مفتوحة ورا المدخل: الأرض الأساسية بتخلص عند -23، فبنمدّها لغرب
@@ -261,35 +272,41 @@ export function buildWalkWorld(): WalkWorld {
       const n = ix * 31 + iz * 17;
       if (inside) {
         // سقف التجويف
-        rock(
-          `cv_c${ix}_${iz}`,
-          x + (jit(n + 1) - 0.5) * 0.4,
-          z + (jit(n + 2) - 0.5) * 0.4,
-          STEP * 1.2,
-          STEP * 1.2,
-          0.5 + jit(n + 3) * 0.3,
-          3.0 + jit(n + 4) * 0.28,
-          jit(n + 5) * 90,
-          0.68 + jit(n + 6) * 0.22,
-        );
+        for (let k = 0; k < 2; k++) {
+          const m = n * 9 + k * 71;
+          rock(
+            `cv_c${ix}_${iz}_${k}`,
+            x + (jit(m + 1) - 0.5) * STEP * 0.7,
+            z + (jit(m + 2) - 0.5) * STEP * 0.7,
+            STEP * (0.75 + jit(m + 3) * 0.4),
+            STEP * (0.75 + jit(m + 4) * 0.4),
+            0.35 + jit(m + 5) * 0.25,
+            3.0 + jit(m + 6) * 0.4,
+            (jit(m + 7) - 0.5) * 110,
+            0.55 + jit(m + 8) * 0.4,
+          );
+        }
         continue;
       }
       if (corridor) continue;
       const dist = Math.hypot(x - CX, z - CZ);
       const layers = Math.max(1, Math.min(7, Math.round(7 - (dist - 2.6) * 1.15)));
       for (let L = 0; L < layers; L++) {
-        const m = n * 13 + L * 7;
-        rock(
-          `cv_${ix}_${iz}_${L}`,
-          x + (jit(m + 1) - 0.5) * 0.4,
-          z + (jit(m + 2) - 0.5) * 0.4,
-          STEP * (0.62 + jit(m + 3) * 0.3),
-          STEP * (0.62 + jit(m + 4) * 0.3),
-          0.4 + jit(m + 5) * 0.26,
-          0.24 + L * 0.5 + (jit(m + 6) - 0.5) * 0.2,
-          (jit(m + 7) - 0.5) * 70,
-          0.5 + jit(m + 8) * 0.5,
-        );
+        // ٣ حجرات صغيرة في الخلية الواحدة، كل واحد بعمق ودور وحجم مختلف
+        for (let k = 0; k < 3; k++) {
+          const m = n * 13 + L * 7 + k * 101;
+          rock(
+            `cv_${ix}_${iz}_${L}_${k}`,
+            x + (jit(m + 1) - 0.5) * STEP * 0.85,
+            z + (jit(m + 2) - 0.5) * STEP * 0.85,
+            STEP * (0.3 + jit(m + 3) * 0.62),
+            STEP * (0.3 + jit(m + 4) * 0.62),
+            0.18 + jit(m + 5) * 0.52,
+            0.2 + L * 0.46 + (jit(m + 6) - 0.5) * 0.3,
+            (jit(m + 7) - 0.5) * 150,
+            0.35 + jit(m + 8) * 0.75,
+          );
+        }
       }
     }
   }
@@ -366,8 +383,8 @@ export function buildWalkWorld(): WalkWorld {
     });
   }
   // النور كله جاي من برّه المدخل: بارد، ومنخفض، عشان يبان على الأرض ويضيع في السقف
-  lights.push({ x: CX - 6.6, z: CZ + 0.3, y: 1.5, intensity: 15, distance: 26, color: 0x9db6dd });
-  lights.push({ x: CX - 2.4, z: CZ, y: 2.1, intensity: 3.2, distance: 9, color: 0x8ba2c6 });
+  lights.push({ x: CX - 6.6, z: CZ + 0.3, y: 1.5, intensity: 6.5, distance: 17, color: 0xcdbfa8 });
+  lights.push({ x: CX - 2.4, z: CZ, y: 2.1, intensity: 2.0, distance: 8, color: 0xc9b394 });
 
   const notes: WalkNote[] = [
     {
