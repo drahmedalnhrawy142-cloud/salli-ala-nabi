@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { SectionGrid, type Sec } from '@/components/SectionGrid';
 import { MadinahOneAH } from './MadinahOneAH';
 import MakkahProphetic from '@/components/makkah/MakkahProphetic';
+import AqsaSite from '@/components/aqsa/AqsaSite';
 
 /**
  * قسم «3D»: شبكة مشاهد ثلاثية الأبعاد، كل مشهد في بطاقة زي باقي شبكات التطبيق.
@@ -23,8 +24,7 @@ type Scene = {
 const SCENES: Scene[] = [
   { id: 'madinah', label: 'المدينة المنورة', icon: '🕌', view: () => <MadinahOneAH /> },
   { id: 'makkah', label: 'مكة المكرمة', icon: '🕋', view: () => <MakkahProphetic /> },
-  { id: 'aqsa', label: 'المسجد الأقصى', icon: '🕌', view: null },
-  { id: 'sakhra', label: 'قبة الصخرة', icon: '🕌', view: null },
+  { id: 'aqsa', label: 'المسجد الأقصى وقبة الصخرة', icon: '🕌', view: () => <AqsaSite /> },
   { id: 'ghazawat', label: 'الغزوات', icon: '⚔️', view: null },
 ];
 
