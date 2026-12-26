@@ -88,6 +88,50 @@ function textures(THREE: typeof import('three')) {
     return t;
   };
   /** أربع نسخ بإزاحة مختلفة: تكسر تكرار البلاطة على الجدران */
+  // طين ملبَّن ملس: خامة شبه بيضاء ببقع خفيفة، تتلوّن بلون كل بناء
+  const plaster = tex((g, S) => {
+    g.fillStyle = '#f2ede1';
+    g.fillRect(0, 0, S, S);
+    for (let i = 0; i < 2600; i++) {
+      const x = Math.random() * S;
+      const y = Math.random() * S;
+      const r = 1 + Math.random() * 7;
+      const a = 0.03 + Math.random() * 0.09;
+      g.fillStyle = Math.random() < 0.5 ? `rgba(120,102,78,${a})` : `rgba(255,252,242,${a * 1.4})`;
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+    }
+    // مدامك الطين: خطوط أفقية خفيفة تجعل السطح مبنيًّا لا مصبوبًا
+    const courses = 8;
+    for (let r = 0; r <= courses; r++) {
+      const y = (r * S) / courses;
+      g.strokeStyle = 'rgba(116,98,72,0.42)';
+      g.lineWidth = 3;
+      g.beginPath();
+      g.moveTo(0, y);
+      g.lineTo(S, y);
+      g.stroke();
+      for (let c = 0; c < 4; c++) {
+        const x = ((c + (r % 2) * 0.5) * S) / 4;
+        g.strokeStyle = 'rgba(116,98,72,0.24)';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(x, y + S / courses);
+        g.stroke();
+      }
+    }
+    for (let i = 0; i < 26; i++) {
+      const y = Math.random() * S;
+      g.strokeStyle = `rgba(118,100,76,${0.05 + Math.random() * 0.07})`;
+      g.lineWidth = 0.8 + Math.random() * 1.4;
+      g.beginPath();
+      g.moveTo(0, y);
+      g.bezierCurveTo(S * 0.3, y + (Math.random() - 0.5) * 16, S * 0.7, y + (Math.random() - 0.5) * 16, S, y + (Math.random() - 0.5) * 10);
+      g.stroke();
+    }
+  });
   const variants = (base: import('three').Texture, n = 4) => {
     const out = [base];
     for (let i = 1; i < n; i++) {
@@ -120,6 +164,7 @@ function textures(THREE: typeof import('three')) {
   const brickT = mk(brick);
   return {
     brick: brickT,
+    plaster: mk(plaster),
     brickV: variants(brickT),
     palm: mk(palm, 1, 1),
     sand: mk(sand, 14, 14),
@@ -313,6 +358,22 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     return m;
   };
   let matSeq = 0;
+  const plasterCache = new Map<string, import('three').MeshStandardMaterial>();
+  const plasterMat = (hex: number, w: number, h: number) => {
+    const rx = Math.max(1, Math.round(w / 1.8));
+    const ry = Math.max(1, Math.round(h / 1.8));
+    const k = `${hex}|${rx}|${ry}`;
+    let m = plasterCache.get(k);
+    if (!m) {
+      const map = T.plaster.clone();
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(rx, ry);
+      map.needsUpdate = true;
+      m = new THREE.MeshStandardMaterial({ color: hex, map, roughness: 0.95, metalness: 0 });
+      plasterCache.set(k, m);
+    }
+    return m;
+  };
   const matFor = (hex: number, mapKey: 'brick' | 'palm' | 'stone') => {
     const v = mapKey === 'brick' ? matSeq++ % 4 : 0;
     const k = `${hex}:${mapKey}:${v}`;
@@ -342,17 +403,17 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     let mesh: import('three').Mesh | null = null;
     if (pr.kind === 'box') {
       const g = new THREE.BoxGeometry(pr.w, pr.h, pr.d);
-      mesh = new THREE.Mesh(g, brickMat(hex, pr.w, pr.h, pr.d));
-      mesh.position.set(pr.x, pr.h / 2, pr.z);
+      mesh = new THREE.Mesh(g, pr.tex === 'plaster' ? plasterMat(hex, pr.w, pr.h) : brickMat(hex, pr.w, pr.h, pr.d));
+      mesh.position.set(pr.x, (pr.y ?? 0) + pr.h / 2, pr.z);
       if (pr.rot) mesh.rotation.y = (-pr.rot * Math.PI) / 180;
     } else if (pr.kind === 'cyl') {
       const g = new THREE.CylinderGeometry(pr.r, pr.r, pr.h, Math.min(24, pr.seg ?? 14));
-      mesh = new THREE.Mesh(g, matFor(hex, 'brick'));
-      mesh.position.set(pr.x, pr.h / 2, pr.z);
+      mesh = new THREE.Mesh(g, pr.tex === 'plaster' ? plasterMat(hex, pr.h, pr.r * 4) : matFor(hex, 'brick'));
+      mesh.position.set(pr.x, (pr.y ?? 0) + pr.h / 2, pr.z);
     } else if (pr.kind === 'cone') {
       const g = new THREE.ConeGeometry(pr.r, pr.h, Math.min(24, pr.seg ?? 16));
       mesh = new THREE.Mesh(g, matFor(hex, 'stone'));
-      mesh.position.set(pr.x, pr.h / 2, pr.z);
+      mesh.position.set(pr.x, (pr.y ?? 0) + pr.h / 2, pr.z);
     } else if (pr.kind === 'prism') {
       const shape = new THREE.Shape();
       pr.pts.forEach((p, i) => (i ? shape.lineTo(p[0], p[1]) : shape.moveTo(p[0], p[1])));

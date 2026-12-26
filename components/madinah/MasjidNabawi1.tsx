@@ -4,7 +4,7 @@
 // الأرقام كلها من masjid1.ts (الوثيقة)، وما لم يُوثَّق موسوم استنتاجي في الملاحظة.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { buildMasjid1, MOSQUE } from './masjid1';
+import { anonHouses, buildMasjid1, chambers, market, palmsAround, people, suffa, wallTrim, MOSQUE } from './masjid1';
 import { drawLabels, drawScene, makeProjector, type Cam } from '../scene3d/renderer';
 import type { Handle } from '../makkah/gl3d';
 import { WalkTour } from '../scene3d/WalkTour';
@@ -18,21 +18,31 @@ const PRESETS: { id: PresetId; label: string }[] = [
 ];
 
 const CAMS: Record<PresetId, Cam> = {
-  outside: { theta: 2.5, phi: 1.02, r: 52, tx: 0, ty: 1.4, tz: 0 },
-  court: { theta: 0.9, phi: 1.16, r: 20, tx: 0, ty: 1.6, tz: 6 },
-  above: { theta: 0.7, phi: 0.62, r: 78, tx: 0, ty: 0, tz: 0 },
+  outside: { theta: 5.55, phi: 1.565, r: 27, tx: 0, ty: 1.7, tz: 0 },
+  court: { theta: 0.0, phi: 1.52, r: 10, tx: 0, ty: 1.6, tz: 0 },
+  above: { theta: 0.7, phi: 0.62, r: 62, tx: -4, ty: 0, tz: -4 },
 };
 
 const C = { sand: '#efe6d2', ink: '#2c2318', ink2: '#6b5c46', line: '#e5d9c0', card: '#fffaf0', doc: '#1f5e4b' };
 
-export default function MasjidNabawi1() {
+export default function MasjidNabawi1({ bare = false }: { bare?: boolean } = {}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const labelRef = useRef<HTMLCanvasElement | null>(null);
   const handleRef = useRef<Handle | null>(null);
   const [mode, setMode] = useState<'unknown' | 'gl' | '2d'>('unknown');
   const [preset, setPreset] = useState<PresetId>('outside');
   const [walk, setWalk] = useState(false);
-  const scene = useMemo(() => buildMasjid1(), []);
+  const scene = useMemo(() => {
+    const base = buildMasjid1();
+    const ch = chambers();
+    const sf = suffa();
+    const mk = market();
+    return {
+      prims: [...base.prims, ...wallTrim(), ...ch.prims, ...sf.prims, ...mk.prims, ...palmsAround(), ...anonHouses(), ...people()],
+      labels: [...base.labels, ...ch.labels, ...sf.labels, ...mk.labels],
+      bounds: base.bounds,
+    };
+  }, []);
   const cam = CAMS[preset];
 
   useEffect(() => {
@@ -110,6 +120,15 @@ export default function MasjidNabawi1() {
     return () => ro.disconnect();
   }, [scene, cam, mode]);
 
+  if (bare) {
+    return (
+      <div dir="rtl" style={{ position: 'absolute', inset: 0, background: C.sand, fontFamily: 'Tajawal, Tahoma, sans-serif' }}>
+        <canvas ref={canvasRef} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }} />
+        <canvas ref={labelRef} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />
+      </div>
+    );
+  }
+
   const btn = (active: boolean): React.CSSProperties => ({
     border: `1px solid ${active ? C.doc : C.line}`,
     background: active ? C.doc : C.card,
@@ -148,7 +167,7 @@ export default function MasjidNabawi1() {
         <WalkTour
           prims={scene.prims}
           labels={scene.labels}
-          start={{ x: 0, z: MOSQUE.widthM / 2 - 3, yaw: Math.PI }}
+          start={{ x: -MOSQUE.lengthM / 2 - 12, z: -MOSQUE.widthM / 2 - 12, yaw: (-135 * Math.PI) / 180 }}
           title="المسجد النبوي في بنائه الأول"
           note="إعادة بناء من النصوص: لا قبة ولا مئذنة ولا رخام، وكل ما لم يُوثَّق موسوم استنتاجي"
           onClose={() => setWalk(false)}

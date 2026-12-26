@@ -15,12 +15,14 @@ export type Base = {
   hatch?: boolean;
   /** بلا خامة نقش: لون صريح (كسوة البيت) */
   flat?: boolean;
+  /** خامة السطح في العرض ثلاثي الأبعاد: لبن، أو طين ملبَّن */
+  tex?: 'brick' | 'plaster';
 };
 
 export type Prim =
-  | (Base & { kind: 'box'; x: number; z: number; w: number; d: number; h: number; rot?: number })
-  | (Base & { kind: 'cyl'; x: number; z: number; r: number; h: number; seg?: number })
-  | (Base & { kind: 'cone'; x: number; z: number; r: number; h: number; seg?: number })
+  | (Base & { kind: 'box'; x: number; z: number; w: number; d: number; h: number; rot?: number; y?: number })
+  | (Base & { kind: 'cyl'; x: number; z: number; r: number; h: number; seg?: number; y?: number })
+  | (Base & { kind: 'cone'; x: number; z: number; r: number; h: number; seg?: number; y?: number })
   | (Base & { kind: 'prism'; pts: [number, number][]; h: number; y?: number });
 
 export type Cam = { theta: number; phi: number; r: number; tx: number; ty: number; tz: number };
@@ -88,7 +90,7 @@ export function facesOf(prims: Prim[]): Face[] {
         const dz = v * p.d;
         return [p.x + dx * cs - dz * sn, p.z + dx * sn + dz * cs] as [number, number];
       });
-      pushPrism(out, p, corners, 0, p.h);
+      pushPrism(out, p, corners, p.y ?? 0, p.h);
     } else if (p.kind === 'prism') {
       pushPrism(out, p, p.pts, p.y ?? 0, p.h);
     } else {
@@ -99,16 +101,17 @@ export function facesOf(prims: Prim[]): Face[] {
         ring.push([p.x + p.r * Math.cos(t), p.z + p.r * Math.sin(t)]);
       }
       if (p.kind === 'cyl') {
-        pushPrism(out, p, ring, 0, p.h);
+        pushPrism(out, p, ring, p.y ?? 0, p.h);
       } else {
+        const y0 = p.y ?? 0;
         const top: [number, number][] = ring.map(([x, z]) => [p.x + (x - p.x) * 0.06, p.z + (z - p.z) * 0.06]);
         for (let i = 0; i < seg; i++) {
           const j = (i + 1) % seg;
           const quad: P3[] = [
-            [ring[i][0], 0, ring[i][1]],
-            [ring[j][0], 0, ring[j][1]],
-            [top[j][0], p.h, top[j][1]],
-            [top[i][0], p.h, top[i][1]],
+            [ring[i][0], y0, ring[i][1]],
+            [ring[j][0], y0, ring[j][1]],
+            [top[j][0], y0 + p.h, top[j][1]],
+            [top[i][0], y0 + p.h, top[i][1]],
           ];
           out.push({ pts: quad, n: sideNormal(quad), prim: p });
         }

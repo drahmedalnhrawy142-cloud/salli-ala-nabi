@@ -21,12 +21,12 @@ export const MOSQUE = {
 };
 
 export const COLORS = {
-  mudbrick: [196, 170, 132] as [number, number, number],
-  mudbrick2: [186, 158, 120] as [number, number, number],
+  mudbrick: [214, 194, 162] as [number, number, number],
+  mudbrick2: [204, 182, 148] as [number, number, number],
   trunk: [138, 104, 64] as [number, number, number],
   frond: [150, 134, 88] as [number, number, number],
   clay: [172, 142, 104] as [number, number, number],
-  earth: [198, 176, 142] as [number, number, number],
+  earth: [206, 186, 152] as [number, number, number],
   door: [104, 74, 44] as [number, number, number],
 };
 
@@ -53,11 +53,11 @@ export function buildMasjid1(): Masjid1Scene {
   const labels: Label[] = [];
 
   // أرض مدكوكة
-  prims.push({ id: 'earth', kind: 'box', x: 0, z: 0, w: MOSQUE.lengthM, d: MOSQUE.widthM, h: 0.04, color: COLORS.earth });
+  prims.push({ id: 'earth', kind: 'box', x: 0, z: 0, w: MOSQUE.lengthM, d: MOSQUE.widthM, h: 0.04, color: COLORS.earth, flat: true });
 
   // الأسوار: أربعة أضلاع بسماكة ذراع ونصف، وكلها قامة
   const wall = (id: string, x: number, z: number, w: number, d: number) =>
-    prims.push({ id, kind: 'box', x, z, w, d, h: MOSQUE.wallH, color: COLORS.mudbrick });
+    prims.push({ id, kind: 'box', x, z, w, d, h: MOSQUE.wallH, color: COLORS.mudbrick, tex: 'plaster' });
   wall('wall_s', 0, W - t / 2, MOSQUE.lengthM, t);
   wall('wall_n', 0, -W + t / 2, MOSQUE.lengthM, t);
   wall('wall_w', -L + t / 2, 0, t, MOSQUE.widthM - 2 * t);
@@ -81,7 +81,38 @@ export function buildMasjid1(): Masjid1Scene {
     w: MOSQUE.lengthM - 2 * t,
     d: depth,
     h: 0.18,
-    color: COLORS.frond,
+    y: MOSQUE.ridgeH - 0.18,
+    color: [170, 150, 102],
+    flat: true,
+  });
+  // عصب الجريد: خطوط عرضية رقيقة على سطح العريش
+  for (let i = 0; i < 26; i++) {
+    const rx = -L + 1.1 + i * ((MOSQUE.lengthM - 2.2) / 25);
+    prims.push({
+      id: `rib_${i}`,
+      kind: 'box',
+      x: rx,
+      z: W - t - 1.6 - depth / 2 + 0.8,
+      w: 0.13,
+      d: depth + 0.16,
+      h: 0.07,
+      y: MOSQUE.ridgeH - 0.02,
+      color: [196, 176, 130],
+      flat: true,
+    });
+  }
+  // حافة العريش الأمامية: عارضة تحمل أطراف الجريد
+  prims.push({
+    id: 'eave',
+    kind: 'box',
+    x: 0,
+    z: W - t - 1.6 + 0.1,
+    w: MOSQUE.lengthM - 2 * t,
+    d: 0.2,
+    h: 0.22,
+    y: MOSQUE.ridgeH - 0.24,
+    color: [138, 112, 74],
+    flat: true,
   });
   prims.push({
     id: 'roof_clay',
@@ -91,7 +122,9 @@ export function buildMasjid1(): Masjid1Scene {
     w: MOSQUE.lengthM - 2 * t - 0.6,
     d: depth - 0.6,
     h: 0.06,
+    y: MOSQUE.ridgeH - 0.06,
     color: COLORS.clay,
+    flat: true,
   });
 
   // الأبواب: فتحة أو جدار مسدود
@@ -103,14 +136,236 @@ export function buildMasjid1(): Masjid1Scene {
     const dp = d.side === 'S' || d.side === 'N' ? t + 0.04 : d.w;
     if (d.blocked) {
       // مسدود بلبن: نفس سماكة السور ولون أغمق قليلًا
-      prims.push({ id: `door_${d.id}`, kind: 'box', x, z, w, d: dp, h: MOSQUE.wallH, color: COLORS.mudbrick2 });
+      prims.push({ id: `door_${d.id}`, kind: 'box', x, z, w, d: dp, h: MOSQUE.wallH, color: COLORS.mudbrick2, tex: 'plaster' });
     } else {
       prims.push({ id: `door_${d.id}`, kind: 'box', x, z, w, d: dp, h: 0.02, color: COLORS.door });
     }
   }
 
-  labels.push({ id: 'masjid', text: 'المسجد', x: 0, y: MOSQUE.wallH + 1, z: 0, strong: true });
+  labels.push({ id: 'masjid', text: 'المسجد', x: 0, y: MOSQUE.ridgeH + 0.9, z: 0, strong: true });
   labels.push({ id: 'shelter', text: 'العريش', x: 0, y: MOSQUE.ridgeH + 1, z: W - 6, strong: false });
 
   return { prims, labels, bounds: { x: L, z: W } };
+}
+
+// ===== ما بعد المسجد: الحجرات والدور والنخل والسوق =====
+// الاتجاهات: +X شرق، +Z جنوب (فجهة القبلة بعد التحويل هي +Z، والصفة عند −Z).
+
+export type Extra = { prims: Prim[]; labels: Label[] };
+
+/** موضع كاميرا «من برّه»: لا شيء يقف في العدسة. */
+export const OUTSIDE_CAM = { x: -18, z: 20 };
+
+/** الحجرات: تسع، على الجانب الشرقي، أبوابها تفتح غربًا داخل المسجد، وعمقها ٢٫٧–٣٫٢ م. */
+export function chambers(): Extra {
+  const prims: Prim[] = [];
+  const labels: Label[] = [];
+  const L = MOSQUE.lengthM / 2;
+  const W = MOSQUE.widthM / 2;
+  const depth = 2.95; // تقدير: ٦–٧ أذرع
+  const height = 2.15; // استنتاجي: سقف يناله الغلام بيده
+  const startZ = -W + 1.8;
+  const step = 3.9; // استنتاجي: لا مصدر للتباعد
+  for (let i = 0; i < 9; i++) {
+    const z = startZ + i * step;
+    const cx = L + MOSQUE.wallT / 2 + depth / 2;
+    prims.push({ id: `chamber_${i}`, kind: 'box', x: cx, z, w: depth, d: 3.4, h: height, color: COLORS.mudbrick2, tex: 'plaster' });
+    // سقف جريد
+    prims.push({ id: `chamber_${i}_roof`, kind: 'box', x: cx, z, w: depth + 0.4, d: 3.8, h: 0.12, y: height, color: COLORS.frond, flat: true });
+    // الباب في الجهة الغربية: فتحة داكنة داخل الجدار
+    prims.push({ id: `chamber_${i}_door`, kind: 'box', x: cx - depth / 2 + 0.04, z, w: 0.08, d: 1.1, h: 1.75, color: [46, 36, 26] });
+  }
+  labels.push({ id: 'chambers', text: 'الحجرات', x: L + 2.4, y: height + 2.6, z: -W + 11, strong: true });
+  return { prims, labels };
+}
+
+/** الصفة عند الحارة الشمالية: ظلة وحبل بين ساريتين. */
+export function suffa(): Extra {
+  const prims: Prim[] = [];
+  const labels: Label[] = [];
+  const W = MOSQUE.widthM / 2;
+  const z = -W + 1.4;
+  prims.push({ id: 'suffa_roof', kind: 'box', x: 0, z, w: MOSQUE.lengthM - 3, d: 3.2, h: 0.14, y: 2.4, color: COLORS.frond, flat: true });
+  for (let i = -5; i <= 5; i++) {
+    const px = i * 2.6;
+    if (Math.abs(px) > MOSQUE.lengthM / 2 - 2) continue;
+    prims.push({ id: `suffa_post_${i}`, kind: 'cyl', x: px, z, r: 0.15, h: 2.4, seg: 8, color: COLORS.trunk });
+  }
+  prims.push({ id: 'suffa_rope', kind: 'box', x: 0, z, w: 8, d: 0.04, h: 0.04, y: 1.9, color: [92, 74, 48], flat: true });
+  labels.push({ id: 'suffa', text: 'الصفة', x: -6.5, y: 3.7, z: -W + 3.2, strong: true });
+  return { prims, labels };
+}
+
+/** نخلة: جذع، وتاج سعف عند أعلاه لا عند قدمه. */
+function palm(id: string, x: number, z: number, h = 7): Prim[] {
+  // جذع مستدقّ بثلاث قطع، كل واحدة أميل قليلًا: نخلة لا وتد
+  const lean = ((h * 37) % 7) / 40 - 0.09;
+  const out: Prim[] = [];
+  const segs: [number, number][] = [
+    [0, 0.34],
+    [h * 0.36, 0.27],
+    [h * 0.68, 0.21],
+  ];
+  segs.forEach(([y0, r0], i) => {
+    const dx = lean * (i + 1) * 0.6;
+    const dz = lean * (i + 1) * 0.25;
+    out.push({ id: `${id}_trunk_${i}`, kind: 'cyl', x: x + dx, z: z + dz, r: r0, h: h * (i === 2 ? 0.34 : 0.36), y: y0, seg: 10, color: i === 0 ? [126, 94, 58] : COLORS.trunk });
+  });
+  const tx = x + lean * 1.8;
+  const tz = z + lean * 0.75;
+  // تاج نخل: سعف طويل رقيق يتوزّع على ارتفاعات مختلفة — يُقرأ نخلة لا صنوبرة
+  out.push({ id: `${id}_core`, kind: 'cyl', x: tx, z: tz, r: 0.32, h: 0.55, y: h - 0.75, seg: 8, color: [122, 108, 66], flat: true });
+  const n = 11;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + h * 0.37;
+    const tier = i % 3;
+    const len = 1.75 + (i % 4) * 0.16 - tier * 0.18;
+    const lift = h - 0.15 - tier * 0.34;
+    out.push({
+      id: `${id}_frond_${i}`,
+      kind: 'box',
+      x: tx + Math.cos(a) * (len / 2 + 0.18),
+      z: tz + Math.sin(a) * (len / 2 + 0.18),
+      w: len,
+      d: 0.3,
+      h: 0.07,
+      y: lift,
+      rot: (a * 180) / Math.PI,
+      color: tier === 2 ? [138, 126, 82] : COLORS.frond,
+      flat: true,
+    });
+  }
+  // سعف ميّت متدلٍّ على الجذع
+  out.push({ id: `${id}_skirt`, kind: 'cone', x: tx, z: tz, r: 0.5, h: 0.85, y: h - 1.6, seg: 8, color: [126, 112, 74], flat: true });
+  return out;
+}
+
+/** السوق: أرض مفتوحة شمال غرب المسجد، بلا بناء، بحدّ مرسوم في الأرض. */
+export function market(): Extra {
+  const prims: Prim[] = [];
+  const labels: Label[] = [];
+  const L = MOSQUE.lengthM / 2;
+  const W = MOSQUE.widthM / 2;
+  const cx = -L - 16;
+  const cz = -W - 16;
+  prims.push({ id: 'market_ground', kind: 'box', x: cx, z: cz, w: 22, d: 20, h: 0.02, color: [206, 184, 148], flat: true });
+  // بضائع على الأرض
+  const seed = [
+    [-6, -4], [-3, 2], [1, -6], [4, 3], [7, -2], [-8, 5], [2, 7], [6, 6],
+  ];
+  seed.filter(([dx, dz]) => Math.hypot(cx + dx - OUTSIDE_CAM.x, cz + dz - OUTSIDE_CAM.z) > 7).forEach(([dx, dz], i) => {
+    prims.push({ id: `goods_${i}`, kind: 'box', x: cx + dx, z: cz + dz, w: 1.1, d: 0.8, h: 0.35, color: i % 2 ? [150, 120, 78] : [122, 96, 62] });
+  });
+  labels.push({ id: 'market', text: 'سوق المدينة', x: cx, y: 1.2, z: cz, strong: true });
+  return { prims, labels };
+}
+
+/** ما حول المسجد من نخل مجهول النسبة. */
+export function palmsAround(): Prim[] {
+  const out: Prim[] = [];
+  const L = MOSQUE.lengthM / 2;
+  const W = MOSQUE.widthM / 2;
+  const spots: [number, number, number][] = [
+    [-L - 12, -W - 13, 7.5], [-L - 11, W + 5, 8], [L + 9, -W - 6, 6.5],
+    [L + 14, W - 2, 7], [-6, W + 9, 8], [10, W + 12, 7], [-16, W + 14, 6.5],
+    [L + 12, 6, 7.5], [-L - 14, 2, 6.8],
+  ];
+  spots
+    .filter(([x, z]) => Math.hypot(x - OUTSIDE_CAM.x, z - OUTSIDE_CAM.z) > 11)
+    .forEach(([x, z, h], i) => out.push(...palm(`palm_${i}`, x, z, h)));
+  return out;
+}
+
+/** الدور المجهولة النسبة حول المسجد: كتل طينية بسقوف جريد، موسومة استنتاجي في الملاحظة. */
+export function anonHouses(): Prim[] {
+  const out: Prim[] = [];
+  const L = MOSQUE.lengthM / 2;
+  const W = MOSQUE.widthM / 2;
+  let seed = 20261226;
+  const rnd = () => {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    return seed / 2147483648;
+  };
+  const clear = (x: number, z: number) =>
+    Math.abs(x) < L + 7 && Math.abs(z) < W + 7; // اترك المسجد والحجرات والسوق
+  let placed = 0;
+  let tries = 0;
+  while (placed < 62 && tries < 4000) {
+    tries++;
+    const a = rnd() * Math.PI * 2;
+    const r = 21 + rnd() * rnd() * 26;
+    const x = Math.cos(a) * r;
+    const z = Math.sin(a) * r;
+    if (clear(x, z)) continue;
+    if (Math.hypot(x - OUTSIDE_CAM.x, z - OUTSIDE_CAM.z) < 10) continue;
+    if (x < -L - 4 && z < -W - 4 && Math.abs(x + L + 16) < 13 && Math.abs(z + W + 16) < 12) continue; // السوق
+    const w = 3.6 + rnd() * 3.4;
+    const d = 3.4 + rnd() * 3.2;
+    const h = 2.1 + rnd() * 1.5;
+    const tint: [number, number, number] = [200 + Math.floor(rnd() * 26), 180 + Math.floor(rnd() * 22), 146 + Math.floor(rnd() * 20)];
+    out.push({ id: `anon_${placed}`, kind: 'box', x, z, w, d, h, color: tint, tex: 'plaster' });
+    out.push({ id: `anon_${placed}_roof`, kind: 'box', x, z, w: w + 0.22, d: d + 0.22, h: 0.08, y: h, color: [176, 150, 112], flat: true });
+    placed++;
+  }
+  return out;
+}
+
+/** حدّ السور: كسوة طينية أعلاه وتآكل أسفله. */
+export function wallTrim(): Prim[] {
+  const out: Prim[] = [];
+  const L = MOSQUE.lengthM / 2;
+  const W = MOSQUE.widthM / 2;
+  const t = MOSQUE.wallT;
+  const top = MOSQUE.wallH;
+  const add = (id: string, x: number, z: number, w: number, d: number, y: number, h: number, color: [number, number, number]) =>
+    out.push({ id, kind: 'box', x, z, w, d, h, color, y, tex: 'plaster' });
+  // كسوة أعلى السور
+  add('cope_s', 0, W - t / 2, MOSQUE.lengthM + 0.1, t + 0.14, top, 0.1, [172, 146, 108]);
+  add('cope_n', 0, -W + t / 2, MOSQUE.lengthM + 0.1, t + 0.14, top, 0.1, [172, 146, 108]);
+  add('cope_w', -L + t / 2, 0, t + 0.14, MOSQUE.widthM, top, 0.1, [172, 146, 108]);
+  add('cope_e', L - t / 2, 0, t + 0.14, MOSQUE.widthM, top, 0.1, [172, 146, 108]);
+  // تآكل عند القاعدة: رِجل أعرض وأغمق حيث يضرب المطر
+  add('base_s', 0, W - t / 2, MOSQUE.lengthM + 0.2, t + 0.2, 0, 0.62, [150, 124, 90]);
+  add('base_n', 0, -W + t / 2, MOSQUE.lengthM + 0.2, t + 0.2, 0, 0.62, [150, 124, 90]);
+  add('base_w', -L + t / 2, 0, t + 0.2, MOSQUE.widthM + 0.2, 0, 0.62, [150, 124, 90]);
+  add('base_e', L - t / 2, 0, t + 0.2, MOSQUE.widthM + 0.2, 0, 0.62, [150, 124, 90]);
+  // شطفة دنيا أغمق تحت الرِجل
+  add('foot_s', 0, W - t / 2, MOSQUE.lengthM + 0.3, t + 0.3, 0, 0.16, [132, 108, 78]);
+  add('foot_n', 0, -W + t / 2, MOSQUE.lengthM + 0.3, t + 0.3, 0, 0.16, [132, 108, 78]);
+  add('foot_w', -L + t / 2, 0, t + 0.3, MOSQUE.widthM + 0.3, 0, 0.16, [132, 108, 78]);
+  add('foot_e', L - t / 2, 0, t + 0.3, MOSQUE.widthM + 0.3, 0, 0.16, [132, 108, 78]);
+  // أركان مشطوفة باليد: أعمدة ركن أسمك قليلًا وأغمق
+  for (const [cx, cz] of [[-L, -W], [L, -W], [L, W], [-L, W]] as [number, number][]) {
+    add(`pier_${cx}_${cz}`, cx, cz, 1.0, 1.0, 0, MOSQUE.wallH + 0.14, [186, 162, 126]);
+  }
+  return out;
+}
+
+/** أناس على البعد: كتلة وكتف ورأس بلا وجه. الوجوه لا تُقرأ، والنبي ﷺ لا يُصوَّر. */
+export function people(): Prim[] {
+  const out: Prim[] = [];
+  const L = MOSQUE.lengthM / 2;
+  const W = MOSQUE.widthM / 2;
+  const robes: [number, number, number][] = [
+    [232, 226, 210], [214, 206, 188], [198, 190, 172], [226, 218, 198],
+  ];
+  const spots: [number, number, number][] = [
+    // في السوق
+    [-L - 12, -W - 12, 0.2], [-L - 18, -W - 9, 2.1], [-L - 9, -W - 18, 4.4],
+    [-L - 21, -W - 16, 1.1], [-L - 14, -W - 21, 5.3],
+    // بين الدور غربًا وشمالًا
+    [-L - 8, 2, 0.6], [-L - 10, 10, 3.9], [-6, -W - 9, 2.6],
+    [8, -W - 11, 5.1], [-16, W + 8, 1.4], [L + 7, W + 6, 4.7],
+    [L + 9, -W - 8, 0.9], [-L - 13, -6, 2.8],
+  ];
+  const cam = OUTSIDE_CAM;
+  spots
+    .filter(([x, z]) => Math.hypot(x - cam.x, z - cam.z) > 14)
+    .forEach(([x, z, rot], i) => {
+    const robe = robes[i % robes.length];
+    out.push({ id: `person_${i}_body`, kind: 'cyl', x, z, r: 0.24, h: 1.42, seg: 8, color: robe, flat: true });
+    out.push({ id: `person_${i}_head`, kind: 'cyl', x, z, r: 0.115, h: 0.23, y: 1.42, seg: 8, color: [58, 48, 40], flat: true });
+    void rot;
+  });
+  return out;
 }

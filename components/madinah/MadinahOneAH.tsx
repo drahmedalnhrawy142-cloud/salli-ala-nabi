@@ -9,6 +9,7 @@ import { PlanView } from './PlanView';
 import { MD, MW, WH, WT, placeItems } from './geometry';
 import { drawScene, facesOf, makeProjector, type Prim, type Cam, type RGB, type Label } from '@/components/scene3d/renderer';
 import { WalkTour } from '@/components/scene3d/WalkTour';
+import MasjidNabawi1 from './MasjidNabawi1';
 
 type Box = { id: string; x: number; z: number; w: number; d: number; h: number; color: RGB; alpha: number; hatch?: boolean };
 
@@ -359,12 +360,17 @@ export function MadinahOneAH() {
         style={{ position: 'relative', marginTop: 8, height: 'min(58vh, 430px)', minHeight: 280, background: '#efe6d2', touchAction: 'none' }}
       >
         {view === '3d' ? (
-          <canvas
-            ref={canvasRef}
-            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }}
-            aria-label={t.title}
-            role="img"
-          />
+          era === '1' ? (
+            // السنة الأولى: المشهد الجديد للمسجد النبوي وبنائه الأول
+            <MasjidNabawi1 bare />
+          ) : (
+            <canvas
+              ref={canvasRef}
+              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }}
+              aria-label={t.title}
+              role="img"
+            />
+          )
         ) : view === 'city' ? (
           <div style={{ position: 'absolute', inset: 0, bottom: 56 }}>
           <CityMap
