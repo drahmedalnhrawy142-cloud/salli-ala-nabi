@@ -29,8 +29,10 @@ type Opts = {
   air?: { fogNear?: number; fogFar?: number; fogColor?: number; horizon?: number; dust?: number; overlay?: boolean };
 };
 
-const SKY_TOP = 0x6b9ed0;
-const SKY_BOT = 0xdcc9a6;
+// ألوان مأخوذة من فريم «أنا المدينة» (i.ytimg.com/vi/1_ogxP-qmtc/maxresdefault.jpg):
+// السماء فاتحة قليلة التشبّع (#b4c2ca–#b3c8d5)، والأفق ضباب دافي فاتح مش برتقالي.
+const SKY_TOP = 0x9dbdd8;
+const SKY_BOT = 0xd7d1c1;
 
 function tex(draw: (g: CanvasRenderingContext2D, S: number) => void, S = 512) {
   const c = document.createElement('canvas');
@@ -365,7 +367,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
       top: { value: new THREE.Color(SKY_TOP) },
       bot: { value: new THREE.Color(SKY_BOT) },
       hz: { value: opts.air?.horizon ?? 0.42 },
-      haze: { value: new THREE.Color(0xecdcbf) },
+      haze: { value: new THREE.Color(0xe4dfd1) },
       sunDir: { value: sunDirV },
       sunCol: { value: new THREE.Color(0xffdca8) },
     },
@@ -378,7 +380,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
       ' vec3 col = mix(bot, top, t);' +
       // دخان يثقل قرب الأرض ويرقّى فوق: الأفق ما بيمشيش خطًا حادًا
       ' float thick = 1.0 - smoothstep(0.0, 0.34, h);' +
-      ' col = mix(col, haze, thick * 0.55);' +
+      ' col = mix(col, haze, thick * 0.45);' +
       ' float sd = max(0.0, dot(vd, normalize(sunDir)));' +
       ' col += sunCol * pow(sd, 7.0) * 0.4;' +
       ' gl_FragColor = vec4(col, 1.0);' +
