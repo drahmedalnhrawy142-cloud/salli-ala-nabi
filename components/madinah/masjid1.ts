@@ -54,7 +54,7 @@ export function buildMasjid1(): Masjid1Scene {
 
   // أرض مدكوكة
   // أرض الصحن: مادة مسطّحة بلا خامة نقش — خامة الطين الملبَّن كانت تُرجع السطح فاتحًا مهما تغيّر لونه
-  prims.push({ id: 'earth', kind: 'box', x: 0, z: 0, w: MOSQUE.lengthM, d: MOSQUE.widthM, h: 0.04, color: [172, 152, 120], flat: true, rough: 1 });
+  prims.push({ id: 'earth', kind: 'box', x: 0, z: 0, w: MOSQUE.lengthM + 8, d: MOSQUE.widthM + 8, h: 0.12, color: [136, 118, 92], flat: true, rough: 1 });
   // بقع أرضية متفاوتة داخل الصحن: الأرض مدكوكة لا مصبوغة
   {
     let seed = 771;
@@ -95,6 +95,27 @@ export function buildMasjid1(): Masjid1Scene {
       }
     };
     (['s', 'n', 'w', 'e'] as const).forEach(drift);
+    // رمل خارجي حول السور: يغطّي حرف أرضية الصحن فما يبانش مستطيل على الرملة
+    const apron = (side: 's' | 'n' | 'w' | 'e') => {
+      const alongX = side === 's' || side === 'n';
+      const len = (alongX ? MOSQUE.lengthM : MOSQUE.widthM) + 10;
+      const segs = 14;
+      for (let i = 0; i < segs; i++) {
+        const u = -len / 2 + (i + 0.5) * (len / segs);
+        const h = 0.02 + rnd() * 0.05;
+        const d = 1.4 + rnd() * 2.6;
+        const tone = 186 + Math.round(rnd() * 18);
+        const col: [number, number, number] = [tone, tone - 16, tone - 48];
+        const off = (alongX ? W : L) + 0.6 + d / 2;
+        const pos = side === 's' || side === 'e' ? off : -off;
+        prims.push(
+          alongX
+            ? { id: `apron_${side}_${i}`, kind: 'box', x: u, z: pos, w: len / segs + 0.6, d, h, color: col, flat: true }
+            : { id: `apron_${side}_${i}`, kind: 'box', x: pos, z: u, w: d, d: len / segs + 0.6, h, color: col, flat: true },
+        );
+      }
+    };
+    (['s', 'n', 'w', 'e'] as const).forEach(apron);
   }
 
   // الأسوار: أربعة أضلاع بسماكة ذراع ونصف، وكلها قامة

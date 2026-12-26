@@ -356,13 +356,33 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
 
   // سماء متدرّجة: قبة كبيرة بمادة بسيطة
   const skyGeo = new THREE.SphereGeometry(4000, 32, 18);
+  const sunDirV = new THREE.Vector3(...(opts.light?.sunPos ?? [-92, 58, 72])).normalize();
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
     toneMapped: false,
-    uniforms: { top: { value: new THREE.Color(SKY_TOP) }, bot: { value: new THREE.Color(SKY_BOT) }, hz: { value: opts.air?.horizon ?? 0.42 }, haze: { value: new THREE.Color(0xf7e3bd) } },
-    vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: 'uniform vec3 top; uniform vec3 bot; uniform vec3 haze; uniform float hz; varying float h; void main(){ float t = smoothstep(0.0, hz, h); vec3 col = mix(bot, top, t); float thick = 1.0 - smoothstep(0.0, 0.3, h); col = mix(col, haze, thick * 0.52); gl_FragColor = vec4(col, 1.0); }',
+    uniforms: {
+      top: { value: new THREE.Color(SKY_TOP) },
+      bot: { value: new THREE.Color(SKY_BOT) },
+      hz: { value: opts.air?.horizon ?? 0.42 },
+      haze: { value: new THREE.Color(0xf3ddb4) },
+      sunDir: { value: sunDirV },
+      sunCol: { value: new THREE.Color(0xffdca8) },
+    },
+    vertexShader:
+      'varying float h; varying vec3 vd; void main(){ vd = normalize(position); h = vd.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader:
+      'uniform vec3 top; uniform vec3 bot; uniform vec3 haze; uniform vec3 sunDir; uniform vec3 sunCol; uniform float hz; varying float h; varying vec3 vd;' +
+      'void main(){' +
+      ' float t = smoothstep(0.0, hz, h);' +
+      ' vec3 col = mix(bot, top, t);' +
+      // دخان يثقل قرب الأرض ويرقّى فوق: الأفق ما بيمشيش خطًا حادًا
+      ' float thick = 1.0 - smoothstep(0.0, 0.34, h);' +
+      ' col = mix(col, haze, thick * 0.8);' +
+      ' float sd = max(0.0, dot(vd, normalize(sunDir)));' +
+      ' col += sunCol * pow(sd, 7.0) * 0.4;' +
+      ' gl_FragColor = vec4(col, 1.0);' +
+      '}',
   });
   const sky = new THREE.Mesh(skyGeo, skyMat);
   scene.add(sky);
@@ -398,9 +418,8 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
       scene.environment = rt.texture;
       hdr.dispose();
       pmrem.dispose();
-      scene.background = rt.texture;
-      scene.backgroundIntensity = 0.9;
-      sky.visible = false;
+      // الـHDR يضيّء المشهد، لكن الخلفية تفضل قبّة السماء المدرّجة (ضباب + هالة شمس)
+      sky.visible = true;
       envOn = true;
     } catch {
       /* بلا HDR نمشي على الإضاءة القديمة */
@@ -468,8 +487,30 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     new THREE.MeshStandardMaterial({ map: T.sand, color: 0xe8d6b4, roughness: 0.97, metalness: 0 }),
   );
   ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.06;
   ground.receiveShadow = true;
   scene.add(ground);
+  // أرض قريبة متعرّجة: مدكات ومسايل، مسطّحة عند المسجد وترتفع/تنخفض برّه
+  {
+    const nearGeo = new THREE.PlaneGeometry(340, 340, 150, 150);
+    const pa = nearGeo.attributes.position;
+    for (let i = 0; i < pa.count; i++) {
+      const x = pa.getX(i);
+      const y = pa.getY(i);
+      const r = Math.hypot(x, y);
+      const fade = Math.min(1, Math.max(0, (r - 46) / 40)) * Math.min(1, Math.max(0, (168 - r) / 40));
+      const n =
+        Math.sin(x * 0.055) * Math.cos(y * 0.047) * 0.55 +
+        Math.sin(x * 0.013 + 1.7) * Math.cos(y * 0.017 - 0.6) * 1.0 +
+        Math.sin(x * 0.19 + y * 0.11) * 0.12;
+      pa.setZ(i, n * 0.055 * fade);
+    }
+    nearGeo.computeVertexNormals();
+    const near = new THREE.Mesh(nearGeo, ground.material);
+    near.rotation.x = -Math.PI / 2;
+    near.receiveShadow = true;
+    scene.add(near);
+  }
   // ===== تفاصيل الأرض: حصى وأعشاب وبقع رطبة — الشيء اللي تحت رجلك =====
   {
     let seed = 20260806;
