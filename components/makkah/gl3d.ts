@@ -80,6 +80,18 @@ function textures(THREE: typeof import('three')) {
     t.anisotropy = 8;
     return t;
   };
+  /** أربع نسخ بإزاحة مختلفة: تكسر تكرار البلاطة على الجدران */
+  const variants = (base: import('three').Texture, n = 4) => {
+    const out = [base];
+    for (let i = 1; i < n; i++) {
+      const c = base.clone();
+      c.needsUpdate = true;
+      c.offset.set((i * 0.37) % 1, (i * 0.61) % 1);
+      c.repeat.set(base.repeat.x * (1 + i * 0.05), base.repeat.y * (1 + i * 0.05));
+      out.push(c);
+    }
+    return out;
+  };
   // طبقة تانية كبيرة فوق الرمل: تكسر تكرار البلاطة عند مستوى العين
   const blotch = tex((g, S) => {
     g.fillStyle = '#ffffff';
@@ -98,7 +110,15 @@ function textures(THREE: typeof import('three')) {
       g.fill();
     }
   });
-  return { brick: mk(brick), palm: mk(palm, 1, 1), sand: mk(sand, 14, 14), stone: mk(stone), blotch: mk(blotch, 5, 5) };
+  const brickT = mk(brick);
+  return {
+    brick: brickT,
+    brickV: variants(brickT),
+    palm: mk(palm, 1, 1),
+    sand: mk(sand, 14, 14),
+    stone: mk(stone),
+    blotch: mk(blotch, 5, 5),
+  };
 }
 
 export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], cam0: Cam, opts: Opts = {}): Promise<Handle | null> {
@@ -124,7 +144,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(SKY_BOT, 110, 700);
+  scene.fog = new THREE.Fog(SKY_BOT, 55, 380);
 
   // زاوية أوسع: على شاشة طولية تكون الزاوية الأفقية ضيقة جدًا عند ٤٢
   const camera = new THREE.PerspectiveCamera(56, 1, 0.4, 9000);
@@ -146,7 +166,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   const hemi = new THREE.HemisphereLight(0xe9e2d4, 0xd6b98c, 1.7);
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff6e8, 1.05);
-  sun.position.set(70, 120, 60);
+  sun.position.set(95, 62, 55);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.left = -110;
@@ -164,7 +184,8 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
 
   // أرض
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
-  for (const k of Object.keys(T) as (keyof typeof T)[]) T[k].anisotropy = maxAniso;
+  const allTex = Object.values(T).flatMap((v) => (Array.isArray(v) ? v : [v]));
+  for (const tx of allTex) tx.anisotropy = maxAniso;
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(1800, 1800),
     new THREE.MeshStandardMaterial({ map: T.sand, color: 0xe8d6b4, roughness: 0.97, metalness: 0 }),
@@ -182,11 +203,14 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   scene.add(groundOverlay);
 
   const matCache = new Map<string, import('three').MeshStandardMaterial>();
+  let matSeq = 0;
   const matFor = (hex: number, mapKey: 'brick' | 'palm' | 'stone') => {
-    const k = `${hex}:${mapKey}`;
+    const v = mapKey === 'brick' ? matSeq++ % 4 : 0;
+    const k = `${hex}:${mapKey}:${v}`;
     let m = matCache.get(k);
     if (!m) {
-      m = new THREE.MeshStandardMaterial({ color: hex, map: T[mapKey], roughness: 0.93, metalness: 0 });
+      const map = mapKey === 'brick' ? T.brickV[v] : T[mapKey];
+      m = new THREE.MeshStandardMaterial({ color: hex, map, roughness: 0.93, metalness: 0 });
       matCache.set(k, m);
     }
     return m;
@@ -355,7 +379,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
         if (m.geometry) m.geometry.dispose();
       });
       matCache.forEach((m) => m.dispose());
-      Object.values(T).forEach((t) => t.dispose());
+      Object.values(T).flatMap((v) => (Array.isArray(v) ? v : [v])).forEach((t) => t.dispose());
       renderer.dispose();
     },
   };
