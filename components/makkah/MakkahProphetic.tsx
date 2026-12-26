@@ -8,6 +8,7 @@ import places from './places.json';
 import { buildScene, COLORS, type PresetId, type Registry, type StateId } from './build';
 import { drawLabels, drawMarks, drawScene, makeProjector } from '../scene3d/renderer';
 import type { Handle } from './gl3d';
+import { WalkTour } from '../scene3d/WalkTour';
 
 const REG = places as unknown as Registry;
 
@@ -52,6 +53,8 @@ export default function MakkahProphetic() {
   const [stateId, setStateId] = useState<StateId>('quraysh');
   const [sel, setSel] = useState<{ kind: 'place' | 'state'; id: string } | null>(null);
   const [labelsOn, setLabelsOn] = useState(true);
+  const [walk, setWalk] = useState(false);
+  const walkScene = useMemo(() => (walk ? buildScene(REG, stateId, 'all') : null), [walk, stateId]);
 
   const scene = useMemo(() => buildScene(REG, stateId, preset), [stateId, preset]);
   const state = scene.state;
@@ -191,6 +194,12 @@ export default function MakkahProphetic() {
   return (
     <div dir="rtl" style={{ position: 'relative', borderRadius: 14, overflow: 'hidden', background: C.sand, border: `1px solid ${C.line}`, fontFamily: 'Tajawal, Tahoma, sans-serif' }}>
       <div style={{ padding: '12px 14px 8px' }}>
+        <button
+          onClick={() => setWalk(true)}
+          style={{ float: 'left', border: 0, background: C.doc, color: '#fff', borderRadius: 10, fontSize: 13, padding: '8px 12px', cursor: 'pointer' }}
+        >
+          🚶 امشِ في مكة
+        </button>
         <h2 style={{ margin: 0, fontSize: 17, color: C.ink }}>مكة زمن النبوة</h2>
         <p style={{ margin: '2px 0 0', fontSize: 12, color: C.ink2 }}>العرصة والبيت في وسطها، ودور محدقة بها، بلا مسجد</p>
       </div>
@@ -273,6 +282,16 @@ export default function MakkahProphetic() {
         </button>
       </div>
 
+      {walk && walkScene && (
+        <WalkTour
+          prims={walkScene.prims}
+          labels={walkScene.labels}
+          start={{ x: 22, z: -22, yaw: (-135 * Math.PI) / 180 }}
+          title="مكة زمن النبوة"
+          note="إعادة بناء: المواضع من المصادر والأشكال ليست كذلك • لا مسجد ولا جدار في هذا الزمن"
+          onClose={() => setWalk(false)}
+        />
+      )}
       {sel && (
         <div
           style={{

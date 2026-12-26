@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import reg from './places.json';
 import { drawLabels, drawScene, makeProjector, type Cam, type Label, type Prim } from '../scene3d/renderer';
 import type { Handle } from '../makkah/gl3d';
+import { WalkTour } from '../scene3d/WalkTour';
 
 type Src = { work: string; url?: string };
 type Pl = { id: string; name_ar: string; confidence: string; form: string; basis_ar: string; dims_note_ar: string; sources: Src[] };
@@ -120,6 +121,7 @@ export default function AqsaSite() {
   const labelRef = useRef<HTMLCanvasElement | null>(null);
   const [preset, setPreset] = useState<PresetId>('all');
   const [sel, setSel] = useState<string | null>(null);
+  const [walk, setWalk] = useState(false);
   const [mode, setMode] = useState<'unknown' | 'gl' | '2d'>('unknown');
   const handleRef = useRef<Handle | null>(null);
   const hits = useRef<{ id: string; x: number; y: number }[]>([]);
@@ -219,6 +221,9 @@ export default function AqsaSite() {
   return (
     <div dir="rtl" style={{ position: 'relative', borderRadius: 14, overflow: 'hidden', background: '#efe6d2', border: `1px solid ${LINE}`, fontFamily: 'Tajawal, Tahoma, sans-serif' }}>
       <div style={{ padding: '12px 14px 8px' }}>
+        <button onClick={() => setWalk(true)} style={{ float: 'left', border: 0, background: GREEN, color: '#fff', borderRadius: 10, fontSize: 13, padding: '8px 12px', cursor: 'pointer' }}>
+          🚶 امشِ في الساحة
+        </button>
         <h2 style={{ margin: 0, fontSize: 17, color: INK }}>المسجد الأقصى المبارك</h2>
         <p style={{ margin: '2px 0 0', fontSize: 12, color: INK2 }}>ساحة الحرم وقبة الصخرة والمسجد القبلي والمآذن</p>
       </div>
@@ -242,6 +247,9 @@ export default function AqsaSite() {
       </div>
       <p style={{ margin: 0, padding: '8px 12px 12px', fontSize: 11, color: INK2, textAlign: 'center' }}>اسحب للدوران، واضغط على اسم معلم لترى مصدره وأبعاده.</p>
 
+      {walk && (
+        <WalkTour prims={scene.prims} labels={scene.labels} start={{ x: 170, z: -75, yaw: 0 }} title="ساحة المسجد الأقصى" note="مجسّم تعليمي مبسّط • ما لا مصدر له وُسم استنتاجيًّا" onClose={() => setWalk(false)} />
+      )}
       {place && (
         <div style={{ position: 'absolute', insetInline: 0, bottom: 0, maxHeight: '76%', overflow: 'auto', background: '#fffdf7', borderRadius: '16px 16px 0 0', boxShadow: '0 -8px 30px #0002', padding: '14px 16px 18px', zIndex: 20 }}>
           <button onClick={() => setSel(null)} aria-label="إغلاق" style={{ position: 'absolute', insetInlineStart: 12, top: 10, border: 0, background: '#f0e7d5', width: 30, height: 30, borderRadius: '50%', fontSize: 15, color: '#5b4a33', cursor: 'pointer' }}>

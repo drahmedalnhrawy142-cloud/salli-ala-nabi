@@ -7,7 +7,8 @@ import type { Place, Registry, Well } from './types';
 import { CityMap } from './CityMap';
 import { PlanView } from './PlanView';
 import { MD, MW, WH, WT, placeItems } from './geometry';
-import { drawScene, facesOf, makeProjector, type Prim, type Cam, type RGB } from '@/components/scene3d/renderer';
+import { drawScene, facesOf, makeProjector, type Prim, type Cam, type RGB, type Label } from '@/components/scene3d/renderer';
+import { WalkTour } from '@/components/scene3d/WalkTour';
 
 type Box = { id: string; x: number; z: number; w: number; d: number; h: number; color: RGB; alpha: number; hatch?: boolean };
 
@@ -91,6 +92,29 @@ function boxesFor(places: Place[]): Box[] {
   return out;
 }
 
+/** عالم جولة المشي: نفس مواضع السجل بأجسام مجسّمة (أعمدة جذوع نخل، دور طينية، أبواب تُعبَر) */
+function walkWorld(boxes: Box[], places: Place[]) {
+  const prims: Prim[] = [];
+  const gates: { x: number; z: number; w: number; d: number }[] = [];
+  const doorKey = COL.door.join(',');
+  for (const b of boxes) {
+    if (b.id === 'masjid' && b.w === 0.4 && b.d === 0.4) {
+      prims.push({ kind: 'cyl', id: b.id, x: b.x, z: b.z, r: 0.24, h: b.h, seg: 10, color: [112, 80, 46] });
+      continue;
+    }
+    if (b.color.join(',') === doorKey) gates.push({ x: b.x, z: b.z, w: Math.max(b.w, 1.6), d: Math.max(b.d, 1.6) });
+    prims.push({ kind: 'box', id: b.id, x: b.x, z: b.z, w: b.w, d: b.d, h: b.h, color: b.hatch ? ([176, 160, 136] as RGB) : b.color, alpha: 1 });
+  }
+  const labels: Label[] = [];
+  for (const p of places) {
+    if (p.kind === 'زقاق') continue;
+    const it = placeItems(p)[0];
+    if (!it) continue;
+    labels.push({ id: p.id, text: p.name_ar, x: it.x, y: (p.geom?.h ?? 3) + 1.5, z: it.z });
+  }
+  return { prims, labels, gates };
+}
+
 const TXT = {
   ar: {
     title: 'المدينة المنورة في السنة الأولى',
@@ -163,9 +187,11 @@ export function MadinahOneAH() {
   const [selId, setSelId] = useState<string | null>(null);
   const [selWellId, setSelWellId] = useState<string | null>(null);
   const [about, setAbout] = useState(false);
+  const [walk, setWalk] = useState(false);
 
   const places = REG.places;
   const boxes = useMemo(() => boxesFor(places), [places]);
+  const walkW = useMemo(() => (walk ? walkWorld(boxes, places) : null), [walk, boxes, places]);
   const sel = selId ? places.find((p) => p.id === selId) ?? null : null;
   const wells = REG.wells ?? [];
   const selWell: Well | null = selWellId ? wells.find((w) => w.id === selWellId) ?? null : null;
@@ -301,6 +327,14 @@ export function MadinahOneAH() {
   return (
     <div dir={lang === 'ar' ? 'rtl' : 'ltr'} style={{ position: 'relative', borderRadius: 14, overflow: 'hidden', background: '#efe6d2', border: '1px solid #e0d3b8' }}>
       <div style={{ padding: '12px 14px 8px' }}>
+        {lang === 'ar' && (
+          <button
+            onClick={() => setWalk(true)}
+            style={{ float: 'left', border: 0, background: '#1f5e4b', color: '#fff', borderRadius: 10, fontSize: 13, padding: '8px 12px', cursor: 'pointer' }}
+          >
+            🚶 امشِ في المدينة
+          </button>
+        )}
         <h2 style={{ margin: 0, fontSize: 17, color: '#2c2318' }}>{t.title}</h2>
         <p style={{ margin: '2px 0 0', fontSize: 12, color: '#6b5c46' }}>{t.sub}</p>
       </div>
@@ -586,6 +620,17 @@ export function MadinahOneAH() {
             )}
           </dl>
         </div>
+      )}
+      {walk && walkW && (
+        <WalkTour
+          prims={walkW.prims}
+          labels={walkW.labels}
+          gates={walkW.gates}
+          start={{ x: 2, z: 8, yaw: Math.PI / 2 }}
+          title="المسجد النبوي في السنة الأولى"
+          note="إعادة بناء: المواضع من المصادر والأشكال ليست كذلك • لا داخل للبيوت"
+          onClose={() => setWalk(false)}
+        />
       )}
     </div>
   );
