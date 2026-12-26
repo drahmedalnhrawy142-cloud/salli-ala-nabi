@@ -158,8 +158,10 @@ export function buildMasjid1(): Masjid1Scene {
       const hh = MOSQUE.ridgeH - 0.25 + (rnd() - 0.5) * 0.18;
       const lean = (rnd() - 0.5) * 0.16;
       const base = rnd() < 0.3 ? 0.06 : 0;
-      prims.push({ id: `trunk_${r}_${i}`, kind: 'cyl', x, z, r: rr + base, h: hh * 0.35, seg: 10, color: [140, 124, 100], flat: true });
-      prims.push({ id: `trunk_${r}_${i}_up`, kind: 'cyl', x: x + lean, z, r: rr, h: hh * 0.65, y: hh * 0.35, seg: 10, color: COLORS.trunk, flat: true });
+      prims.push({ id: `trunk_${r}_${i}`, kind: 'cyl', x, z, r: rr + base, h: hh * 0.35, seg: 12, color: [176, 162, 138], tex: 'trunk' });
+      prims.push({ id: `trunk_${r}_${i}_up`, kind: 'cyl', x: x + lean, z, r: rr, h: hh * 0.65, y: hh * 0.35, seg: 12, color: [186, 172, 148], tex: 'trunk' });
+      prims.push({ id: `trunk_${r}_${i}_foot`, kind: 'cyl', x, z, r: rr * 1.9 + 0.05, h: 0.02, seg: 10, color: [104, 92, 74], flat: true });
+      prims.push({ id: `trunk_${r}_${i}_top`, kind: 'cyl', x: x + lean, z, r: rr * 1.15, h: 0.07, y: hh - 0.09, seg: 10, color: [96, 84, 66], flat: true });
       x += 3.1 + rnd() * 1.1;
       i++;
     }
@@ -328,7 +330,8 @@ function palm(id: string, x: number, z: number, h = 7): Prim[] {
   segs.forEach(([y0, r0], i) => {
     const dx = lean * (i + 1) * 0.6;
     const dz = lean * (i + 1) * 0.25;
-    out.push({ id: `${id}_trunk_${i}`, kind: 'cyl', x: x + dx, z: z + dz, r: r0, h: h * (i === 2 ? 0.34 : 0.36), y: y0, seg: 10, color: i === 0 ? [140, 124, 100] : COLORS.trunk, flat: true });
+    out.push({ id: `${id}_trunk_${i}`, kind: 'cyl', x: x + dx, z: z + dz, r: r0, h: h * (i === 2 ? 0.34 : 0.36), y: y0, seg: 12, color: i === 0 ? [176, 162, 138] : [186, 172, 148], tex: 'trunk' });
+    if (i === 0) out.push({ id: `${id}_foot`, kind: 'cyl', x: x + dx, z: z + dz, r: r0 * 1.8, h: 0.02, y: y0, seg: 10, color: [104, 92, 74], flat: true });
   });
   const tx = x + lean * 1.8;
   const tz = z + lean * 0.75;

@@ -143,6 +143,12 @@ function textures(THREE: typeof import('three')) {
         g.lineTo(S, cy + wob + hc * 0.5);
         g.stroke();
       }
+      const bandH = 2.5 + Math.random() * 7;
+      const cg = g.createLinearGradient(0, cy + wob + 1, 0, cy + wob + 1 + bandH);
+      cg.addColorStop(0, `rgba(78,62,44,${0.16 + Math.random() * 0.26})`);
+      cg.addColorStop(1, 'rgba(78,62,44,0)');
+      g.fillStyle = cg;
+      g.fillRect(0, cy + wob + 1, S, bandH);
     }
     for (let i = 0; i < 26; i++) {
       const y = Math.random() * S;
@@ -183,6 +189,32 @@ function textures(THREE: typeof import('three')) {
       g.fill();
     }
   });
+  const trunk = tex((g, S) => {
+    g.fillStyle = '#d3c6ae';
+    g.fillRect(0, 0, S, S);
+    let ty = 0;
+    while (ty < S) {
+      ty += S * (0.05 + Math.random() * 0.055);
+      if (ty > S) break;
+      const tilt = (Math.random() - 0.5) * 4;
+      g.strokeStyle = `rgba(104,92,74,${0.32 + Math.random() * 0.3})`;
+      g.lineWidth = 1.5 + Math.random() * 2.6;
+      g.beginPath();
+      g.moveTo(0, ty + tilt);
+      g.bezierCurveTo(S * 0.3, ty + tilt + (Math.random() - 0.5) * 3, S * 0.7, ty - tilt + (Math.random() - 0.5) * 3, S, ty - tilt);
+      g.stroke();
+      g.fillStyle = `rgba(232,220,196,${0.22 + Math.random() * 0.26})`;
+      g.fillRect(0, ty + tilt + 1.4, S, 1.2 + Math.random() * 2.6);
+      g.fillStyle = `rgba(96,84,66,${0.1 + Math.random() * 0.14})`;
+      g.fillRect(0, ty + tilt - 1.6, S, 1.2 + Math.random() * 1.6);
+    }
+    for (let i = 0; i < 900; i++) {
+      const x = Math.random() * S;
+      const yy = Math.random() * S;
+      g.fillStyle = Math.random() < 0.5 ? 'rgba(112,100,82,.10)' : 'rgba(242,234,216,.12)';
+      g.fillRect(x, yy, 1 + Math.random() * 2, 1 + Math.random() * 2);
+    }
+  });
   const brickT = mk(brick);
   return {
     brick: brickT,
@@ -192,6 +224,7 @@ function textures(THREE: typeof import('three')) {
     sand: mk(sand, 14, 14),
     stone: mk(stone),
     blotch: mk(blotch, 9, 9),
+    trunk: mk(trunk, 1, 1),
   };
 }
 
@@ -430,6 +463,19 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     return m;
   };
 
+  const trunkCache = new Map<string, import('three').MeshStandardMaterial>();
+  const trunkMat = (hex: number, h: number) => {
+    const k = `${hex}:${Math.round(h * 2)}`;
+    let m = trunkCache.get(k);
+    if (!m) {
+      const map = T.trunk.clone();
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(1, Math.max(1, Math.round(h / 2.2)));
+      m = new THREE.MeshStandardMaterial({ color: hex, map, roughness: 0.97, metalness: 0 });
+      trunkCache.set(k, m);
+    }
+    return m;
+  };
   const flatMat = (hex: number, rough = 0.9) => {
     const k = `${hex}:flat:${rough}`;
     let m = matCache.get(k);
@@ -453,7 +499,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
       if (pr.rot) mesh.rotation.y = (-pr.rot * Math.PI) / 180;
     } else if (pr.kind === 'cyl') {
       const g = new THREE.CylinderGeometry(pr.r, pr.r, pr.h, Math.min(24, pr.seg ?? 14));
-      mesh = new THREE.Mesh(g, pr.tex === 'plaster' ? plasterMat(hex, pr.h, pr.r * 4) : matFor(hex, 'brick'));
+      mesh = new THREE.Mesh(g, pr.tex === 'plaster' ? plasterMat(hex, pr.h, pr.r * 4) : pr.tex === 'trunk' ? trunkMat(hex, pr.h) : matFor(hex, 'brick'));
       mesh.position.set(pr.x, (pr.y ?? 0) + pr.h / 2, pr.z);
     } else if (pr.kind === 'cone') {
       const g = new THREE.ConeGeometry(pr.r, pr.h, Math.min(24, pr.seg ?? 16));
