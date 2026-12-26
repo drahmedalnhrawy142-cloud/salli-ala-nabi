@@ -7,6 +7,8 @@ export type Handle = {
   /** يحرّك جسمًا معرّفه يبدأ بـ anim_ (يُستثنى من الدمج) */
   move?: (id: string, x: number, z: number) => void;
   setCam: (cam: Cam, instant?: boolean) => void;
+  /** يحوّل نقطة في العالم إلى بكسل داخل اللوحة بالكاميرا الفعلية (لربط اللافتات بأماكنها) */
+  project?: (x: number, y: number, z: number) => { x: number; y: number; on: boolean };
   dispose: () => void;
 };
 
@@ -391,7 +393,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   const allTex = Object.values(T).flatMap((v) => (Array.isArray(v) ? v : [v]));
   for (const tx of allTex) tx.anisotropy = maxAniso;
   const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(1800, 1800),
+    new THREE.PlaneGeometry(4000, 4000),
     new THREE.MeshStandardMaterial({ map: T.sand, color: 0xe8d6b4, roughness: 0.97, metalness: 0 }),
   );
   ground.rotation.x = -Math.PI / 2;
@@ -483,7 +485,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
 
   // طبقة تنويع كبيرة فوق الأرض: تمنع العين من التقاط دورة البلاطة
   const groundOverlay = new THREE.Mesh(
-    new THREE.PlaneGeometry(1800, 1800),
+    new THREE.PlaneGeometry(4000, 4000),
     new THREE.MeshStandardMaterial({ map: T.blotch, transparent: true, opacity: 0.55, roughness: 1, metalness: 0, depthWrite: false }),
   );
   groundOverlay.rotation.x = -Math.PI / 2;
@@ -823,6 +825,16 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
         state.phi = cam.phi;
         state.r = cam.r;
       }
+    },
+    project(x, y, z) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(opts.maxPixelRatio ?? 2, window.devicePixelRatio || 1);
+      const v = new THREE.Vector3(x, y, z).project(camera);
+      return {
+        x: (v.x * 0.5 + 0.5) * rect.width * dpr,
+        y: (-v.y * 0.5 + 0.5) * rect.height * dpr,
+        on: v.z > -1 && v.z < 1,
+      };
     },
     dispose() {
       disposed = true;

@@ -322,10 +322,11 @@ function palm(id: string, x: number, z: number, h = 7): Prim[] {
   // جذع مستدقّ بثلاث قطع، كل واحدة أميل قليلًا: نخلة لا وتد
   const lean = ((h * 37) % 7) / 40 - 0.09;
   const out: Prim[] = [];
+  // قطر الجذع ٠٫٤٤ م عند القاعدة (نخلة حقيقية)، لا ٠٫٦٨ م: كانت تبدو أضخم من الإنسان
   const segs: [number, number][] = [
-    [0, 0.34],
-    [h * 0.36, 0.27],
-    [h * 0.68, 0.21],
+    [0, 0.22],
+    [h * 0.36, 0.185],
+    [h * 0.68, 0.155],
   ];
   segs.forEach(([y0, r0], i) => {
     const dx = lean * (i + 1) * 0.6;
@@ -503,13 +504,48 @@ export function wallTrim(): Prim[] {
 }
 
 /** أناس على البعد: كتلة وكتف ورأس بلا وجه. الوجوه لا تُقرأ، والنبي ﷺ لا يُصوَّر. */
+/**
+ * شخص واحد يقرأ إنسانًا على ارتفاع العين: ثوب مخروطي، كتفان، ذراعان، رأس مغطّى.
+ * لا وجه: الرأس قماش، واللثام يغطّي أسفل الوجه. النبي ﷺ لا يُصوَّر.
+ * rot بالدرجات: ٠ يتّجه نحو +س، وكل الأجزاء تدور معه.
+ */
+export function figure(id: string, x: number, z: number, rot: number, i: number, h = 1.66, load = false): Prim[] {
+  const ROBES: [number, number, number][] = [
+    [176, 160, 132], [148, 132, 106], [124, 112, 92], [164, 148, 120], [136, 128, 112], [110, 100, 86],
+  ];
+  const a = (rot * Math.PI) / 180;
+  const fx = Math.cos(a);
+  const fz = Math.sin(a);
+  const px = -fz;
+  const pz = fx;
+  const robe = ROBES[i % ROBES.length];
+  const tone = (k: number): [number, number, number] => [robe[0] + k, robe[1] + k, robe[2] + k];
+  const out: Prim[] = [
+    // ثوب: مخروط من الأرض إلى الصدر
+    { id: `${id}_robe`, kind: 'cone', x, z, r: 0.33, h: h * 0.56, y: 0, seg: 12, color: robe },
+    // جسم وكتفان
+    { id: `${id}_body`, kind: 'box', x, z, w: 0.36, d: 0.24, h: h * 0.34, y: h * 0.52, rot, color: tone(-6) },
+    { id: `${id}_sh`, kind: 'box', x, z, w: 0.40, d: 0.22, h: h * 0.06, y: h * 0.84, rot, color: tone(4) },
+    // ذراعان
+    { id: `${id}_arm_l`, kind: 'box', x: x + px * 0.22, z: z + pz * 0.22, w: 0.085, d: 0.1, h: h * 0.3, y: h * 0.53, rot, color: tone(-14) },
+    { id: `${id}_arm_r`, kind: 'box', x: x - px * 0.22, z: z - pz * 0.22, w: 0.085, d: 0.1, h: h * 0.3, y: h * 0.53, rot, color: tone(-14) },
+    // رأس بلا ملامح + غطاء
+    { id: `${id}_head`, kind: 'cyl', x, z, r: 0.093, h: h * 0.12, y: h * 0.87, seg: 8, color: [140, 120, 96], flat: true },
+    { id: `${id}_cap`, kind: 'cyl', x, z, r: 0.105, h: h * 0.05, y: h * 0.955, seg: 8, color: tone(-26) },
+    // لثام على أسفل الوجه من الجهة الأمامية
+    { id: `${id}_veil`, kind: 'box', x: x + fx * 0.072, z: z + fz * 0.072, w: 0.17, d: 0.06, h: h * 0.055, y: h * 0.885, rot, color: [78, 68, 56], flat: true },
+  ];
+  if (load) {
+    // حمل على الصدر: يقرأ محمولًا لأن الذراعين حوله
+    out.push({ id: `${id}_load`, kind: 'box', x: x + fx * 0.27, z: z + fz * 0.27, w: 0.34, d: 0.22, h: h * 0.09, y: h * 0.56, rot, color: [186, 162, 124], flat: true });
+  }
+  return out;
+}
+
 export function people(): Prim[] {
   const out: Prim[] = [];
   const L = MOSQUE.lengthM / 2;
   const W = MOSQUE.widthM / 2;
-  const robes: [number, number, number][] = [
-    [206, 196, 176], [186, 174, 152], [168, 156, 136], [198, 186, 162],
-  ];
   const spots: [number, number, number][] = [
     // داخل الصحن: جماعة تحت العريش وفي الصحن، صغيرة في الكادر وبلا وجوه
     [6.5, 8.2, 0.4], [4.2, 9.0, 2.2], [7.8, 6.4, 1.1], [-3.5, 7.6, 3.4],
@@ -527,13 +563,8 @@ export function people(): Prim[] {
     .filter(([x, z]) => Math.hypot(x - cam.x, z - cam.z) > 14)
     .filter(([x, z]) => Math.hypot(x - OUTSIDE_CAM.x, z - OUTSIDE_CAM.z) > 11)
     .forEach(([x, z, rot], i) => {
-    const robe = robes[i % robes.length];
-    const torso = robes[(i + 3) % robes.length];
-    const H = 1.58 + ((i * 37) % 11) / 100;
-    out.push({ id: `person_${i}_robe`, kind: 'cone', x, z, r: 0.34, h: H * 0.6, y: 0, seg: 10, color: robe, flat: true });
-    out.push({ id: `person_${i}_torso`, kind: 'box', x, z, w: 0.42, d: 0.24, h: H * 0.33, y: H * 0.58, rot, color: torso, flat: true });
-    out.push({ id: `person_${i}_head`, kind: 'cyl', x, z, r: 0.1, h: 0.19, y: H * 0.9, seg: 8, color: [196, 174, 146], flat: true });
-    out.push({ id: `person_${i}_cloth`, kind: 'box', x, z, w: 0.3, d: 0.24, h: 0.11, y: H * 0.87, rot, color: [66, 55, 45], flat: true });
-  });
+      const H = 1.58 + ((i * 37) % 11) / 100;
+      out.push(...figure(`person_${i}`, x, z, (rot * 180) / Math.PI, i, H));
+    });
   return out;
 }

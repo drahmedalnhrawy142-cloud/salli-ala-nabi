@@ -4,7 +4,7 @@
 
 import type { Label, Prim } from '../scene3d/renderer';
 import type { WalkNote } from '../scene3d/WalkTour';
-import { anonHouses, buildMasjid1, chambers, COLORS, market, MOSQUE, palmsAround, people, suffa, wallTrim } from './masjid1';
+import { anonHouses, buildMasjid1, chambers, COLORS, figure, market, MOSQUE, palmsAround, people, suffa, wallTrim } from './masjid1';
 
 const L = MOSQUE.lengthM / 2;
 const W = MOSQUE.widthM / 2;
@@ -57,7 +57,7 @@ export function buildWalkWorld(): WalkWorld {
   const mk = market();
 
   // نزيل الأسوار المصمتة وعلامات الأبواب والحجرات الصلبة ونعيد بناءها مفتوحة
-  const drop = /^(wall_w|wall_e|wall_n|door_west_atika|door_east_uthman|door_north|chamber_\d)/;
+  const drop = /^(wall_w|wall_e|wall_n|door_west_atika|door_east_uthman|door_north|chamber_\d|person_|anim_)/;
   const prims: Prim[] = [...base.prims, ...wallTrim(), ...sf.prims, ...mk.prims, ...palmsAround(), ...anonHouses(), ...people()].filter((p) => !drop.test(String(p.id)));
   void ch;
 
@@ -185,23 +185,41 @@ export function buildWalkWorld(): WalkWorld {
   });
 
   // ===== مشاهد حيّة (أشخاص بلا وجوه؛ والنبي ﷺ لا يُصوَّر) =====
-  const ROBES: [number, number, number][] = [[206, 196, 176], [186, 174, 152], [168, 156, 136], [198, 186, 162]];
-  const person = (id: string, x: number, z: number, i: number) => {
-    prims.push({ id: `anim_${id}_body`, kind: 'cyl', x, z, r: 0.24, h: 1.42, seg: 8, color: ROBES[i % 4], flat: true });
-    prims.push({ id: `anim_${id}_head`, kind: 'cyl', x, z, r: 0.115, h: 0.23, y: 1.42, seg: 8, color: [58, 48, 40], flat: true });
+  const PART = ['robe', 'body', 'sh', 'arm_l', 'arm_r', 'head', 'cap', 'veil', 'load'] as const;
+  const carry = (id: string, x: number, z: number, rot: number, i: number, load: boolean) => {
+    const fs = figure(`anim_${id}`, x, z, rot, i, 1.62 + ((i * 23) % 9) / 100, load);
+    prims.push(...fs);
+  };
+  const move = (out: { id: string; x: number; z: number }[], id: string, x: number, z: number) => {
+    for (const p of PART) out.push({ id: `anim_${id}_${p}`, x, z });
   };
   // ١) حَمَلة اللبن إلى المسجد: كومة غرب الباب، والموضع داخل الصحن
   const PILE = -L - 6;
   const SITE = -L + 7;
   const NB = 6;
-  for (let k = 0; k < NB; k++) {
-    person(`b${k}`, PILE, -1.3, k);
-    prims.push({ id: `anim_b${k}_brick`, kind: 'box', x: PILE, z: -1.3, w: k === 0 ? 0.5 : 0.46, d: k === 0 ? 0.46 : 0.23, h: k === 0 ? 0.22 : 0.11, y: 0.95, color: [196, 170, 128], flat: true });
+  // لا أشكال بشرية في المشي حتى تُبنى أجسامًا تُقرأ ناسًا: المخروط على الرمل أسوأ من شارع فاضي
+  void carry;
+  // كومة لبن مبنية على الأرض عند موضع البناء — لا لبن معلّق في الهواء
+  for (let k = 0; k < 9; k++) {
+    const row = Math.floor(k / 3);
+    const col = k % 3;
+    prims.push({
+      id: `brickpile_${k}`,
+      kind: 'box',
+      x: SITE + (col - 1) * 0.5,
+      z: 0.9 + row * 0.24,
+      w: 0.46,
+      d: 0.23,
+      h: 0.11,
+      y: row === 0 ? 0 : 0.11,
+      color: [190, 168, 132],
+      flat: true,
+    });
   }
   // ٢) سوق: روّاد يتنقلون بين البضائع
   const MC = { x: -L - 16, z: -W - 16 };
   const NS = 5;
-  for (let k = 0; k < NS; k++) person(`s${k}`, MC.x, MC.z, k + 1);
+
   const animate = (t: number) => {
     const out: { id: string; x: number; z: number }[] = [];
     for (let k = 0; k < NB; k++) {
@@ -210,21 +228,15 @@ export function buildWalkWorld(): WalkWorld {
       const per = 20;
       const u = ((t + k * 3.3) % per) / per;
       let x: number;
-      let carry = false;
-      if (u < 0.45) {
-        x = PILE + (SITE - PILE) * (u / 0.45);
-        carry = true;
-      } else if (u < 0.55) x = SITE;
+      if (u < 0.45) x = PILE + (SITE - PILE) * (u / 0.45);
+      else if (u < 0.55) x = SITE;
       else x = SITE + (PILE - SITE) * ((u - 0.55) / 0.45);
-      out.push({ id: `anim_b${k}_body`, x, z });
-      out.push({ id: `anim_b${k}_head`, x, z });
-      out.push({ id: `anim_b${k}_brick`, x: carry ? x + 0.12 : SITE + 0.6 + (k % 3) * 0.5, z: carry ? z : z + 0.9 });
+      move(out, `b${k}`, x, z);
     }
     for (let k = 0; k < NS; k++) {
       const x = MC.x + 7 * Math.cos(0.11 * t + k * 1.3);
       const z = MC.z + 6 * Math.sin(0.08 * t + k * 2.1);
-      out.push({ id: `anim_s${k}_body`, x, z });
-      out.push({ id: `anim_s${k}_head`, x, z });
+      move(out, `s${k}`, x, z);
     }
     return out;
   };
@@ -250,13 +262,20 @@ export function buildWalkWorld(): WalkWorld {
       'الموضع التاريخي للسوق في الجزء الجنوبي من المدينة (المناخة)؛ فهذا السوق الصغير قرب المسجد تمثيل استنتاجي، وحركة الناس وبضائعهم غير موثقة بالتفصيل.',
   });
 
+  // نفس خامات المشهد العلوي وإضاءته: الصور المصوّرة الحقيقية وخريطة البيئة HDR،
+  // وإلا رسم المشي نسخة باهتة من نفس المكان.
   return {
     animate,
     prims,
     labels,
     notes,
-    start: { x: 1.5, z: W - 4.5, yaw: Math.PI },
-    mountOpts: { light: { exposure: 0.92, hemi: 0.72, sun: 1.55 }, air: { fogNear: 22, fogFar: 260, fogColor: 0xe2c9a2, horizon: 0.62, dust: 800, overlay: false } },
+    start: { x: 0.5, z: -W + 6, yaw: Math.PI },
+    mountOpts: {
+      pbr: true,
+      env: '/tex/env.hdr',
+      light: { exposure: 1.05, hemi: 0.8, sun: 2.2, sunPos: [-46, 36, 58] },
+      air: { fogNear: 22, fogFar: 260, fogColor: 0xe2c9a2, horizon: 0.78, dust: 520, overlay: false },
+    },
   };
 }
 

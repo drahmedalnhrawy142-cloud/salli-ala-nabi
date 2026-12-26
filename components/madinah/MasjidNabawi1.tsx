@@ -5,7 +5,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MOSQUE } from './masjid1';
-import { drawLabels, drawScene, makeProjector, type Cam } from '../scene3d/renderer';
+import { drawLabels, drawScene, type Cam } from '../scene3d/renderer';
 import type { Handle } from '../makkah/gl3d';
 import { WalkTour } from '../scene3d/WalkTour';
 import { buildWalkWorld, isIndoor } from './walkMadinah';
@@ -90,16 +90,23 @@ export default function MasjidNabawi1({ bare = false }: { bare?: boolean } = {})
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene]);
 
+  // تغيير الكاميرا (زر «من فوق» مثلًا) يصل للمحرك فورًا
+  useEffect(() => {
+    if (mode === 'gl') handleRef.current?.setCam(cam);
+  }, [cam, mode]);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || mode === 'unknown') return;
+    let raf = 0;
     const draw = () => {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const rect = canvas.getBoundingClientRect();
       const W = Math.round(rect.width * dpr);
       const H = Math.round(rect.height * dpr);
       if (W < 4 || H < 4) return;
-      let project;
+      // اللافتات تُسقط من الكاميرا الحالية كل إطار: تثبت على مكانها ولا تتحرك مع الصورة
+      let project: (p: [number, number, number]) => { x: number; y: number; z: number } | null;
       if (mode === '2d') {
         canvas.width = W;
         canvas.height = H;
@@ -107,8 +114,12 @@ export default function MasjidNabawi1({ bare = false }: { bare?: boolean } = {})
         if (!ctx) return;
         project = drawScene(ctx, W, H, cam, scene.prims, '#cfe0f0', { r: 900, color: '#e6d9bf' }).project;
       } else {
-        handleRef.current?.setCam(cam);
-        project = makeProjector(cam, W, H).project;
+        const h = handleRef.current;
+        project = (p) => {
+          const q = h?.project?.(p[0], p[1], p[2]);
+          if (!q || !q.on) return null;
+          return { x: q.x, y: q.y, z: 1 };
+        };
       }
       const lc = labelRef.current;
       const lctx = lc ? lc.getContext('2d') : null;
@@ -122,19 +133,26 @@ export default function MasjidNabawi1({ bare = false }: { bare?: boolean } = {})
       drawLabels(
         lctx,
         (pt) => {
-          const r = project(pt);
+          const r = project(pt as [number, number, number]);
           if (!r) return null;
           if (r.x < pad || r.x > W - pad || r.y < pad || r.y > H - pad) return null;
-          return { ...r, y: r.y - 16 * dpr };
+          return { x: r.x, y: r.y - 16 * dpr, z: r.z };
         },
         scene.labels,
         { max: 12, plate: 1, font: `${Math.round(13 * dpr)}px Tajawal, Tahoma, sans-serif` },
       );
     };
-    draw();
+    const loop = () => {
+      draw();
+      raf = requestAnimationFrame(loop);
+    };
+    loop();
     const ro = new ResizeObserver(draw);
     ro.observe(canvas);
-    return () => ro.disconnect();
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
   }, [scene, cam, mode]);
 
   if (bare) {
