@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { BeadTasbih, type BeadStyle } from '@/components/TasbeehBeads';
+import { type BeadStyle } from '@/components/TasbeehBeads';
 import { Figure } from '@/components/learn/Figure';
 import { toAr } from '@/components/quran/data';
 import { gardenAdd } from '@/components/garden/store';
@@ -78,6 +78,8 @@ export function SalawatGame({ onPrayer }: { onPrayer?: () => void }) {
   const [total, setTotal] = useState(0);
   const [rounds, setRounds] = useState(0);
   const [phase, setPhase] = useState<Phase>('run');
+  const [walking, setWalking] = useState(false);
+  const walkT = useRef<number | undefined>(undefined);
 
   const countRef = useRef(0);
   const targetRef = useRef(33);
@@ -100,6 +102,7 @@ export function SalawatGame({ onPrayer }: { onPrayer?: () => void }) {
     preloadVoice();
     return () => {
       if (timer.current) window.clearTimeout(timer.current);
+      if (walkT.current) window.clearTimeout(walkT.current);
     };
   }, []);
 
@@ -122,6 +125,9 @@ export function SalawatGame({ onPrayer }: { onPrayer?: () => void }) {
     setTotal((t) => t + 1);
 
     playBead();
+    setWalking(true);
+    if (walkT.current) window.clearTimeout(walkT.current);
+    walkT.current = window.setTimeout(() => setWalking(false), 650);
     try {
       navigator.vibrate?.(next === targetRef.current ? [30, 40, 60] : 12);
     } catch {}
@@ -184,214 +190,230 @@ export function SalawatGame({ onPrayer }: { onPrayer?: () => void }) {
   const done = target > 0 && count >= target;
   const progress = target > 0 ? Math.min(1, count / target) : (count % LOOP) / LOOP;
   const arrived = phase !== 'run';
+  // ثلاث مراحل لونية: ذهبي (١–٣) ثم أخضر (٤–٥) ثم أزرق (٦–٨)
+  const ph = stage <= 2 ? 0 : stage <= 4 ? 1 : 2;
+  const seg = (a: number, b: number) => Math.max(0, Math.min(1, (progress - a) / (b - a)));
+  const segs = [seg(0, 3 / 8), seg(3 / 8, 5 / 8), seg(5 / 8, 1)];
+  const walkerX = 20 + progress * 62;
+
+  // الحبّات: من (الحالية − ١) إلى (الحالية + ٩)، مكانها حسب الفرق
+  const beads: { n: number; slot: number }[] = [];
+  for (let n = Math.max(1, bead - 1); n <= Math.min(LOOP, bead + 9); n++) beads.push({ n, slot: n - bead });
+  const geo = (slot: number) => {
+    if (slot < 0) return { x: 40.6, y: 120, r: 5, o: 0 };
+    if (slot === 0) return { x: 40.6, y: 105.6, r: 7.2, o: 1 };
+    const k = slot - 1;
+    return { x: 47.2 + k * 7.4, y: 83.8 - k * 4.3, r: Math.max(1.8, 4.9 - k * 0.34), o: 1 };
+  };
+  const tassel = bead + 9 >= LOOP ? geo(LOOP - bead + 0.9) : null;
 
   return (
-    <div
-      className={`sng-wrap sng-${st.id}`}
-      style={{ '--sng-tint': st.tint, '--sng-deep': st.deep, '--sng-glow': st.glow } as CSSProperties}
-    >
-      {/* شريط المراحل الثمانية */}
-      <div className="sng-top">
-        <p className="sng-stage">
-          <b>{st.name}</b>
-          <span>{`المرحلة ${toAr(stage + 1)} من ٨`}</span>
+    <div className={`sng-wrap sng-p${ph}`} style={{ '--sng-tint': st.tint } as CSSProperties}>
+      <div
+        className="sng-scene"
+        onClick={tap}
+        role="button"
+        tabIndex={0}
+        aria-label="اضغط لتحريك حبّة والصلاة على النبي ﷺ"
+      >
+        {/* بوكيه خلفي */}
+        {[
+          [12, 20, 70, 0],
+          [80, 36, 54, 2],
+          [30, 70, 38, 4],
+          [86, 92, 44, 1],
+          [8, 112, 30, 3],
+          [64, 118, 62, 5],
+          [50, 52, 26, 6],
+        ].map(([x, y, d, dl], i) => (
+          <i key={i} className="sng-bk" style={{ left: `${x}cqw`, top: `${y}cqw`, width: `${d}cqw`, height: `${d}cqw`, animationDelay: `${dl}s` }} />
+        ))}
+
+        {/* الرأس: المصدر والعبارة والعدّاد */}
+        <p className="sng-src0">رواه مسلم ٤٠٨</p>
+        <p className="sng-phrase">صلى الله عليه وسلم</p>
+        <p className="sng-sub">مَنْ صَلَّى عَلَيَّ صَلَاةً وَاحِدَةً صَلَّى اللَّهُ عَلَيْهِ بِهَا عَشْرًا</p>
+        <p className="sng-cnt">
+          <b>{toAr(count)}</b>
+          <span>{target > 0 ? `/${toAr(target)}` : ' ∞'}</span>
         </p>
-        <div className="sng-dots" aria-hidden="true">
-          {STAGES.map((s, i) => (
-            <span key={s.id} className={`sng-dot${i <= stage ? ' sng-on' : ''}`} style={{ '--sng-c': s.tint } as CSSProperties} />
+        <div className="sng-segs" aria-hidden="true">
+          {segs.map((v, i) => (
+            <span key={i}>
+              <i style={{ width: `${v * 100}%` }} />
+            </span>
           ))}
         </div>
-      </div>
 
-      {/* خيط السبحة: ٣٣ حبّة، والخامة بتتغيّر مع المرحلة */}
-      <BeadTasbih
-        N={LOOP}
-        c={bead}
-        taps={count}
-        style={st.id}
-        name="صلى الله عليه وسلم"
-        num={toAr(count)}
-        of={target > 0 ? `من ${toAr(target)}` : 'بلا حد ∞'}
-        onTap={tap}
-      />
-
-      {/* الطريق: الشخصية بتتقدّم لحد موضع السجود */}
-      <div className="sng-track">
-        <svg viewBox="0 0 360 124" className="sng-track-svg" aria-hidden="true">
-          <defs>
-            <linearGradient id="sng-path" x1="1" y1="0" x2="0" y2="0">
-              <stop offset="0" stopColor="#4a1406" />
-              <stop offset=".42" stopColor="#123a44" />
-              <stop offset="1" stopColor="#6a5218" />
-            </linearGradient>
-            <radialGradient id="sng-halo">
-              <stop offset="0" stopColor="#ffd24a" stopOpacity=".5" />
-              <stop offset="1" stopColor="#ffd24a" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <ellipse cx="34" cy="88" rx="54" ry="28" fill="url(#sng-halo)" opacity={arrived ? 1 : 0.4} />
-          <rect x="4" y="88" width="352" height="12" rx="6" fill="url(#sng-path)" opacity=".9" />
-          {Array.from({ length: 11 }, (_, i) => (
-            <ellipse key={i} cx={336 - i * 30} cy={94} rx="7" ry="2.4" fill="#fff3c4" opacity={i / 10 <= progress ? 0.6 : 0.14} />
-          ))}
-          {/* النار والماء تحت الطريق زي المشهد الأصلي */}
-          <text x="300" y="121" fontSize="14">🔥</text>
-          <text x="150" y="120" fontSize="13">💧</text>
-          <text x="228" y="121" fontSize="11" opacity=".85">💧</text>
-          {/* موضع السجود في آخر الطريق */}
-          <g transform="translate(34 88)">
-            <rect x="-26" y="-8" width="52" height="12" rx="3" fill="#7a1c28" />
-            <rect x="-26" y="-8" width="52" height="12" rx="3" fill="none" stroke="#e8c25a" strokeWidth="1" strokeDasharray="3 2" />
-          </g>
+        {/* الخيط */}
+        <svg className="sng-string" viewBox="0 0 100 177.8" aria-hidden="true">
+          <path d="M40.6 98.4 C40.6 90 42 86 47.2 83.8 L104 52" fill="none" stroke="rgba(255,225,150,.55)" strokeWidth=".35" />
         </svg>
-        <div className="sng-walker" style={{ left: `${92 - progress * 82}%` }}>
-          <Figure plain pose={arrived ? 'sujud' : 'stand'} ms={arrived ? 900 : 300} vb="66 22 160 214" />
-        </div>
-      </div>
+        {beads.map(({ n, slot }) => {
+          const g = geo(slot);
+          return (
+            <i
+              key={n}
+              className={`sng-bd b-${st.id}${slot === 0 ? ' sng-act' : ''}`}
+              style={{ left: `${g.x}cqw`, top: `${g.y}cqw`, width: `${g.r * 2}cqw`, height: `${g.r * 2}cqw`, opacity: g.o }}
+            />
+          );
+        })}
+        {beads
+          .filter((b) => b.n % 11 === 0 && b.n < LOOP && b.slot >= 1)
+          .map((b) => {
+            const g = geo(b.slot + 0.5);
+            return <u key={`sp${b.n}`} className="sng-sp" style={{ left: `${g.x}cqw`, top: `${g.y}cqw`, width: `${g.r * 0.9}cqw`, height: `${g.r * 1.9}cqw` }} />;
+          })}
+        {tassel && <u className="sng-tas" style={{ left: `${tassel.x}cqw`, top: `${tassel.y}cqw` }} />}
 
-      {/* الهدف والصوت */}
-      <div className="sng-ctl">
-        <div className="sng-goals">
+        {/* حلقة الحبّة الحالية واسم المرحلة */}
+        <i key={`ring${count}`} className="sng-ring" />
+        <div className="sng-lab">
+          <small>{`التسبيحة ${toAr(stage + 1)} / ٨`}</small>
+          <b>{st.name}</b>
+        </div>
+
+        {/* الطريق: حبل رفيع فوق النار والشخصية تمشي عليه */}
+        <div className="sng-rock" />
+        <div className="sng-land" />
+        <div className="sng-rope" />
+        <svg className="sng-fire" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
+          {[0, 1, 2].map((l) => (
+            <g key={l} className={`sng-fl sng-fl${l}`}>
+              <path
+                d={Array.from({ length: 14 }, (_, i) => `${i === 0 ? 'M' : 'L'}${i * 7.2 + (l * 2.4) % 7} ${i % 2 ? [3, 9, 15][l] : [19, 23, 27][l]}`).join(' ') + ' L100 32 L0 32 Z'}
+                fill={['#ff7a18', '#ffb02e', '#ffe27a'][l]}
+                opacity={[0.9, 0.85, 0.8][l]}
+              />
+            </g>
+          ))}
+        </svg>
+        <div className={`sng-walker${walking ? ' sng-walk' : ''}${arrived ? ' sng-arr' : ''}`} style={{ left: `${walkerX}cqw` }}>
+          <svg viewBox="0 0 40 80" aria-hidden="true">
+            <g className="sng-limb sng-l2"><path d="M20 46 L18 62 L16 77" /></g>
+            <g className="sng-limb sng-a2"><path d="M20 24 L16 36 L18 44" /></g>
+            <path d="M20 16 L20 46" className="sng-torso" />
+            <circle cx="20" cy="9" r="7.5" className="sng-head" />
+            <circle cx="22.5" cy="8" r=".9" fill="#2a2418" />
+            <g className="sng-limb sng-l1"><path d="M20 46 L22 62 L25 77" /></g>
+            <g className="sng-limb sng-a1"><path d="M20 24 L25 35 L22 44" /></g>
+          </svg>
+        </div>
+
+        {/* الهدف والصوت */}
+        <div className="sng-ctl" onClick={(e) => e.stopPropagation()}>
           <span className="sng-lbl">الهدف</span>
           {TARGETS.map((t) => (
-            <button
-              key={t}
-              type="button"
-              className={`sng-chip${t === target ? ' sng-on' : ''}`}
-              onClick={() => pickTarget(t)}
-              aria-pressed={t === target}
-            >
+            <button key={t} type="button" className={`sng-chip${t === target ? ' sng-on' : ''}`} onClick={() => pickTarget(t)} aria-pressed={t === target}>
               {t > 0 ? toAr(t) : '∞'}
             </button>
           ))}
-        </div>
-        <button
-          type="button"
-          className={`sng-sound${muted ? '' : ' sng-on'}`}
-          onClick={toggleMute}
-          aria-pressed={!muted}
-        >
-          {`الصوت: ${muted ? 'مكتوم' : 'مفعّل'}`}
-        </button>
-      </div>
-
-      <p className="sng-hint">كل حبّة خطوة نحو السجود</p>
-      {rounds > 0 && <p className="sng-rounds">{`أتممت ${toAr(rounds)} ${rounds === 1 ? 'دورة' : 'دورات'}`}</p>}
-
-      {/* بطاقة الختام بعد السجود */}
-      {phase === 'finale' && (
-        <div className="sng-final" role="dialog" aria-label="انتهت الدورة">
-          <div className="sng-burst" aria-hidden="true" />
-          <div className="sng-fig">
-            <Figure plain marks={false} pose="sujud" ms={900} vb="58 132 176 112" />
-          </div>
-          <p className="sng-had">
-            «مَنْ صَلَّى عَلَيَّ صَلَاةً وَاحِدَةً صَلَّى اللَّهُ عَلَيْهِ بِهَا عَشْرًا»
-          </p>
-          <p className="sng-src">رواه مسلم (٤٠٨)</p>
-          <p className="sng-done">{`أتممت ${toAr(target)} صلاة على النبي ﷺ`}</p>
-          <button type="button" className="sng-new" onClick={newRound}>
-            دورة جديدة
+          <button type="button" className={`sng-chip sng-snd${muted ? '' : ' sng-on'}`} onClick={toggleMute} aria-pressed={!muted} aria-label={muted ? 'تشغيل الصوت' : 'كتم الصوت'}>
+            {muted ? '🔇' : '🔊'}
           </button>
         </div>
-      )}
+        <p className="sng-hint">{rounds > 0 ? `اضغط في أي مكان • أتممت ${toAr(rounds)} ${rounds === 1 ? 'دورة' : 'دورات'}` : 'اضغط في أي مكان — كل حبّة خطوة'}</p>
+
+        {/* بطاقة الختام بعد السجود */}
+        {phase === 'finale' && (
+          <div className="sng-final" role="dialog" aria-label="انتهت الدورة" onClick={(e) => e.stopPropagation()}>
+            <div className="sng-rays" aria-hidden="true" />
+            <div className="sng-burst" aria-hidden="true" />
+            <div className="sng-fig">
+              <Figure plain marks={false} pose="sujud" ms={900} vb="58 132 176 112" />
+            </div>
+            <p className="sng-had">«مَنْ صَلَّى عَلَيَّ صَلَاةً وَاحِدَةً صَلَّى اللَّهُ عَلَيْهِ بِهَا عَشْرًا»</p>
+            <p className="sng-src">رواه مسلم (٤٠٨)</p>
+            <p className="sng-done">{`أتممت ${toAr(target)} صلاة على النبي ﷺ`}</p>
+            <button type="button" className="sng-new" onClick={newRound}>
+              دورة جديدة
+            </button>
+          </div>
+        )}
+      </div>
 
       <style>{`
-        .sng-wrap {
-          position: relative;
-          margin: 6px auto 0;
-          padding: 10px 10px 14px;
-          border-radius: 22px;
-          background:
-            radial-gradient(120% 80% at 50% 0%, var(--sng-glow), transparent 70%),
-            linear-gradient(180deg, var(--sng-deep), #08070a 75%);
-          border: 1px solid var(--sng-glow);
-          box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 0 60px var(--sng-glow);
-          transition: background .6s ease, border-color .6s ease, box-shadow .6s ease;
-          overflow: hidden;
+        .sng-wrap { width: min(100%, 520px); margin: 6px auto 0; direction: ltr; }
+        .sng-scene {
+          position: relative; width: 100%; aspect-ratio: 9 / 16; container-type: inline-size; overflow: hidden;
+          border-radius: 22px; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none;
+          background: radial-gradient(120% 70% at 30% 40%, var(--bg1), var(--bg0) 75%);
+          transition: background .9s ease; border: 1px solid rgba(255,255,255,.08); box-shadow: 0 10px 30px rgba(0,0,0,.5);
         }
-        .sng-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 4px 6px; }
-        .sng-dots { display: flex; gap: 5px; }
-        .sng-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); }
-        .sng-dot.sng-on { background: var(--sng-c); border-color: transparent; box-shadow: 0 0 8px var(--sng-c); }
-        .sng-stage { display: flex; flex-direction: column; align-items: flex-end; margin: 0; line-height: 1.3; }
-        .sng-stage b { font-family: var(--font-ruqaa), serif; font-size: 1rem; color: #fff1c4; }
-        .sng-stage span { font-family: var(--font-kufi), sans-serif; font-size: .72rem; color: rgba(255,241,196,.65); }
-
-        .sng-track { position: relative; height: 124px; margin: 2px 2px 0; }
-        .sng-track-svg { display: block; width: 100%; height: 100%; }
-        .sng-walker {
-          position: absolute; bottom: 25px; width: 58px; transform: translateX(-50%);
-          transition: left .5s cubic-bezier(.4,0,.2,1);
-          filter: drop-shadow(0 4px 6px rgba(0,0,0,.6));
-          animation: sng-bob 2.4s ease-in-out infinite;
-        }
-        @keyframes sng-bob { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -3px); } }
-
-        .sng-ctl { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-        .sng-goals { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
-        .sng-lbl { font-family: var(--font-kufi), sans-serif; font-size: .8rem; color: rgba(255,241,196,.7); }
-        .sng-chip {
-          font-family: var(--font-kufi), sans-serif; font-weight: 700; font-size: .95rem;
-          min-width: 46px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
-          border: 1px solid rgba(232,194,90,.4); background: transparent; color: #e8c25a;
-        }
-        .sng-chip.sng-on { background: rgba(232,194,90,.2); color: #f6e49c; border-color: rgba(232,194,90,.75); }
-        .sng-sound {
-          align-self: center; font-family: var(--font-kufi), sans-serif; font-size: .85rem;
-          padding: 6px 14px; border-radius: 999px; cursor: pointer;
-          border: 1px solid rgba(255,150,120,.45); background: transparent; color: #ffb19c;
-        }
-        .sng-sound.sng-on { border-color: rgba(232,194,90,.5); color: #f1d77a; }
-        .sng-hint { font-family: var(--font-ruqaa), serif; text-align: center; color: rgba(255,241,196,.72); font-size: .88rem; margin: 10px 0 0; }
-        .sng-rounds { font-family: var(--font-kufi), sans-serif; text-align: center; color: #e8c25a; font-size: .8rem; margin: 4px 0 0; }
-
-        .sng-final {
-          position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column;
-          align-items: center; justify-content: center; gap: 6px; padding: 16px 14px;
-          background: radial-gradient(90% 70% at 50% 30%, rgba(52,38,10,.97), rgba(8,7,10,.985));
-          backdrop-filter: blur(7px) saturate(.85);
-          -webkit-backdrop-filter: blur(7px) saturate(.85);
-          animation: sng-fade .45s ease-out both;
-        }
+        .sng-p0 { --bg0: #0a0804; --bg1: #2a1f0a; --acc: #f1d77a; --accg: rgba(241,215,122,.65); --bk: rgba(255,210,120,.13); }
+        .sng-p1 { --bg0: #03100a; --bg1: #0f3a26; --acc: #6df0b0; --accg: rgba(109,240,176,.65); --bk: rgba(110,240,170,.12); }
+        .sng-p2 { --bg0: #030814; --bg1: #0d2a55; --acc: #77c8ff; --accg: rgba(119,200,255,.65); --bk: rgba(110,180,255,.14); }
+        .sng-bk { position: absolute; border-radius: 50%; background: var(--bk); transform: translate(-50%, -50%); animation: sng-fl 9s ease-in-out infinite alternate; transition: background .9s; }
+        @keyframes sng-fl { from { transform: translate(-50%, -50%) scale(1); } to { transform: translate(-46%, -56%) scale(1.12); } }
+        .sng-scene p { margin: 0; position: absolute; left: 0; right: 0; text-align: center; direction: rtl; }
+        .sng-src0 { top: 15cqw; font-family: var(--font-kufi), sans-serif; font-size: 3.4cqw; color: rgba(255,255,255,.75); letter-spacing: .3cqw; }
+        .sng-phrase { top: 21cqw; font-family: var(--font-ruqaa), serif; font-size: 10cqw; line-height: 1.5; white-space: nowrap; color: var(--acc); text-shadow: 0 0 5cqw var(--accg); transition: color .9s, text-shadow .9s; }
+        .sng-sub { top: 42cqw; font-family: var(--font-ruqaa), serif; font-size: 3.7cqw; color: rgba(255,255,255,.78); padding: 0 8cqw; }
+        .sng-cnt { top: 52cqw; display: flex; justify-content: center; align-items: baseline; gap: 1cqw; direction: ltr !important; }
+        .sng-cnt b { font-family: var(--font-kufi), sans-serif; font-size: 11cqw; color: #fff; font-weight: 800; }
+        .sng-cnt span { font-family: var(--font-kufi), sans-serif; font-size: 4.4cqw; color: rgba(255,255,255,.55); }
+        .sng-segs { position: absolute; top: 68cqw; left: 29.6cqw; width: 40.8cqw; display: flex; gap: 2.3cqw; }
+        .sng-segs span { flex: 1; height: .7cqw; background: rgba(255,255,255,.18); border-radius: 1cqw; overflow: hidden; }
+        .sng-segs i { display: block; height: 100%; background: var(--acc); transition: width .35s; }
+        .sng-string { position: absolute; left: 0; top: 0; width: 100cqw; height: 177.8cqw; pointer-events: none; }
+        .sng-bd { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); background: var(--bead); box-shadow: inset -.7cqw -1cqw 1.4cqw rgba(0,0,0,.55), 0 .8cqw 1.4cqw rgba(0,0,0,.45); transition: left .38s cubic-bezier(.3,.7,.2,1), top .38s cubic-bezier(.3,.7,.2,1), width .38s, height .38s, opacity .38s; }
+        .sng-bd::after { content: ''; position: absolute; left: 22%; top: 14%; width: 34%; height: 24%; border-radius: 50%; background: rgba(255,255,255,.7); filter: blur(.25cqw); transform: rotate(-30deg); }
+        .sng-act { z-index: 2; box-shadow: inset -.7cqw -1cqw 1.4cqw rgba(0,0,0,.55), 0 0 4cqw var(--accg); }
+        .b-lapis { --bead: radial-gradient(circle at 35% 30%, #6e93ec, #1c3fa8 55%, #0a1a55); }
+        .b-kuka { --bead: radial-gradient(circle at 35% 30%, #9c5230, #4a1f10 55%, #1d0a05); }
+        .b-amber { --bead: radial-gradient(circle at 35% 30%, #ffc260, #d06a1c 55%, #6a2c08); }
+        .b-jade { --bead: radial-gradient(circle at 35% 30%, #7ae0ad, #1f8a55 55%, #0b3d26); }
+        .b-pearl { --bead: radial-gradient(circle at 35% 30%, #ffffff, #e6dfd2 55%, #a39b8e); }
+        .b-oltu { --bead: radial-gradient(circle at 35% 30%, #5e5e68, #17171c 55%, #000); }
+        .b-silver { --bead: radial-gradient(circle at 35% 30%, #ffffff, #b6bfca 55%, #6b7480); }
+        .b-light { --bead: radial-gradient(circle at 35% 30%, #fffbe0, #ffd75a 55%, #d49a1c); }
+        .sng-sp { position: absolute; transform: translate(-50%, -50%) rotate(-30deg); background: linear-gradient(90deg, #8a6420, #ffe08a, #8a6420); border-radius: .5cqw; }
+        .sng-tas { position: absolute; width: 2.6cqw; height: 9cqw; transform: translate(-30%, -8%) rotate(8deg); background: linear-gradient(180deg, #c42a3c, #7a1220); clip-path: polygon(35% 0, 65% 0, 100% 100%, 0 100%); }
+        .sng-ring { position: absolute; left: 40.6cqw; top: 105.6cqw; width: 14.4cqw; height: 14.4cqw; border-radius: 50%; border: .45cqw solid var(--acc); box-shadow: 0 0 3cqw var(--accg), inset 0 0 2cqw var(--accg); transform: translate(-50%, -50%); animation: sng-pop .45s ease-out; transition: border-color .9s; z-index: 3; pointer-events: none; }
+        @keyframes sng-pop { 0% { transform: translate(-50%, -50%) scale(.8); opacity: .3; } 55% { transform: translate(-50%, -50%) scale(1.18); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); } }
+        .sng-lab { position: absolute; left: 56.5cqw; top: 98cqw; direction: rtl; text-align: left; display: flex; flex-direction: column; gap: .8cqw; }
+        .sng-lab::before { content: ''; position: absolute; left: -7cqw; top: 4.5cqw; width: 4.5cqw; height: .3cqw; background: var(--acc); opacity: .6; }
+        .sng-lab small { font-family: var(--font-kufi), sans-serif; font-size: 3cqw; color: var(--acc); transition: color .9s; }
+        .sng-lab b { font-family: var(--font-kufi), sans-serif; font-size: 4.6cqw; color: #fff; }
+        .sng-rock { position: absolute; left: 0; width: 21cqw; top: 146.6cqw; bottom: 0; background: linear-gradient(180deg, #141428, #07070f); clip-path: polygon(0 0, 100% 0, 96% 20%, 100% 45%, 94% 70%, 100% 100%, 0 100%); }
+        .sng-land { position: absolute; left: 80cqw; right: 0; top: 146.6cqw; bottom: 0; background: linear-gradient(180deg, #14532e, #072a17); clip-path: polygon(4% 0, 100% 0, 100% 100%, 0 100%, 6% 55%); }
+        .sng-rope { position: absolute; left: 20.8cqw; right: 0; top: 146.2cqw; height: .5cqw; background: linear-gradient(90deg, rgba(255,235,170,.9), rgba(255,235,170,.55)); box-shadow: 0 0 1.6cqw rgba(255,225,140,.6); }
+        .sng-fire { position: absolute; left: 21cqw; width: 59cqw; top: 147cqw; height: 30.8cqw; }
+        .sng-fl { transform-box: fill-box; transform-origin: 50% 100%; animation: sng-flick .7s ease-in-out infinite alternate; }
+        .sng-fl1 { animation-duration: .55s; animation-delay: -.2s; } .sng-fl2 { animation-duration: .45s; animation-delay: -.35s; }
+        @keyframes sng-flick { from { transform: scaleY(.82); } to { transform: scaleY(1.12); } }
+        .sng-walker { position: absolute; top: 118cqw; width: 11cqw; height: 28.6cqw; transform: translateX(-50%); transition: left .55s cubic-bezier(.4,0,.2,1); filter: drop-shadow(0 1cqw 1.4cqw rgba(0,0,0,.5)); }
+        .sng-walker svg { width: 100%; height: 100%; overflow: visible; }
+        .sng-walker path, .sng-limb path { fill: none; stroke: #e8dfc6; stroke-width: 5.4; stroke-linecap: round; stroke-linejoin: round; }
+        .sng-torso { stroke: #efe6cf; } .sng-head { fill: #f3ecd8; }
+        .sng-limb { transform-box: view-box; transform-origin: 20px 46px; }
+        .sng-a1, .sng-a2 { transform-origin: 20px 24px; }
+        .sng-l2 path, .sng-a2 path { stroke: #bdb49c; }
+        .sng-walk .sng-l1, .sng-walk .sng-a2 { animation: sng-sw .3s ease-in-out infinite alternate; }
+        .sng-walk .sng-l2, .sng-walk .sng-a1 { animation: sng-sw .3s ease-in-out infinite alternate-reverse; }
+        @keyframes sng-sw { from { transform: rotate(-26deg); } to { transform: rotate(26deg); } }
+        .sng-arr { animation: sng-jump .5s ease-out; }
+        @keyframes sng-jump { 50% { transform: translateX(-50%) translateY(-4cqw); } }
+        .sng-ctl { position: absolute; left: 50%; bottom: 7cqw; transform: translateX(-50%); display: flex; align-items: center; gap: 1.6cqw; padding: 1.6cqw 2.4cqw; border-radius: 99px; background: rgba(8,6,4,.6); backdrop-filter: blur(4px); direction: rtl; white-space: nowrap; }
+        .sng-lbl { font-family: var(--font-kufi), sans-serif; font-size: 3.2cqw; color: rgba(255,241,196,.8); }
+        .sng-chip { font-family: var(--font-kufi), sans-serif; font-weight: 700; font-size: 3.8cqw; min-width: 9cqw; padding: 1.1cqw 2.4cqw; border-radius: 99px; cursor: pointer; border: 1px solid rgba(232,194,90,.4); background: transparent; color: #e8c25a; }
+        .sng-chip.sng-on { background: rgba(232,194,90,.22); color: #f6e49c; border-color: rgba(232,194,90,.8); }
+        .sng-hint { position: absolute; bottom: 2cqw; left: 0; right: 0; text-align: center; font-family: var(--font-kufi), sans-serif; font-size: 2.8cqw; color: rgba(255,241,196,.7); }
+        .sng-final { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6cqw; padding: 5cqw; background: radial-gradient(90% 70% at 50% 35%, rgba(60,44,10,.97), rgba(8,7,10,.985)); animation: sng-fade .5s ease-out both; overflow: hidden; direction: rtl; }
         @keyframes sng-fade { from { opacity: 0; } to { opacity: 1; } }
-        .sng-burst {
-          position: absolute; left: 50%; top: 30%; width: 10px; height: 10px; border-radius: 50%;
-          background: #fff8d9; box-shadow: 0 0 18px 9px rgba(255,215,120,.85); opacity: 0;
-          animation: sng-golden-burst 1.1s .1s ease-out forwards;
-        }
-        .sng-burst::before, .sng-burst::after {
-          content: ''; position: absolute; inset: -18px; border: 2px solid rgba(255,232,170,.85);
-          border-radius: 50%; animation: sng-burst-ring .95s .15s ease-out forwards;
-        }
-        .sng-burst::after { inset: -30px; animation-delay: .24s; }
-        @keyframes sng-golden-burst {
-          0% { transform: translate(-50%, 50%) scale(.1); opacity: 0; }
-          25% { transform: translate(-50%, 50%) scale(2.6); opacity: 1; }
-          100% { transform: translate(-50%, 50%) scale(.6); opacity: 0; }
-        }
-        @keyframes sng-burst-ring {
-          0% { transform: scale(.25); opacity: 0; }
-          25% { opacity: 1; }
-          100% { transform: scale(1.9); opacity: 0; }
-        }
-        .sng-fig { width: 178px; max-width: 62%; margin: 2px 0 0; filter: drop-shadow(0 8px 16px rgba(0,0,0,.45)); }
-        .sng-had {
-          font-family: var(--font-ruqaa), serif; font-size: 1.02rem; line-height: 1.85;
-          color: #fff4cf; text-align: center; margin: 6px 0 0; text-shadow: 0 1px 6px #000;
-        }
-        .sng-src { font-family: var(--font-kufi), sans-serif; font-size: .8rem; color: #e8c25a; margin: 0; }
-        .sng-done { font-family: var(--font-ruqaa), serif; font-size: .95rem; color: #ffe9a8; margin: 6px 0 0; }
-        .sng-new {
-          margin-top: 10px; font-family: var(--font-kufi), sans-serif; font-weight: 700; font-size: 1rem;
-          padding: 10px 26px; border-radius: 999px; cursor: pointer; color: #2a1a05;
-          border: 0; background: linear-gradient(180deg, #ffe9a0, #d6a83a);
-          box-shadow: 0 6px 18px rgba(214,168,58,.35);
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .sng-walker { animation: none; }
-          .sng-burst, .sng-burst::before, .sng-burst::after { animation-duration: .01s; }
-        }
+        .sng-rays { position: absolute; left: 50%; top: 34%; width: 220cqw; height: 220cqw; transform: translate(-50%, -50%); background: repeating-conic-gradient(from 0deg, rgba(255,226,140,.28) 0 6deg, transparent 6deg 18deg); -webkit-mask: radial-gradient(circle, #000 0, transparent 62%); mask: radial-gradient(circle, #000 0, transparent 62%); animation: sng-spin 40s linear infinite; }
+        @keyframes sng-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+        .sng-burst { position: absolute; left: 50%; top: 34%; width: 3cqw; height: 3cqw; border-radius: 50%; background: #fff8d9; box-shadow: 0 0 6cqw 3cqw rgba(255,215,120,.9); opacity: 0; animation: sng-golden-burst 1.1s .1s ease-out forwards; }
+        @keyframes sng-golden-burst { 0% { transform: translate(-50%, -50%) scale(.1); opacity: 0; } 25% { transform: translate(-50%, -50%) scale(3); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(.8); opacity: .3; } }
+        .sng-scene .sng-final p { position: relative; left: auto; right: auto; }
+        .sng-fig svg { width: 100%; height: 100%; display: block; }
+        .sng-fig { position: relative; flex: none; width: 50cqw; aspect-ratio: 176 / 112; filter: drop-shadow(0 2cqw 4cqw rgba(0,0,0,.45)); }
+        .sng-had { position: relative; font-family: var(--font-ruqaa), serif; font-size: 5.2cqw; line-height: 1.9; color: #fff4cf; text-align: center; margin: 2cqw 0 0; text-shadow: 0 1px 6px #000; }
+        .sng-src { position: relative; font-family: var(--font-kufi), sans-serif; font-size: 3.4cqw; color: #e8c25a; margin: 0; }
+        .sng-done { position: relative; font-family: var(--font-ruqaa), serif; font-size: 4.6cqw; color: #ffe9a8; margin: 1.5cqw 0 0; }
+        .sng-new { position: relative; margin-top: 3cqw; font-family: var(--font-kufi), sans-serif; font-weight: 700; font-size: 4.4cqw; padding: 2.6cqw 8cqw; border-radius: 999px; cursor: pointer; color: #2a1a05; border: 0; background: linear-gradient(180deg, #ffe9a0, #d6a83a); box-shadow: 0 6px 18px rgba(214,168,58,.35); }
+        @media (prefers-reduced-motion: reduce) { .sng-bk, .sng-fl, .sng-rays, .sng-walk * { animation: none !important; } }
       `}</style>
     </div>
   );
