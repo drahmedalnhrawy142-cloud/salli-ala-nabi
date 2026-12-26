@@ -27,18 +27,25 @@ function tex(draw: (g: CanvasRenderingContext2D, S: number) => void, S = 512) {
 
 function textures(THREE: typeof import('three')) {
   const brick = tex((g, S) => {
-    g.fillStyle = '#b98d5f';
+    // بلاطة واحدة = ٤ لبنات عرضًا (١٫٨٤ م) × ٨ مدامك (٠٫٨٨ م)
+    g.fillStyle = '#b3a894';
     g.fillRect(0, 0, S, S);
+    const cols = 4;
     const rows = 8;
+    const bw = S / cols;
+    const bh = S / rows;
     for (let r = 0; r < rows; r++) {
-      const y = (r * S) / rows;
-      const off = r % 2 ? S / 12 : 0;
-      for (let c = 0; c < 6; c++) {
-        const x = (c * S) / 6 + off;
-        const v = 150 + Math.round(Math.random() * 26);
-        g.fillStyle = `rgb(${v + 20},${v - 16},${v - 60})`;
-        g.fillRect(x + 1, y + 1, S / 6 - 2, S / rows - 2);
+      const courseTint = 168 + Math.floor(Math.random() * 26);
+      for (let c = 0; c < cols; c++) {
+        const off = r % 2 ? bw / 2 : 0;
+        const x = ((c * bw + off) % S + S) % S;
+        const jitter = courseTint + Math.floor(Math.random() * 14) - 7;
+        g.fillStyle = `rgb(${jitter},${jitter - 12},${jitter - 34})`;
+        g.fillRect(x + 1, r * bh + 1, bw - 2, bh - 2);
+        if (x + bw > S) g.fillRect(x - S + 1, r * bh + 1, bw - 2, bh - 2);
       }
+      g.fillStyle = 'rgba(96,82,62,.35)';
+      g.fillRect(0, r * bh, S, 1.5);
     }
   });
   const palm = tex((g, S) => {
@@ -102,7 +109,7 @@ function textures(THREE: typeof import('three')) {
       const y = Math.random() * S;
       const grd = g.createRadialGradient(x, y, 0, x, y, r);
       const dark = Math.random() > 0.5;
-      grd.addColorStop(0, dark ? 'rgba(120,96,58,.16)' : 'rgba(255,246,224,.14)');
+      grd.addColorStop(0, dark ? 'rgba(112,88,52,.30)' : 'rgba(255,248,228,.20)');
       grd.addColorStop(1, 'rgba(255,255,255,0)');
       g.fillStyle = grd;
       g.beginPath();
@@ -117,7 +124,7 @@ function textures(THREE: typeof import('three')) {
     palm: mk(palm, 1, 1),
     sand: mk(sand, 14, 14),
     stone: mk(stone),
-    blotch: mk(blotch, 5, 5),
+    blotch: mk(blotch, 9, 9),
   };
 }
 
@@ -225,27 +232,50 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
 
     const weedGeo = new THREE.ConeGeometry(0.028, 0.24, 3);
     const weedMat = new THREE.MeshStandardMaterial({ color: 0x9a9460, roughness: 1, metalness: 0 });
-    const weeds = new THREE.InstancedMesh(weedGeo, weedMat, 700);
+    const weeds = new THREE.InstancedMesh(weedGeo, weedMat, 2100);
     for (let i = 0; i < 700; i++) {
       const a = rnd() * Math.PI * 2;
       const rr = 5 + rnd() * 90;
-      v.set(Math.cos(a) * rr, 0.2, Math.sin(a) * rr);
-      e.set((rnd() - 0.5) * 0.4, rnd() * 3, (rnd() - 0.5) * 0.4);
-      q.setFromEuler(e);
-      const s = 0.45 + rnd() * 0.7;
-      sc.set(s, s, s);
-      m4.compose(v, q, sc);
-      weeds.setMatrixAt(i, m4);
+      const cx = Math.cos(a) * rr;
+      const cz = Math.sin(a) * rr;
+      // خصلة من ٣ ورقات بميل مختلف
+      for (let b = 0; b < 3; b++) {
+        v.set(cx + (rnd() - 0.5) * 0.22, 0.11, cz + (rnd() - 0.5) * 0.22);
+        e.set((rnd() - 0.5) * 0.5, rnd() * 3, (rnd() - 0.5) * 0.5);
+        q.setFromEuler(e);
+        const s = 0.4 + rnd() * 0.55;
+        sc.set(s, s, s);
+        m4.compose(v, q, sc);
+        weeds.setMatrixAt(i * 3 + b, m4);
+      }
     }
     weeds.castShadow = true;
     scene.add(weeds);
 
+    // حصى ناعم منتشر
+    const gravelGeo = new THREE.IcosahedronGeometry(0.045, 0);
+    const gravelMat = new THREE.MeshStandardMaterial({ color: 0x9d9280, roughness: 1, metalness: 0 });
+    const gravel = new THREE.InstancedMesh(gravelGeo, gravelMat, 2600);
+    for (let i = 0; i < 2600; i++) {
+      const a = rnd() * Math.PI * 2;
+      const rr = 2 + rnd() * 95;
+      v.set(Math.cos(a) * rr, 0.015 + rnd() * 0.02, Math.sin(a) * rr);
+      e.set(rnd() * 3, rnd() * 3, rnd() * 3);
+      q.setFromEuler(e);
+      const s = 0.5 + rnd() * 1.4;
+      sc.set(s, s * 0.5, s);
+      m4.compose(v, q, sc);
+      gravel.setMatrixAt(i, m4);
+    }
+    gravel.receiveShadow = true;
+    scene.add(gravel);
+
     // بقع رطبة داكنة
-    const dampMat = new THREE.MeshStandardMaterial({ color: 0x6d5a3e, transparent: true, opacity: 0.3, roughness: 1, metalness: 0, depthWrite: false });
-    for (let i = 0; i < 14; i++) {
+    const dampMat = new THREE.MeshStandardMaterial({ color: 0x5d4a30, transparent: true, opacity: 0.5, roughness: 1, metalness: 0, depthWrite: false });
+    for (let i = 0; i < 22; i++) {
       const a = rnd() * Math.PI * 2;
       const rr = 6 + rnd() * 55;
-      const w = 1.2 + rnd() * 3.4;
+      const w = 3 + rnd() * 6;
       const patch = new THREE.Mesh(new THREE.PlaneGeometry(w, w * (0.5 + rnd() * 0.8)), dampMat);
       patch.rotation.x = -Math.PI / 2;
       patch.rotation.z = rnd() * 3;
@@ -264,6 +294,24 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   scene.add(groundOverlay);
 
   const matCache = new Map<string, import('three').MeshStandardMaterial>();
+  // بلاطة الطوب = ١٫٨٤ × ٠٫٨٨ م، فالتكرار يحسب من مقاس الجسم نفسه
+  const brickCache = new Map<string, import('three').MeshStandardMaterial>();
+  const brickMat = (hex: number, w: number, h: number, d: number) => {
+    const face = Math.max(w, d);
+    const rx = Math.max(1, Math.round((face / 1.84) * 2) / 2);
+    const ry = Math.max(1, Math.round((h / 0.88) * 2) / 2);
+    const k = `${hex}:${rx}:${ry}`;
+    let m = brickCache.get(k);
+    if (!m) {
+      const map = T.brickV[brickCache.size % 4];
+      const c = map.clone();
+      c.needsUpdate = true;
+      c.repeat.set(rx, ry);
+      m = new THREE.MeshStandardMaterial({ color: hex, map: c, roughness: 0.93, metalness: 0 });
+      brickCache.set(k, m);
+    }
+    return m;
+  };
   let matSeq = 0;
   const matFor = (hex: number, mapKey: 'brick' | 'palm' | 'stone') => {
     const v = mapKey === 'brick' ? matSeq++ % 4 : 0;
@@ -294,7 +342,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     let mesh: import('three').Mesh | null = null;
     if (pr.kind === 'box') {
       const g = new THREE.BoxGeometry(pr.w, pr.h, pr.d);
-      mesh = new THREE.Mesh(g, matFor(hex, 'brick'));
+      mesh = new THREE.Mesh(g, brickMat(hex, pr.w, pr.h, pr.d));
       mesh.position.set(pr.x, pr.h / 2, pr.z);
       if (pr.rot) mesh.rotation.y = (-pr.rot * Math.PI) / 180;
     } else if (pr.kind === 'cyl') {
