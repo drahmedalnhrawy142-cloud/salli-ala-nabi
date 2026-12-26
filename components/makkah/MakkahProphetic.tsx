@@ -119,10 +119,28 @@ export default function MakkahProphetic() {
       lctx.clearRect(0, 0, W, H);
       const strongOnly = preset === 'all' || preset === 'map';
       const list = labelsOn ? scene.labels.filter((l) => !strongOnly || l.strong) : [];
-      drawLabels(lctx, project, list, {
-        max: strongOnly ? 10 : 34,
-        font: `${Math.round(13 * dpr)}px Tajawal, Tahoma, sans-serif`,
+      // التسميات جوه الإطار وما فوق الشيء اللي بتسمّيه
+      // التسمية تظهر بس لو مرساها جوه الإطار، وما تتحركش للطرف
+      const pad = 18 * dpr;
+      const safe = (p: { x: number; y: number }) => ({
+        x: p.x,
+        y: p.y - 18 * dpr,
       });
+      const inFrame = (p: { x: number; y: number }) =>
+        p.x > pad && p.x < W - pad && p.y > pad && p.y < H - pad;
+      drawLabels(
+        lctx,
+        (pt) => {
+          const r = project(pt);
+          if (!r || !inFrame(r)) return null;
+          return { ...r, ...safe(r) };
+        },
+        list,
+        {
+          max: strongOnly ? 10 : 34,
+          font: `${Math.round(13 * dpr)}px Tajawal, Tahoma, sans-serif`,
+        },
+      );
       drawMarks(lctx, project, scene.marks ?? [], {
         font: `${Math.round(12 * dpr)}px Tajawal, Tahoma, sans-serif`,
       });

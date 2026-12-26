@@ -13,6 +13,8 @@ export type Base = {
   alpha?: number;
   /** تظليل مائل: الشكل استنتاجي */
   hatch?: boolean;
+  /** بلا خامة نقش: لون صريح (كسوة البيت) */
+  flat?: boolean;
 };
 
 export type Prim =

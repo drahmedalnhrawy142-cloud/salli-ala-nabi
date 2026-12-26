@@ -79,7 +79,7 @@ function textures(THREE: typeof import('three')) {
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
   };
-  return { brick: mk(brick), palm: mk(palm, 1, 1), sand: mk(sand, 40, 40), stone: mk(stone) };
+  return { brick: mk(brick), palm: mk(palm, 1, 1), sand: mk(sand, 24, 24), stone: mk(stone) };
 }
 
 export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], cam0: Cam, opts: Opts = {}): Promise<Handle | null> {
@@ -102,26 +102,26 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   renderer.toneMappingExposure = 1.05;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0xe4d9c0, 140, 620);
+  scene.fog = new THREE.Fog(SKY_BOT, 150, 900);
 
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.4, 2400);
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.4, 9000);
 
   // سماء متدرّجة: قبة كبيرة بمادة بسيطة
-  const skyGeo = new THREE.SphereGeometry(1200, 24, 14);
+  const skyGeo = new THREE.SphereGeometry(4000, 32, 18);
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
     uniforms: { top: { value: new THREE.Color(SKY_TOP) }, bot: { value: new THREE.Color(SKY_BOT) } },
     vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: 'uniform vec3 top; uniform vec3 bot; varying float h; void main(){ float t = clamp(h*0.5+0.5, 0.0, 1.0); gl_FragColor = vec4(mix(bot, top, pow(t,1.1)), 1.0); }',
+    fragmentShader: 'uniform vec3 top; uniform vec3 bot; varying float h; void main(){ float t = clamp(h, 0.0, 1.0); gl_FragColor = vec4(mix(bot, top, pow(t, 0.65)), 1.0); }',
   });
   const sky = new THREE.Mesh(skyGeo, skyMat);
   scene.add(sky);
 
   // إضاءة
-  const hemi = new THREE.HemisphereLight(0xeaf2ff, 0xc9ab84, 2.0);
+  const hemi = new THREE.HemisphereLight(0xeaf2ff, 0xd8bb92, 3.3);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xffeccb, 1.75);
+  const sun = new THREE.DirectionalLight(0xffeccb, 1.45);
   sun.position.set(70, 120, 60);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -131,8 +131,9 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   sun.shadow.camera.bottom = -110;
   sun.shadow.camera.far = 400;
   sun.shadow.bias = -0.0008;
+  (sun.shadow as unknown as { intensity: number }).intensity = 0.55;
   scene.add(sun);
-  scene.add(new THREE.AmbientLight(0xfff3dd, 0.5));
+  scene.add(new THREE.AmbientLight(0xfff3dd, 0.75));
 
   const T = textures(THREE);
 
@@ -156,6 +157,15 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     return m;
   };
 
+  const flatMat = (hex: number) => {
+    const k = `${hex}:flat`;
+    let m = matCache.get(k);
+    if (!m) {
+      m = new THREE.MeshLambertMaterial({ color: hex });
+      matCache.set(k, m);
+    }
+    return m;
+  };
   const group = new THREE.Group();
   for (const pr of prims) {
     const hex = ((pr.color[0] << 16) | (pr.color[1] << 8) | pr.color[2]) >>> 0;
@@ -185,6 +195,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
       mesh.position.y = (pr.y ?? 0) + pr.h;
     }
     if (!mesh) continue;
+    if (pr.flat) mesh.material = flatMat(hex);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     group.add(mesh);

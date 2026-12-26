@@ -62,7 +62,7 @@ export const COLORS = {
   named: [169, 118, 47] as [number, number, number],
   anonymous: [176, 160, 134] as [number, number, number],
   roof: [138, 112, 78] as [number, number, number],
-  mountain: [186, 172, 146] as [number, number, number],
+  mountain: [146, 132, 110] as [number, number, number],
   rock: [138, 126, 105] as [number, number, number],
   well: [47, 111, 143] as [number, number, number],
   maqam: [201, 162, 39] as [number, number, number],
@@ -131,7 +131,13 @@ export function buildScene(reg: Registry, state: StateId, preset: PresetId) {
   // ===== البيت =====
   const quad = houseQuad(state, cubit);
   const h = st.height_cubits * cubit;
-  prims.push({ kind: 'prism', id: 'kaaba', pts: quad, h, color: [43, 42, 43] });
+  // الكسوة: لون صريح بلا نقش، وحزام ذهبي في الثلث الأعلى
+  prims.push({ kind: 'prism', id: 'kaaba', pts: quad, h, color: [30, 29, 31], flat: true });
+  {
+    const k = 0.06;
+    const bandPts = quad.map(([px, pz]) => [px * (1 + k), pz * (1 + k)] as [number, number]);
+    prims.push({ kind: 'prism', id: 'kiswa_band', pts: bandPts, y: h * 0.66, h: 0.42, color: [206, 170, 104], flat: true });
+  }
   labels.push({ id: 'kaaba', text: 'البيت الحرام', x: 0, y: h + 3, z: 0, strong: true });
 
   // الباب: وجه الركن الأسود–الشامي (الشمالي الشرقي)، مرتفع عن الأرض
@@ -263,15 +269,21 @@ export function buildScene(reg: Registry, state: StateId, preset: PresetId) {
 
   // ===== بيوت مجهولة النسبة: تحيط بالعرصة وتملأ الحلقة =====
   const rnd = lcg(20260806);
+  const ROOFS: [number, number, number][] = [
+    [138, 112, 78],
+    [156, 132, 96],
+    [120, 98, 70],
+    [166, 146, 112],
+  ];
   const blocked = (x: number, z: number) => {
     const r = Math.hypot(x, z);
-    if (r < 30) return true; // العرصة
+    if (r < 40) return true; // العرصة
     // ممر المسعى
     const t = ((x - safa[0]) * (marwa[0] - safa[0]) + (z - safa[1]) * (marwa[1] - safa[1])) / (len * len);
     if (t > -0.05 && t < 1.05) {
       const px = safa[0] + t * (marwa[0] - safa[0]);
       const pz = safa[1] + t * (marwa[1] - safa[1]);
-      if (Math.hypot(x - px, z - pz) < 20) return true;
+      if (Math.hypot(x - px, z - pz) < 24) return true;
     }
     return false;
   };
@@ -280,7 +292,7 @@ export function buildScene(reg: Registry, state: StateId, preset: PresetId) {
   while (placed < 240 && tries < 9000) {
     tries++;
     const ang = rnd() * Math.PI * 2;
-    const rad = 29 + rnd() * rnd() * 95;
+    const rad = 39 + rnd() * rnd() * 92;
     const x = Math.cos(ang) * rad;
     const z = Math.sin(ang) * rad;
     if (blocked(x, z)) continue;
@@ -302,16 +314,16 @@ export function buildScene(reg: Registry, state: StateId, preset: PresetId) {
       ],
       y: hh,
       h: 0.55,
-      color: COLORS.roof ?? COLORS.anonymous,
+      color: ROOFS[placed % ROOFS.length],
     });
     placed++;
   }
 
   // ===== الجبال =====
   const mounts: [string, number, number, number, number, string][] = [
-    ['abu_qubays', 340, 130, 190, 74, 'جبل أبي قبيس'],
-    ['quayqian', -300, -120, 205, 70, 'جبل قعيقعان'],
-    ['khundama', 290, -260, 150, 58, 'خطم الخندمة'],
+    ['abu_qubays', 330, 130, 150, 58, 'جبل أبي قبيس'],
+    ['quayqian', -290, -120, 160, 54, 'جبل قعيقعان'],
+    ['khundama', 280, -250, 125, 46, 'خطم الخندمة'],
   ];
   for (const [id, x, z, r, mh, name] of mounts) {
     // سلسلة قمم متفاوتة تكسر شكل المخروط المفرد
@@ -339,8 +351,8 @@ export function buildScene(reg: Registry, state: StateId, preset: PresetId) {
 
   // ===== الكاميرا =====
   const cams: Record<PresetId, Cam> = {
-    all: { theta: 0.62, phi: 0.9, r: 270, tx: 20, ty: 3, tz: 10 },
-    front: { theta: 0.95, phi: 1.08, r: 40, tx: 0, ty: 4.5, tz: 0 },
+    all: { theta: 0.62, phi: 1.02, r: 265, tx: 20, ty: 6, tz: 10 },
+    front: { theta: 0.95, phi: 1.06, r: 92, tx: 0, ty: 6, tz: 0 },
     above_kaaba: { theta: 0.35, phi: 0.24, r: 85, tx: 0, ty: 0, tz: 0 },
     map: { theta: 0, phi: 0.03, r: 700, tx: 30, ty: 0, tz: 20 },
   };
