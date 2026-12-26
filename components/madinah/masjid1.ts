@@ -53,7 +53,39 @@ export function buildMasjid1(): Masjid1Scene {
   const labels: Label[] = [];
 
   // أرض مدكوكة
-  prims.push({ id: 'earth', kind: 'box', x: 0, z: 0, w: MOSQUE.lengthM, d: MOSQUE.widthM, h: 0.04, color: COLORS.earth, flat: true });
+  prims.push({ id: 'earth', kind: 'box', x: 0, z: 0, w: MOSQUE.lengthM, d: MOSQUE.widthM, h: 0.04, color: [196, 176, 144], flat: true });
+  // بقع أرضية متفاوتة داخل الصحن: الأرض مدكوكة لا مصبوغة
+  {
+    let seed = 771;
+    const rnd = () => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    };
+    for (let i = 0; i < 26; i++) {
+      const bx = (rnd() - 0.5) * (MOSQUE.lengthM - 4);
+      const bz = (rnd() - 0.5) * (MOSQUE.widthM - 4);
+      const bw = 2.5 + rnd() * 5;
+      const bd = 2 + rnd() * 4.5;
+      const t = rnd();
+      prims.push({
+        id: `earth_patch_${i}`,
+        kind: 'box',
+        x: bx,
+        z: bz,
+        w: bw,
+        d: bd,
+        h: 0.045,
+        color: t < 0.4 ? [184, 164, 132] : t < 0.75 ? [206, 188, 156] : [172, 152, 122],
+        flat: true,
+      });
+    }
+    // اصفرار رملي عند قدم السور حيث يزحف الرمل
+    const skirt = 1.6;
+    prims.push({ id: 'drift_s', kind: 'box', x: 0, z: W - t - skirt / 2, w: MOSQUE.lengthM - 2 * t, d: skirt, h: 0.05, color: [214, 196, 160], flat: true });
+    prims.push({ id: 'drift_n', kind: 'box', x: 0, z: -W + t + skirt / 2, w: MOSQUE.lengthM - 2 * t, d: skirt, h: 0.05, color: [210, 192, 158], flat: true });
+    prims.push({ id: 'drift_w', kind: 'box', x: -L + t + skirt / 2, z: 0, w: skirt, d: MOSQUE.widthM - 2 * t, h: 0.05, color: [208, 190, 156], flat: true });
+    prims.push({ id: 'drift_e', kind: 'box', x: L - t - skirt / 2, z: 0, w: skirt, d: MOSQUE.widthM - 2 * t, h: 0.05, color: [206, 188, 154], flat: true });
+  }
 
   // الأسوار: أربعة أضلاع بسماكة ذراع ونصف، وكلها قامة
   const wall = (id: string, x: number, z: number, w: number, d: number) =>
@@ -66,11 +98,25 @@ export function buildMasjid1(): Masjid1Scene {
   // العريش: صفوف جذوع نخل على الجانب الجنوبي، وسقف جريد
   const rows = 3;
   const depth = 9; // عمق الظلة بالمتر (استنتاجي)
+  // جذوع نخل (جذع) لا أعمدة مصنوعة: أقطار مختلفة، بعضها أغلظ عند القاعدة، وميل طفيف، وتباعد غير منتظم
+  let seed = 4242;
+  const rnd = () => {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    return seed / 2147483648;
+  };
   for (let r = 0; r < rows; r++) {
     const z = W - t - 1.6 - r * (depth / rows);
-    for (let i = 0; i < 7; i++) {
-      const x = -L + 2.6 + i * ((MOSQUE.lengthM - 5.2) / 6);
-      prims.push({ id: `trunk_${r}_${i}`, kind: 'cyl', x, z, r: 0.18, h: MOSQUE.ridgeH - 0.25, seg: 10, color: COLORS.trunk });
+    let x = -L + 2.4;
+    let i = 0;
+    while (x < L - 2.4) {
+      const rr = 0.15 + rnd() * 0.09;
+      const hh = MOSQUE.ridgeH - 0.25 + (rnd() - 0.5) * 0.18;
+      const lean = (rnd() - 0.5) * 0.16;
+      const base = rnd() < 0.3 ? 0.06 : 0;
+      prims.push({ id: `trunk_${r}_${i}`, kind: 'cyl', x, z, r: rr + base, h: hh * 0.35, seg: 10, color: [126, 94, 58] });
+      prims.push({ id: `trunk_${r}_${i}_up`, kind: 'cyl', x: x + lean, z, r: rr, h: hh * 0.65, y: hh * 0.35, seg: 10, color: COLORS.trunk });
+      x += 3.1 + rnd() * 1.1;
+      i++;
     }
   }
   prims.push({
@@ -330,11 +376,14 @@ export function anonHouses(): Prim[] {
     const w = 3.6 + rnd() * 3.4;
     const d = 3.4 + rnd() * 3.2;
     const h = 2.1 + rnd() * 1.5;
-    const dark = rnd() < 0.3 ? 22 : 0;
+    // طين حجازي: مغرة إلى رمادي-بني. التغيّر في الإضاءة والدفء، لا في درجة اللون.
+    const light = 0.78 + rnd() * 0.3; // إضاءة البناء
+    const warm = 0.9 + rnd() * 0.18; // دفء الطين
+    const grey = rnd() < 0.28 ? 0.9 : 1; // بعض الدور أرمد
     const tint: [number, number, number] = [
-      198 + Math.floor(rnd() * 40) - dark,
-      176 + Math.floor(rnd() * 34) - dark,
-      142 + Math.floor(rnd() * 30) - dark,
+      Math.min(236, Math.round(212 * light * warm * grey)),
+      Math.min(216, Math.round(196 * light * (0.96 + (warm - 0.9) * 0.6) * grey)),
+      Math.min(184, Math.round(170 * light * (0.9 + (warm - 0.9) * 0.3) * grey)),
     ];
     out.push({ id: `anon_${placed}`, kind: 'box', x, z, w, d, h, color: tint, tex: 'plaster' });
     // باب: فتحة داكنة على أحد الجانبين
@@ -405,7 +454,7 @@ export function people(): Prim[] {
   const L = MOSQUE.lengthM / 2;
   const W = MOSQUE.widthM / 2;
   const robes: [number, number, number][] = [
-    [232, 226, 210], [214, 206, 188], [198, 190, 172], [226, 218, 198],
+    [206, 196, 176], [186, 174, 152], [168, 156, 136], [198, 186, 162],
   ];
   const spots: [number, number, number][] = [
     // في السوق
@@ -419,6 +468,7 @@ export function people(): Prim[] {
   const cam = OUTSIDE_CAM;
   spots
     .filter(([x, z]) => Math.hypot(x - cam.x, z - cam.z) > 14)
+    .filter(([x, z]) => Math.abs(x) > MOSQUE.lengthM / 2 + 2.5 || Math.abs(z) > MOSQUE.widthM / 2 + 2.5)
     .forEach(([x, z, rot], i) => {
     const robe = robes[i % robes.length];
     out.push({ id: `person_${i}_body`, kind: 'cyl', x, z, r: 0.24, h: 1.42, seg: 8, color: robe, flat: true });
