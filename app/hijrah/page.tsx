@@ -9,21 +9,20 @@ export default function HijrahPage() {
   const [walk, setWalk] = useState(true);
   const world = useMemo(() => buildWalkWorld(), []);
   // وضع كاميرا للتصوير من زاوية معيّنة: ?x=&z=&yaw= (معاينة محلية بس)
-  const [start, setStart] = useState(world.start);
+  // البناء بيحصل بعد التركيب عشان الـstart يتقرأ متزامن قبل أول تركيب لـWalkTour
+  const [start, setStart] = useState<{ x: number; z: number; yaw: number } | null>(null);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const nx = q.get('x'), nz = q.get('z'), ny = q.get('yaw');
-    if (nx !== null || nz !== null || ny !== null) {
-      setStart({
-        x: nx !== null ? Number(nx) : world.start.x,
-        z: nz !== null ? Number(nz) : world.start.z,
-        yaw: ny !== null ? Number(ny) : world.start.yaw,
-      });
-    }
+    setStart({
+      x: nx !== null ? Number(nx) : world.start.x,
+      z: nz !== null ? Number(nz) : world.start.z,
+      yaw: ny !== null ? Number(ny) : world.start.yaw,
+    });
   }, [world]);
   return (
     <div style={{ position: 'fixed', inset: 0, background: '#0d1220' }}>
-      {walk ? (
+      {walk && start ? (
         <WalkTour
           prims={world.prims}
           labels={world.labels}
