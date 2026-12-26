@@ -205,6 +205,170 @@ export function buildWalkWorld(): WalkWorld {
   // النخلة بقت موديل حقيقي (GLB) في الشارع — شوف props تحت
 
 
+  // ── الكهف: كتلة صخرية غرب البلد، تجويف بمدخل واحد ونور بارد جاي من برّه بس ──
+  // شرط ثابت: مفيش أي شكل ممكن يتلخبط مع إنسان — ولا صخرة واقفة، ولا قماش، ولا ظل.
+  // الصخور كلها عريضة وأقصر من عرضها، والمدخل متراكم حجر مش إطار مستقيم.
+  const CX = -16.0, CZ = 2.0;
+  const ROCK = [0x4d, 0x43, 0x39] as [number, number, number];
+  // تبديد ثابت (مش عشوائي) عشان الكادر يبقى زي ما هو كل مرة
+  const jit = (n: number) => {
+    const s = Math.sin(n * 12.9898) * 43758.5453;
+    return s - Math.floor(s);
+  };
+  const rockTint = (k: number) =>
+    [
+      Math.min(255, Math.round(ROCK[0] * k)),
+      Math.min(255, Math.round(ROCK[1] * k)),
+      Math.min(255, Math.round(ROCK[2] * k)),
+    ] as [number, number, number];
+  const rock = (id: string, x: number, z: number, w: number, d: number, h: number, y: number, rot: number, k: number) => {
+    prims.push({ id, kind: 'box', x, z, w, d, h, y, rot, color: rockTint(k), flat: true, rough: 1 });
+  };
+
+  // صحرا مفتوحة ورا المدخل: الأرض الأساسية بتخلص عند -23، فبنمدّها لغرب
+  prims.push({ id: 'desert_w', kind: 'box', x: -44, z: 0, w: 46, d: 90, h: 0.14, y: -0.02, color: [0x45, 0x29, 0x20], flat: true, rough: 1 });
+
+  // أرض الكهف: رمل أغمق من الشارع، مش مستوية
+  prims.push({ id: 'cave_floor', kind: 'box', x: CX, z: CZ, w: 6.4, d: 5.9, h: 0.14, y: 0.07, color: [0x4a, 0x3b, 0x2e], flat: true, rough: 1 });
+  for (let i = 0; i < 8; i++) {
+    prims.push({
+      id: `cave_gp_${i}`,
+      kind: 'box',
+      x: CX + (jit(i + 1) - 0.5) * 4.4,
+      z: CZ + (jit(i + 11) - 0.5) * 4.0,
+      w: 1.0 + jit(i + 21) * 0.8,
+      d: 0.8 + jit(i + 31) * 0.7,
+      h: 0.012,
+      y: 0.142,
+      rot: jit(i + 41) * 60,
+      color: [0x3d, 0x30, 0x25],
+      flat: true,
+      rough: 1,
+    });
+  }
+
+  // الحيطة اللي ورا (شرق): ٥ مداميك، كل مدماك ٣ بلوكات عريضة بإزاحات مختلفة
+  for (let r = 0; r < 5; r++) {
+    for (let i = 0; i < 3; i++) {
+      const n = r * 7 + i;
+      rock(
+        `cave_b${r}_${i}`,
+        CX + 3.1 + jit(n + 1) * 0.16,
+        CZ - 1.9 + i * 1.9 + (jit(n + 3) - 0.5) * 0.7,
+        0.9 + jit(n + 5) * 0.3,
+        1.9 + jit(n + 7) * 0.5,
+        0.58 + jit(n + 9) * 0.22,
+        0.3 + r * 0.63 + jit(n + 11) * 0.06,
+        (jit(n + 13) - 0.5) * 12,
+        0.78 + jit(n + 15) * 0.3,
+      );
+    }
+  }
+  // الحيطة الشمالية والجنوبية: ٣ بلوكات × ٥ مداميك
+  for (const sgn of [-1, 1]) {
+    for (let r = 0; r < 5; r++) {
+      for (let i = 0; i < 3; i++) {
+        const n = r * 11 + i * 3 + (sgn > 0 ? 47 : 0);
+        rock(
+          `cave_s${sgn > 0 ? 'p' : 'n'}${r}_${i}`,
+          CX - 2.1 + i * 2.0 + (jit(n + 1) - 0.5) * 0.6,
+          CZ + sgn * (2.9 + jit(n + 3) * 0.14),
+          1.9 + jit(n + 5) * 0.5,
+          0.85 + jit(n + 7) * 0.3,
+          0.58 + jit(n + 9) * 0.22,
+          0.3 + r * 0.63 + jit(n + 11) * 0.06,
+          (jit(n + 13) - 0.5) * 14,
+          0.76 + jit(n + 15) * 0.34,
+        );
+      }
+    }
+  }
+  // حيطة المدخل (غرب): جناحين بيتقرّبوا من بعض كل مدماك لفوق — فتحة ٢.١م تحت و٠.٨م فوق
+  for (let r = 0; r < 5; r++) {
+    const gw = 1.05 - r * 0.16;
+    for (const sgn of [-1, 1]) {
+      const n = r * 5 + (sgn > 0 ? 23 : 0);
+      const d = 2.9 - gw;
+      rock(
+        `cave_m${sgn > 0 ? 'p' : 'n'}${r}`,
+        CX - 3.0 + jit(n + 1) * 0.14,
+        CZ + sgn * (2.9 + gw) / 2,
+        0.95 + jit(n + 3) * 0.25,
+        d,
+        0.6 + jit(n + 5) * 0.16,
+        0.3 + r * 0.63 + jit(n + 7) * 0.05,
+        (jit(n + 9) - 0.5) * 9,
+        0.8 + jit(n + 11) * 0.3,
+      );
+    }
+  }
+  // السقف: ٤ بلاطات على ارتفاعات مختلفة عشان خط السقف ما يبقاش مستقيم
+  for (let i = 0; i < 4; i++) {
+    const n = i * 17;
+    rock(
+      `cave_c${i}`,
+      CX - 2.2 + i * 1.5,
+      CZ + (jit(n + 1) - 0.5) * 0.5,
+      1.7,
+      6.0 + jit(n + 3) * 0.4,
+      0.5,
+      3.18 + jit(n + 5) * 0.22,
+      (jit(n + 7) - 0.5) * 6,
+      0.72 + jit(n + 9) * 0.16,
+    );
+  }
+  // صخور جوّه التجويف: عريضة وواطية، ملزوقة في الحيطة
+  for (let i = 0; i < 8; i++) {
+    const a = i * 2.399;
+    const rr = 2.0 + jit(i + 3) * 0.6;
+    rock(
+      `cave_in${i}`,
+      CX + Math.cos(a) * rr,
+      CZ + Math.sin(a) * rr,
+      0.7 + jit(i + 7) * 0.6,
+      0.6 + jit(i + 13) * 0.5,
+      0.28 + jit(i + 19) * 0.22,
+      0.24,
+      jit(i + 23) * 180,
+      0.7 + jit(i + 29) * 0.25,
+    );
+  }
+  // ركام برّه المدخل
+  for (let i = 0; i < 8; i++) {
+    const n = i * 13;
+    rock(
+      `cave_t${i}`,
+      CX - 4.2 - jit(n + 1) * 2.6,
+      CZ - 2.8 + i * 0.85 + jit(n + 3) * 0.5,
+      0.8 + jit(n + 5) * 0.7,
+      0.9 + jit(n + 7) * 0.6,
+      0.36 + jit(n + 9) * 0.3,
+      0.18 + jit(n + 11) * 0.08,
+      jit(n + 13) * 180,
+      0.66 + jit(n + 15) * 0.3,
+    );
+  }
+  // حصى صغير على أرض التجويف
+  for (let i = 0; i < 9; i++) {
+    prims.push({
+      id: `cave_st_${i}`,
+      kind: 'box',
+      x: CX + (jit(i + 51) - 0.5) * 4.2,
+      z: CZ + (jit(i + 61) - 0.5) * 3.8,
+      w: 0.2 + jit(i + 71) * 0.16,
+      d: 0.18 + jit(i + 81) * 0.12,
+      h: 0.08 + jit(i + 91) * 0.05,
+      y: 0.17,
+      rot: jit(i + 101) * 180,
+      color: rockTint(0.66 + jit(i + 111) * 0.24),
+      flat: true,
+      rough: 1,
+    });
+  }
+  // النور كله جاي من برّه المدخل: بارد، ومنخفض، عشان يبان على الأرض ويضيع في السقف
+  lights.push({ x: CX - 4.6, z: CZ + 0.3, y: 1.6, intensity: 12, distance: 19, color: 0x9db6dd });
+  lights.push({ x: CX - 2.5, z: CZ, y: 0.8, intensity: 3.0, distance: 7, color: 0x8ba2c6 });
+
   const notes: WalkNote[] = [
     {
       x: 0,
