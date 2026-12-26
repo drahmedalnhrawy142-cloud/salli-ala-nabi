@@ -8,7 +8,7 @@ import { anonHouses, buildMasjid1, chambers, market, palmsAround, people, suffa,
 import { drawLabels, drawScene, makeProjector, type Cam } from '../scene3d/renderer';
 import type { Handle } from '../makkah/gl3d';
 import { WalkTour } from '../scene3d/WalkTour';
-import { buildWalkWorld } from './walkMadinah';
+import { buildWalkWorld, isIndoor } from './walkMadinah';
 
 type PresetId = 'outside' | 'court' | 'above';
 
@@ -170,6 +170,7 @@ export default function MasjidNabawi1({ bare = false }: { bare?: boolean } = {})
           prims={walkW.prims}
           labels={walkW.labels}
           notes={walkW.notes}
+          indoor={isIndoor}
           mountOpts={walkW.mountOpts}
           start={
             typeof window !== 'undefined' && /walk=court/.test(window.location.search)

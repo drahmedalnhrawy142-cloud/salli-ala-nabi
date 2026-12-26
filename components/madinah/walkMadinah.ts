@@ -190,3 +190,11 @@ export function buildWalkWorld(): WalkWorld {
     mountOpts: { light: { exposure: 0.92, hemi: 0.72, sun: 1.55 }, air: { fogNear: 22, fogFar: 260, fogColor: 0xe2c9a2, horizon: 0.62, dust: 800, overlay: false } },
   };
 }
+
+/** داخل إحدى الحجرات (مسقوفة) — لخفض الريح وكتم الخطوات */
+export function isIndoor(x: number, z: number): boolean {
+  if (x < L || x > L + DEPTH) return false;
+  const startZ = -W + 1.8;
+  for (let i = 0; i < 9; i++) if (Math.abs(z - (startZ + i * 3.9)) < WIDTH / 2) return true;
+  return false;
+}

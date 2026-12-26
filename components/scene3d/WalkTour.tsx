@@ -5,6 +5,7 @@
 // لا شخص ولا شكل بشري في المشهد: يرى الزائر المكان فقط.
 // three.js بالطلب عبر محرّك مكة، ولو غاب WebGL يرجع للمحرّك ثنائي الأبعاد.
 
+import { createWalkAudio, type WalkAudio } from './walkAudio';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { drawScene, type Cam, type Label, type Prim } from './renderer';
@@ -71,6 +72,7 @@ export function WalkTour({
   gates = NO_GATES,
   mountOpts,
   notes = NO_NOTES,
+  indoor,
   onClose,
 }: {
   prims: Prim[];
@@ -83,6 +85,8 @@ export function WalkTour({
   mountOpts?: Record<string, unknown>;
   /** بطاقات وصف تظهر عند الاقتراب من موضع (وصف من الداخل بمصادره) */
   notes?: WalkNote[];
+  /** هل الموضع داخل بناء مسقوف؟ (يخفّض الريح ويكتم الخطوات) */
+  indoor?: (x: number, z: number) => boolean;
   onClose: () => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -98,6 +102,26 @@ export function WalkTour({
   const [noteIdx, setNoteIdx] = useState(-1);
   const [noteOpen, setNoteOpen] = useState(true);
   const lastNote = useRef(-1);
+  const audio = useRef<WalkAudio | null>(null);
+  const [muted, setMuted] = useState(false);
+  const indoorRef = useRef(indoor);
+  indoorRef.current = indoor;
+  const wasIn = useRef(false);
+  useEffect(() => {
+    const a = createWalkAudio();
+    audio.current = a;
+    a?.resume();
+    const kick = () => a?.resume();
+    window.addEventListener('pointerdown', kick);
+    return () => {
+      window.removeEventListener('pointerdown', kick);
+      a?.dispose();
+      audio.current = null;
+    };
+  }, []);
+  useEffect(() => {
+    audio.current?.setMuted(muted);
+  }, [muted]);
   const [knob, setKnob] = useState({ x: 0, y: 0 });
   const blocked = useMemo(() => makeBlocker(prims, gates), [prims, gates]);
   runRef.current = run;
@@ -177,7 +201,18 @@ export function WalkTour({
           p.z = nz;
           moved = true;
         }
-        if (moved) bob += dt * (runRef.current ? 11 : 7);
+        if (moved) {
+          const before = Math.floor(bob / Math.PI);
+          bob += dt * (runRef.current ? 11 : 7);
+          if (Math.floor(bob / Math.PI) !== before) audio.current?.step(runRef.current, wasIn.current);
+        }
+      }
+      {
+        const inn = indoorRef.current ? indoorRef.current(p.x, p.z) : false;
+        if (inn !== wasIn.current) {
+          wasIn.current = inn;
+          audio.current?.setIndoor(inn);
+        }
       }
       const c = camOf();
       const by = moved ? Math.sin(bob) * 0.05 : 0;
@@ -335,6 +370,9 @@ export function WalkTour({
       >
         <div style={{ position: 'absolute', left: 66 - 24 + knob.x * 42, top: 66 - 24 + knob.y * 42, width: 48, height: 48, borderRadius: '50%', background: 'rgba(255,238,196,.85)', boxShadow: '0 2px 8px #0005' }} />
       </div>
+      <button onClick={() => setMuted((v) => !v)} aria-pressed={muted} aria-label="الصوت" style={{ ...btn, position: 'absolute', right: 18, bottom: 'calc(130px + env(safe-area-inset-bottom, 0px))' }}>
+        {muted ? '🔇' : '🔊'}
+      </button>
       <button onClick={() => setRun((v) => !v)} aria-pressed={run} style={{ ...btn, position: 'absolute', right: 18, bottom: 'calc(80px + env(safe-area-inset-bottom, 0px))', background: run ? 'rgba(31,94,75,.85)' : btn.background }}>
         {run ? '🏃 هرولة' : '🚶 مشي'}
       </button>

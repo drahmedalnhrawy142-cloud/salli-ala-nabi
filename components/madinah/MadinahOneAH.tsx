@@ -10,7 +10,7 @@ import { MD, MW, WH, WT, placeItems } from './geometry';
 import { drawScene, facesOf, makeProjector, type Prim, type Cam, type RGB } from '@/components/scene3d/renderer';
 import { WalkTour } from '@/components/scene3d/WalkTour';
 import MasjidNabawi1 from './MasjidNabawi1';
-import { buildWalkWorld } from './walkMadinah';
+import { buildWalkWorld, isIndoor } from './walkMadinah';
 
 type Box = { id: string; x: number; z: number; w: number; d: number; h: number; color: RGB; alpha: number; hatch?: boolean };
 
@@ -611,6 +611,7 @@ export function MadinahOneAH() {
           prims={walkW.prims}
           labels={walkW.labels}
           notes={walkW.notes}
+          indoor={isIndoor}
           mountOpts={walkW.mountOpts}
           start={walkW.start}
           title="المدينة في السنة الأولى — امشِ إلى الحجرات"
