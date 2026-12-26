@@ -23,7 +23,7 @@ export const MOSQUE = {
 export const COLORS = {
   mudbrick: [214, 194, 162] as [number, number, number],
   mudbrick2: [204, 182, 148] as [number, number, number],
-  trunk: [138, 104, 64] as [number, number, number],
+  trunk: [158, 142, 116] as [number, number, number],
   frond: [150, 134, 88] as [number, number, number],
   clay: [172, 142, 104] as [number, number, number],
   earth: [206, 186, 152] as [number, number, number],
@@ -96,8 +96,8 @@ export function buildMasjid1(): Masjid1Scene {
       const hh = MOSQUE.ridgeH - 0.25 + (rnd() - 0.5) * 0.18;
       const lean = (rnd() - 0.5) * 0.16;
       const base = rnd() < 0.3 ? 0.06 : 0;
-      prims.push({ id: `trunk_${r}_${i}`, kind: 'cyl', x, z, r: rr + base, h: hh * 0.35, seg: 10, color: [126, 94, 58] });
-      prims.push({ id: `trunk_${r}_${i}_up`, kind: 'cyl', x: x + lean, z, r: rr, h: hh * 0.65, y: hh * 0.35, seg: 10, color: COLORS.trunk });
+      prims.push({ id: `trunk_${r}_${i}`, kind: 'cyl', x, z, r: rr + base, h: hh * 0.35, seg: 10, color: [140, 124, 100], flat: true });
+      prims.push({ id: `trunk_${r}_${i}_up`, kind: 'cyl', x: x + lean, z, r: rr, h: hh * 0.65, y: hh * 0.35, seg: 10, color: COLORS.trunk, flat: true });
       x += 3.1 + rnd() * 1.1;
       i++;
     }
@@ -266,7 +266,7 @@ function palm(id: string, x: number, z: number, h = 7): Prim[] {
   segs.forEach(([y0, r0], i) => {
     const dx = lean * (i + 1) * 0.6;
     const dz = lean * (i + 1) * 0.25;
-    out.push({ id: `${id}_trunk_${i}`, kind: 'cyl', x: x + dx, z: z + dz, r: r0, h: h * (i === 2 ? 0.34 : 0.36), y: y0, seg: 10, color: i === 0 ? [126, 94, 58] : COLORS.trunk });
+    out.push({ id: `${id}_trunk_${i}`, kind: 'cyl', x: x + dx, z: z + dz, r: r0, h: h * (i === 2 ? 0.34 : 0.36), y: y0, seg: 10, color: i === 0 ? [140, 124, 100] : COLORS.trunk, flat: true });
   });
   const tx = x + lean * 1.8;
   const tz = z + lean * 0.75;
