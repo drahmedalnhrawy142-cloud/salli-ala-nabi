@@ -456,28 +456,48 @@ function palm(id: string, x: number, z: number, h = 7): Prim[] {
   const tz = z + lean * 0.75;
   // تاج نخل: سعف طويل رقيق يتوزّع على ارتفاعات مختلفة — يُقرأ نخلة لا صنوبرة
   out.push({ id: `${id}_core`, kind: 'cyl', x: tx, z: tz, r: 0.32, h: 0.55, y: h - 0.75, seg: 8, color: [122, 108, 66], flat: true });
-  const n = 11;
+  // تاج النخل: كروت سعف مصوّرة بألفا، مش صناديق. كل سعفة مستطيل بطول السعفة
+  // وعرضها، بيتلف حول محوره فبيتدلّى، والطبقات مختلفة الطول والميل.
+  const n = 13;
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2 + h * 0.37;
     const tier = i % 3;
-    const len = 1.75 + (i % 4) * 0.16 - tier * 0.18;
-    const lift = h - 0.15 - tier * 0.34;
+    const len = 1.95 + (i % 4) * 0.18 - tier * 0.2;
+    const lift = h - 0.1 - tier * 0.26;
     out.push({
       id: `${id}_frond_${i}`,
       kind: 'box',
-      x: tx + Math.cos(a) * (len / 2 + 0.18),
-      z: tz + Math.sin(a) * (len / 2 + 0.18),
-      w: len,
-      d: 0.3,
-      h: 0.07,
+      card: 'frond',
+      x: tx + Math.cos(a) * (len / 2 + 0.12),
+      z: tz + Math.sin(a) * (len / 2 + 0.12),
+      w: len / 3.6,
+      d: len,
+      h: 0.02,
       y: lift,
       rot: (a * 180) / Math.PI,
-      color: tier === 2 ? [138, 126, 82] : COLORS.frond,
-      flat: true,
+      tilt: 10 + tier * 16 + (i % 4) * 6,
+      color: tier === 2 ? [176, 182, 146] : [198, 204, 166],
     });
   }
-  // سعف ميّت متدلٍّ على الجذع
-  out.push({ id: `${id}_skirt`, kind: 'cone', x: tx, z: tz, r: 0.5, h: 0.85, y: h - 1.6, seg: 8, color: [126, 112, 74], flat: true });
+  // سعف ميّت متدلٍّ تحت التاج: كروت أغمق بميل كبير
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 + 0.9;
+    const len = 1.25 + (i % 3) * 0.18;
+    out.push({
+      id: `${id}_dead_${i}`,
+      kind: 'box',
+      card: 'frond',
+      x: tx + Math.cos(a) * (len / 2 + 0.05),
+      z: tz + Math.sin(a) * (len / 2 + 0.05),
+      w: len / 3.6,
+      d: len,
+      h: 0.02,
+      y: h - 0.75,
+      rot: (a * 180) / Math.PI,
+      tilt: 62 + (i % 3) * 8,
+      color: [150, 136, 100],
+    });
+  }
   return out;
 }
 
@@ -518,19 +538,16 @@ export function palmsAround(): Prim[] {
 }
 
 /**
- * نخل داخل الصحن نفسه: مواضعه استنتاجية (استنتاجي) — السيرة تذكر جذع النخلة داخل المسجد،
- * وما ثبتش مكان كل نخلة. الفايدة إن السعف يدخل أعلى الكادر من جوّه زي الفيديو المرجعي،
- * والمشي مايبقاش سما فاضية. النخل خارج السور زي ما هو في palmsAround.
+ * نخل داخل الصحن (استنتاجي): السيرة تذكر جذع النخلة داخل المسجد وما ثبتش مكان كل نخلة.
+ * مواضعه بعيدة ٦-١٠ متر عن نقطة بداية المشي فالجذع ما يمليش الكادر، والسعف بيدخل من فوق.
  */
 export function courtPalms(): Prim[] {
   const out: Prim[] = [];
-  // صف نخل جوّه الصحن على الحافة الغربية (استنتاجي): مسار المشي بيعدّي تحته،
-  // فالسعف بيدخل أعلى الكادر زي الفيديو المرجعي بدل سما فاضية.
   const spots: [number, number, number][] = [
-    [-13.0, -6.4, 5.0],
-    [-13.6, -1.0, 5.6],
-    [-12.8, 4.6, 5.2],
-    [-13.2, 9.4, 5.4],
+    [1.7, -0.4, 5.0],
+    [-1.5, 3.2, 5.4],
+    [2.4, 7.0, 4.8],
+    [-2.2, 10.4, 5.6],
   ];
   spots.forEach(([x, z, h], i) => out.push(...palm(`cpalm_${i}`, x, z, h)));
   return out;

@@ -448,6 +448,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   };
   type PbrSet = { map: import('three').Texture; nor: import('three').Texture; rough: import('three').Texture };
   const pbrSets: Partial<Record<PbrKey, PbrSet>> = {};
+  let frondTex: import('three').Texture | null = null;
   if (opts.pbr !== false) {
     const tl = new THREE.TextureLoader();
     const one = (url: string, srgb: boolean) =>
@@ -473,6 +474,14 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
           const nor = await one(n, false);
           const rough = await one(r, false);
           pbrSets[k] = { map, nor, rough };
+          if (k === 'mud') {
+            // كارت السعف: صورة بسعف نخلة بألفا، مرسومة في المستودع (public/tex/frond.png)
+            try {
+              frondTex = await one('/tex/frond.png', true);
+            } catch {
+              frondTex = null;
+            }
+          }
         } catch {
           /* خامة ناقصة: نرجع للخامة المرسومة */
         }
@@ -714,6 +723,23 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   };
   // الأرض الواسعة تاخد خامة الرمل الحقيقية بعد ما تكون محمّلة
   if (pbrSets.sand) ground.material = pbrMat('sand', 0xf2e6cc, 3.5, 60, 60, 1);
+  // خامة الكارت: alphaTest فالحواف ما تبقاش مستطيلات رمادية على السما
+  const cardCache = new Map<number, import('three').MeshStandardMaterial>();
+  const cardMat = (hex: number) => {
+    let m = cardCache.get(hex);
+    if (!m) {
+      m = new THREE.MeshStandardMaterial({
+        color: hex,
+        map: frondTex ?? null,
+        alphaTest: 0.42,
+        side: THREE.DoubleSide,
+        roughness: 0.82,
+        metalness: 0,
+      });
+      cardCache.set(hex, m);
+    }
+    return m;
+  };
   const flatMat = (hex: number, rough = 0.9) => {
     const k = `${hex}:flat:${rough}`;
     let m = matCache.get(k);
@@ -730,7 +756,14 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     const alpha = pr.alpha ?? 1;
     if (alpha < 0.35) continue;
     let mesh: import('three').Mesh | null = null;
-    if (pr.kind === 'box') {
+    if (pr.kind === 'box' && pr.card) {
+      // كارت السعف: مستطيل مفرود أفقيًا وبيتلف حول محوره فالسعفة بتتقرأ منحنية
+      const g = new THREE.PlaneGeometry(pr.w, pr.d);
+      mesh = new THREE.Mesh(g, cardMat(hex));
+      mesh.position.set(pr.x, pr.y ?? 0, pr.z);
+      mesh.rotation.order = 'YXZ';
+      mesh.rotation.set(-Math.PI / 2 + ((pr.tilt ?? 0) * Math.PI) / 180, (-(pr.rot ?? 0) * Math.PI) / 180, 0);
+    } else if (pr.kind === 'box') {
       const g = new THREE.BoxGeometry(pr.w, pr.h, pr.d);
       mesh = new THREE.Mesh(g, pr.tex === 'plaster' ? plasterMat(hex, pr.w, pr.h) : brickMat(hex, pr.w, pr.h, pr.d));
       mesh.position.set(pr.x, (pr.y ?? 0) + pr.h / 2, pr.z);

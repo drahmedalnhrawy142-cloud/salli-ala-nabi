@@ -19,3 +19,4 @@
 - `ref-mud-wall` — «Mud brick wall, Afghanistan» — Todd Huffman — CC BY 2.0 — ويكيميديا كومنز
   https://commons.wikimedia.org/wiki/File:Mud_brick_wall,_Afghanistan.jpg
   مرجع بصري لارتفاع المدماك وتعرية الطين وحصى الحيط، مش صورة خامة في المشهد.
+- `frond.png` — palm frond card with alpha. **Generated in this repo** (`python3` + Pillow, spine + 62 leaflet pairs, 1024x256 RGBA), not a third-party asset, so no external licence applies. Drawn from the form of a date palm frond (spine, forward-angled leaflets, tapered tip).
