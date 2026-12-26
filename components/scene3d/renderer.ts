@@ -27,6 +27,8 @@ export type Base = {
   card?: 'frond';
   /** ميل الكارت بالدرجات حول محوره الأفقي: السعفة بتميل لتحت */
   tilt?: number;
+  /** إضاءة ذاتية: الفانوس نفسه يبقى منوّر في الليل */
+  glow?: number;
 };
 
 export type Prim =

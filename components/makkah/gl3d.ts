@@ -16,7 +16,18 @@ type Opts = {
   onReady?: () => void;
   interactive?: boolean;
   /** ضبط الإضاءة لمشهد بعينه من غير أن يتغيّر غيره */
-  light?: { exposure?: number; hemi?: number; sun?: number; sunPos?: [number, number, number] };
+  light?: {
+    exposure?: number;
+    hemi?: number;
+    sun?: number;
+    sunPos?: [number, number, number];
+    /** ألوان ضوء الشمس/السماء: ليل = بارد خفيف */
+    sunColor?: number;
+    hemiSky?: number;
+    hemiGround?: number;
+    /** فوانيس: نقاط ضوء دافية في المكان (مصدر الدفء الوحيد في مشهد الليل) */
+    lanterns?: { x: number; z: number; y?: number; color?: number; intensity?: number; distance?: number }[];
+  };
   /** هواء المشهد: ضباب أدنى وأدفأ، أفق أنعم، وغبار معلّق */
   /** يدمج الأجسام ذات الخامة الواحدة في جسم واحد: عدد رسمات أقل بكثير، للجولات على الموبايل */
   merge?: boolean;
@@ -28,7 +39,7 @@ type Opts = {
   pbr?: boolean;
   /** خريطة بيئة HDR (CC0) تضيء المشهد من كل جهة بدل الضوء المسطّح */
   env?: string;
-  air?: { fogNear?: number; fogFar?: number; fogColor?: number; horizon?: number; dust?: number; overlay?: boolean };
+  air?: { fogNear?: number; fogFar?: number; fogColor?: number; horizon?: number; dust?: number; overlay?: boolean; skyTop?: number; skyBot?: number; haze?: number; hazeMix?: number };
 };
 
 // ألوان مأخوذة من فريم «أنا المدينة» (i.ytimg.com/vi/1_ogxP-qmtc/maxresdefault.jpg):
@@ -366,10 +377,10 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     depthWrite: false,
     toneMapped: false,
     uniforms: {
-      top: { value: new THREE.Color(SKY_TOP) },
-      bot: { value: new THREE.Color(SKY_BOT) },
+      top: { value: new THREE.Color(opts.air?.skyTop ?? SKY_TOP) },
+      bot: { value: new THREE.Color(opts.air?.skyBot ?? SKY_BOT) },
       hz: { value: opts.air?.horizon ?? 0.42 },
-      haze: { value: new THREE.Color(0xe4dfd1) },
+      haze: { value: new THREE.Color(opts.air?.haze ?? 0xe4dfd1) },
       sunDir: { value: sunDirV },
       sunCol: { value: new THREE.Color(0xffdca8) },
     },
@@ -392,9 +403,9 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   scene.add(sky);
 
   // إضاءة
-  const hemi = new THREE.HemisphereLight(0xe9e2d4, 0xd6b98c, opts.light?.hemi ?? 1.15);
+  const hemi = new THREE.HemisphereLight(opts.light?.hemiSky ?? 0xe9e2d4, opts.light?.hemiGround ?? 0xd6b98c, opts.light?.hemi ?? 1.15);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff6e8, opts.light?.sun ?? 1.3);
+  const sun = new THREE.DirectionalLight(opts.light?.sunColor ?? 0xfff6e8, opts.light?.sun ?? 1.3);
   sun.position.set(...(opts.light?.sunPos ?? [-92, 58, 72]));
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -407,6 +418,12 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   sun.shadow.normalBias = 0.06;
   (sun.shadow as unknown as { intensity: number }).intensity = 0.9;
   scene.add(sun);
+  // فوانيس: كل فانوس نقطة ضوء دافية — مش موسيقى ولا صوت، إضاءة بس
+  for (const L of opts.light?.lanterns ?? []) {
+    const pl = new THREE.PointLight(L.color ?? 0xffb877, L.intensity ?? 6, L.distance ?? 9, 2);
+    pl.position.set(L.x, L.y ?? 1.7, L.z);
+    scene.add(pl);
+  }
   const ambient = new THREE.AmbientLight(0xfff3dd, 0.35);
   scene.add(ambient);
 
@@ -742,6 +759,16 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     }
     return m;
   };
+  const glowCache = new Map<string, import('three').MeshStandardMaterial>();
+  const glowMat = (hex: number, k: number) => {
+    const key = `${hex}:glow:${k}`;
+    let m = glowCache.get(key);
+    if (!m) {
+      m = new THREE.MeshStandardMaterial({ color: hex, emissive: new THREE.Color(hex), emissiveIntensity: k, roughness: 1, metalness: 0 });
+      glowCache.set(key, m);
+    }
+    return m;
+  };
   const flatMat = (hex: number, rough = 0.9) => {
     const k = `${hex}:flat:${rough}`;
     let m = matCache.get(k);
@@ -769,6 +796,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
       const g = new THREE.BoxGeometry(pr.w, pr.h, pr.d);
       mesh = new THREE.Mesh(g, pr.tex === 'plaster' ? plasterMat(hex, pr.w, pr.h) : brickMat(hex, pr.w, pr.h, pr.d));
       mesh.position.set(pr.x, (pr.y ?? 0) + pr.h / 2, pr.z);
+      if (pr.glow) mesh.material = glowMat(hex, pr.glow);
       if (pr.rot) mesh.rotation.y = (-pr.rot * Math.PI) / 180;
     } else if (pr.kind === 'cyl') {
       const g = new THREE.CylinderGeometry(pr.r, pr.r, pr.h, Math.min(24, pr.seg ?? 14));
