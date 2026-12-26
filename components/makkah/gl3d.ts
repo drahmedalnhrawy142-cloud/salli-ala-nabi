@@ -32,7 +32,7 @@ type Opts = {
   /** يدمج الأجسام ذات الخامة الواحدة في جسم واحد: عدد رسمات أقل بكثير، للجولات على الموبايل */
   merge?: boolean;
   /** نماذج GLB حقيقية تُحمَّل فوق المشهد (تُتجاهل بصمت إن لم يوجد الملف) */
-  props?: { url: string; x: number; z: number; rot?: number; scale?: number; y?: number }[];
+  props?: { url: string; x: number; z: number; rot?: number; scale?: number; y?: number; anim?: string; animSpeed?: number }[];
   /** سقف دقة البكسل (للسلاسة على الأجهزة الضعيفة) */
   maxPixelRatio?: number;
   /** خامات مصوّرة حقيقية من مكتبة CC0 بدل الخامات المرسومة بالكود */
@@ -882,18 +882,21 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   }
   // علم الإغلاق: يُرفَع قبل تحميل الـprops عشان اللودر يعرف يوقف لو المشهد اتقفل
   let disposed = false;
+  const propMixers: import('three').AnimationMixer[] = [];
   if (opts.props?.length) {
     // تحميل GLB بلا إيقاف المشهد: الملف المفقود أو التالف يُتجاهل
     (async () => {
       try {
         const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
         const loader = new GLTFLoader();
-        const cache = new Map<string, Promise<import('three').Object3D | null>>();
+        type Loaded = { scene: import('three').Object3D; animations: import('three').AnimationClip[] };
+        const cache = new Map<string, Promise<Loaded | null>>();
         const get = (url: string) => {
           let pr = cache.get(url);
           if (!pr) {
             pr = fetch(url, { method: 'HEAD' })
-              .then((r) => (r.ok ? loader.loadAsync(url).then((g) => g.scene) : null))
+              .then((r) => (r.ok ? loader.loadAsync(url) : null))
+              .then((g) => (g ? { scene: g.scene, animations: g.animations } : null))
               .catch(() => null);
             cache.set(url, pr);
           }
@@ -902,7 +905,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
         for (const pr of opts.props ?? []) {
           const src = await get(pr.url);
           if (!src || disposed) continue;
-          const o = src.clone(true);
+          const o = src.scene.clone(true);
           o.position.set(pr.x, pr.y ?? 0, pr.z);
           o.rotation.y = ((pr.rot ?? 0) * Math.PI) / 180;
           o.scale.setScalar(pr.scale ?? 1);
@@ -913,6 +916,18 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
               m.receiveShadow = true;
             }
           });
+          // أنيميشن النموذج (مثلًا هوا النخل أو مشي الجمل): يعمل في مكانه
+          if (pr.anim && src.animations.length) {
+            const clip = src.animations.find((a) => a.name === pr.anim) ?? src.animations[0];
+            if (clip) {
+              const mixer = new THREE.AnimationMixer(o);
+              const act = mixer.clipAction(clip);
+              act.setLoop(THREE.LoopRepeat, Infinity);
+              act.timeScale = pr.animSpeed ?? 1;
+              act.play();
+              propMixers.push(mixer);
+            }
+          }
           scene.add(o);
         }
       } catch {}
@@ -1005,8 +1020,13 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   }
 
   let raf = 0;
+  let lastT = performance.now();
   const loop = () => {
     if (disposed) return;
+    const nowT = performance.now();
+    const dt = Math.min(0.1, (nowT - lastT) / 1000);
+    lastT = nowT;
+    for (const mx of propMixers) mx.update(dt);
     state.theta += (goal.theta - state.theta) * 0.18;
     state.phi += (goal.phi - state.phi) * 0.18;
     state.r += (goal.r - state.r) * 0.18;
@@ -1066,6 +1086,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     },
     dispose() {
       disposed = true;
+      propMixers.length = 0;
       cancelAnimationFrame(raf);
       canvas.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointermove', onMove);

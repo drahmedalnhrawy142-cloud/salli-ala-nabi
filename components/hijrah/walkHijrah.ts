@@ -77,7 +77,7 @@ function lantern(id: string, x: number, z: number, out: Prim[], lights: { x: num
   out.push({ id: `${id}_arm`, kind: 'box', x, z: z + 0.16, w: 0.07, d: 0.34, h: 0.06, y: y + 0.3, color: [0x2a, 0x1c, 0x16], flat: true });
   out.push({ id: `${id}_b`, kind: 'box', x, z, w: 0.22, d: 0.22, h: 0.3, y, color: LANTERN, flat: true, glow: 2.2 });
   out.push({ id: `${id}_cap`, kind: 'box', x, z, w: 0.3, d: 0.3, h: 0.06, y: y + 0.3, color: [0x2a, 0x1c, 0x16], flat: true });
-  lights.push({ x, z, y: y + 0.1, intensity: 9, distance: 12, color: 0xffb877 });
+  lights.push({ x, z, y: y + 0.1, intensity: 9, distance: 12, color: 0xffc9a6 });
 }
 
 export function buildWalkWorld(): WalkWorld {
@@ -138,7 +138,7 @@ export function buildWalkWorld(): WalkWorld {
   // نار/فانوس جوّه البيت: مصدر الدفء الوحيد جوه
   prims.push({ id: 'hearth', kind: 'box', x: RX1 - 1.3, z: 9.2, w: 0.5, d: 0.5, h: 0.28, y: 0.24, color: [0x33, 0x22, 0x1a], flat: true });
   prims.push({ id: 'hearth_fire', kind: 'box', x: RX1 - 1.3, z: 9.2, w: 0.22, d: 0.22, h: 0.16, y: 0.5, color: [0xff, 0xb0, 0x8a], flat: true, glow: 2.4 });
-  lights.push({ x: RX1 - 1.3, z: 9.2, y: 0.75, intensity: 10, distance: 9, color: 0xffb08a });
+  lights.push({ x: RX1 - 1.3, z: 9.2, y: 0.75, intensity: 8, distance: 9, color: 0xffc2a4 });
 
 
   // ── إطار الباب الخشبي: عمودين وعتبة ──
@@ -150,28 +150,18 @@ export function buildWalkWorld(): WalkWorld {
   leanWall('y1', [-3.4, 7.6], [-3.9, 2.6], 2.2, 0.45, 1.7, prims);
   leanWall('y2', [-3.9, 2.6], [-0.6, 1.4], 2.15, 0.45, 2.3, prims);
   leanWall('y3', [1.4, 1.6], [4.8, 2.2], 2.2, 0.45, 1.5, prims);
-  // نخلة في الفناء: جذع + سعف كروت
-  prims.push({ id: 'palm_trunk', kind: 'cyl', x: -2.3, z: 4.4, r: 0.19, h: 4.6, y: 0.2, color: [0x4a, 0x36, 0x28], pbr: 'trunk', tile: 1.1 });
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    prims.push({
-      id: `frond_${i}`,
-      kind: 'box',
-      x: -2.3 + Math.cos(a) * 0.9,
-      z: 4.4 + Math.sin(a) * 0.9,
-      w: 2.4,
-      d: 0.6,
-      h: 0.05,
-      y: 4.6,
-      rot: (a * 180) / Math.PI,
-      tilt: 26 + (i % 3) * 7,
-      color: [0x3f, 0x52, 0x2e],
-      card: 'frond',
-    });
-  }
+  // النخلة بقت موديل حقيقي (GLB) في الشارع — شوف props تحت
   prims.push({ id: 'yard_jar', kind: 'cyl', x: 1.9, z: 3.0, r: 0.3, h: 0.75, y: 0.22, color: [0x6a, 0x40, 0x30], flat: true });
 
   const notes: WalkNote[] = [
+    {
+      x: 0,
+      z: 2.5,
+      r: 6,
+      title: 'كريديت النماذج',
+      text: 'Date Palm and Camel models by Polyfork (polyfork.dev), CC BY 4.0',
+      src: 'ترخيص CC BY 4.0 بيلزم بسطر الكريديت ده.',
+    },
     {
       x: 0,
       z: -2,
@@ -193,24 +183,30 @@ export function buildWalkWorld(): WalkWorld {
       pbr: false,
       light: {
         exposure: 1.15,
-        hemi: 0.85,
+        hemi: 1.0,
         sun: 0.10,
         sunPos: [-18, 42, 26],
         sunColor: 0x9fb4d8,
-        hemiSky: 0x2b3d63,
+        hemiSky: 0x39456f,
         hemiGround: 0x3a2018,
         lanterns: lights,
       },
+      props: [
+        // نخلة بلدي حقيقية في الشارع، أنيميشن «tick» هوا خفيف — أعلى من البيت (٧.١م مقابل ٢.٧م)
+        { url: '/models/palm-date-dactylifera.glb', x: -2.0, z: 2.6, rot: 24, scale: 0.72, anim: 'tick', animSpeed: 0.5 },
+        // جمل عربي بره بعيد في الشارع، بيمشي (Walk)
+        { url: '/models/camel-dromedary.glb', x: 2.6, z: 1.0, rot: 168, scale: 0.95, anim: 'Walk', animSpeed: 0.9 },
+      ],
       air: {
         fogNear: 9,
         fogFar: 78,
-        fogColor: 0x141c30,
+        fogColor: 0x22304e,
         horizon: 0.5,
         dust: 140,
         overlay: false,
-        skyTop: 0x24407e,
-        skyBot: 0x26365e,
-        haze: 0x16224a,
+        skyTop: 0x51688b,
+        skyBot: 0x57708f,
+        haze: 0x4e6486,
       },
     },
   };
