@@ -395,7 +395,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
       ' float thick = 1.0 - smoothstep(0.0, 0.34, h);' +
       ' col = mix(col, haze, thick * 0.45);' +
       ' float sd = max(0.0, dot(vd, normalize(sunDir)));' +
-      ' col += sunCol * pow(sd, 9.0) * 0.12;' +
+      ' col += sunCol * pow(sd, 9.0) * 0.03;' +
       ' gl_FragColor = vec4(col, 1.0);' +
       '}',
   });

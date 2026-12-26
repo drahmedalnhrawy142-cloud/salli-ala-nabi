@@ -331,9 +331,9 @@ export function buildWalkWorld(): WalkWorld {
         horizon: 0.5,
         dust: 140,
         overlay: false,
-        skyTop: 0x2f4269,
-        skyBot: 0x36486e,
-        haze: 0x283654,
+        skyTop: 0x22305a,
+        skyBot: 0x27375e,
+        haze: 0x1e2b47,
       },
     },
   };
