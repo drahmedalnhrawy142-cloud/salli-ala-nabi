@@ -35,6 +35,9 @@ export type Prim =
   | (Base & { kind: 'cone'; x: number; z: number; r: number; h: number; seg?: number; y?: number })
   | (Base & { kind: 'prism'; pts: [number, number][]; h: number; y?: number });
 
+/** نفس Prim بدون id، موزَّعًا على أعضاء الاتحاد: Omit لوحده بيلمّ المفاتيح المشتركة بس. */
+export type PrimNoId = Prim extends infer U ? (U extends Prim ? Omit<U, 'id'> : never) : never;
+
 export type Cam = { theta: number; phi: number; r: number; tx: number; ty: number; tz: number };
 export type P3 = [number, number, number];
 export type Face = { pts: P3[]; n: P3; prim: Prim };

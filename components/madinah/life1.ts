@@ -3,7 +3,7 @@
 // الإزار والرداء، والعمامة وذؤابتها بين الكتفين (مسلم)، وغلبة البياض مع ألوان أخرى (برد أخضر/أحمر).
 // الأحجام والتفاصيل التشكيلية استنتاجية.
 
-import type { Prim } from '../scene3d/renderer';
+import type { Prim, PrimNoId } from '../scene3d/renderer';
 
 type RGB = [number, number, number];
 export type Part = { id: string; dx: number; dz: number };
@@ -27,8 +27,8 @@ export function man(id: string, x: number, z: number, rot: number, i: number, lo
   const t = (k: number): RGB => [cloth[0] + k, cloth[1] + k, cloth[2] + k];
   const skin = SKIN[i % SKIN.length];
   const rida: RGB = i % 3 === 0 ? [196, 178, 146] : i % 3 === 1 ? t(-24) : [120, 100, 78];
-  const P: { n: string; p: Omit<Prim, 'id'>; dx: number; dz: number }[] = [];
-  const add = (n: string, dx: number, dz: number, p: Omit<Prim, 'id'>) => P.push({ n, p, dx, dz });
+  const P: { n: string; p: PrimNoId; dx: number; dz: number }[] = [];
+  const add = (n: string, dx: number, dz: number, p: PrimNoId) => P.push({ n, p, dx, dz });
   // الإزار: ثلاث حلقات تضيق نحو الخصر (يقرأ قماشًا ملفوفًا لا مخروطًا)
   add('iz0', 0, 0, { kind: 'cyl', x, z, r: 0.27, h: 0.34, y: 0.05, seg: 10, color: t(-6) });
   add('iz1', 0, 0, { kind: 'cyl', x, z, r: 0.25, h: 0.34, y: 0.39, seg: 10, color: t(0) });
