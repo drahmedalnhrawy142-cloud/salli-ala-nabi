@@ -53,7 +53,7 @@ export function buildMasjid1(): Masjid1Scene {
   const labels: Label[] = [];
 
   // أرض مدكوكة
-  prims.push({ id: 'earth', kind: 'box', x: 0, z: 0, w: MOSQUE.lengthM, d: MOSQUE.widthM, h: 0.04, color: [196, 176, 144], flat: true });
+  prims.push({ id: 'earth', kind: 'box', x: 0, z: 0, w: MOSQUE.lengthM, d: MOSQUE.widthM, h: 0.04, color: [132, 116, 94], tex: 'plaster' });
   // بقع أرضية متفاوتة داخل الصحن: الأرض مدكوكة لا مصبوغة
   {
     let seed = 771;
@@ -61,24 +61,6 @@ export function buildMasjid1(): Masjid1Scene {
       seed = (seed * 1103515245 + 12345) % 2147483648;
       return seed / 2147483648;
     };
-    for (let i = 0; i < 26; i++) {
-      const bx = (rnd() - 0.5) * (MOSQUE.lengthM - 4);
-      const bz = (rnd() - 0.5) * (MOSQUE.widthM - 4);
-      const bw = 2.5 + rnd() * 5;
-      const bd = 2 + rnd() * 4.5;
-      const t = rnd();
-      prims.push({
-        id: `earth_patch_${i}`,
-        kind: 'box',
-        x: bx,
-        z: bz,
-        w: bw,
-        d: bd,
-        h: 0.045,
-        color: t < 0.4 ? [184, 164, 132] : t < 0.75 ? [206, 188, 156] : [172, 152, 122],
-        flat: true,
-      });
-    }
     // اصفرار رملي عند قدم السور حيث يزحف الرمل
     const skirt = 1.6;
     prims.push({ id: 'drift_s', kind: 'box', x: 0, z: W - t - skirt / 2, w: MOSQUE.lengthM - 2 * t, d: skirt, h: 0.05, color: [214, 196, 160], flat: true });
@@ -249,7 +231,7 @@ export function chambers(): Extra {
     // الباب في الجهة الغربية: فتحة داكنة داخل الجدار
     prims.push({ id: `chamber_${i}_door`, kind: 'box', x: cx - depth / 2 + 0.04, z, w: 0.08, d: 1.1, h: 1.75, color: [46, 36, 26] });
   }
-  labels.push({ id: 'chambers', text: 'الحجرات', x: L + 2.4, y: height + 2.6, z: -W + 11, strong: true });
+  labels.push({ id: 'chambers', text: 'الحجرات', x: L - 1.2, y: height + 3.2, z: -W + 9, strong: true });
   return { prims, labels };
 }
 
@@ -432,15 +414,15 @@ export function wallTrim(): Prim[] {
   add('cope_w', -L + t / 2, 0, t + 0.14, MOSQUE.widthM, top, 0.1, [172, 146, 108]);
   add('cope_e', L - t / 2, 0, t + 0.14, MOSQUE.widthM, top, 0.1, [172, 146, 108]);
   // تآكل عند القاعدة: رِجل أعرض وأغمق حيث يضرب المطر
-  add('base_s', 0, W - t / 2, MOSQUE.lengthM + 0.2, t + 0.2, 0, 0.62, [150, 124, 90]);
-  add('base_n', 0, -W + t / 2, MOSQUE.lengthM + 0.2, t + 0.2, 0, 0.62, [150, 124, 90]);
-  add('base_w', -L + t / 2, 0, t + 0.2, MOSQUE.widthM + 0.2, 0, 0.62, [150, 124, 90]);
-  add('base_e', L - t / 2, 0, t + 0.2, MOSQUE.widthM + 0.2, 0, 0.62, [150, 124, 90]);
+  add('base_s', 0, W - t / 2, MOSQUE.lengthM + 0.2, t + 0.2, 0, 0.62, [172, 148, 114]);
+  add('base_n', 0, -W + t / 2, MOSQUE.lengthM + 0.2, t + 0.2, 0, 0.62, [172, 148, 114]);
+  add('base_w', -L + t / 2, 0, t + 0.2, MOSQUE.widthM + 0.2, 0, 0.62, [172, 148, 114]);
+  add('base_e', L - t / 2, 0, t + 0.2, MOSQUE.widthM + 0.2, 0, 0.62, [172, 148, 114]);
   // شطفة دنيا أغمق تحت الرِجل
-  add('foot_s', 0, W - t / 2, MOSQUE.lengthM + 0.3, t + 0.3, 0, 0.16, [132, 108, 78]);
-  add('foot_n', 0, -W + t / 2, MOSQUE.lengthM + 0.3, t + 0.3, 0, 0.16, [132, 108, 78]);
-  add('foot_w', -L + t / 2, 0, t + 0.3, MOSQUE.widthM + 0.3, 0, 0.16, [132, 108, 78]);
-  add('foot_e', L - t / 2, 0, t + 0.3, MOSQUE.widthM + 0.3, 0, 0.16, [132, 108, 78]);
+  add('foot_s', 0, W - t / 2, MOSQUE.lengthM + 0.3, t + 0.3, 0, 0.16, [156, 132, 100]);
+  add('foot_n', 0, -W + t / 2, MOSQUE.lengthM + 0.3, t + 0.3, 0, 0.16, [156, 132, 100]);
+  add('foot_w', -L + t / 2, 0, t + 0.3, MOSQUE.widthM + 0.3, 0, 0.16, [156, 132, 100]);
+  add('foot_e', L - t / 2, 0, t + 0.3, MOSQUE.widthM + 0.3, 0, 0.16, [156, 132, 100]);
   // أركان مشطوفة باليد: أعمدة ركن أسمك قليلًا وأغمق
   for (const [cx, cz] of [[-L, -W], [L, -W], [L, W], [-L, W]] as [number, number][]) {
     add(`pier_${cx}_${cz}`, cx, cz, 1.0, 1.0, 0, MOSQUE.wallH + 0.14, [186, 162, 126]);

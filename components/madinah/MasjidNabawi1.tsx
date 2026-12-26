@@ -19,8 +19,8 @@ const PRESETS: { id: PresetId; label: string }[] = [
 
 const CAMS: Record<PresetId, Cam> = {
   outside: { theta: 5.55, phi: 1.565, r: 27, tx: 0, ty: 1.7, tz: 0 },
-  court: { theta: 0.0, phi: 1.52, r: 10, tx: 0, ty: 1.6, tz: 0 },
-  above: { theta: 0.7, phi: 0.62, r: 62, tx: -4, ty: 0, tz: -4 },
+  court: { theta: 0.0, phi: 1.57, r: 8, tx: 0, ty: 1.6, tz: -7 },
+  above: { theta: 0.7, phi: 0.62, r: 56, tx: -3, ty: 0, tz: -3 },
 };
 
 const C = { sand: '#efe6d2', ink: '#2c2318', ink2: '#6b5c46', line: '#e5d9c0', card: '#fffaf0', doc: '#1f5e4b' };
@@ -52,7 +52,7 @@ export default function MasjidNabawi1({ bare = false }: { bare?: boolean } = {})
       if (!canvas) return;
       try {
         const mod = await import('../makkah/gl3d');
-        const h = await mod.mountMakkah3D(canvas, scene.prims, cam, { interactive: true });
+        const h = await mod.mountMakkah3D(canvas, scene.prims, cam, { interactive: true, light: { exposure: 0.92, hemi: 0.72, sun: 1.55 } });
         if (dead) {
           h?.dispose();
           return;
@@ -167,7 +167,11 @@ export default function MasjidNabawi1({ bare = false }: { bare?: boolean } = {})
         <WalkTour
           prims={scene.prims}
           labels={scene.labels}
-          start={{ x: -MOSQUE.lengthM / 2 - 12, z: -MOSQUE.widthM / 2 - 12, yaw: (-135 * Math.PI) / 180 }}
+          start={
+            typeof window !== 'undefined' && /walk=court/.test(window.location.search)
+              ? { x: 0, z: 2, yaw: 0 }
+              : { x: -MOSQUE.lengthM / 2 - 12, z: -MOSQUE.widthM / 2 - 12, yaw: (-135 * Math.PI) / 180 }
+          }
           title="المسجد النبوي في بنائه الأول"
           note="إعادة بناء من النصوص: لا قبة ولا مئذنة ولا رخام، وكل ما لم يُوثَّق موسوم استنتاجي"
           onClose={() => setWalk(false)}

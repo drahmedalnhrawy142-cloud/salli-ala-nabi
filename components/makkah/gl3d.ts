@@ -11,6 +11,8 @@ export type Handle = {
 type Opts = {
   onReady?: () => void;
   interactive?: boolean;
+  /** ضبط الإضاءة لمشهد بعينه من غير أن يتغيّر غيره */
+  light?: { exposure?: number; hemi?: number; sun?: number };
 };
 
 const SKY_TOP = 0x6b9ed0;
@@ -192,7 +194,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = opts.light?.exposure ?? 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
@@ -215,16 +217,16 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   scene.add(sky);
 
   // إضاءة
-  const hemi = new THREE.HemisphereLight(0xe9e2d4, 0xd6b98c, 1.15);
+  const hemi = new THREE.HemisphereLight(0xe9e2d4, 0xd6b98c, opts.light?.hemi ?? 1.15);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff6e8, 1.3);
+  const sun = new THREE.DirectionalLight(0xfff6e8, opts.light?.sun ?? 1.3);
   sun.position.set(-92, 58, 72);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.camera.left = -110;
-  sun.shadow.camera.right = 110;
-  sun.shadow.camera.top = 110;
-  sun.shadow.camera.bottom = -110;
+  sun.shadow.camera.left = -140;
+  sun.shadow.camera.right = 140;
+  sun.shadow.camera.top = 140;
+  sun.shadow.camera.bottom = -140;
   sun.shadow.camera.far = 400;
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.06;
