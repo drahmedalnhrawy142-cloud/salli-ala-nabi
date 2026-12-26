@@ -61,6 +61,7 @@ export const COLORS = {
   house: '#2b2a2b',
   named: [169, 118, 47] as [number, number, number],
   anonymous: [176, 160, 134] as [number, number, number],
+  roof: [138, 112, 78] as [number, number, number],
   mountain: [186, 172, 146] as [number, number, number],
   rock: [138, 126, 105] as [number, number, number],
   well: [47, 111, 143] as [number, number, number],
@@ -238,15 +239,24 @@ export function buildScene(reg: Registry, state: StateId, preset: PresetId) {
   const named = reg.places.filter((p) => p.group === 'الحلقة' && p.geom);
   for (const p of named) {
     const g = p.geom!;
+    const hw = Math.max(g.w ?? 14, g.d ?? 12) / 1.5;
+    const hd = Math.max(8, (g.d ?? 12)) / 1.4;
+    const hh = (g.h ?? 4.5) + 3.4;
+    const cx = g.x ?? 0;
+    const cz = g.z ?? 0;
+    prims.push({ kind: 'box', id: p.id, x: cx, z: cz, w: hw, d: hd, h: hh, color: COLORS.named });
     prims.push({
-      kind: 'cyl',
-      id: p.id,
-      x: g.x ?? 0,
-      z: g.z ?? 0,
-      r: Math.max(g.w ?? 14, g.d ?? 12) / 2.4,
-      h: 6.5,
-      color: COLORS.named,
-      seg: 16,
+      kind: 'prism',
+      id: p.id + '_roof',
+      pts: [
+        [cx - hw / 2 - 0.5, cz - hd / 2 - 0.5],
+        [cx + hw / 2 + 0.5, cz - hd / 2 - 0.5],
+        [cx + hw / 2 + 0.5, cz + hd / 2 + 0.5],
+        [cx - hw / 2 - 0.5, cz + hd / 2 + 0.5],
+      ],
+      y: hh,
+      h: 0.7,
+      color: COLORS.roof ?? COLORS.named,
     });
     labels.push({ id: p.id, text: p.name_ar, x: g.x ?? 0, y: (g.h ?? 4.5) + 2.5, z: g.z ?? 0 });
   }
@@ -277,16 +287,22 @@ export function buildScene(reg: Registry, state: StateId, preset: PresetId) {
     const r = 3.6 + rnd() * 2.2;
     // اترك فجوة عند الدور المسماة
     if (named.some((p) => Math.hypot((p.geom!.x ?? 0) - x, (p.geom!.z ?? 0) - z) < 16)) continue;
+    const hh = 5.0 + rnd() * 3.6;
+    const w = r * 1.7;
+    const d = r * 1.5;
+    prims.push({ kind: 'box', id: 'anon_' + placed, x, z, w, d, h: hh, color: COLORS.anonymous });
     prims.push({
-      kind: 'cyl',
-      id: 'anon_' + placed,
-      x,
-      z,
-      r,
-      h: 5.0 + rnd() * 3.2,
-      color: COLORS.anonymous,
-      hatch: true,
-      seg: 14,
+      kind: 'prism',
+      id: 'anon_' + placed + '_roof',
+      pts: [
+        [x - w / 2 - 0.45, z - d / 2 - 0.45],
+        [x + w / 2 + 0.45, z - d / 2 - 0.45],
+        [x + w / 2 + 0.45, z + d / 2 + 0.45],
+        [x - w / 2 - 0.45, z + d / 2 + 0.45],
+      ],
+      y: hh,
+      h: 0.55,
+      color: COLORS.roof ?? COLORS.anonymous,
     });
     placed++;
   }

@@ -6,7 +6,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import places from './places.json';
 import { buildScene, COLORS, type PresetId, type Registry, type StateId } from './build';
-import { drawLabels, drawMarks, drawScene } from '../scene3d/renderer';
+import { drawLabels, drawMarks, drawScene, makeProjector } from '../scene3d/renderer';
+import type { Handle } from './gl3d';
 
 const REG = places as unknown as Registry;
 
@@ -45,6 +46,8 @@ const chip = (bg: string, fg: string, border: string): React.CSSProperties => ({
 
 export default function MakkahProphetic() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const labelRef = useRef<HTMLCanvasElement | null>(null);
+  const glTried = useRef(false);
   const [preset, setPreset] = useState<PresetId>('front');
   const [stateId, setStateId] = useState<StateId>('quraysh');
   const [sel, setSel] = useState<{ kind: 'place' | 'state'; id: string } | null>(null);
@@ -54,30 +57,73 @@ export default function MakkahProphetic() {
   const state = scene.state;
   const hits = useRef<{ id: string; x: number; y: number }[]>([]);
 
+  // المشهد: three.js لو اتوفّر، وإلا المحرّك ثنائي الأبعاد. التسميات دائمًا على طبقة فوق.
+  const [mode, setMode] = useState<'unknown' | 'gl' | '2d'>('unknown');
+  const handleRef = useRef<Handle | null>(null);
+
+  useEffect(() => {
+    let dead = false;
+    (async () => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      try {
+        const mod = await import('./gl3d');
+        const h = await mod.mountMakkah3D(canvas, scene.prims, scene.cam, { interactive: true });
+        if (dead) {
+          h?.dispose();
+          return;
+        }
+        if (h) {
+          handleRef.current = h;
+          setMode('gl');
+          return;
+        }
+      } catch {}
+      if (!dead) setMode('2d');
+    })();
+    return () => {
+      dead = true;
+      handleRef.current?.dispose();
+      handleRef.current = null;
+    };
+    // نبنيه مرة لكل حالة مشهد (الحالة أو المجموعة)، لا لكل تغيير في التسميات
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scene]);
+
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || mode === 'unknown') return;
     const draw = () => {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const rect = canvas.getBoundingClientRect();
       const W = Math.round(rect.width * dpr);
       const H = Math.round(rect.height * dpr);
       if (W < 4 || H < 4) return;
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      const { project } = drawScene(ctx, W, H, scene.cam, scene.prims, '#e9e2d2', {
-        r: 620,
-        color: COLORS.sand,
-      });
+      let project: (p: number[]) => { x: number; y: number; z: number } | null;
+      if (mode === '2d') {
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        project = drawScene(ctx, W, H, scene.cam, scene.prims, '#e9e2d2', { r: 620, color: COLORS.sand }).project;
+      } else {
+        project = makeProjector(scene.cam, W, H).project;
+      }
+      const lc = labelRef.current;
+      const lctx = lc ? lc.getContext('2d') : null;
+      if (!lc || !lctx) return;
+      if (lc.width !== W || lc.height !== H) {
+        lc.width = W;
+        lc.height = H;
+      }
+      lctx.clearRect(0, 0, W, H);
       const strongOnly = preset === 'all' || preset === 'map';
       const list = labelsOn ? scene.labels.filter((l) => !strongOnly || l.strong) : [];
-      drawLabels(ctx, project, list, {
+      drawLabels(lctx, project, list, {
         max: strongOnly ? 10 : 34,
         font: `${Math.round(13 * dpr)}px Tajawal, Tahoma, sans-serif`,
       });
-      drawMarks(ctx, project, scene.marks ?? [], {
+      drawMarks(lctx, project, scene.marks ?? [], {
         font: `${Math.round(12 * dpr)}px Tajawal, Tahoma, sans-serif`,
       });
       const pts: { id: string; x: number; y: number }[] = [];
@@ -91,7 +137,7 @@ export default function MakkahProphetic() {
     const ro = new ResizeObserver(draw);
     ro.observe(canvas);
     return () => ro.disconnect();
-  }, [scene, preset, labelsOn]);
+  }, [scene, preset, labelsOn, mode]);
 
   const onTap = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -141,6 +187,11 @@ export default function MakkahProphetic() {
           onClick={onTap}
           aria-label="مشهد مكة ثلاثي الأبعاد"
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', touchAction: 'manipulation' }}
+        />
+        <canvas
+          ref={labelRef}
+          aria-hidden="true"
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', pointerEvents: 'none' }}
         />
       </div>
 
