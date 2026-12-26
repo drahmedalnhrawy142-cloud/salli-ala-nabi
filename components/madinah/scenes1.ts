@@ -3,6 +3,7 @@
 // المصدر هنا بصري (الفيديو المرجعي) لا نصّي؛ والمواضع والأعداد استنتاجية.
 
 import type { Prim } from '../scene3d/renderer';
+import { palm } from './masjid1';
 
 type Box = { x: number; z: number; w: number; d: number };
 
@@ -104,6 +105,62 @@ export function beams(id: string, x: number, z: number, wx: number, dz: number, 
   return out;
 }
 
+/** شجيرة خضراء: كتل متداخلة صغيرة بألوان متقاربة. */
+export function shrub(id: string, x: number, z: number, k = 0): Prim[] {
+  const out: Prim[] = [];
+  const n = 4 + (k % 3);
+  for (let i = 0; i < n; i++) {
+    const a = i * 2.1 + k;
+    out.push({
+      id: `${id}_s${i}`,
+      kind: 'cyl',
+      x: x + Math.cos(a) * 0.28,
+      z: z + Math.sin(a) * 0.28,
+      r: 0.26 + ((i * 7 + k) % 4) * 0.05,
+      h: 0.45 + ((i * 5 + k) % 4) * 0.12,
+      seg: 7,
+      color: [70 + ((i * 9) % 20), 98 + ((i * 11) % 22), 50 + ((i * 7) % 14)],
+      flat: true,
+    });
+  }
+  return out;
+}
+
+/** سمرة/طلح: جذع رفيع وتاج مسطّح عريض. */
+export function acacia(id: string, x: number, z: number, h = 3.2): Prim[] {
+  return [
+    { id: `${id}_trunk`, kind: 'cyl', x, z, r: 0.13, h, seg: 7, color: [88, 70, 52], tex: 'trunk' },
+    { id: `${id}_c0`, kind: 'cyl', x, z, r: 1.7, h: 0.4, y: h - 0.1, seg: 9, color: [86, 104, 60], flat: true },
+    { id: `${id}_c1`, kind: 'cyl', x: x + 0.7, z: z - 0.4, r: 1.1, h: 0.35, y: h + 0.25, seg: 8, color: [96, 114, 66], flat: true },
+    { id: `${id}_c2`, kind: 'cyl', x: x - 0.8, z: z + 0.5, r: 1.0, h: 0.3, y: h + 0.15, seg: 8, color: [78, 98, 56], flat: true },
+  ];
+}
+
+/** سياج ألواح سعف مضفورة (أصفر جاف) بين أوتاد. */
+export function frondFence(id: string, x: number, z: number, len: number, axis: 'x' | 'z'): Prim[] {
+  const out: Prim[] = [];
+  const n = Math.max(1, Math.round(len / 1.2));
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5 - n / 2) * 1.2;
+    out.push({
+      id: `${id}_f${i}`,
+      kind: 'box',
+      x: axis === 'x' ? x + t : x,
+      z: axis === 'z' ? z + t : z,
+      w: axis === 'x' ? 1.16 : 0.07,
+      d: axis === 'z' ? 1.16 : 0.07,
+      h: 1.3 + ((i * 3) % 3) * 0.08,
+      color: i % 2 ? [186, 166, 92] : [172, 152, 84],
+      flat: true,
+    });
+  }
+  for (let i = 0; i <= n; i++) {
+    const t = (i - n / 2) * 1.2;
+    out.push({ id: `${id}_post${i}`, kind: 'cyl', x: axis === 'x' ? x + t : x, z: axis === 'z' ? z + t : z, r: 0.06, h: 1.5, seg: 6, color: [92, 72, 50], tex: 'trunk' });
+  }
+  return out;
+}
+
 export function lanes(anon: Box[]): Prim[] {
   const out: Prim[] = [];
   const free = (x: number, z: number, r: number) => anon.every((b) => Math.abs(x - b.x) > b.w / 2 + r && Math.abs(z - b.z) > b.d / 2 + r);
@@ -116,6 +173,15 @@ export function lanes(anon: Box[]): Prim[] {
         out.push(...rubble(`rub_${i}`, b.x - b.w / 2 - 0.4, fz, 5));
       }
     }
+    // خضرة كما في المرجع: شجيرات عند أسفل الجدران، ونخل وسمرة بين البيوت
+    for (let k = 0; k < 2; k++) {
+      const sx = b.x + (k ? b.w / 2 + 0.7 : -b.w / 2 - 0.7);
+      const sz = b.z - b.d / 2 - 0.5 + k * 0.8;
+      if (free(sx, sz, 0.5)) out.push(...shrub(`shr_${i}_${k}`, sx, sz, i + k));
+    }
+    if (i % 4 === 2 && free(b.x + b.w / 2 + 3, b.z - b.d / 2 - 3, 2)) out.push(...palm(`lp_${i}`, b.x + b.w / 2 + 3, b.z - b.d / 2 - 3, 6.2 + (i % 3)));
+    if (i % 4 === 0 && free(b.x - b.w / 2 - 3.5, b.z + b.d / 2 + 3, 2.2)) out.push(...acacia(`ac_${i}`, b.x - b.w / 2 - 3.5, b.z + b.d / 2 + 3, 3 + (i % 3) * 0.3));
+    if (i % 6 === 1 && free(b.x, b.z - b.d / 2 - 1.8, 0.4)) out.push(...frondFence(`ff_${i}`, b.x, b.z - b.d / 2 - 1.8, Math.min(4.8, b.w + 1), 'x'));
     if (i % 5 === 1) {
       const cx = b.x - b.w / 2 - 2.2;
       const cz = b.z + 0.5;

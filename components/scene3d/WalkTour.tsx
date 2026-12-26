@@ -110,6 +110,8 @@ export function WalkTour({
   const indoorRef = useRef(indoor);
   indoorRef.current = indoor;
   const wasIn = useRef(false);
+  const vel = useRef({ x: 0, z: 0 });
+  const bobAmp = useRef(0);
   const animRef = useRef(animate);
   animRef.current = animate;
   const primById = useMemo(() => new Map(prims.map((q) => [String(q.id), q])), [prims]);
@@ -189,38 +191,43 @@ export function WalkTour({
       if (k.q) p.yaw -= dt * 1.6;
       if (k.e) p.yaw += dt * 1.6;
       let moved = false;
-      // لو وقفنا جوّه جسم (بداية غلط أو جدار)، ما نمنعوش الحركة: نخرجه بدل ما يتعلّق
-      const stuck = blocked(p.x, p.z);
-      if (mag > 0.05 && stuck) {
-        const sp0 = (runRef.current ? 6 : 2.6) * mag * dt;
-        const n0 = Math.hypot(fx, sx) || 1;
-        p.x += ((fx / n0) * Math.sin(p.yaw) + (sx / n0) * Math.cos(p.yaw)) * sp0;
-        p.z += ((fx / n0) * -Math.cos(p.yaw) + (sx / n0) * Math.sin(p.yaw)) * sp0;
-        moved = true;
-      } else if (mag > 0.05) {
-        const sp = (runRef.current ? 6 : 2.6) * mag * dt;
-        const n = Math.hypot(fx, sx) || 1;
-        const vx = (fx / n) * Math.sin(p.yaw) + (sx / n) * Math.cos(p.yaw);
-        const vz = (fx / n) * -Math.cos(p.yaw) + (sx / n) * Math.sin(p.yaw);
-        const nx = p.x + vx * sp;
-        const nz = p.z + vz * sp;
-        if (!blocked(nx, nz)) {
+      // سرعة بتسارع وتباطؤ ناعمين: لا بدء مفاجئ ولا وقوف حادّ، كمشية إنسان
+      const top = runRef.current ? 5.2 : 2.4;
+      const n = Math.hypot(fx, sx) || 1;
+      const tvx = mag > 0.05 ? ((fx / n) * Math.sin(p.yaw) + (sx / n) * Math.cos(p.yaw)) * top * mag : 0;
+      const tvz = mag > 0.05 ? ((fx / n) * -Math.cos(p.yaw) + (sx / n) * Math.sin(p.yaw)) * top * mag : 0;
+      const ease = 1 - Math.exp(-dt * (mag > 0.05 ? 7 : 9));
+      vel.current.x += (tvx - vel.current.x) * ease;
+      vel.current.z += (tvz - vel.current.z) * ease;
+      const spd = Math.hypot(vel.current.x, vel.current.z);
+      if (spd > 0.04) {
+        const nx = p.x + vel.current.x * dt;
+        const nz = p.z + vel.current.z * dt;
+        const stuck = blocked(p.x, p.z);
+        if (stuck || !blocked(nx, nz)) {
           p.x = nx;
           p.z = nz;
           moved = true;
         } else if (!blocked(nx, p.z)) {
           p.x = nx;
+          vel.current.z *= 0.4;
           moved = true;
         } else if (!blocked(p.x, nz)) {
           p.z = nz;
+          vel.current.x *= 0.4;
           moved = true;
+        } else {
+          vel.current.x = 0;
+          vel.current.z = 0;
         }
         if (moved) {
+          // الطور يتبع المسافة المقطوعة: الخطوة تساوي ~٠٫٧٥ م
           const before = Math.floor(bob / Math.PI);
-          bob += dt * (runRef.current ? 11 : 7);
+          bob += spd * dt * 4.2;
           if (Math.floor(bob / Math.PI) !== before) audio.current?.step(runRef.current, wasIn.current);
         }
       }
+      bobAmp.current += (Math.min(1, spd / 2.4) - bobAmp.current) * (1 - Math.exp(-dt * 8));
       {
         const inn = indoorRef.current ? indoorRef.current(p.x, p.z) : false;
         if (inn !== wasIn.current) {
@@ -241,7 +248,7 @@ export function WalkTour({
         }
       }
       const c = camOf();
-      const by = moved ? Math.sin(bob) * 0.05 : 0;
+      const by = Math.sin(bob) * 0.04 * bobAmp.current + Math.sin(bob * 0.5) * 0.006 * bobAmp.current;
       c.ty += by;
       if (mode === 'gl') handle.current?.setCam(c, true);
       else if (moved || hudT === 0) {

@@ -436,7 +436,7 @@ export function suffa(): Extra {
 }
 
 /** نخلة: جذع، وتاج سعف عند أعلاه لا عند قدمه. */
-function palm(id: string, x: number, z: number, h = 7): Prim[] {
+export function palm(id: string, x: number, z: number, h = 7): Prim[] {
   // جذع مستدقّ بثلاث قطع، كل واحدة أميل قليلًا: نخلة لا وتد
   const lean = ((h * 37) % 7) / 40 - 0.09;
   const out: Prim[] = [];
