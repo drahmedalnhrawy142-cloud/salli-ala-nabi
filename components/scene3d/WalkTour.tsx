@@ -369,6 +369,8 @@ export function WalkTour({
   const ui = (
     <div dir="rtl" style={{ position: 'fixed', inset: 0, zIndex: 400, background: '#bcd3ea', touchAction: 'none', userSelect: 'none', fontFamily: 'Tajawal, Tahoma, sans-serif' }}>
       <canvas ref={canvasRef} aria-label={title} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }} />
+      {/* تدرّج لوني سينمائي خفيف: دفء الشمس، وتعتيم الأطراف، وهالة ضوء من أعلى — لا يلمس المحرك ولا يعيق اللمس */}
+      <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 52%, rgba(20,10,0,.38) 100%), linear-gradient(180deg, rgba(255,226,170,.16) 0%, rgba(255,226,170,0) 38%), linear-gradient(0deg, rgba(60,36,12,.14) 0%, rgba(60,36,12,0) 30%)', mixBlendMode: 'normal' }} />
       <div onPointerDown={onLookDown} onPointerMove={onLookMove} onPointerUp={onLookUp} onPointerCancel={onLookUp} style={{ position: 'absolute', inset: 0, touchAction: 'none' }} />
 
       <div style={{ position: 'absolute', top: 'calc(10px + env(safe-area-inset-top, 0px))', insetInline: 10, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>
