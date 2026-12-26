@@ -5,7 +5,7 @@
 import type { Label, Prim } from '../scene3d/renderer';
 import type { WalkNote } from '../scene3d/WalkTour';
 import { atam, man, type Part } from './life1';
-import { anonHouses, buildMasjid1, chambers, COLORS, courtPalms, figure, market, MOSQUE, palmsAround, people, suffa, wallTrim } from './masjid1';
+import { anonHouses, buildMasjid1, chambers, COLORS, figure, market, MOSQUE, palmsAround, people, suffa, wallTrim } from './masjid1';
 
 const L = MOSQUE.lengthM / 2;
 const W = MOSQUE.widthM / 2;
@@ -59,7 +59,7 @@ export function buildWalkWorld(): WalkWorld {
 
   // نزيل الأسوار المصمتة وعلامات الأبواب والحجرات الصلبة ونعيد بناءها مفتوحة
   const drop = /^(wall_w|wall_e|wall_n|door_west_atika|door_east_uthman|door_north|chamber_\d|person_|anim_)/;
-  const prims: Prim[] = [...base.prims, ...wallTrim(), ...sf.prims, ...mk.prims, ...palmsAround(), ...courtPalms(), ...anonHouses(), ...people()].filter((p) => !drop.test(String(p.id)));
+  const prims: Prim[] = [...base.prims, ...wallTrim(), ...sf.prims, ...mk.prims, ...palmsAround(), ...anonHouses(), ...people()].filter((p) => !drop.test(String(p.id)));
   void ch;
   // ناس بلباسهم بدل الأسطوانات: نأخذ مواضع المشهد الأصلي ونبدّل الأشكال
   const spots = [...base.prims, ...people()]
@@ -294,8 +294,7 @@ export function buildWalkWorld(): WalkWorld {
     prims,
     labels,
     notes,
-    // البداية عند صف النخل الغربي: المشي يبدأ تحت السعف
-    start: { x: -12.2, z: -W + 2.4, yaw: Math.PI },
+    start: { x: 0.5, z: -W + 6, yaw: Math.PI },
     mountOpts: {
       pbr: true,
       env: '/tex/env.hdr',

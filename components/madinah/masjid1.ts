@@ -456,59 +456,28 @@ function palm(id: string, x: number, z: number, h = 7): Prim[] {
   const tz = z + lean * 0.75;
   // تاج نخل: سعف طويل رقيق يتوزّع على ارتفاعات مختلفة — يُقرأ نخلة لا صنوبرة
   out.push({ id: `${id}_core`, kind: 'cyl', x: tx, z: tz, r: 0.32, h: 0.55, y: h - 0.75, seg: 8, color: [122, 108, 66], flat: true });
-  const n = 18;
+  const n = 11;
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2 + h * 0.37;
     const tier = i % 3;
     const len = 1.75 + (i % 4) * 0.16 - tier * 0.18;
     const lift = h - 0.15 - tier * 0.34;
-    // السعفة مش لوح أفقي: ثلاث قطع بتنزل واحدة ورا التانية، فالسعفة بتتقرأ منحنية
-    // ومتدلّية زي سعف النخل، مش شرائح خشب ممدودة.
-    const segs3 = 3;
-    for (let j = 0; j < segs3; j++) {
-      const t0 = j / segs3;
-      const segLen = len / segs3 + 0.06;
-      const dist = 0.18 + t0 * len + segLen / 2;
-      const drop = 0.06 + t0 * t0 * 0.95 + j * 0.16;
-      const wdt = 0.3 - j * 0.07;
-      out.push({
-        id: `${id}_frond_${i}_${j}`,
-        kind: 'box',
-        x: tx + Math.cos(a) * dist,
-        z: tz + Math.sin(a) * dist,
-        w: segLen,
-        d: wdt,
-        h: 0.05,
-        y: lift - drop,
-        rot: (a * 180) / Math.PI,
-        color: j === 2 ? [126, 118, 74] : tier === 2 ? [138, 126, 82] : COLORS.frond,
-        flat: true,
-      });
-    }
+    out.push({
+      id: `${id}_frond_${i}`,
+      kind: 'box',
+      x: tx + Math.cos(a) * (len / 2 + 0.18),
+      z: tz + Math.sin(a) * (len / 2 + 0.18),
+      w: len,
+      d: 0.3,
+      h: 0.07,
+      y: lift,
+      rot: (a * 180) / Math.PI,
+      color: tier === 2 ? [138, 126, 82] : COLORS.frond,
+      flat: true,
+    });
   }
   // سعف ميّت متدلٍّ على الجذع
   out.push({ id: `${id}_skirt`, kind: 'cone', x: tx, z: tz, r: 0.5, h: 0.85, y: h - 1.6, seg: 8, color: [126, 112, 74], flat: true });
-  // سعف ميّت طويل بيدلّى تحت التاج: النخلة الحقيقية مش تاج نضيف زي عمود نور
-  for (let i = 0; i < 7; i++) {
-    const a = (i / 7) * Math.PI * 2 + 0.9;
-    const len = 1.1 + (i % 3) * 0.22;
-    for (let j = 0; j < 2; j++) {
-      const dist = 0.35 + (j * len) / 2;
-      out.push({
-        id: `${id}_dead_${i}_${j}`,
-        kind: 'box',
-        x: tx + Math.cos(a) * dist,
-        z: tz + Math.sin(a) * dist,
-        w: len / 2 + 0.08,
-        d: 0.16,
-        h: 0.045,
-        y: h - 0.9 - j * 0.42 - (i % 2) * 0.12,
-        rot: (a * 180) / Math.PI,
-        color: [132, 116, 78],
-        flat: true,
-      });
-    }
-  }
   return out;
 }
 
