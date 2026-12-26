@@ -79,6 +79,8 @@ export function SalawatGame({ onPrayer }: { onPrayer?: () => void }) {
   const [rounds, setRounds] = useState(0);
   const [phase, setPhase] = useState<Phase>('run');
   const [walking, setWalking] = useState(false);
+  // لو وقف عن الذكر: يتعلّق بالحبل ثم يقع في النار، ولما يرجع يذكر يطلع تاني
+  const [pose, setPose] = useState<'on' | 'hang' | 'fall' | 'climb'>('on');
   const walkT = useRef<number | undefined>(undefined);
 
   const countRef = useRef(0);
@@ -168,6 +170,7 @@ export function SalawatGame({ onPrayer }: { onPrayer?: () => void }) {
     setTarget(t);
     setCount(0);
     setPhase('run');
+    setPose('on');
   }
 
   function toggleMute() {
@@ -183,6 +186,22 @@ export function SalawatGame({ onPrayer }: { onPrayer?: () => void }) {
     setCount(0);
     setPhase('run');
   }
+
+  useEffect(() => {
+    if (!ready || phase !== 'run' || count <= 0) {
+      setPose('on');
+      return;
+    }
+    setPose((p) => (p === 'on' ? 'on' : 'climb'));
+    const c = window.setTimeout(() => setPose('on'), 800);
+    const t1 = window.setTimeout(() => setPose('hang'), 5000);
+    const t2 = window.setTimeout(() => setPose('fall'), 12000);
+    return () => {
+      window.clearTimeout(c);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [count, phase, ready]);
 
   const stage = stageOf(count, target);
   const st = STAGES[stage];
@@ -289,7 +308,7 @@ export function SalawatGame({ onPrayer }: { onPrayer?: () => void }) {
             </g>
           ))}
         </svg>
-        <div className={`sng-walker${walking ? ' sng-walk' : ''}${arrived ? ' sng-arr' : ''}`} style={{ left: `${walkerX}cqw` }}>
+        <div className={`sng-walker${walking ? ' sng-walk' : ''}${arrived ? ' sng-arr' : ''} sng-${pose}`} style={{ left: `${walkerX}cqw` }}>
           <svg viewBox="0 0 40 80" aria-hidden="true">
             <g className="sng-limb sng-l2"><path d="M20 46 L18 62 L16 77" /></g>
             <g className="sng-limb sng-a2"><path d="M20 24 L16 36 L18 44" /></g>
@@ -383,7 +402,7 @@ export function SalawatGame({ onPrayer }: { onPrayer?: () => void }) {
         .sng-fl { transform-box: fill-box; transform-origin: 50% 100%; animation: sng-flick .7s ease-in-out infinite alternate; }
         .sng-fl1 { animation-duration: .55s; animation-delay: -.2s; } .sng-fl2 { animation-duration: .45s; animation-delay: -.35s; }
         @keyframes sng-flick { from { transform: scaleY(.82); } to { transform: scaleY(1.12); } }
-        .sng-walker { position: absolute; top: 118cqw; width: 11cqw; height: 28.6cqw; transform: translateX(-50%); transition: left .55s cubic-bezier(.4,0,.2,1); filter: drop-shadow(0 1cqw 1.4cqw rgba(0,0,0,.5)); }
+        .sng-walker { position: absolute; z-index: 4; top: 118cqw; width: 11cqw; height: 28.6cqw; transform: translateX(-50%); transition: left .55s cubic-bezier(.4,0,.2,1); filter: drop-shadow(0 1cqw 1.4cqw rgba(0,0,0,.5)); }
         .sng-walker svg { width: 100%; height: 100%; overflow: visible; }
         .sng-walker path, .sng-limb path { fill: none; stroke: #e8dfc6; stroke-width: 5.4; stroke-linecap: round; stroke-linejoin: round; }
         .sng-torso { stroke: #efe6cf; } .sng-head { fill: #f3ecd8; }
@@ -393,6 +412,15 @@ export function SalawatGame({ onPrayer }: { onPrayer?: () => void }) {
         .sng-walk .sng-l1, .sng-walk .sng-a2 { animation: sng-sw .3s ease-in-out infinite alternate; }
         .sng-walk .sng-l2, .sng-walk .sng-a1 { animation: sng-sw .3s ease-in-out infinite alternate-reverse; }
         @keyframes sng-sw { from { transform: rotate(-26deg); } to { transform: rotate(26deg); } }
+        .sng-walker svg { transition: transform .4s ease; }
+        .sng-hang svg { transform: translateY(26cqw); }
+        .sng-hang .sng-a1 { transform: rotate(178deg); } .sng-hang .sng-a2 { transform: rotate(-178deg); }
+        .sng-hang .sng-l1 { animation: sng-dangle 1.1s ease-in-out infinite alternate; } .sng-hang .sng-l2 { animation: sng-dangle 1.1s ease-in-out infinite alternate-reverse; }
+        @keyframes sng-dangle { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+        .sng-fall svg { animation: sng-drop 1.1s cubic-bezier(.5,0,1,.6) forwards; }
+        @keyframes sng-drop { 0% { transform: translateY(26cqw); opacity: 1; } 100% { transform: translateY(62cqw) rotate(200deg); opacity: 0; } }
+        .sng-climb svg { animation: sng-up .8s ease-out; }
+        @keyframes sng-up { from { transform: translateY(26cqw); } to { transform: translateY(0); } }
         .sng-arr { animation: sng-jump .5s ease-out; }
         @keyframes sng-jump { 50% { transform: translateX(-50%) translateY(-4cqw); } }
         .sng-ctl { position: absolute; left: 50%; bottom: 7cqw; transform: translateX(-50%); display: flex; align-items: center; gap: 1.6cqw; padding: 1.6cqw 2.4cqw; border-radius: 99px; background: rgba(8,6,4,.6); backdrop-filter: blur(4px); direction: rtl; white-space: nowrap; }
