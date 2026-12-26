@@ -57,7 +57,7 @@ export function buildMasjid1(): Masjid1Scene {
   // أرض الصحن: نفس خامة الرمل المصوّرة اللي في المشهدين، بلون مدكوك أغمق قليلًا.
   // كانت flat بلون صريح: في المشهد العلوي بتاخد صورة الطين، وفي المشي بتاخد اللون الصريح،
   // فالاتنين ما كانوش بيتفقوا — واللون الصريح كان بيتحرق بالشمس فيبان كريمي.
-  prims.push({ id: 'earth', kind: 'box', x: 0, z: 0, w: MOSQUE.lengthM + 8, d: MOSQUE.widthM + 8, h: 0.12, color: [190, 174, 144], pbr: 'sand', tile: 3.2, rough: 1 });
+  prims.push({ id: 'earth', kind: 'box', x: 0, z: 0, w: MOSQUE.lengthM + 8, d: MOSQUE.widthM + 8, h: 0.12, color: [196, 182, 154], pbr: 'earth', tile: 2.6, rough: 1 });
   // بقع أرضية متفاوتة داخل الصحن: الأرض مدكوكة لا مصبوغة
   {
     let seed = 771;
@@ -119,6 +119,29 @@ export function buildMasjid1(): Masjid1Scene {
       }
     };
     (['s', 'n', 'w', 'e'] as const).forEach(apron);
+    // خط نداوة أغمق عند قدم السور من الداخل: الأرض بتفضل رطبة شوية جنب الحيطة
+    const damp = (side: 's' | 'n' | 'w' | 'e') => {
+      const alongX = side === 's' || side === 'n';
+      const len = (alongX ? MOSQUE.lengthM : MOSQUE.widthM) - 2 * t;
+      const fixed = alongX ? W - t : L - t;
+      const sign = side === 's' || side === 'e' ? -1 : 1;
+      const pos = fixed + sign * 0.34;
+      prims.push(
+        alongX
+          ? { id: `damp_${side}`, kind: 'box', x: 0, z: pos, w: len, d: 0.62, h: 0.008, color: [158, 141, 112], flat: true, rough: 1 }
+          : { id: `damp_${side}`, kind: 'box', x: pos, z: 0, w: 0.62, d: len, h: 0.008, color: [158, 141, 112], flat: true, rough: 1 },
+      );
+    };
+    (['s', 'n', 'w', 'e'] as const).forEach(damp);
+    // بقع مكنوسة/مدعوكة: أفتح أو أغمق شوية من الأرض، بلا حواف حادة
+    for (let i = 0; i < 14; i++) {
+      const px = (rnd() - 0.5) * (MOSQUE.lengthM - 6);
+      const pz = (rnd() - 0.5) * (MOSQUE.widthM - 6);
+      const pw = 1.6 + rnd() * 4.2;
+      const pd = 1.4 + rnd() * 3.6;
+      const tone = 168 + Math.round(rnd() * 34);
+      prims.push({ id: `swept_${i}`, kind: 'box', x: px, z: pz, w: pw, d: pd, h: 0.004, color: [tone, tone - 13, tone - 40], flat: true, rough: 1 });
+    }
   }
 
   // الأسوار: أربعة أضلاع بسماكة ذراع ونصف، وكلها قامة

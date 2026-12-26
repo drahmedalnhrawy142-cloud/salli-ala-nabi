@@ -677,11 +677,14 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     return m;
   };
   const pbrCache = new Map<string, import('three').MeshStandardMaterial>();
-  const pbrMat = (key: PbrKey, hex: number, tileM: number, w: number, h: number, roughAdj: number) => {
+  const pbrMat = (key: PbrKey, hex: number, tileM: number, w: number, h: number, roughAdj: number, d?: number) => {
     const set = pbrSets[key];
     if (!set) return flatMat(hex, 0.95);
     const rx = Math.max(1, Math.round(Math.max(0.2, w) / tileM));
-    const ry = Math.max(1, Math.round(Math.max(0.2, h) / tileM));
+    // الوجه اللي بنشوفه على الأرض المسطّحة هو العرض × العمق، مش العرض × الارتفاع.
+    // قبل كده كان التكرار الرأسي محسوب من السماكة (0.12 م) فكان بيطلع 1، فالخامة كانت
+    // بتتمدّد على 34 متر وتتقري ألواح خشب. الارتفاع بيفضل صح للحيطان (1.8 > 0.69).
+    const ry = Math.max(1, Math.round(Math.max(0.2, Math.max(h, d ?? 0)) / tileM));
     const ck = `${key}:${hex}:${rx}:${ry}:${roughAdj}`;
     let m = pbrCache.get(ck);
     if (!m) {
@@ -753,7 +756,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
       const prAny = pr as unknown as { w?: number; d?: number; r?: number; h?: number };
       const wMetres = pr.kind === 'cyl' ? Math.PI * 2 * (prAny.r ?? 0.3) : Math.max(prAny.w ?? 1, prAny.d ?? 1);
       const hMetres = prAny.h ?? 1;
-      mesh.material = pbrMat(pr.pbr, hex, pr.tile ?? 1.4, wMetres, hMetres, pr.rough ?? 1);
+      mesh.material = pbrMat(pr.pbr, hex, pr.tile ?? 1.4, wMetres, hMetres, pr.rough ?? 1, prAny.d);
     }
     mesh.castShadow = true;
     mesh.receiveShadow = true;

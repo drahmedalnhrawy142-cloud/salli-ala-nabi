@@ -30,8 +30,8 @@ const C = { sand: '#efe6d2', ink: '#2c2318', ink2: '#6b5c46', line: '#e5d9c0', c
 const PBR_RULES: [RegExp, 'mud' | 'earth' | 'sand' | 'trunk' | 'reed' | 'wood' | 'cloth', number][] = [
   // الجدران والدور على خامة اللبن المرسومة بمدامك صحيحة المقاس، لا صورة الطين الملساء:
   // الصورة كانت بتدّي دورة ٠٫٢٧ م فكانت الحيطة بتتقرأ خشب.
-  // أرض الصحن: نفس خامة رمل المشهد، بمقاس أوسع ومدكوكة — كانت صورة طين فبتتقرأ خشب
-  [/^(earth|market_ground)$/, 'sand', 3.2],
+  // أرض الصحن: صورة تراب مدكوك بحصى صغير — الخامة كانت صح والغلط كان في حساب التكرار
+  [/^(earth|market_ground)$/, 'earth', 2.6],
   [/^drift_/, 'sand', 1.4],
   [/^trunk_/, 'trunk', 1.1],
   [/^(roof_|rib_|ribu_|deck_under|suffa_roof|eave)/, 'reed', 0.9],
