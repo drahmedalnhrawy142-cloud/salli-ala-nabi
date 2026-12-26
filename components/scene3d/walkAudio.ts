@@ -5,6 +5,10 @@ export type WalkAudio = {
   resume: () => void;
   step: (run: boolean, indoor: boolean) => void;
   setIndoor: (v: boolean) => void;
+  /** موضع المستمع واتجاهه (يوجّه الأصوات المكانية) */
+  listen: (x: number, z: number, yaw: number) => void;
+  /** مصدر همهمة ثابت في الفضاء (مثل السوق) */
+  setMurmurAt: (x: number, z: number) => void;
   setMuted: (v: boolean) => void;
   dispose: () => void;
 };
@@ -76,7 +80,46 @@ export function createWalkAudio(opts: { birds?: boolean } = {}): WalkAudio | nul
   mf.Q.value = 1.2;
   const mg = ctx.createGain();
   mg.gain.value = 0.035;
-  murmur.connect(mf).connect(mg).connect(master);
+  const mp = ctx.createPanner();
+  mp.panningModel = 'equalpower';
+  mp.distanceModel = 'inverse';
+  mp.refDistance = 10;
+  mp.rolloffFactor = 1.1;
+  mp.maxDistance = 400;
+  murmur.connect(mf).connect(mg).connect(mp).connect(master);
+  let lx = 0;
+  let lz = 0;
+  const L = ctx.listener;
+  const pos = (n: AudioParam | undefined, v: number) => n?.setValueAtTime(v, ctx.currentTime);
+  const setP = (p: PannerNode, x: number, z: number) => {
+    if (p.positionX) {
+      pos(p.positionX, x);
+      pos(p.positionY, 1.6);
+      pos(p.positionZ, z);
+    } else (p as unknown as { setPosition: (a: number, b: number, c: number) => void }).setPosition(x, 1.6, z);
+  };
+  setP(mp, -31, -29);
+  const listen = (x: number, z: number, yaw: number) => {
+    lx = x;
+    lz = z;
+    const fx = Math.sin(yaw);
+    const fz = -Math.cos(yaw);
+    if (L.positionX) {
+      pos(L.positionX, x);
+      pos(L.positionY, 1.6);
+      pos(L.positionZ, z);
+      pos(L.forwardX, fx);
+      pos(L.forwardY, 0);
+      pos(L.forwardZ, fz);
+      pos(L.upX, 0);
+      pos(L.upY, 1);
+      pos(L.upZ, 0);
+    } else {
+      const l = L as unknown as { setPosition: (a: number, b: number, c: number) => void; setOrientation: (...a: number[]) => void };
+      l.setPosition(x, 1.6, z);
+      l.setOrientation(fx, 0, fz, 0, 1, 0);
+    }
+  };
 
   let indoor = false;
   const setIndoor = (v: boolean) => {
@@ -93,7 +136,14 @@ export function createWalkAudio(opts: { birds?: boolean } = {}): WalkAudio | nul
     if (ctx.state !== 'running') return;
     const base = 2300 + Math.random() * 1700;
     const n = 2 + Math.floor(Math.random() * 3);
-    const gain = indoor ? 0.012 : 0.04;
+    const gain = indoor ? 0.012 : 0.05;
+    const bp = ctx.createPanner();
+    bp.panningModel = 'equalpower';
+    bp.distanceModel = 'inverse';
+    bp.refDistance = 4;
+    const ang = Math.random() * Math.PI * 2;
+    const dist = 6 + Math.random() * 20;
+    setP(bp, lx + Math.cos(ang) * dist, lz + Math.sin(ang) * dist);
     for (let i = 0; i < n; i++) {
       const t0 = ctx.currentTime + i * 0.13;
       const o = ctx.createOscillator();
@@ -104,7 +154,7 @@ export function createWalkAudio(opts: { birds?: boolean } = {}): WalkAudio | nul
       g.gain.setValueAtTime(0, t0);
       g.gain.linearRampToValueAtTime(gain, t0 + 0.015);
       g.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.1);
-      o.connect(g).connect(master);
+      o.connect(g).connect(bp).connect(master);
       o.start(t0);
       o.stop(t0 + 0.12);
     }
@@ -152,6 +202,8 @@ export function createWalkAudio(opts: { birds?: boolean } = {}): WalkAudio | nul
     resume: () => void ctx.resume().catch(() => {}),
     step,
     setIndoor,
+    listen,
+    setMurmurAt: (x, z) => setP(mp, x, z),
     setMuted: (v) => master.gain.setTargetAtTime(v ? 0 : 0.9, ctx.currentTime, 0.05),
     dispose: () => {
       window.clearTimeout(birdT);

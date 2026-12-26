@@ -4,7 +4,7 @@
 // الأرقام كلها من masjid1.ts (الوثيقة)، وما لم يُوثَّق موسوم استنتاجي في الملاحظة.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { anonHouses, buildMasjid1, chambers, market, palmsAround, people, suffa, wallTrim, MOSQUE } from './masjid1';
+import { MOSQUE } from './masjid1';
 import { drawLabels, drawScene, makeProjector, type Cam } from '../scene3d/renderer';
 import type { Handle } from '../makkah/gl3d';
 import { WalkTour } from '../scene3d/WalkTour';
@@ -33,28 +33,21 @@ export default function MasjidNabawi1({ bare = false }: { bare?: boolean } = {})
   const [mode, setMode] = useState<'unknown' | 'gl' | '2d'>('unknown');
   const [preset, setPreset] = useState<PresetId>('outside');
   const [walk, setWalk] = useState(false);
-  const scene = useMemo(() => {
-    const base = buildMasjid1();
-    const ch = chambers();
-    const sf = suffa();
-    const mk = market();
-    return {
-      prims: [...base.prims, ...wallTrim(), ...ch.prims, ...sf.prims, ...mk.prims, ...palmsAround(), ...anonHouses(), ...people()],
-      labels: [...base.labels, ...ch.labels, ...sf.labels, ...mk.labels],
-      bounds: base.bounds,
-    };
-  }, []);
-  const walkW = useMemo(() => (walk ? buildWalkWorld() : null), [walk]);
+  // المشهد الأول هو نفس عالم المشي: أبواب مفتوحة وحجرات مجوّفة وناس يتحركون
+  const world = useMemo(() => buildWalkWorld(), []);
+  const scene = useMemo(() => ({ prims: world.prims, labels: world.labels, bounds: { x: MOSQUE.lengthM / 2, z: MOSQUE.widthM / 2 } }), [world]);
+  const walkW = walk ? world : null;
   const cam = CAMS[preset];
 
   useEffect(() => {
     let dead = false;
+    let animRaf = 0;
     (async () => {
       const canvas = canvasRef.current;
       if (!canvas) return;
       try {
         const mod = await import('../makkah/gl3d');
-        const h = await mod.mountMakkah3D(canvas, scene.prims, cam, { interactive: true, light: { exposure: 0.92, hemi: 0.72, sun: 1.55 }, air: { fogNear: 22, fogFar: 260, fogColor: 0xe2c9a2, horizon: 0.62, dust: 1400, overlay: false } });
+        const h = await mod.mountMakkah3D(canvas, scene.prims, cam, { interactive: true, merge: true, maxPixelRatio: 1.75, light: { exposure: 0.92, hemi: 0.72, sun: 1.55 }, air: { fogNear: 22, fogFar: 260, fogColor: 0xe2c9a2, horizon: 0.62, dust: 1400, overlay: false } });
         if (dead) {
           h?.dispose();
           return;
@@ -62,6 +55,12 @@ export default function MasjidNabawi1({ bare = false }: { bare?: boolean } = {})
         if (h) {
           handleRef.current = h;
           setMode('gl');
+          const tick = (ts: number) => {
+            if (dead) return;
+            for (const m of world.animate(ts / 1000)) h.move?.(m.id, m.x, m.z);
+            animRaf = requestAnimationFrame(tick);
+          };
+          animRaf = requestAnimationFrame(tick);
           return;
         }
       } catch {}
@@ -69,6 +68,7 @@ export default function MasjidNabawi1({ bare = false }: { bare?: boolean } = {})
     })();
     return () => {
       dead = true;
+      cancelAnimationFrame(animRaf);
       handleRef.current?.dispose();
       handleRef.current = null;
     };
@@ -171,6 +171,7 @@ export default function MasjidNabawi1({ bare = false }: { bare?: boolean } = {})
           labels={walkW.labels}
           notes={walkW.notes}
           indoor={isIndoor}
+          animate={walkW.animate}
           mountOpts={walkW.mountOpts}
           start={
             typeof window !== 'undefined' && /walk=court/.test(window.location.search)

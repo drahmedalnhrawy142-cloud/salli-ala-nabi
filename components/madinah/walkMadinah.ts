@@ -41,6 +41,8 @@ export type WalkWorld = {
   notes: WalkNote[];
   start: { x: number; z: number; yaw: number };
   mountOpts: Record<string, unknown>;
+  /** مشاهد حيّة: يُنادى به كل إطار بالزمن بالثواني ويعيد مواضع الأشخاص */
+  animate: (t: number) => { id: string; x: number; z: number }[];
 };
 
 const DEPTH = 3.0; // عمق الحجرة على المحور x (تقدير)
@@ -182,7 +184,74 @@ export function buildWalkWorld(): WalkWorld {
     text: 'للمسجد أبواب في الغرب والشمال والشرق (من جهة الحجرات)، وسُدّ الباب الجنوبي بعد تحويل القبلة. عرض الفتحة ١٫٦ م تقدير.',
   });
 
+  // ===== مشاهد حيّة (أشخاص بلا وجوه؛ والنبي ﷺ لا يُصوَّر) =====
+  const ROBES: [number, number, number][] = [[206, 196, 176], [186, 174, 152], [168, 156, 136], [198, 186, 162]];
+  const person = (id: string, x: number, z: number, i: number) => {
+    prims.push({ id: `anim_${id}_body`, kind: 'cyl', x, z, r: 0.24, h: 1.42, seg: 8, color: ROBES[i % 4], flat: true });
+    prims.push({ id: `anim_${id}_head`, kind: 'cyl', x, z, r: 0.115, h: 0.23, y: 1.42, seg: 8, color: [58, 48, 40], flat: true });
+  };
+  // ١) حَمَلة اللبن إلى المسجد: كومة غرب الباب، والموضع داخل الصحن
+  const PILE = -L - 6;
+  const SITE = -L + 7;
+  const NB = 6;
+  for (let k = 0; k < NB; k++) {
+    person(`b${k}`, PILE, -1.3, k);
+    prims.push({ id: `anim_b${k}_brick`, kind: 'box', x: PILE, z: -1.3, w: k === 0 ? 0.5 : 0.46, d: k === 0 ? 0.46 : 0.23, h: k === 0 ? 0.22 : 0.11, y: 0.95, color: [196, 170, 128], flat: true });
+  }
+  // ٢) سوق: روّاد يتنقلون بين البضائع
+  const MC = { x: -L - 16, z: -W - 16 };
+  const NS = 5;
+  for (let k = 0; k < NS; k++) person(`s${k}`, MC.x, MC.z, k + 1);
+  const animate = (t: number) => {
+    const out: { id: string; x: number; z: number }[] = [];
+    for (let k = 0; k < NB; k++) {
+      const off = (k % 3 - 1) * 0.5;
+      const z = -1.3 + off;
+      const per = 20;
+      const u = ((t + k * 3.3) % per) / per;
+      let x: number;
+      let carry = false;
+      if (u < 0.45) {
+        x = PILE + (SITE - PILE) * (u / 0.45);
+        carry = true;
+      } else if (u < 0.55) x = SITE;
+      else x = SITE + (PILE - SITE) * ((u - 0.55) / 0.45);
+      out.push({ id: `anim_b${k}_body`, x, z });
+      out.push({ id: `anim_b${k}_head`, x, z });
+      out.push({ id: `anim_b${k}_brick`, x: carry ? x + 0.12 : SITE + 0.6 + (k % 3) * 0.5, z: carry ? z : z + 0.9 });
+    }
+    for (let k = 0; k < NS; k++) {
+      const x = MC.x + 7 * Math.cos(0.11 * t + k * 1.3);
+      const z = MC.z + 6 * Math.sin(0.08 * t + k * 2.1);
+      out.push({ id: `anim_s${k}_body`, x, z });
+      out.push({ id: `anim_s${k}_head`, x, z });
+    }
+    return out;
+  };
+  notes.push({
+    x: -L - 2,
+    z: -1.3,
+    r: 11,
+    title: 'بناء المسجد: الصحابة يحملون اللبن',
+    src: 'صحيح البخاري ٤٤٧ (أبو سعيد الخدري) و٤٤٦ (ابن عمر) — كما في dorar.net وhadeethenc.com',
+    text:
+      '«كنا نحمل لبنةً لبنةً وعمّارٌ لبنتين لبنتين» — فرآه النبي ﷺ فجعل ينفض عنه التراب.\n' +
+      'وعن ابن عمر: كان المسجد على عهد النبي ﷺ «مبنيًّا باللبن، وسقفه الجريد، وعُمُدُه خشب النخل».\n' +
+      'المرسوم: ستة أشخاص بلا وجوه يحملون اللبن (أحدهم بلبنتين). النبي ﷺ لا يُصوَّر. موضع الكومة ومسار الحمل استنتاجي.',
+  });
+  notes.push({
+    x: MC.x,
+    z: MC.z,
+    r: 13,
+    title: 'السوق',
+    src: 'ابن شبّة عبر مقال صحيفة المدينة (al-madina.com/article/275298)',
+    text:
+      'روى ابن شبة أن النبي ﷺ قال عن موضع سوق المدينة: «هذا سوقكم، فلا يُنقَص منه ولا يُضرَبنّ عليه خراج».\n' +
+      'الموضع التاريخي للسوق في الجزء الجنوبي من المدينة (المناخة)؛ فهذا السوق الصغير قرب المسجد تمثيل استنتاجي، وحركة الناس وبضائعهم غير موثقة بالتفصيل.',
+  });
+
   return {
+    animate,
     prims,
     labels,
     notes,

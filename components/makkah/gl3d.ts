@@ -4,6 +4,8 @@
 import type { Cam, Prim } from '@/components/scene3d/renderer';
 
 export type Handle = {
+  /** يحرّك جسمًا معرّفه يبدأ بـ anim_ (يُستثنى من الدمج) */
+  move?: (id: string, x: number, z: number) => void;
   setCam: (cam: Cam, instant?: boolean) => void;
   dispose: () => void;
 };
@@ -426,6 +428,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     return m;
   };
   const group = new THREE.Group();
+  const movers = new Map<string, import('three').Mesh>();
   for (const pr of prims) {
     const hex = ((pr.color[0] << 16) | (pr.color[1] << 8) | pr.color[2]) >>> 0;
     const alpha = pr.alpha ?? 1;
@@ -459,8 +462,13 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     group.add(mesh);
+    if (String(pr.id).startsWith('anim_')) movers.set(String(pr.id), mesh);
   }
   if (opts.merge) {
+    movers.forEach((m) => {
+      group.remove(m);
+      scene.add(m);
+    });
     try {
       // نجمع الأجسام حسب الخامة: كل خامة جسم واحد بدل مئات الأجسام
       const buckets = new Map<string, { mat: import('three').Material; pos: number[]; nor: number[]; uv: number[]; src: import('three').Mesh[] }>();
@@ -621,6 +629,13 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   opts.onReady?.();
 
   return {
+    move(id, x, z) {
+      const m = movers.get(id);
+      if (m) {
+        m.position.x = x;
+        m.position.z = z;
+      }
+    },
     setCam(cam, instant) {
       goal.theta = cam.theta;
       goal.phi = cam.phi;

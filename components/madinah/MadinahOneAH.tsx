@@ -612,6 +612,7 @@ export function MadinahOneAH() {
           labels={walkW.labels}
           notes={walkW.notes}
           indoor={isIndoor}
+          animate={walkW.animate}
           mountOpts={walkW.mountOpts}
           start={walkW.start}
           title="المدينة في السنة الأولى — امشِ إلى الحجرات"

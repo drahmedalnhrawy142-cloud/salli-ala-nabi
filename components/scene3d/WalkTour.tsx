@@ -73,6 +73,7 @@ export function WalkTour({
   mountOpts,
   notes = NO_NOTES,
   indoor,
+  animate,
   onClose,
 }: {
   prims: Prim[];
@@ -87,6 +88,8 @@ export function WalkTour({
   notes?: WalkNote[];
   /** هل الموضع داخل بناء مسقوف؟ (يخفّض الريح ويكتم الخطوات) */
   indoor?: (x: number, z: number) => boolean;
+  /** مشاهد حيّة: مواضع أشخاص (معرّفاتهم تبدأ بـ anim_) بالزمن */
+  animate?: (t: number) => { id: string; x: number; z: number }[];
   onClose: () => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -107,6 +110,9 @@ export function WalkTour({
   const indoorRef = useRef(indoor);
   indoorRef.current = indoor;
   const wasIn = useRef(false);
+  const animRef = useRef(animate);
+  animRef.current = animate;
+  const primById = useMemo(() => new Map(prims.map((q) => [String(q.id), q])), [prims]);
   useEffect(() => {
     const a = createWalkAudio();
     audio.current = a;
@@ -212,6 +218,18 @@ export function WalkTour({
         if (inn !== wasIn.current) {
           wasIn.current = inn;
           audio.current?.setIndoor(inn);
+        }
+      }
+      audio.current?.listen(p.x, p.z, p.yaw);
+      if (animRef.current) {
+        const arr = animRef.current(now / 1000);
+        for (const a of arr) {
+          if (mode === 'gl') handle.current?.move?.(a.id, a.x, a.z);
+          const q = primById.get(a.id) as { x: number; z: number } | undefined;
+          if (q) {
+            q.x = a.x;
+            q.z = a.z;
+          }
         }
       }
       const c = camOf();
