@@ -101,6 +101,34 @@ export function buildMasjid1(): Masjid1Scene {
       flat: true,
     });
   }
+  // الوجه السفلي: نفس الجريد مربوطًا، أغمق لأنه في الظل
+  prims.push({
+    id: 'deck_under',
+    kind: 'box',
+    x: 0,
+    z: W - t - 1.6 - depth / 2 + 0.8,
+    w: MOSQUE.lengthM - 2 * t,
+    d: depth,
+    h: 0.06,
+    y: MOSQUE.ridgeH - 0.3,
+    color: [112, 94, 62],
+    flat: true,
+  });
+  for (let i = 0; i < 26; i++) {
+    const rx = -L + 1.1 + i * ((MOSQUE.lengthM - 2.2) / 25);
+    prims.push({
+      id: `ribu_${i}`,
+      kind: 'box',
+      x: rx,
+      z: W - t - 1.6 - depth / 2 + 0.8,
+      w: 0.11,
+      d: depth + 0.1,
+      h: 0.06,
+      y: MOSQUE.ridgeH - 0.36,
+      color: [132, 112, 76],
+      flat: true,
+    });
+  }
   // حافة العريش الأمامية: عارضة تحمل أطراف الجريد
   prims.push({
     id: 'eave',
@@ -302,8 +330,38 @@ export function anonHouses(): Prim[] {
     const w = 3.6 + rnd() * 3.4;
     const d = 3.4 + rnd() * 3.2;
     const h = 2.1 + rnd() * 1.5;
-    const tint: [number, number, number] = [200 + Math.floor(rnd() * 26), 180 + Math.floor(rnd() * 22), 146 + Math.floor(rnd() * 20)];
+    const dark = rnd() < 0.3 ? 22 : 0;
+    const tint: [number, number, number] = [
+      198 + Math.floor(rnd() * 40) - dark,
+      176 + Math.floor(rnd() * 34) - dark,
+      142 + Math.floor(rnd() * 30) - dark,
+    ];
     out.push({ id: `anon_${placed}`, kind: 'box', x, z, w, d, h, color: tint, tex: 'plaster' });
+    // باب: فتحة داكنة على أحد الجانبين
+    const face = Math.floor(rnd() * 4);
+    const dw = 0.95;
+    const dx = face === 0 ? -w / 2 - 0.03 : face === 1 ? w / 2 + 0.03 : 0;
+    const dz = face === 2 ? -d / 2 - 0.03 : face === 3 ? d / 2 + 0.03 : 0;
+    out.push({
+      id: `anon_${placed}_door`,
+      kind: 'box',
+      x: x + dx,
+      z: z + dz,
+      w: face < 2 ? 0.08 : dw,
+      d: face < 2 ? dw : 0.08,
+      h: 1.75,
+      color: [52, 40, 30],
+      flat: true,
+    });
+    // سترة حول السطح
+    for (const [px, pz, pw, pd] of [
+      [x, z - d / 2, w + 0.16, 0.18],
+      [x, z + d / 2, w + 0.16, 0.18],
+      [x - w / 2, z, 0.18, d + 0.16],
+      [x + w / 2, z, 0.18, d + 0.16],
+    ] as [number, number, number, number][]) {
+      out.push({ id: `anon_${placed}_par_${px.toFixed(1)}_${pz.toFixed(1)}`, kind: 'box', x: px, z: pz, w: pw, d: pd, h: 0.34, y: h + 0.08, color: tint, tex: 'plaster' });
+    }
     out.push({ id: `anon_${placed}_roof`, kind: 'box', x, z, w: w + 0.22, d: d + 0.22, h: 0.08, y: h, color: [176, 150, 112], flat: true });
     placed++;
   }
