@@ -10,12 +10,12 @@ export const NIGHT = {
   sky: [0x15, 0x23, 0x42] as [number, number, number], // #152342
   mud: [0x61, 0x39, 0x3a] as [number, number, number], // #61393a
   mudLit: [0xd7, 0x7e, 0x75] as [number, number, number], // #d77e75
-  ground: [0x8a, 0x5c, 0x4a] as [number, number, number], // #5e2e22
+  ground: [0x5a, 0x36, 0x2c] as [number, number, number], // #5e2e22 (مغمّق ومقلّل التشبع)
   lantern: [0xff, 0xcf, 0x8a] as [number, number, number],
 };
 
 const MUD = [0x6a, 0x50, 0x50] as [number, number, number]; // أفتح من #61393a عشان بعد إضاءة الليل يوصلها
-const GROUND = NIGHT.ground;
+const GROUND = [0x58, 0x35, 0x2b] as [number, number, number];
 const LANTERN = NIGHT.lantern;
 const WOOD = [0x4a, 0x2f, 0x22] as [number, number, number];
 
@@ -105,12 +105,12 @@ export function buildWalkWorld(): WalkWorld {
   prims.push({ id: 'ground', kind: 'box', x: 0, z: 0, w: 46, d: 46, h: 0.2, y: 0.02, color: GROUND, flat: true, rough: 0.99 });
   // الأرض مش مستوية ولا لون واحد: بقع طين، خطوط عجل، حصى صغير، وظل ملازق للحيطان
   const patch: [number, number, number, number, number][] = [
-    [0.9, -3.2, 3.4, 2.2, 0x6a3a26],
-    [-1.4, -0.6, 2.6, 1.8, 0x542a1c],
-    [1.6, 2.2, 2.2, 1.4, 0x6f4029],
-    [-0.6, 4.6, 3.0, 1.6, 0x5a2d1e],
-    [0.4, -6.4, 4.0, 1.8, 0x63351f],
-    [-2.0, -8.0, 2.4, 1.4, 0x57291a],
+    [0.9, -3.2, 3.4, 2.2, 0x4e2a1e],
+    [-1.4, -0.6, 2.6, 1.8, 0x422219],
+    [1.6, 2.2, 2.2, 1.4, 0x53301f],
+    [-0.6, 4.6, 3.0, 1.6, 0x472518],
+    [0.4, -6.4, 4.0, 1.8, 0x4b2919],
+    [-2.0, -8.0, 2.4, 1.4, 0x402116],
   ];
   patch.forEach(([x, z, w, d, c], i) =>
     prims.push({ id: `gp_${i}`, kind: 'box', x, z, w, d, h: 0.015, y: 0.125, color: [(c >> 16) & 255, (c >> 8) & 255, c & 255], flat: true, rough: 1, rot: i * 11 }),
@@ -152,42 +152,6 @@ export function buildWalkWorld(): WalkWorld {
       rot: -80,
     });
   }
-  // سعف فوق سقف البيت: كروت مش مستقيمة ومتدلّية بدل الهيكل الخشبي النضيف
-  for (let i = 0; i < 14; i++) {
-    const a = (i / 14) * Math.PI * 2;
-    prims.push({
-      id: `roofFrond_${i}`,
-      kind: 'box',
-      x: 3.4 + Math.cos(a) * 0.42,
-      z: 7.4 + Math.sin(a) * 0.42,
-      w: 1.6,
-      d: 0.34,
-      h: 0.03,
-      y: 5.0 - (i % 3) * 0.1,
-      rot: (a * 180) / Math.PI,
-      tilt: 46 + (i % 4) * 8,
-      color: i % 2 === 0 ? [0x8a, 0x80, 0x4c] : [0x6f, 0x6a, 0x3c],
-      card: 'frond',
-    });
-  }
-  // سعف فوق سقف البيت الدور الواحد كمان
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    prims.push({
-      id: `roofFrond2_${i}`,
-      kind: 'box',
-      x: -3.7 + Math.cos(a) * 0.4,
-      z: 6.4 + Math.sin(a) * 0.4,
-      w: 1.5,
-      d: 0.32,
-      h: 0.028,
-      y: 3.18 - (i % 3) * 0.09,
-      rot: (a * 180) / Math.PI,
-      tilt: 44 + (i % 4) * 9,
-      color: i % 2 === 0 ? [0x8a, 0x80, 0x4c] : [0x6f, 0x6a, 0x3c],
-      card: 'frond',
-    });
-  }
   // البيوت بقت موديلات GLB حقيقية (شوف props تحت): دورين ٥.٤م ودور واحد ٣.٤م على scale 0.65
   lights.push({ x: 3.4, z: 4.6, y: 1.5, intensity: 3.5, distance: 6, color: 0xffa860 });
 
@@ -226,7 +190,7 @@ export function buildWalkWorld(): WalkWorld {
   prims.push({ id: 'hearth_fire', kind: 'box', x: RX1 - 1.3, z: 9.2, w: 0.22, d: 0.22, h: 0.16, y: 0.5, color: [0xff, 0xb0, 0x8a], flat: true, glow: 2.4 });
   lights.push({ x: RX1 - 1.3, z: 9.2, y: 0.75, intensity: 8, distance: 9, color: 0xffc2a4 });
   // نور عند الباب من جوّه: الباب لازم يبان منوّر من الشارع
-  lights.push({ x: 0.35, z: 8.9, y: 1.5, intensity: 7, distance: 7, color: 0xffb877 });
+  lights.push({ x: 0.35, z: 8.7, y: 1.0, intensity: 13, distance: 5, color: 0xffb877 });
 
 
   // ── إطار الباب الخشبي: عمودين وعتبة ──
@@ -300,7 +264,7 @@ export function buildWalkWorld(): WalkWorld {
       props: [
         // بيوت الطين: دورين ٥.٤م على شرق الشارع، دور واحد ٣.٤م على غربه
         { url: '/models/house-2storey.glb', x: 3.4, z: 7.4, rot: -80, scale: 0.65, tint: 0x7d5f45 },
-        { url: '/models/house-1storey.glb', x: -3.7, z: 6.4, rot: 96, scale: 0.65, tint: 0x7d5f45 },
+        { url: '/models/house-1storey.glb', x: -3.9, z: 9.6, rot: 96, scale: 0.65, tint: 0x7d5f45 },
         // بئر الساقية جوّه الفناء (كان في الشارع وكان بيبان كعمود غامق)
         { url: '/models/well-shaduf.glb', x: -2.5, z: 3.4, rot: -24, scale: 0.42 },
         // الفناء: خيمة، تنور، رحى، حوض، جرار، شوال، سلة، قربة، حطب، سراج
@@ -312,7 +276,7 @@ export function buildWalkWorld(): WalkWorld {
         { url: '/models/sack.glb', x: -1.5, z: 2.9, rot: 12, scale: 1.0 },
         { url: '/models/basket.glb', x: -2.9, z: 5.5, rot: 0, scale: 1.0 },
         { url: '/models/waterskin.glb', x: -2.9, z: 6.2, rot: 0, scale: 1.0 },
-        { url: '/models/firewood.glb', x: 0.4, z: 6.6, rot: 20, scale: 0.6 },
+        { url: '/models/firewood.glb', x: 1.9, z: 9.6, rot: 20, scale: 0.6 },
         { url: '/models/lamp-stand.glb', x: -0.6, z: 7.3, rot: 0, scale: 0.75 },
         // جوّه البيت: سجادة، سرير، جرار
         { url: '/models/rug.glb', x: 0.2, z: 10.6, rot: 0, scale: 0.8 },
@@ -331,9 +295,9 @@ export function buildWalkWorld(): WalkWorld {
         horizon: 0.5,
         dust: 140,
         overlay: false,
-        skyTop: 0x22305a,
-        skyBot: 0x27375e,
-        haze: 0x1e2b47,
+        skyTop: 0x1b2748,
+        skyBot: 0x1f2c4c,
+        haze: 0x18233c,
       },
     },
   };
