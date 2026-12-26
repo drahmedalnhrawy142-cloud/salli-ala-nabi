@@ -225,9 +225,10 @@ export function drawLabels(
   ctx: CanvasRenderingContext2D,
   project: (p: number[]) => Projected | null,
   labels: Label[],
-  opts: { color?: string; strongColor?: string; font?: string; max?: number },
+  opts: { color?: string; strongColor?: string; font?: string; max?: number; plate?: number },
 ) {
   const color = opts.color ?? '#5b4a33';
+  const plate = opts.plate ?? 0.82;
   const strong = opts.strongColor ?? '#2c2318';
   const font = opts.font ?? '11px Tajawal, Tahoma, sans-serif';
   ctx.font = font;
@@ -246,8 +247,8 @@ export function drawLabels(
     const box = { x1: p.x - w / 2, y1: p.y - h / 2, x2: p.x + w / 2, y2: p.y + h / 2 };
     if (boxes.some((b) => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2))) continue;
     boxes.push(box);
-    ctx.globalAlpha = 0.82;
-    ctx.fillStyle = 'rgba(255,252,244,0.9)';
+    ctx.globalAlpha = plate;
+    ctx.fillStyle = plate >= 1 ? '#fffcf4' : 'rgba(255,252,244,0.9)';
     ctx.fillRect(box.x1, box.y1, w, h);
     ctx.globalAlpha = 1;
     ctx.fillStyle = l.strong ? strong : color;

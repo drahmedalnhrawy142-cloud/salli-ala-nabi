@@ -113,7 +113,7 @@ export default function MasjidNabawi1({ bare = false }: { bare?: boolean } = {})
           return { ...r, y: r.y - 16 * dpr };
         },
         scene.labels,
-        { max: 12, font: `${Math.round(13 * dpr)}px Tajawal, Tahoma, sans-serif` },
+        { max: 12, plate: 1, font: `${Math.round(13 * dpr)}px Tajawal, Tahoma, sans-serif` },
       );
     };
     draw();
