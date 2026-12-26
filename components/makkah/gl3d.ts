@@ -505,7 +505,8 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
         Math.sin(x * 0.055) * Math.cos(y * 0.047) * 0.55 +
         Math.sin(x * 0.013 + 1.7) * Math.cos(y * 0.017 - 0.6) * 1.0 +
         Math.sin(x * 0.19 + y * 0.11) * 0.12;
-      pa.setZ(i, n * 0.055 * fade);
+      // مدكات ومسايل: 16 سم خارج المسجد بدل 5.5، فالأرض ما بقتش مسطّحة زي ورقة
+      pa.setZ(i, (n * 0.16 + Math.sin(x * 0.007 - 0.4) * Math.cos(y * 0.006 + 1.1) * 0.55) * fade);
     }
     nearGeo.computeVertexNormals();
     const near = new THREE.Mesh(nearGeo, ground.material);
