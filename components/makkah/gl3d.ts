@@ -880,6 +880,8 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   } else {
     scene.add(group);
   }
+  // علم الإغلاق: يُرفَع قبل تحميل الـprops عشان اللودر يعرف يوقف لو المشهد اتقفل
+  let disposed = false;
   if (opts.props?.length) {
     // تحميل GLB بلا إيقاف المشهد: الملف المفقود أو التالف يُتجاهل
     (async () => {
@@ -1003,7 +1005,6 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   }
 
   let raf = 0;
-  let disposed = false;
   const loop = () => {
     if (disposed) return;
     state.theta += (goal.theta - state.theta) * 0.18;
