@@ -902,6 +902,9 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
           }
           return pr;
         };
+        // كل الملفات بالتوازي: التحميل المتسلسل بيخلي كل موديل يستنى اللي قبله
+        const urls = Array.from(new Set((opts.props ?? []).map((p) => p.url)));
+        await Promise.all(urls.map(get));
         for (const pr of opts.props ?? []) {
           const src = await get(pr.url);
           if (!src || disposed) continue;

@@ -98,10 +98,8 @@ export function buildWalkWorld(): WalkWorld {
   leanWall('e3', [4.5, 2.4], [4.2, 8.2], 2.4, 0.5, 1.9, prims);
 
   // بيت على الجنب الشرقي: بلوك طين وباب خشبي مفتوح بنور من جوّه
-  prims.push({ id: 'house', kind: 'box', x: 7.4, z: 4.2, w: 5.2, d: 6.0, h: 2.7, color: MUD, flat: true, rough: 0.98, rot: 6 });
-  prims.push({ id: 'house_door', kind: 'box', x: 3.95, z: 3.6, w: 0.12, d: 1.15, h: 1.95, color: WOOD, flat: true, rot: -4 });
-  prims.push({ id: 'house_door_glow', kind: 'box', x: 3.9, z: 3.6, w: 0.06, d: 0.85, h: 1.55, color: [0xff, 0xc0, 0x86], flat: true, glow: 0.06 });
-  lights.push({ x: 3.6, z: 3.6, y: 1.5, intensity: 4, distance: 6, color: 0xffa860 });
+  // البيوت بقت موديلات GLB حقيقية (شوف props تحت): دورين ٥.٤م ودور واحد ٣.٤م على scale 0.65
+  lights.push({ x: 3.4, z: 4.6, y: 1.5, intensity: 3.5, distance: 6, color: 0xffa860 });
 
   // فوانيس على الحيطة: مصدر الدفء الوحيد
   lantern('lan1', -1.85, -2.6, prims, lights);
@@ -127,14 +125,12 @@ export function buildWalkWorld(): WalkWorld {
   prims.push({ id: 'roof_b', kind: 'box', x: 0.2, z: (RZ0 + RZ1) / 2, w: 2.6, d: RZ1 - RZ0, h: 0.2, y: RH + 0.05, color: [0x55, 0x3f, 0x3f], flat: true });
   prims.push({ id: 'roof_c', kind: 'box', x: RX1 - 1.0, z: (RZ0 + RZ1) / 2, w: 2.2, d: RZ1 - RZ0, h: 0.18, y: RH - 0.05, color: [0x4e, 0x3a, 0x3a], flat: true });
   // سجاد شرقي على الأرض
-  prims.push({ id: 'rug', kind: 'box', x: 0.2, z: 10.6, w: 2.3, d: 3.1, h: 0.04, y: 0.24, color: [0x4a, 0x22, 0x2a], flat: true, rough: 0.99 });
-  prims.push({ id: 'rug_in', kind: 'box', x: 0.2, z: 10.6, w: 1.6, d: 2.2, h: 0.05, y: 0.25, color: [0x5e, 0x2e, 0x34], flat: true, rough: 0.99 });
+
   // دكة وبطانية زرقا
-  prims.push({ id: 'bench', kind: 'box', x: RX0 + 0.9, z: 12.0, w: 1.5, d: 0.85, h: 0.42, y: 0.24, color: [0x4a, 0x30, 0x24], flat: true });
+
   prims.push({ id: 'blanket', kind: 'box', x: RX0 + 0.9, z: 12.0, w: 1.2, d: 0.7, h: 0.14, y: 0.66, color: [0x2b, 0x3d, 0x5e], flat: true });
   // جرار فخار
-  prims.push({ id: 'jar1', kind: 'cyl', x: RX1 - 0.55, z: 12.3, r: 0.24, h: 0.62, y: 0.24, color: [0x6a, 0x40, 0x30], flat: true });
-  prims.push({ id: 'jar2', kind: 'cyl', x: RX1 - 0.9, z: 12.5, r: 0.17, h: 0.42, y: 0.24, color: [0x5c, 0x36, 0x28], flat: true });
+
   // نار/فانوس جوّه البيت: مصدر الدفء الوحيد جوه
   prims.push({ id: 'hearth', kind: 'box', x: RX1 - 1.3, z: 9.2, w: 0.5, d: 0.5, h: 0.28, y: 0.24, color: [0x33, 0x22, 0x1a], flat: true });
   prims.push({ id: 'hearth_fire', kind: 'box', x: RX1 - 1.3, z: 9.2, w: 0.22, d: 0.22, h: 0.16, y: 0.5, color: [0xff, 0xb0, 0x8a], flat: true, glow: 2.4 });
@@ -151,16 +147,33 @@ export function buildWalkWorld(): WalkWorld {
   leanWall('y2', [-3.9, 2.6], [-0.6, 1.4], 2.15, 0.45, 2.3, prims);
   leanWall('y3', [1.4, 1.6], [4.8, 2.2], 2.2, 0.45, 1.5, prims);
   // النخلة بقت موديل حقيقي (GLB) في الشارع — شوف props تحت
-  prims.push({ id: 'yard_jar', kind: 'cyl', x: 1.9, z: 3.0, r: 0.3, h: 0.75, y: 0.22, color: [0x6a, 0x40, 0x30], flat: true });
+
 
   const notes: WalkNote[] = [
     {
       x: 0,
       z: 2.5,
-      r: 6,
-      title: 'كريديت النماذج',
-      text: 'Date Palm and Camel models by Polyfork (polyfork.dev), CC BY 4.0',
-      src: 'ترخيص CC BY 4.0 بيلزم بسطر الكريديت ده.',
+      r: 8,
+      title: 'كريديت النماذج (CC BY 4.0)',
+      text:
+        'Date Palm and Camel models by Polyfork (polyfork.dev), CC BY 4.0\n' +
+        'Mud-Brick House Module by Polyfork (polyfork.dev/asset/mud-brick-house-module-970250), CC BY 4.0\n' +
+        'Shaduf Well-Sweep by Polyfork (polyfork.dev/asset/shaduf-well-sweep-ff1813), CC BY 4.0\n' +
+        'Clay Storage Pot by Polyfork (polyfork.dev/asset/clay-storage-pot-626452), CC BY 4.0\n' +
+        'Layered Leaf Sleeping Cot by Polyfork (polyfork.dev/asset/layered-leaf-sleeping-cot-7ddad4), CC BY 4.0\n' +
+        'Firewood Stack by Polyfork (polyfork.dev/asset/firewood-stack-810f49), CC BY 4.0\n' +
+        'Canvas Ridge Tent by Polyfork (polyfork.dev/asset/canvas-ridge-tent-f0df0d), CC BY 4.0\n' +
+        'Oil-Lamp Stand by Polyfork (polyfork.dev/asset/oil-lamp-stand-737e86), CC BY 4.0\n' +
+        'Clay Wine Jar by Polyfork (polyfork.dev/asset/clay-wine-jar-8eea26), CC BY 4.0\n' +
+        'Clay Wine Jug by Polyfork (polyfork.dev/asset/clay-wine-jug-b4ebd3), CC BY 4.0\n' +
+        'Water Trough by Polyfork (polyfork.dev), CC BY 4.0\n' +
+        'Mud-Brick Bread Oven by Polyfork (polyfork.dev/asset/mud-brick-bread-oven-c8e06b), CC BY 4.0\n' +
+        'Wool Rug by Polyfork (polyfork.dev/asset/wool-rug-ab2bd1), CC BY 4.0 (ألوانها متغيّرة: مكان الأبيض والرمادي)\n' +
+        'Woven Storage Basket by Polyfork (polyfork.dev/asset/woven-storage-basket-983d80), CC BY 4.0\n' +
+        'Hemp Grain Sack by Polyfork (polyfork.dev/asset/hemp-grain-sack-f91edc), CC BY 4.0\n' +
+        'Waterskin by Polyfork (polyfork.dev/asset/waterskin-e2a8a2), CC BY 4.0\n' +
+        'Saddle Quern Food Mill by Polyfork (polyfork.dev/asset/saddle-quern-food-mill-8e3657), CC BY 4.0 (حجرها متغيّر اللون: مكان الأخضر الفيروزي)',
+      src: 'ترخيص CC BY 4.0 بيلزم بالأسطر دي زي ما هي.',
     },
     {
       x: 0,
@@ -179,7 +192,7 @@ export function buildWalkWorld(): WalkWorld {
     labels: [],
     notes,
     // الزائر بيبدأ في الشارع بره البيت وبيبص على الباب، وبعدين يخش — مش بيبدأ جوّه
-    start: { x: 0.3, z: -1.2, yaw: Math.atan2(0.35 - 0.3, -1.2 - 8.0) },
+    start: { x: 1.9, z: -5.0, yaw: Math.atan2(0.35 - 1.9, -5.0 - 8.0) },
     mountOpts: {
       pbr: false,
       light: {
@@ -193,10 +206,30 @@ export function buildWalkWorld(): WalkWorld {
         lanterns: lights,
       },
       props: [
+        // بيوت الطين: دورين ٥.٤م على شرق الشارع، دور واحد ٣.٤م على غربه
+        { url: '/models/house-2storey.glb', x: 3.4, z: 7.4, rot: -80, scale: 0.65 },
+        { url: '/models/house-1storey.glb', x: -3.7, z: 6.4, rot: 96, scale: 0.65 },
+        // بئر الساقية في الشارع
+        { url: '/models/well-shaduf.glb', x: 2.6, z: -2.6, rot: -24, scale: 0.45 },
+        // الفناء: خيمة، تنور، رحى، حوض، جرار، شوال، سلة، قربة، حطب، سراج
+        { url: '/models/tent.glb', x: -2.3, z: 6.4, rot: 8, scale: 0.65 },
+        { url: '/models/oven.glb', x: 0.2, z: 3.4, rot: 0, scale: 1.0 },
+        { url: '/models/quern.glb', x: -1.2, z: 3.2, rot: 24, scale: 1.0 },
+        { url: '/models/trough.glb', x: 0.7, z: 5.4, rot: 0, scale: 1.0 },
+        { url: '/models/jars-three.glb', x: -2.9, z: 4.2, rot: 0, scale: 1.0 },
+        { url: '/models/sack.glb', x: -2.9, z: 3.0, rot: 12, scale: 1.0 },
+        { url: '/models/basket.glb', x: -2.9, z: 5.2, rot: 0, scale: 1.0 },
+        { url: '/models/waterskin.glb', x: -2.9, z: 6.0, rot: 0, scale: 1.0 },
+        { url: '/models/firewood.glb', x: -1.0, z: 7.2, rot: 20, scale: 0.6 },
+        { url: '/models/lamp-stand.glb', x: -0.8, z: 6.8, rot: 0, scale: 0.75 },
+        // جوّه البيت: سجادة، سرير، جرار
+        { url: '/models/rug.glb', x: 0.2, z: 10.6, rot: 0, scale: 0.8 },
+        { url: '/models/bed-cot.glb', x: -1.3, z: 12.0, rot: 0, scale: 0.8, anim: 'tick', animSpeed: 0.35 },
+        { url: '/models/jars-three.glb', x: 2.0, z: 12.3, rot: 30, scale: 0.9 },
         // نخلة بلدي حقيقية في الشارع، أنيميشن «tick» هوا خفيف — أعلى من البيت (٧.١م مقابل ٢.٧م)
-        { url: '/models/palm-date-dactylifera.glb', x: -2.6, z: 7.0, rot: 24, scale: 0.72, anim: 'tick', animSpeed: 0.5 },
+        { url: '/models/palm-date-dactylifera.glb', x: -1.9, z: 6.6, rot: 24, scale: 0.58, anim: 'tick', animSpeed: 0.5 },
         // جمل عربي بره بعيد في الشارع، بيمشي (Walk)
-        { url: '/models/camel-dromedary.glb', x: 1.5, z: 4.2, rot: 168, scale: 0.95, anim: 'Walk', animSpeed: 0.9 },
+        { url: '/models/camel-dromedary.glb', x: 2.4, z: 3.2, rot: 100, scale: 0.95, anim: 'Walk', animSpeed: 0.9 },
       ],
       air: {
         fogNear: 9,
