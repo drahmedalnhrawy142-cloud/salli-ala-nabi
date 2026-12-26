@@ -103,11 +103,11 @@ function textures(THREE: typeof import('three')) {
       g.fill();
     }
     // مدامك الطين: خطوط أفقية خفيفة تجعل السطح مبنيًّا لا مصبوبًا
-    const courses = 8;
+    const courses = 16;
     for (let r = 0; r <= courses; r++) {
       const y = (r * S) / courses;
-      g.strokeStyle = 'rgba(116,98,72,0.42)';
-      g.lineWidth = 3;
+      g.strokeStyle = `rgba(116,98,72,${0.3 + Math.random() * 0.22})`;
+      g.lineWidth = 2.4 + Math.random() * 1.4;
       g.beginPath();
       g.moveTo(0, y);
       g.lineTo(S, y);
@@ -360,8 +360,8 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   let matSeq = 0;
   const plasterCache = new Map<string, import('three').MeshStandardMaterial>();
   const plasterMat = (hex: number, w: number, h: number) => {
-    const rx = Math.max(1, Math.round(w / 1.8));
-    const ry = Math.max(1, Math.round(h / 1.8));
+    const rx = Math.max(1, Math.round(w / 3.6));
+    const ry = Math.max(1, Math.round(h / 3.6));
     const k = `${hex}|${rx}|${ry}`;
     let m = plasterCache.get(k);
     if (!m) {
