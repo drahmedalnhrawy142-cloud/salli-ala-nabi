@@ -178,7 +178,8 @@ export function buildWalkWorld(): WalkWorld {
     prims,
     labels: [],
     notes,
-    start: { x: 0.4, z: 11.6, yaw: Math.atan2(0.35 - 0.4, 11.6 - 8.0) },
+    // الزائر بيبدأ في الشارع بره البيت وبيبص على الباب، وبعدين يخش — مش بيبدأ جوّه
+    start: { x: 0.3, z: -1.2, yaw: Math.atan2(0.35 - 0.3, -1.2 - 8.0) },
     mountOpts: {
       pbr: false,
       light: {
@@ -193,9 +194,9 @@ export function buildWalkWorld(): WalkWorld {
       },
       props: [
         // نخلة بلدي حقيقية في الشارع، أنيميشن «tick» هوا خفيف — أعلى من البيت (٧.١م مقابل ٢.٧م)
-        { url: '/models/palm-date-dactylifera.glb', x: -2.0, z: 2.6, rot: 24, scale: 0.72, anim: 'tick', animSpeed: 0.5 },
+        { url: '/models/palm-date-dactylifera.glb', x: -2.6, z: 7.0, rot: 24, scale: 0.72, anim: 'tick', animSpeed: 0.5 },
         // جمل عربي بره بعيد في الشارع، بيمشي (Walk)
-        { url: '/models/camel-dromedary.glb', x: 2.6, z: 1.0, rot: 168, scale: 0.95, anim: 'Walk', animSpeed: 0.9 },
+        { url: '/models/camel-dromedary.glb', x: 1.5, z: 4.2, rot: 168, scale: 0.95, anim: 'Walk', animSpeed: 0.9 },
       ],
       air: {
         fogNear: 9,
