@@ -4,6 +4,7 @@
 
 import type { Label, Prim } from '../scene3d/renderer';
 import type { WalkNote } from '../scene3d/WalkTour';
+import { atam, man, type Part } from './life1';
 import { anonHouses, buildMasjid1, chambers, COLORS, courtPalms, figure, market, MOSQUE, palmsAround, people, suffa, wallTrim } from './masjid1';
 
 const L = MOSQUE.lengthM / 2;
@@ -60,6 +61,16 @@ export function buildWalkWorld(): WalkWorld {
   const drop = /^(wall_w|wall_e|wall_n|door_west_atika|door_east_uthman|door_north|chamber_\d|person_|anim_)/;
   const prims: Prim[] = [...base.prims, ...wallTrim(), ...sf.prims, ...mk.prims, ...palmsAround(), ...courtPalms(), ...anonHouses(), ...people()].filter((p) => !drop.test(String(p.id)));
   void ch;
+  // ناس بلباسهم بدل الأسطوانات: نأخذ مواضع المشهد الأصلي ونبدّل الأشكال
+  const spots = [...base.prims, ...people()]
+    .filter((q) => /^person_\d+_body$/.test(String(q.id)))
+    .map((q) => ({ x: (q as { x: number }).x, z: (q as { z: number }).z, rot: (q as { rot?: number }).rot ?? 0 }));
+  spots.forEach((sp, i) => prims.push(...man(`man_${i}`, sp.x, sp.z, sp.rot, i).prims));
+  // آطام حجرية على أطراف العمران (استنتاجي: عددها وأماكنها وأطوالها)
+  [[20, 56, 5.2, 3], [95, 54, 4.6, 2], [170, 58, 5.0, 3], [250, 55, 4.8, 2], [320, 57, 5.4, 3]].forEach(([deg, r, w, t], i) => {
+    const a = (deg * Math.PI) / 180;
+    prims.push(...atam(`atam_${i}`, Math.cos(a) * r, Math.sin(a) * r, w, t));
+  });
 
   const gapsW: Gap[] = [[-1.3 - 0.8, -1.3 + 0.8]]; // باب عاتكة غربًا (٠٫٤٥)
   const gapsN: Gap[] = [[-0.8, 0.8]]; // الباب الشمالي
@@ -185,20 +196,21 @@ export function buildWalkWorld(): WalkWorld {
   });
 
   // ===== مشاهد حيّة (أشخاص بلا وجوه؛ والنبي ﷺ لا يُصوَّر) =====
-  const PART = ['robe', 'body', 'sh', 'arm_l', 'arm_r', 'head', 'cap', 'veil', 'load'] as const;
-  const carry = (id: string, x: number, z: number, rot: number, i: number, load: boolean) => {
-    const fs = figure(`anim_${id}`, x, z, rot, i, 1.62 + ((i * 23) % 9) / 100, load);
-    prims.push(...fs);
+  const groups = new Map<string, Part[]>();
+  const spawn = (id: string, x: number, z: number, rot: number, i: number, load: boolean) => {
+    const m = man(`anim_${id}`, x, z, rot, i, load);
+    prims.push(...m.prims);
+    groups.set(id, m.parts);
   };
   const move = (out: { id: string; x: number; z: number }[], id: string, x: number, z: number) => {
-    for (const p of PART) out.push({ id: `anim_${id}_${p}`, x, z });
+    for (const q of groups.get(id) ?? []) out.push({ id: q.id, x: x + q.dx, z: z + q.dz });
   };
   // ١) حَمَلة اللبن إلى المسجد: كومة غرب الباب، والموضع داخل الصحن
   const PILE = -L - 6;
   const SITE = -L + 7;
   const NB = 6;
   // لا أشكال بشرية في المشي حتى تُبنى أجسامًا تُقرأ ناسًا: المخروط على الرمل أسوأ من شارع فاضي
-  void carry;
+  for (let k = 0; k < 6; k++) spawn(`b${k}`, -L - 6, -1.3, 0, k + 2, true);
   // كومة لبن مبنية على الأرض عند موضع البناء — لا لبن معلّق في الهواء
   for (let k = 0; k < 9; k++) {
     const row = Math.floor(k / 3);
@@ -219,6 +231,7 @@ export function buildWalkWorld(): WalkWorld {
   // ٢) سوق: روّاد يتنقلون بين البضائع
   const MC = { x: -L - 16, z: -W - 16 };
   const NS = 5;
+  for (let k = 0; k < NS; k++) spawn(`s${k}`, MC.x, MC.z, 0, k + 7, false);
 
   const animate = (t: number) => {
     const out: { id: string; x: number; z: number }[] = [];
@@ -264,6 +277,18 @@ export function buildWalkWorld(): WalkWorld {
 
   // نفس خامات المشهد العلوي وإضاءته: الصور المصوّرة الحقيقية وخريطة البيئة HDR،
   // وإلا رسم المشي نسخة باهتة من نفس المكان.
+  notes.push({
+    x: MC.x,
+    z: MC.z,
+    r: 30,
+    title: 'اللباس والآطام',
+    src: 'رياض الصالحين (كتاب اللباس: أبو داود والترمذي عن أم سلمة؛ مسلم عن جابر وعمرو بن حريث)؛ mawdoo3.com؛ islamweb (الحِبَرة والبياض)؛ ابن عمر في نهي النبي ﷺ عن هدم آطام المدينة (al-jazirah.com)',
+    text:
+      'القميص «كان أحبّ الثياب إلى رسول الله ﷺ»، ومعه الإزار والرداء، والعمامة وقد أرخى طرفيها بين كتفيه؛ والغالب البياض مع بُرود خضراء وحمراء مذكورة في الأحاديث.\n' +
+      'الآطام: حصون ودور حجرية مربعة ذات طبقات، «زينة» للمدينة ونهى النبي ﷺ عن هدمها؛ المرسوم خمسة منها على أطراف العمران.\n' +
+      'ألوان الثياب الفردية وعدد الآطام وأماكنها وارتفاعاتها استنتاجي، والوجوه بلا ملامح.',
+  });
+
   return {
     animate,
     prims,
