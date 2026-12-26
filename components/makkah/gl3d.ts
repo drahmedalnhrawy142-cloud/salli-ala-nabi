@@ -250,9 +250,9 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     side: THREE.BackSide,
     depthWrite: false,
     toneMapped: false,
-    uniforms: { top: { value: new THREE.Color(SKY_TOP) }, bot: { value: new THREE.Color(SKY_BOT) }, hz: { value: opts.air?.horizon ?? 0.42 } },
+    uniforms: { top: { value: new THREE.Color(SKY_TOP) }, bot: { value: new THREE.Color(SKY_BOT) }, hz: { value: opts.air?.horizon ?? 0.42 }, haze: { value: new THREE.Color(0xf7e3bd) } },
     vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: 'uniform vec3 top; uniform vec3 bot; uniform float hz; varying float h; void main(){ float t = smoothstep(0.0, hz, h); gl_FragColor = vec4(mix(bot, top, t), 1.0); }',
+    fragmentShader: 'uniform vec3 top; uniform vec3 bot; uniform vec3 haze; uniform float hz; varying float h; void main(){ float t = smoothstep(0.0, hz, h); vec3 col = mix(bot, top, t); float thick = 1.0 - smoothstep(0.0, 0.3, h); col = mix(col, haze, thick * 0.52); gl_FragColor = vec4(col, 1.0); }',
   });
   const sky = new THREE.Mesh(skyGeo, skyMat);
   scene.add(sky);

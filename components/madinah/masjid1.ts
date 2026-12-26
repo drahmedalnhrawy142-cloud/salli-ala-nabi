@@ -98,8 +98,43 @@ export function buildMasjid1(): Masjid1Scene {
   }
 
   // الأسوار: أربعة أضلاع بسماكة ذراع ونصف، وكلها قامة
-  const wall = (id: string, x: number, z: number, w: number, d: number) =>
+  const wall = (id: string, x: number, z: number, w: number, d: number) => {
     prims.push({ id, kind: 'box', x, z, w, d, h: MOSQUE.wallH, color: COLORS.mudbrick, tex: 'plaster' });
+    let sd = 8123 + Math.round(Math.abs(x * 7 + z * 13));
+    const r = () => {
+      sd = (sd * 1103515245 + 12345) % 2147483648;
+      return sd / 2147483648;
+    };
+    const alongX = w > d;
+    const len = alongX ? w : d;
+    // سافلة أعرض قليلًا: السور ينحدر إلى قاعدته لا يقف عموديًا
+    prims.push(
+      alongX
+        ? { id: `${id}_base`, kind: 'box', x, z, w: w + 0.02, d: d + 0.16, h: 0.44, color: COLORS.mudbrick, tex: 'plaster' }
+        : { id: `${id}_base`, kind: 'box', x, z, w: w + 0.16, d: d + 0.02, h: 0.44, color: COLORS.mudbrick, tex: 'plaster' },
+    );
+    // انتفاخات في الوجه: تكسر استواء المستوى ببضعة سنتيمترات
+    for (let i = 0; i < 4; i++) {
+      const u = (r() - 0.5) * len * 0.82;
+      const bh = 0.35 + r() * 0.9;
+      const by = 0.1 + r() * Math.max(0.05, MOSQUE.wallH - bh - 0.18);
+      const bw = 1.1 + r() * 2.2;
+      prims.push(
+        alongX
+          ? { id: `${id}_bulge${i}`, kind: 'box', x: x + u, z, w: bw, d: d + 0.05 + r() * 0.04, h: bh, y: by, color: COLORS.mudbrick2, tex: 'plaster' }
+          : { id: `${id}_bulge${i}`, kind: 'box', x, z: z + u, w: w + 0.05 + r() * 0.04, d: bw, h: bh, y: by, color: COLORS.mudbrick2, tex: 'plaster' },
+      );
+    }
+    // مدماك يعلو حرف السور في موضعين، فيتعرّج أعلاه
+    for (let i = 0; i < 2; i++) {
+      const u = (r() - 0.5) * len * 0.7;
+      prims.push(
+        alongX
+          ? { id: `${id}_cap${i}`, kind: 'box', x: x + u, z, w: 1.4 + r() * 2.4, d: d + 0.02, h: 0.05 + r() * 0.05, y: MOSQUE.wallH - 0.02, color: COLORS.mudbrick, tex: 'plaster' }
+          : { id: `${id}_cap${i}`, kind: 'box', x, z: z + u, w: w + 0.02, d: 1.4 + r() * 2.4, h: 0.05 + r() * 0.05, y: MOSQUE.wallH - 0.02, color: COLORS.mudbrick, tex: 'plaster' },
+      );
+    }
+  };
   wall('wall_s', 0, W - t / 2, MOSQUE.lengthM, t);
   wall('wall_n', 0, -W + t / 2, MOSQUE.lengthM, t);
   wall('wall_w', -L + t / 2, 0, t, MOSQUE.widthM - 2 * t);
