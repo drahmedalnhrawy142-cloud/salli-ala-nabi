@@ -105,65 +105,113 @@ function textures(THREE: typeof import('three')) {
   };
   /** أربع نسخ بإزاحة مختلفة: تكسر تكرار البلاطة على الجدران */
   // طين ملبَّن ملس: خامة شبه بيضاء ببقع خفيفة، تتلوّن بلون كل بناء
+  // طين ملبَّن بمدامك حقيقية: اللبنة ٠٫٤٦ × ٠٫١١ م (نفس مقاس الوثيقة)، والبلاطة ١٫٨٤ × ٠٫٨٨ م
+  // = أربع لبنات عرضًا وثماني مدامك طولًا. قبل كده كانت الدورة ٠٫٢٧ م فكانت الحيط بتتقرأ خشب.
   const plaster = tex((g, S) => {
-    g.fillStyle = '#f2ede1';
+    g.fillStyle = '#c2ab86';
     g.fillRect(0, 0, S, S);
-    for (let i = 0; i < 2600; i++) {
-      const x = Math.random() * S;
-      const y = Math.random() * S;
-      const r = 1 + Math.random() * 7;
-      const a = 0.03 + Math.random() * 0.09;
-      g.fillStyle = Math.random() < 0.5 ? `rgba(120,102,78,${a})` : `rgba(255,252,242,${a * 1.4})`;
+    const COLS = 4;
+    const ROWS = 8;
+    const bw = S / COLS;
+    const bh = S / ROWS;
+    // ملاط: خلفية أفتح قليلًا تبان في اللحامات
+    g.fillStyle = '#cdb997';
+    g.fillRect(0, 0, S, S);
+    let seed = 7717;
+    const rnd = () => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    };
+    for (let r = 0; r < ROWS; r++) {
+      // ارتفاعات المدامك متفاوتة قليلًا، والصفوف مزحوفة نصف لبنة
+      const y0 = r * bh;
+      const hh = bh - (1.5 + rnd() * 2.2);
+      const off = r % 2 ? bw / 2 : 0;
+      for (let c = -1; c < COLS + 1; c++) {
+        const x0 = c * bw + off;
+        const ww = bw - (1.5 + rnd() * 2.6);
+        const v = rnd();
+        const base = 176 + Math.floor(rnd() * 26);
+        g.fillStyle = `rgb(${base},${base - 18 - Math.floor(v * 10)},${base - 46 - Math.floor(v * 14)})`;
+        g.fillRect(x0 + 0.8, y0 + 0.8, ww, hh);
+        // لبنة مشطوبة أو مرمّمة هنا وهناك
+        if (rnd() < 0.1) {
+          g.fillStyle = `rgba(${150 + Math.floor(rnd() * 30)},${132 + Math.floor(rnd() * 26)},${104 + Math.floor(rnd() * 22)},0.9)`;
+          g.fillRect(x0 + 0.8 + ww * 0.15, y0 + 0.8, ww * (0.3 + rnd() * 0.4), hh * 0.8);
+        }
+        // بقع ملح وطين جاف
+        if (rnd() < 0.22) {
+          g.fillStyle = `rgba(226,214,190,${0.10 + rnd() * 0.18})`;
+          g.beginPath();
+          g.ellipse(x0 + ww * rnd(), y0 + hh * rnd(), 2 + rnd() * 9, 1.5 + rnd() * 5, rnd() * 3, 0, Math.PI * 2);
+          g.fill();
+        }
+        // ظل أسفل اللحام
+        g.fillStyle = 'rgba(92,74,52,0.20)';
+        g.fillRect(x0 + 0.8, y0 + hh - 0.5, ww, 1.6);
+      }
+      // لحام أفقي غير مستقيم
+      g.strokeStyle = 'rgba(88,70,48,0.34)';
+      g.lineWidth = 1.6;
       g.beginPath();
-      g.arc(x, y, r, 0, Math.PI * 2);
+      g.moveTo(0, y0);
+      g.bezierCurveTo(S * 0.3, y0 + (rnd() - 0.5) * 2, S * 0.7, y0 + (rnd() - 0.5) * 2, S, y0 + (rnd() - 0.5) * 1.5);
+      g.stroke();
+    }
+    // طبقة طين تغطّي المدامك في مواضع: الحيط الطينية مش شبكة لبِن مكشوفة
+    for (let i = 0; i < 22; i++) {
+      const cx = rnd() * S;
+      const cyy = rnd() * S;
+      const rw = 40 + rnd() * 190;
+      const rh = 22 + rnd() * 110;
+      const g2 = g.createRadialGradient(cx, cyy, 2, cx, cyy, Math.max(rw, rh) / 2);
+      const v = 168 + Math.floor(rnd() * 26);
+      g2.addColorStop(0, `rgba(${v},${v - 22},${v - 56},0.92)`);
+      g2.addColorStop(1, `rgba(${v},${v - 22},${v - 56},0)`);
+      g.fillStyle = g2;
+      g.beginPath();
+      g.ellipse(cx, cyy, rw / 2, rh / 2, rnd() * 3, 0, Math.PI * 2);
       g.fill();
     }
-    // مدامك الطين: ارتفاعات متفاوتة ولحامات مختلفة السمك، لا شبكة منتظمة
-    let cy = 0;
-    while (cy < S) {
-      const hc = S * (0.042 + Math.random() * 0.05);
-      cy += hc;
-      if (cy > S) break;
-      const wob = (Math.random() - 0.5) * 3.5;
-      g.strokeStyle = `rgba(112,94,68,${0.24 + Math.random() * 0.3})`;
-      g.lineWidth = 1.4 + Math.random() * 3.4;
+    // حصى مطموس في الطين، زي اللي في الحيطان القديمة
+    for (let i = 0; i < 120; i++) {
+      const x = rnd() * S;
+      const y = rnd() * S;
+      const r = 1.2 + rnd() * 4.2;
+      const v = 132 + Math.floor(rnd() * 60);
+      g.fillStyle = `rgba(${v},${v - 6},${v - 18},${0.35 + rnd() * 0.35})`;
       g.beginPath();
-      g.moveTo(0, cy + wob);
-      g.bezierCurveTo(S * 0.33, cy + wob + (Math.random() - 0.5) * 5, S * 0.66, cy + wob + (Math.random() - 0.5) * 5, S, cy + wob + (Math.random() - 0.5) * 3);
-      g.stroke();
-      const joints = 2 + Math.floor(Math.random() * 4);
-      for (let c = 0; c < joints; c++) {
-        const x = Math.random() * S;
-        g.strokeStyle = `rgba(116,98,72,${0.1 + Math.random() * 0.16})`;
-        g.lineWidth = 1 + Math.random() * 2;
-        g.beginPath();
-        g.moveTo(x, cy + wob);
-        g.lineTo(x + (Math.random() - 0.5) * 7, cy + wob + hc);
-        g.stroke();
-      }
-      if (Math.random() < 0.25) {
-        g.strokeStyle = 'rgba(96,80,58,0.16)';
-        g.lineWidth = 2 + Math.random() * 3;
-        g.beginPath();
-        g.moveTo(0, cy + wob + hc * 0.5);
-        g.lineTo(S, cy + wob + hc * 0.5);
-        g.stroke();
-      }
-      const bandH = 2.5 + Math.random() * 7;
-      const cg = g.createLinearGradient(0, cy + wob + 1, 0, cy + wob + 1 + bandH);
-      cg.addColorStop(0, `rgba(78,62,44,${0.16 + Math.random() * 0.26})`);
-      cg.addColorStop(1, 'rgba(78,62,44,0)');
-      g.fillStyle = cg;
-      g.fillRect(0, cy + wob + 1, S, bandH);
+      g.ellipse(x, y, r, r * (0.6 + rnd() * 0.5), rnd() * 3, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = 'rgba(72,58,40,0.18)';
+      g.fillRect(x - r * 0.8, y + r * 0.5, r * 1.6, 1.2);
     }
+    // خطوط سيلان المطر: طولية لا أفقية
     for (let i = 0; i < 26; i++) {
-      const y = Math.random() * S;
-      g.strokeStyle = `rgba(118,100,76,${0.05 + Math.random() * 0.07})`;
-      g.lineWidth = 0.8 + Math.random() * 1.4;
+      const x = rnd() * S;
+      const w = 3 + rnd() * 16;
+      const gg = g.createLinearGradient(0, 0, 0, S);
+      gg.addColorStop(0, 'rgba(96,78,56,0.14)');
+      gg.addColorStop(0.6, 'rgba(96,78,56,0.07)');
+      gg.addColorStop(1, 'rgba(96,78,56,0)');
+      g.fillStyle = gg;
+      g.fillRect(x, rnd() * S * 0.4, w, S * (0.4 + rnd() * 0.6));
+    }
+    // تعرية: مواضع سقطت منها الطينة فبان اللبن
+    for (let i = 0; i < 16; i++) {
+      const x = rnd() * S;
+      const y = rnd() * S;
+      const w = 8 + rnd() * 46;
+      const h = 4 + rnd() * 18;
+      g.fillStyle = `rgba(${132 + Math.floor(rnd() * 26)},${112 + Math.floor(rnd() * 22)},${86 + Math.floor(rnd() * 18)},${0.25 + rnd() * 0.35})`;
       g.beginPath();
-      g.moveTo(0, y);
-      g.bezierCurveTo(S * 0.3, y + (Math.random() - 0.5) * 16, S * 0.7, y + (Math.random() - 0.5) * 16, S, y + (Math.random() - 0.5) * 10);
-      g.stroke();
+      g.ellipse(x, y, w / 2, h / 2, rnd() * 3, 0, Math.PI * 2);
+      g.fill();
+    }
+    // غبار ناعم يوحّد السطح
+    for (let i = 0; i < 1800; i++) {
+      g.fillStyle = rnd() < 0.5 ? 'rgba(214,198,170,0.06)' : 'rgba(120,100,74,0.05)';
+      g.fillRect(rnd() * S, rnd() * S, 1 + rnd() * 2, 1 + rnd() * 2);
     }
   });
   const variants = (base: import('three').Texture, n = 4) => {
@@ -195,30 +243,53 @@ function textures(THREE: typeof import('three')) {
       g.fill();
     }
   });
+  // جذع نخل: آثار قواعد السعف (معينات) وألياف طولية، لا حلقات منتظمة
   const trunk = tex((g, S) => {
-    g.fillStyle = '#d3c6ae';
+    g.fillStyle = '#b9a888';
     g.fillRect(0, 0, S, S);
-    let ty = 0;
-    while (ty < S) {
-      ty += S * (0.05 + Math.random() * 0.055);
-      if (ty > S) break;
-      const tilt = (Math.random() - 0.5) * 4;
-      g.strokeStyle = `rgba(104,92,74,${0.32 + Math.random() * 0.3})`;
-      g.lineWidth = 1.5 + Math.random() * 2.6;
+    let seed = 3311;
+    const rnd = () => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    };
+    // ألياف طولية
+    for (let i = 0; i < 620; i++) {
+      const x = rnd() * S;
+      g.strokeStyle = rnd() < 0.5 ? `rgba(120,104,78,${0.06 + rnd() * 0.12})` : `rgba(226,212,184,${0.05 + rnd() * 0.1})`;
+      g.lineWidth = 0.6 + rnd() * 1.6;
       g.beginPath();
-      g.moveTo(0, ty + tilt);
-      g.bezierCurveTo(S * 0.3, ty + tilt + (Math.random() - 0.5) * 3, S * 0.7, ty - tilt + (Math.random() - 0.5) * 3, S, ty - tilt);
+      g.moveTo(x, 0);
+      g.bezierCurveTo(x + (rnd() - 0.5) * 6, S * 0.35, x + (rnd() - 0.5) * 6, S * 0.7, x + (rnd() - 0.5) * 4, S);
       g.stroke();
-      g.fillStyle = `rgba(232,220,196,${0.22 + Math.random() * 0.26})`;
-      g.fillRect(0, ty + tilt + 1.4, S, 1.2 + Math.random() * 2.6);
-      g.fillStyle = `rgba(96,84,66,${0.1 + Math.random() * 0.14})`;
-      g.fillRect(0, ty + tilt - 1.6, S, 1.2 + Math.random() * 1.6);
     }
-    for (let i = 0; i < 900; i++) {
-      const x = Math.random() * S;
-      const yy = Math.random() * S;
-      g.fillStyle = Math.random() < 0.5 ? 'rgba(112,100,82,.10)' : 'rgba(242,234,216,.12)';
-      g.fillRect(x, yy, 1 + Math.random() * 2, 1 + Math.random() * 2);
+    // قواعد السعف: صفوف معينات متعرّجة، كل واحدة أغمق من تحتها
+    const rowsN = 14;
+    for (let r = 0; r < rowsN; r++) {
+      const y = (r + 0.5) * (S / rowsN) + (rnd() - 0.5) * 6;
+      const n = 9 + Math.floor(rnd() * 4);
+      for (let i = 0; i < n; i++) {
+        const x = ((i + (r % 2 ? 0.5 : 0)) / n) * S + (rnd() - 0.5) * 4;
+        const w = S / n * (0.4 + rnd() * 0.3);
+        const h = (S / rowsN) * (0.35 + rnd() * 0.25);
+        g.fillStyle = `rgba(${112 + Math.floor(rnd() * 24)},${96 + Math.floor(rnd() * 20)},${74 + Math.floor(rnd() * 14)},${0.1 + rnd() * 0.14})`;
+        g.beginPath();
+        g.moveTo(x - w / 2, y);
+        g.lineTo(x, y - h / 2);
+        g.lineTo(x + w / 2, y);
+        g.lineTo(x, y + h / 2);
+        g.closePath();
+        g.fill();
+        g.strokeStyle = 'rgba(226,212,184,0.10)';
+        g.lineWidth = 1;
+        g.stroke();
+      }
+    }
+    // بقع وتشقّقات
+    for (let i = 0; i < 40; i++) {
+      g.fillStyle = rnd() < 0.5 ? 'rgba(96,82,60,0.10)' : 'rgba(232,220,196,0.10)';
+      g.beginPath();
+      g.ellipse(rnd() * S, rnd() * S, 2 + rnd() * 12, 1 + rnd() * 6, rnd() * 3, 0, Math.PI * 2);
+      g.fill();
     }
   });
   const brickT = mk(brick);
@@ -515,8 +586,8 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   let matSeq = 0;
   const plasterCache = new Map<string, import('three').MeshStandardMaterial>();
   const plasterMat = (hex: number, w: number, h: number) => {
-    const rx = Math.max(1, Math.round(w / 3.6));
-    const ry = Math.max(1, Math.round(h / 3.6));
+    const rx = Math.max(1, Math.round((w / 1.84) * 2) / 2);
+    const ry = Math.max(1, Math.round((h / 0.88) * 2) / 2);
     const k = `${hex}|${rx}|${ry}`;
     let m = plasterCache.get(k);
     if (!m) {

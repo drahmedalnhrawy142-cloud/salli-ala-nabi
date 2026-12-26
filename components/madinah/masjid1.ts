@@ -248,6 +248,77 @@ export function buildMasjid1(): Masjid1Scene {
     flat: true,
   });
 
+  // الوجه السفلي جريد: عيدان مركّبة طولًا، مش بلاطة — لأن المشي بيبصّ للسقف من تحته
+  {
+    let sd2 = 5521;
+    const r2 = () => {
+      sd2 = (sd2 * 1103515245 + 12345) % 2147483648;
+      return sd2 / 2147483648;
+    };
+    const zc2 = W - t - 1.6 - depth / 2 + 0.8;
+    for (let i = 0; i < 52; i++) {
+      const x = -L + 0.9 + (i / 51) * (MOSQUE.lengthM - 1.8) + (r2() - 0.5) * 0.16;
+      prims.push({
+        id: `jareed_under_${i}`,
+        kind: 'box',
+        x,
+        z: zc2 + (r2() - 0.5) * 0.2,
+        w: 0.13 + r2() * 0.1,
+        d: depth - 0.3 + (r2() - 0.5) * 0.5,
+        h: 0.035,
+        y: MOSQUE.ridgeH - 0.34,
+        rot: (r2() - 0.5) * 1.6,
+        color: r2() < 0.4 ? [112, 94, 62] : r2() < 0.7 ? [128, 108, 72] : [142, 120, 82],
+        tex: 'trunk',
+      });
+    }
+  }
+
+  // جريد السقف: طبقة سعف مركّبة على العوارض، لها ثخانة وحرف مُشعَّث — لا بلاطة مسطّحة
+  {
+    let sd = 9137;
+    const rr = () => {
+      sd = (sd * 1103515245 + 12345) % 2147483648;
+      return sd / 2147483648;
+    };
+    const zc = W - t - 1.6 - depth / 2 + 0.8;
+    const N = 54;
+    for (let i = 0; i < N; i++) {
+      const x = -L + 0.8 + (i / (N - 1)) * (MOSQUE.lengthM - 1.6) + (rr() - 0.5) * 0.22;
+      const len = depth + (rr() - 0.5) * 0.9;
+      prims.push({
+        id: `jareed_${i}`,
+        kind: 'box',
+        x,
+        z: zc + (rr() - 0.5) * 0.3,
+        w: 0.16 + rr() * 0.14,
+        d: len,
+        h: 0.045 + rr() * 0.03,
+        y: MOSQUE.ridgeH - 0.03 + rr() * 0.05,
+        rot: (rr() - 0.5) * 2.4,
+        color: rr() < 0.35 ? [150, 134, 88] : rr() < 0.6 ? [168, 150, 104] : [186, 168, 122],
+        tex: 'trunk',
+      });
+    }
+    // سعف متدلّي على الحرف الجنوبي: حرف مُشعَّث لا خط مستقيم
+    for (let i = 0; i < 40; i++) {
+      const x = -L + 0.6 + (i / 39) * (MOSQUE.lengthM - 1.2);
+      prims.push({
+        id: `jareed_edge_${i}`,
+        kind: 'box',
+        x,
+        z: W - t - 1.6 + 0.05 + rr() * 0.35,
+        w: 0.13 + rr() * 0.1,
+        d: 0.5 + rr() * 0.7,
+        h: 0.035,
+        y: MOSQUE.ridgeH - 0.12 - rr() * 0.1,
+        rot: (rr() - 0.5) * 7,
+        color: [156, 140, 94],
+        flat: true,
+      });
+    }
+  }
+
   // الأبواب: فتحة أو جدار مسدود
   for (const d of DOORS) {
     const along = d.side === 'S' || d.side === 'N' ? (d.at - 0.5) * MOSQUE.lengthM : (d.at - 0.5) * MOSQUE.widthM;

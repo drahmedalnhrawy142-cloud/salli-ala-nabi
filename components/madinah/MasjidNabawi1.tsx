@@ -28,7 +28,8 @@ const C = { sand: '#efe6d2', ink: '#2c2318', ink2: '#6b5c46', line: '#e5d9c0', c
 
 // خامات مصوّرة حقيقية (CC0) بحسب نوع الجسم — المصدر في public/tex/SOURCES.md
 const PBR_RULES: [RegExp, 'mud' | 'earth' | 'sand' | 'trunk' | 'reed' | 'wood' | 'cloth', number][] = [
-  [/^(wall|door_|chamber_|anon_|suffa_post_|masjid|shelter|east_uthman|west_atika|north|south)/, 'mud', 1.6],
+  // الجدران والدور على خامة اللبن المرسومة بمدامك صحيحة المقاس، لا صورة الطين الملساء:
+  // الصورة كانت بتدّي دورة ٠٫٢٧ م فكانت الحيطة بتتقرأ خشب.
   [/^(earth|market_ground)$/, 'earth', 2.6],
   [/^drift_/, 'sand', 1.4],
   [/^trunk_/, 'trunk', 1.1],
