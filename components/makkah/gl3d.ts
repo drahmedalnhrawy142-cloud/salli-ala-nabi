@@ -112,23 +112,35 @@ function textures(THREE: typeof import('three')) {
       g.arc(x, y, r, 0, Math.PI * 2);
       g.fill();
     }
-    // مدامك الطين: خطوط أفقية خفيفة تجعل السطح مبنيًّا لا مصبوبًا
-    const courses = 16;
-    for (let r = 0; r <= courses; r++) {
-      const y = (r * S) / courses;
-      g.strokeStyle = `rgba(116,98,72,${0.3 + Math.random() * 0.22})`;
-      g.lineWidth = 2.4 + Math.random() * 1.4;
+    // مدامك الطين: ارتفاعات متفاوتة ولحامات مختلفة السمك، لا شبكة منتظمة
+    let cy = 0;
+    while (cy < S) {
+      const hc = S * (0.042 + Math.random() * 0.05);
+      cy += hc;
+      if (cy > S) break;
+      const wob = (Math.random() - 0.5) * 3.5;
+      g.strokeStyle = `rgba(112,94,68,${0.24 + Math.random() * 0.3})`;
+      g.lineWidth = 1.4 + Math.random() * 3.4;
       g.beginPath();
-      g.moveTo(0, y);
-      g.lineTo(S, y);
+      g.moveTo(0, cy + wob);
+      g.bezierCurveTo(S * 0.33, cy + wob + (Math.random() - 0.5) * 5, S * 0.66, cy + wob + (Math.random() - 0.5) * 5, S, cy + wob + (Math.random() - 0.5) * 3);
       g.stroke();
-      for (let c = 0; c < 4; c++) {
-        const x = ((c + (r % 2) * 0.5) * S) / 4;
-        g.strokeStyle = 'rgba(116,98,72,0.24)';
-        g.lineWidth = 2;
+      const joints = 2 + Math.floor(Math.random() * 4);
+      for (let c = 0; c < joints; c++) {
+        const x = Math.random() * S;
+        g.strokeStyle = `rgba(116,98,72,${0.1 + Math.random() * 0.16})`;
+        g.lineWidth = 1 + Math.random() * 2;
         g.beginPath();
-        g.moveTo(x, y);
-        g.lineTo(x, y + S / courses);
+        g.moveTo(x, cy + wob);
+        g.lineTo(x + (Math.random() - 0.5) * 7, cy + wob + hc);
+        g.stroke();
+      }
+      if (Math.random() < 0.25) {
+        g.strokeStyle = 'rgba(96,80,58,0.16)';
+        g.lineWidth = 2 + Math.random() * 3;
+        g.beginPath();
+        g.moveTo(0, cy + wob + hc * 0.5);
+        g.lineTo(S, cy + wob + hc * 0.5);
         g.stroke();
       }
     }
@@ -223,7 +235,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const m = new THREE.PointsMaterial({ color: 0xfff0d2, size: 0.075, sizeAttenuation: true, transparent: true, opacity: 0.5, depthWrite: false });
+    const m = new THREE.PointsMaterial({ color: 0xfff2d8, size: 0.26, sizeAttenuation: true, transparent: true, opacity: 0.32, depthWrite: false });
     dust = new THREE.Points(g, m);
     scene.add(dust);
   }

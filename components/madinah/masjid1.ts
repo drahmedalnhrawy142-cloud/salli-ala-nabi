@@ -63,11 +63,38 @@ export function buildMasjid1(): Masjid1Scene {
       return seed / 2147483648;
     };
     // اصفرار رملي عند قدم السور حيث يزحف الرمل
-    const skirt = 1.6;
-    prims.push({ id: 'drift_s', kind: 'box', x: 0, z: W - t - skirt / 2, w: MOSQUE.lengthM - 2 * t, d: skirt, h: 0.05, color: [214, 196, 160], flat: true });
-    prims.push({ id: 'drift_n', kind: 'box', x: 0, z: -W + t + skirt / 2, w: MOSQUE.lengthM - 2 * t, d: skirt, h: 0.05, color: [210, 192, 158], flat: true });
-    prims.push({ id: 'drift_w', kind: 'box', x: -L + t + skirt / 2, z: 0, w: skirt, d: MOSQUE.widthM - 2 * t, h: 0.05, color: [208, 190, 156], flat: true });
-    prims.push({ id: 'drift_e', kind: 'box', x: L - t - skirt / 2, z: 0, w: skirt, d: MOSQUE.widthM - 2 * t, h: 0.05, color: [206, 188, 154], flat: true });
+    // رمل زاحف عند قدم السور: قطع متفاوتة الارتفاع، ويعلو بعضه على السور
+    const drift = (side: 's' | 'n' | 'w' | 'e') => {
+      const alongX = side === 's' || side === 'n';
+      const len = alongX ? MOSQUE.lengthM - 2 * t : MOSQUE.widthM - 2 * t;
+      const segs = 9;
+      const sign = side === 's' || side === 'e' ? -1 : 1;
+      const fixed = alongX ? W - t : L - t;
+      for (let i = 0; i < segs; i++) {
+        const u = -len / 2 + (i + 0.5) * (len / segs);
+        const h = 0.03 + rnd() * 0.11;
+        const d = 0.7 + rnd() * 1.5;
+        const tone = 186 + Math.round(rnd() * 26);
+        const col: [number, number, number] = [tone, tone - 14, tone - 44];
+        const pos = fixed + sign * (t / 2 + d / 2);
+        prims.push(
+          alongX
+            ? { id: `drift_${side}_${i}`, kind: 'box', x: u, z: pos, w: len / segs + 0.3, d, h, color: col, flat: true }
+            : { id: `drift_${side}_${i}`, kind: 'box', x: pos, z: u, w: d, d: len / segs + 0.3, h, color: col, flat: true },
+        );
+      }
+      for (let c = 0; c < 2; c++) {
+        const u = -len / 2 + rnd() * len;
+        const h = 0.28 + rnd() * 0.34;
+        const pos = fixed + sign * (t / 2 + 0.13);
+        prims.push(
+          alongX
+            ? { id: `drift_${side}_c${c}`, kind: 'box', x: u, z: pos, w: 1.1 + rnd() * 1.6, d: 0.26, h, color: [188, 170, 138], flat: true }
+            : { id: `drift_${side}_c${c}`, kind: 'box', x: pos, z: u, w: 0.26, d: 1.1 + rnd() * 1.6, h, color: [188, 170, 138], flat: true },
+        );
+      }
+    };
+    (['s', 'n', 'w', 'e'] as const).forEach(drift);
   }
 
   // الأسوار: أربعة أضلاع بسماكة ذراع ونصف، وكلها قامة
@@ -463,9 +490,12 @@ export function people(): Prim[] {
     .filter(([x, z]) => Math.hypot(x - OUTSIDE_CAM.x, z - OUTSIDE_CAM.z) > 11)
     .forEach(([x, z, rot], i) => {
     const robe = robes[i % robes.length];
-    out.push({ id: `person_${i}_body`, kind: 'cyl', x, z, r: 0.24, h: 1.42, seg: 8, color: robe, flat: true });
-    out.push({ id: `person_${i}_head`, kind: 'cyl', x, z, r: 0.115, h: 0.23, y: 1.42, seg: 8, color: [58, 48, 40], flat: true });
-    void rot;
+    const torso = robes[(i + 3) % robes.length];
+    const H = 1.58 + ((i * 37) % 11) / 100;
+    out.push({ id: `person_${i}_robe`, kind: 'cone', x, z, r: 0.34, h: H * 0.6, y: 0, seg: 10, color: robe, flat: true });
+    out.push({ id: `person_${i}_torso`, kind: 'box', x, z, w: 0.42, d: 0.24, h: H * 0.33, y: H * 0.58, rot, color: torso, flat: true });
+    out.push({ id: `person_${i}_head`, kind: 'cyl', x, z, r: 0.1, h: 0.19, y: H * 0.9, seg: 8, color: [196, 174, 146], flat: true });
+    out.push({ id: `person_${i}_cloth`, kind: 'box', x, z, w: 0.3, d: 0.24, h: 0.11, y: H * 0.87, rot, color: [66, 55, 45], flat: true });
   });
   return out;
 }
