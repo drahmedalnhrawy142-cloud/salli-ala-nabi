@@ -17,6 +17,8 @@ export type Base = {
   flat?: boolean;
   /** خامة السطح في العرض ثلاثي الأبعاد: لبن، أو طين ملبَّن */
   tex?: 'brick' | 'plaster';
+  /** خشونة السطح المسطّح: ١ يقطع لمعان السماء على الأرض */
+  rough?: number;
 };
 
 export type Prim =

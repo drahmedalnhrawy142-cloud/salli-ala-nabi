@@ -52,7 +52,7 @@ export default function MasjidNabawi1({ bare = false }: { bare?: boolean } = {})
       if (!canvas) return;
       try {
         const mod = await import('../makkah/gl3d');
-        const h = await mod.mountMakkah3D(canvas, scene.prims, cam, { interactive: true, light: { exposure: 0.92, hemi: 0.72, sun: 1.55 } });
+        const h = await mod.mountMakkah3D(canvas, scene.prims, cam, { interactive: true, light: { exposure: 0.92, hemi: 0.72, sun: 1.55 }, air: { fogNear: 22, fogFar: 260, fogColor: 0xe2c9a2, horizon: 0.62, dust: 1400, overlay: false } });
         if (dead) {
           h?.dispose();
           return;

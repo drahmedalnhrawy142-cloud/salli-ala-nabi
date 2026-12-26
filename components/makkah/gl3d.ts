@@ -13,6 +13,8 @@ type Opts = {
   interactive?: boolean;
   /** ضبط الإضاءة لمشهد بعينه من غير أن يتغيّر غيره */
   light?: { exposure?: number; hemi?: number; sun?: number };
+  /** هواء المشهد: ضباب أدنى وأدفأ، أفق أنعم، وغبار معلّق */
+  air?: { fogNear?: number; fogFar?: number; fogColor?: number; horizon?: number; dust?: number; overlay?: boolean };
 };
 
 const SKY_TOP = 0x6b9ed0;
@@ -198,7 +200,28 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(SKY_BOT, 55, 380);
+  // غبار معلّق: نقاط دقيقة تلمع في الضوء وتنجرف ببطء
+  let dust: import('three').Points | null = null;
+  if (opts.air?.dust) {
+    const n = opts.air.dust;
+    const pos = new Float32Array(n * 3);
+    let sd = 991;
+    const rnd = () => {
+      sd = (sd * 1103515245 + 12345) % 2147483648;
+      return sd / 2147483648;
+    };
+    for (let i = 0; i < n; i++) {
+      pos[i * 3] = (rnd() - 0.5) * 150;
+      pos[i * 3 + 1] = 0.15 + rnd() * rnd() * 9;
+      pos[i * 3 + 2] = (rnd() - 0.5) * 150;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const m = new THREE.PointsMaterial({ color: 0xfff0d2, size: 0.075, sizeAttenuation: true, transparent: true, opacity: 0.5, depthWrite: false });
+    dust = new THREE.Points(g, m);
+    scene.add(dust);
+  }
+  scene.fog = new THREE.Fog(opts.air?.fogColor ?? SKY_BOT, opts.air?.fogNear ?? 55, opts.air?.fogFar ?? 380);
 
   // زاوية أوسع: على شاشة طولية تكون الزاوية الأفقية ضيقة جدًا عند ٤٢
   const camera = new THREE.PerspectiveCamera(56, 1, 0.4, 9000);
@@ -209,9 +232,9 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     side: THREE.BackSide,
     depthWrite: false,
     toneMapped: false,
-    uniforms: { top: { value: new THREE.Color(SKY_TOP) }, bot: { value: new THREE.Color(SKY_BOT) } },
+    uniforms: { top: { value: new THREE.Color(SKY_TOP) }, bot: { value: new THREE.Color(SKY_BOT) }, hz: { value: opts.air?.horizon ?? 0.42 } },
     vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: 'uniform vec3 top; uniform vec3 bot; varying float h; void main(){ float t = smoothstep(0.0, 0.42, h); gl_FragColor = vec4(mix(bot, top, t), 1.0); }',
+    fragmentShader: 'uniform vec3 top; uniform vec3 bot; uniform float hz; varying float h; void main(){ float t = smoothstep(0.0, hz, h); gl_FragColor = vec4(mix(bot, top, t), 1.0); }',
   });
   const sky = new THREE.Mesh(skyGeo, skyMat);
   scene.add(sky);
@@ -338,7 +361,8 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   );
   groundOverlay.rotation.x = -Math.PI / 2;
   groundOverlay.position.y = 0.02;
-  scene.add(groundOverlay);
+  // طبقة التنويع تُطفأ للمشاهد التي لها أرضها المفروشة (المسجد): كانت تُرسم فوق أرضية الصحن
+  if (opts.air?.overlay !== false) scene.add(groundOverlay);
 
   const matCache = new Map<string, import('three').MeshStandardMaterial>();
   // بلاطة الطوب = ١٫٨٤ × ٠٫٨٨ م، فالتكرار يحسب من مقاس الجسم نفسه
@@ -388,11 +412,11 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     return m;
   };
 
-  const flatMat = (hex: number) => {
-    const k = `${hex}:flat`;
+  const flatMat = (hex: number, rough = 0.9) => {
+    const k = `${hex}:flat:${rough}`;
     let m = matCache.get(k);
     if (!m) {
-      m = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.9, metalness: 0 });
+      m = new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: 0 });
       matCache.set(k, m);
     }
     return m;
@@ -427,7 +451,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     }
     if (!mesh) continue;
     mesh.userData.id = pr.id;
-    if (pr.flat) mesh.material = flatMat(hex);
+    if (pr.flat) mesh.material = flatMat(hex, pr.rough ?? 0.9);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     group.add(mesh);
@@ -536,6 +560,10 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
       camera.updateProjectionMatrix();
     }
     sky.position.copy(camera.position);
+    if (dust) {
+      dust.rotation.y += 0.00012;
+      dust.position.y = Math.sin(performance.now() * 0.00007) * 0.15;
+    }
     renderer.render(scene, camera);
     raf = requestAnimationFrame(loop);
   };

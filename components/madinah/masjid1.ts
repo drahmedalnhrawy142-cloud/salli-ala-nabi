@@ -54,7 +54,7 @@ export function buildMasjid1(): Masjid1Scene {
 
   // أرض مدكوكة
   // أرض الصحن: مادة مسطّحة بلا خامة نقش — خامة الطين الملبَّن كانت تُرجع السطح فاتحًا مهما تغيّر لونه
-  prims.push({ id: 'earth', kind: 'box', x: 0, z: 0, w: MOSQUE.lengthM, d: MOSQUE.widthM, h: 0.04, color: [158, 140, 112], flat: true });
+  prims.push({ id: 'earth', kind: 'box', x: 0, z: 0, w: MOSQUE.lengthM, d: MOSQUE.widthM, h: 0.04, color: [150, 132, 104], flat: true, rough: 1 });
   // بقع أرضية متفاوتة داخل الصحن: الأرض مدكوكة لا مصبوغة
   {
     let seed = 771;
@@ -232,7 +232,7 @@ export function chambers(): Extra {
     // الباب في الجهة الغربية: فتحة داكنة داخل الجدار
     prims.push({ id: `chamber_${i}_door`, kind: 'box', x: cx - depth / 2 + 0.04, z, w: 0.08, d: 1.1, h: 1.75, color: [46, 36, 26] });
   }
-  labels.push({ id: 'chambers', text: 'الحجرات', x: L - 1.2, y: height + 3.2, z: -W + 9, strong: true });
+  labels.push({ id: 'chambers', text: 'الحجرات', x: L - 6, y: height + 3.2, z: -W + 7, strong: true });
   return { prims, labels };
 }
 
@@ -424,6 +424,12 @@ export function wallTrim(): Prim[] {
   add('foot_n', 0, -W + t / 2, MOSQUE.lengthM + 0.3, t + 0.3, 0, 0.16, [156, 132, 100]);
   add('foot_w', -L + t / 2, 0, t + 0.3, MOSQUE.widthM + 0.3, 0, 0.16, [156, 132, 100]);
   add('foot_e', L - t / 2, 0, t + 0.3, MOSQUE.widthM + 0.3, 0, 0.16, [156, 132, 100]);
+  // خط رطوبة وانجراف رمل عند قدم السور من الداخل
+  const inner = 0.42;
+  add('damp_s', 0, W - t - inner / 2, MOSQUE.lengthM - 2 * t, inner, 0, 0.42, [150, 128, 98]);
+  add('damp_n', 0, -W + t + inner / 2, MOSQUE.lengthM - 2 * t, inner, 0, 0.42, [146, 124, 94]);
+  add('damp_w', -L + t + inner / 2, 0, inner, MOSQUE.widthM - 2 * t, 0, 0.42, [148, 126, 96]);
+  add('damp_e', L - t - inner / 2, 0, inner, MOSQUE.widthM - 2 * t, 0, 0.42, [148, 126, 96]);
   // أركان مشطوفة باليد: أعمدة ركن أسمك قليلًا وأغمق
   for (const [cx, cz] of [[-L, -W], [L, -W], [L, W], [-L, W]] as [number, number][]) {
     add(`pier_${cx}_${cz}`, cx, cz, 1.0, 1.0, 0, MOSQUE.wallH + 0.14, [186, 162, 126]);
@@ -440,6 +446,9 @@ export function people(): Prim[] {
     [206, 196, 176], [186, 174, 152], [168, 156, 136], [198, 186, 162],
   ];
   const spots: [number, number, number][] = [
+    // داخل الصحن: جماعة تحت العريش وفي الصحن، صغيرة في الكادر وبلا وجوه
+    [6.5, 8.2, 0.4], [4.2, 9.0, 2.2], [7.8, 6.4, 1.1], [-3.5, 7.6, 3.4],
+    [-1.2, 3.2, 0.8], [8.6, -1.4, 2.9], [-7.4, 1.6, 1.7], [2.4, -5.8, 4.2],
     // في السوق
     [-L - 12, -W - 12, 0.2], [-L - 18, -W - 9, 2.1], [-L - 9, -W - 18, 4.4],
     [-L - 21, -W - 16, 1.1], [-L - 14, -W - 21, 5.3],
@@ -451,7 +460,7 @@ export function people(): Prim[] {
   const cam = OUTSIDE_CAM;
   spots
     .filter(([x, z]) => Math.hypot(x - cam.x, z - cam.z) > 14)
-    .filter(([x, z]) => Math.abs(x) > MOSQUE.lengthM / 2 + 2.5 || Math.abs(z) > MOSQUE.widthM / 2 + 2.5)
+    .filter(([x, z]) => Math.hypot(x - OUTSIDE_CAM.x, z - OUTSIDE_CAM.z) > 11)
     .forEach(([x, z, rot], i) => {
     const robe = robes[i % robes.length];
     out.push({ id: `person_${i}_body`, kind: 'cyl', x, z, r: 0.24, h: 1.42, seg: 8, color: robe, flat: true });

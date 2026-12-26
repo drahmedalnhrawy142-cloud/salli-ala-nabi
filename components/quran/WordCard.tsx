@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { loadGharib } from './data';
+import { getMeaning, loadSurah, type SurahMeanings } from './meanings';
 
 /**
  * بطاقة الكلمة: المس كلمة في المصحف فتظهر معناها (من غريب القرآن) وإعرابها وتصريفها.
@@ -37,6 +38,8 @@ export function WordCard({ sura, ayah, words, wi, onPick }: { sura: number; ayah
   const [sub, setSub] = useState<'m' | 'i' | 't'>('m');
   const [rows, setRows] = useState<WRow[] | null | undefined>(undefined);
   const [gh, setGh] = useState<string[] | null>(null);
+  const [mData, setMData] = useState<SurahMeanings | null>(null);
+  const [showSrc, setShowSrc] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -51,6 +54,24 @@ export function WordCard({ sura, ayah, words, wi, onPick }: { sura: number; ayah
       live = false;
     };
   }, [sura, ayah]);
+
+  useEffect(() => {
+    if (sura !== 2) {
+      setMData(null);
+      return;
+    }
+    let live = true;
+    loadSurah(2)
+      .then((d) => live && setMData(d))
+      .catch(() => live && setMData(null));
+    return () => {
+      live = false;
+    };
+  }, [sura]);
+
+  // معنى الكلمة من جدول البقرة المسند (كلمة برقمها في الآية)
+  const mRow = sura === 2 && mData && wi != null ? getMeaning(mData, ayah, wi + 1) : null;
+  useEffect(() => setShowSrc(false), [wi, ayah]);
 
   const w = wi != null ? words[wi] : null;
   const row = wi != null && rows ? rows[wi] : null;
@@ -90,7 +111,25 @@ export function WordCard({ sura, ayah, words, wi, onPick }: { sura: number; ayah
           </div>
           <div className="wc-body">
             {sub === 'm' &&
-              (gh == null ? (
+              (mRow && mRow.meaning ? (
+                <>
+                  <p>{mRow.meaning}</p>
+                  <div className="wc-mrow">
+                    {mRow.flagged ? <span className="wc-rev">للمراجعة</span> : null}
+                    {mRow.quote || mRow.source ? (
+                      <button type="button" className="wc-srcbtn" onClick={() => setShowSrc((v) => !v)}>
+                        {showSrc ? 'إخفاء السند' : 'السند'}
+                      </button>
+                    ) : null}
+                  </div>
+                  {showSrc && (mRow.quote || mRow.source) ? (
+                    <div className="wc-quote">
+                      {mRow.quote ? <p>«{mRow.quote}»</p> : null}
+                      {mRow.source ? <span className="wc-mut">{mRow.source}</span> : null}
+                    </div>
+                  ) : null}
+                </>
+              ) : gh == null ? (
                 <span className="wc-mut">جارٍ التحميل…</span>
               ) : meaning.length ? (
                 meaning.map((t, i) => <p key={i}>{t}</p>)
@@ -127,7 +166,13 @@ export function WordCard({ sura, ayah, words, wi, onPick }: { sura: number; ayah
               ))}
           </div>
           <div className="wc-src">
-            {sub === 'i' ? 'المصدر: مركز تفسير للدراسات القرآنية (CC BY 4.0)' : sub === 't' ? 'المصدر: Quranic Arabic Corpus (GPL-3.0)' : 'المصدر: غريب القرآن'}
+            {sub === 'i'
+              ? 'المصدر: مركز تفسير للدراسات القرآنية (CC BY 4.0)'
+              : sub === 't'
+                ? 'المصدر: Quranic Arabic Corpus (GPL-3.0)'
+                : mRow && mRow.source
+                  ? `المصدر: ${mRow.source}`
+                  : 'المصدر: غريب القرآن'}
           </div>
         </>
       )}
@@ -146,6 +191,11 @@ export function WordCard({ sura, ayah, words, wi, onPick }: { sura: number; ayah
         .wc-mut, .wc-hint { opacity: .7; font-size: 13px; }
         .wc-hint { text-align: center; margin: 4px 0; }
         .wc-src { text-align: center; font-size: 11px; opacity: .55; }
+        .wc-mrow { display: flex; align-items: center; gap: 8px; margin: 2px 0 4px; }
+        .wc-rev { font-size: 11px; padding: 1px 7px; border-radius: 8px; border: 1px solid rgba(241,215,122,.45); color: #f1d77a; opacity: .8; }
+        .wc-srcbtn { margin-inline-start: auto; font-size: 11.5px; padding: 2px 9px; border-radius: 8px; border: 1px solid rgba(232,194,90,.35); background: transparent; color: #f1d77a; }
+        .wc-quote { margin: 0 0 6px; padding: 6px 8px; border-inline-start: 2px solid rgba(232,194,90,.45); background: rgba(232,194,90,.06); border-radius: 6px; }
+        .wc-quote p { margin: 0 0 2px; font-size: 13.5px; }
       `}</style>
     </div>
   );
