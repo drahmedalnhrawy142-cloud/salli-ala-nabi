@@ -66,7 +66,10 @@ export function buildWalkWorld(): WalkWorld {
   const spots = [...base.prims, ...people()]
     .filter((q) => /^person_\d+_body$/.test(String(q.id)))
     .map((q) => ({ x: (q as { x: number }).x, z: (q as { z: number }).z, rot: (q as { rot?: number }).rot ?? 0 }));
-  spots.forEach((sp, i) => prims.push(...man(`man_${i}`, sp.x, sp.z, sp.rot, i).prims));
+  // أشكال الناس مسكوتة لحد ما تبقى تُقرأ ناسًا فعلًا: أسطوانات رمادية واقفة في الصحن
+  // أسوأ من صحن فاضي (طلب من main 19:49). الفلاج واحد، والرجوع سطر واحد.
+  const SHOW_FIGURES = false;
+  if (SHOW_FIGURES) spots.forEach((sp, i) => prims.push(...man(`man_${i}`, sp.x, sp.z, sp.rot, i).prims));
   // أزقّة وسياجات وجِمال وسلالم كما في الفيديو المرجعي
   prims.push(
     ...lanes(
@@ -210,6 +213,7 @@ export function buildWalkWorld(): WalkWorld {
   // ===== مشاهد حيّة (أشخاص بلا وجوه؛ والنبي ﷺ لا يُصوَّر) =====
   const groups = new Map<string, Part[]>();
   const spawn = (id: string, x: number, z: number, rot: number, i: number, load: boolean) => {
+    if (!SHOW_FIGURES) return;
     const m = man(`anim_${id}`, x, z, rot, i, load);
     prims.push(...m.prims);
     groups.set(id, m.parts);
