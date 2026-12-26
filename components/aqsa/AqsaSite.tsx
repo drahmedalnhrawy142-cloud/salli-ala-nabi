@@ -48,6 +48,7 @@ function build() {
   const prims: Prim[] = [];
   prims.push({ id: 'ground', kind: 'prism', pts: C.map(([x, n]) => [x, Z(n)] as [number, number]), h: 0.5, color: [226, 214, 188] });
   // السور
+  // استنتاجي: ارتفاع سور الحرم ٤ م — لا مصدر له في السجل، والأطوال من places.json
   const wallH = 4;
   for (let i = 0; i < 4; i++) {
     const [x1, n1] = C[i];
@@ -56,7 +57,8 @@ function build() {
     const ang = (Math.atan2(n2 - n1, x2 - x1) * 180) / Math.PI;
     prims.push({ id: `wall${i}`, kind: 'box', x: (x1 + x2) / 2, z: Z((n1 + n2) / 2), w: len, d: 2.2, h: wallH, rot: ang, color: [196, 176, 138] });
   }
-  // قبة الصخرة: قيمها من places.json (ضلع ١٨ م، جدار ١١ م، قطر القبة ٢٠ م، القمة ٣٠ م)
+  // قبة الصخرة: ضلع ١٨ م، جدار ١١ م، قطر القبة ٢٠ م، تبدأ القبة عند ٢٠٫٤٠ م،
+  // والقمة ٣٥٫٣٠ م فوق الساحة وفيها ٤٫١٠ م رأس/تفافيش
   const dx = 129;
   const dn = 240;
   const side = 18;
@@ -68,12 +70,12 @@ function build() {
   prims.push({ id: 'dome_rock', kind: 'prism', pts: oct, h: 4.5, color: WHITE });
   prims.push({ id: 'dome_rock_u', kind: 'prism', pts: oct, y: 4.5, h: 6.5, color: BLUE });
   prims.push({ id: 'dome_rock_d', kind: 'cyl', x: dx, z: Z(dn), r: 10.3, h: 9, seg: 24, color: [60, 110, 160] });
-  // القبة: شرائح أسطوانية متدرجة (٣٠ − ٢٠ = ١٠ م ارتفاعًا، نصف قطر ١٠ م)
+  // القبة: شرائح أسطوانية متدرجة (٣٥٫٣٠ − ٢٠٫٤٠ = ١٤٫٩٠ م ارتفاعًا، نصف قطر ١٠ م)
   const steps = 8;
   for (let i = 0; i < steps; i++) {
     const t = i / steps;
     const r = 10 * Math.cos(Math.asin(t * 0.97));
-    prims.push({ id: `dome_rock_c${i}`, kind: 'cyl', x: dx, z: Z(dn), r, h: 20 + (10 / steps) * (i + 1), seg: 24, color: GOLD });
+    prims.push({ id: `dome_rock_c${i}`, kind: 'cyl', x: dx, z: Z(dn), r, h: 20.4 + (14.9 / steps) * (i + 1), seg: 24, color: GOLD });
   }
   // المسجد القبلي: ٨٠×٥٥ م
   const qx = 170;
@@ -82,15 +84,16 @@ function build() {
   prims.push({ id: 'qibli_roof', kind: 'box', x: qx, z: Z(qn), w: 78, d: 53, h: 14.5, color: [176, 160, 128] });
   for (let i = 0; i < 5; i++) prims.push({ id: `qibli_dome${i}`, kind: 'cyl', x: qx, z: Z(qn), r: 8 - i * 1.5, h: 14.5 + (i + 1) * 1.8, seg: 20, color: LEAD });
   // المآذن الأربع (مواضع وارتفاعات تقريبية)
-  const mins: [number, number, number][] = [[8, 8, 37], [4, 240, 30], [8, 483, 30], [215, 480, 30]];
+  // أطول مئذنة (الغوانمة) ٣٨٫٥ م، والباقي ٣٠ م
+  const mins: [number, number, number][] = [[8, 8, 38.5], [4, 240, 30], [8, 483, 30], [215, 480, 30]];
   mins.forEach(([x, n, h], i) => {
     prims.push({ id: `min${i}`, kind: 'box', x, z: Z(n), w: 3.6, d: 3.6, h, color: STONE });
     prims.push({ id: `minc${i}`, kind: 'cone', x, z: Z(n), r: 2.6, h: 6, seg: 10, color: LEAD });
   });
   const labels: Label[] = [
-    { id: 'dome_rock', text: 'قبة الصخرة', x: dx, y: 34, z: Z(dn), strong: true },
+    { id: 'dome_rock', text: 'قبة الصخرة', x: dx, y: 38, z: Z(dn), strong: true },
     { id: 'qibli', text: 'المسجد القبلي', x: qx, y: 24, z: Z(qn), strong: true },
-    { id: 'minarets', text: 'مئذنة باب المغاربة', x: 8, y: 44, z: Z(8) },
+    { id: 'minarets', text: 'مئذنة باب المغاربة', x: 8, y: 45, z: Z(8) },
     { id: 'haram', text: 'ساحة الحرم', x: 150, y: 2, z: Z(380), strong: true },
   ];
   return { prims, labels, dome: { x: dx, z: Z(dn) }, qibli: { x: qx, z: Z(qn) } };
