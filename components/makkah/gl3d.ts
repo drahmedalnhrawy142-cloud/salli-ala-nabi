@@ -14,7 +14,7 @@ type Opts = {
   onReady?: () => void;
   interactive?: boolean;
   /** ضبط الإضاءة لمشهد بعينه من غير أن يتغيّر غيره */
-  light?: { exposure?: number; hemi?: number; sun?: number };
+  light?: { exposure?: number; hemi?: number; sun?: number; sunPos?: [number, number, number] };
   /** هواء المشهد: ضباب أدنى وأدفأ، أفق أنعم، وغبار معلّق */
   /** يدمج الأجسام ذات الخامة الواحدة في جسم واحد: عدد رسمات أقل بكثير، للجولات على الموبايل */
   merge?: boolean;
@@ -298,7 +298,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   const hemi = new THREE.HemisphereLight(0xe9e2d4, 0xd6b98c, opts.light?.hemi ?? 1.15);
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff6e8, opts.light?.sun ?? 1.3);
-  sun.position.set(-92, 58, 72);
+  sun.position.set(...(opts.light?.sunPos ?? [-92, 58, 72]));
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.left = -140;
@@ -325,6 +325,9 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
       scene.environment = rt.texture;
       hdr.dispose();
       pmrem.dispose();
+      scene.background = rt.texture;
+      scene.backgroundIntensity = 0.9;
+      sky.visible = false;
       envOn = true;
     } catch {
       /* بلا HDR نمشي على الإضاءة القديمة */
@@ -580,7 +583,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     return m;
   };
   // الأرض الواسعة تاخد خامة الرمل الحقيقية بعد ما تكون محمّلة
-  if (pbrSets.sand) ground.material = pbrMat('sand', 0xe8d6b4, 3.5, 60, 60, 1);
+  if (pbrSets.sand) ground.material = pbrMat('sand', 0xf2e6cc, 3.5, 60, 60, 1);
   const flatMat = (hex: number, rough = 0.9) => {
     const k = `${hex}:flat:${rough}`;
     let m = matCache.get(k);

@@ -62,7 +62,7 @@ export default function MasjidNabawi1({ bare = false }: { bare?: boolean } = {})
       if (!canvas) return;
       try {
         const mod = await import('../makkah/gl3d');
-        const h = await mod.mountMakkah3D(canvas, withPbr(scene.prims), cam, { interactive: true, merge: true, maxPixelRatio: 1.75, pbr: true, env: '/tex/env.hdr', light: { exposure: 0.92, hemi: 0.72, sun: 1.55 }, air: { fogNear: 22, fogFar: 260, fogColor: 0xe2c9a2, horizon: 0.78, dust: 520, overlay: false } });
+        const h = await mod.mountMakkah3D(canvas, withPbr(scene.prims), cam, { interactive: true, merge: true, maxPixelRatio: 1.75, pbr: true, env: '/tex/env.hdr', light: { exposure: 1.05, hemi: 0.8, sun: 2.2, sunPos: [-46, 36, 58] }, air: { fogNear: 22, fogFar: 260, fogColor: 0xe2c9a2, horizon: 0.78, dust: 520, overlay: false } });
         if (dead) {
           h?.dispose();
           return;

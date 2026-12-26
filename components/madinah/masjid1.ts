@@ -54,7 +54,7 @@ export function buildMasjid1(): Masjid1Scene {
 
   // أرض مدكوكة
   // أرض الصحن: مادة مسطّحة بلا خامة نقش — خامة الطين الملبَّن كانت تُرجع السطح فاتحًا مهما تغيّر لونه
-  prims.push({ id: 'earth', kind: 'box', x: 0, z: 0, w: MOSQUE.lengthM, d: MOSQUE.widthM, h: 0.04, color: [150, 132, 104], flat: true, rough: 1 });
+  prims.push({ id: 'earth', kind: 'box', x: 0, z: 0, w: MOSQUE.lengthM, d: MOSQUE.widthM, h: 0.04, color: [132, 110, 84], flat: true, rough: 1 });
   // بقع أرضية متفاوتة داخل الصحن: الأرض مدكوكة لا مصبوغة
   {
     let seed = 771;
