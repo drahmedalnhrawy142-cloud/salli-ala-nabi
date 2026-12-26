@@ -56,7 +56,8 @@ const SE: [number, number] = [D, D];
 export const STATE_CAM: Cam = { theta: 3.93, phi: 0.33, r: 43, tx: 0, ty: 2.2, tz: 0 };
 
 export const COLORS = {
-  sand: '#efe6d2',
+  sand: '#cbb083',
+  stone: [186, 172, 148] as [number, number, number],
   court: '#e6d9bf',
   house: '#2b2a2b',
   named: [169, 118, 47] as [number, number, number],
@@ -131,13 +132,8 @@ export function buildScene(reg: Registry, state: StateId, preset: PresetId) {
   // ===== البيت =====
   const quad = houseQuad(state, cubit);
   const h = st.height_cubits * cubit;
-  // الكسوة: لون صريح بلا نقش، وحزام ذهبي في الثلث الأعلى
-  prims.push({ kind: 'prism', id: 'kaaba', pts: quad, h, color: [30, 29, 31], flat: true });
-  {
-    const k = 0.06;
-    const bandPts = quad.map(([px, pz]) => [px * (1 + k), pz * (1 + k)] as [number, number]);
-    prims.push({ kind: 'prism', id: 'kiswa_band', pts: bandPts, y: h * 0.66, h: 0.42, color: [206, 170, 104], flat: true });
-  }
+  // البيت في المصادر بناء حجر بمدامك، ولا كسوة مذكورة في أي من الحالات الثلاث
+  prims.push({ kind: 'prism', id: 'kaaba', pts: quad, h, color: COLORS.stone, flat: true });
   labels.push({ id: 'kaaba', text: 'البيت الحرام', x: 0, y: h + 3, z: 0, strong: true });
 
   // الباب: وجه الركن الأسود–الشامي (الشمالي الشرقي)، مرتفع عن الأرض
@@ -197,9 +193,9 @@ export function buildScene(reg: Registry, state: StateId, preset: PresetId) {
     labels.push({
       id: 'hijr',
       text: inside ? 'الحجر (داخل البيت)' : 'الحجر (خارج البيت)',
-      x: (nwA[0] + nwB[0]) / 2 + depth * NW[0] * 1.45,
-      y: 1.6,
-      z: (nwA[1] + nwB[1]) / 2 + depth * NW[1] * 1.45,
+      x: (nwA[0] + nwB[0]) / 2 + depth * NW[0] * 2.4,
+      y: 3.4,
+      z: (nwA[1] + nwB[1]) / 2 + depth * NW[1] * 2.4,
       strong: close,
     });
   }
@@ -216,7 +212,7 @@ export function buildScene(reg: Registry, state: StateId, preset: PresetId) {
     const t = (i / 40) * Math.PI * 2;
     court.push([Math.cos(t) * 27, Math.sin(t) * 27]);
   }
-  prims.push({ kind: 'prism', id: 'court', pts: court, h: 0.06, color: [230, 217, 191], alpha: 0.9 });
+  prims.push({ kind: 'prism', id: 'court', pts: court, h: 0.06, color: [238, 229, 209], alpha: 0.95 });
 
   // ===== المسعى بين الصفا والمروة =====
   const safa: [number, number] = [114, 106];
@@ -264,7 +260,7 @@ export function buildScene(reg: Registry, state: StateId, preset: PresetId) {
       h: 0.7,
       color: COLORS.roof ?? COLORS.named,
     });
-    labels.push({ id: p.id, text: p.name_ar, x: g.x ?? 0, y: (g.h ?? 4.5) + 2.5, z: g.z ?? 0 });
+    labels.push({ id: p.id, text: p.name_ar, x: g.x ?? 0, y: hh + 4.5, z: g.z ?? 0 });
   }
 
   // ===== بيوت مجهولة النسبة: تحيط بالعرصة وتملأ الحلقة =====
@@ -321,9 +317,9 @@ export function buildScene(reg: Registry, state: StateId, preset: PresetId) {
 
   // ===== الجبال =====
   const mounts: [string, number, number, number, number, string][] = [
-    ['abu_qubays', 330, 130, 150, 58, 'جبل أبي قبيس'],
-    ['quayqian', -290, -120, 160, 54, 'جبل قعيقعان'],
-    ['khundama', 280, -250, 125, 46, 'خطم الخندمة'],
+    ['abu_qubays', 640, 250, 230, 78, 'جبل أبي قبيس'],
+    ['quayqian', -560, -230, 240, 72, 'جبل قعيقعان'],
+    ['khundama', 540, -470, 200, 62, 'خطم الخندمة'],
   ];
   for (const [id, x, z, r, mh, name] of mounts) {
     // سلسلة قمم متفاوتة تكسر شكل المخروط المفرد
@@ -371,7 +367,8 @@ export function buildScene(reg: Registry, state: StateId, preset: PresetId) {
       [wallPts[0][0], h, wallPts[0][1]],
       [wallPts[0][0], 0.05, wallPts[0][1]],
     ],
-    fill: 'rgba(208,138,44,0.95)',
+    // إطار فقط: التعبئة كانت تغطي وجه البيت في المشهد ثلاثي الأبعاد
+    dashed: true,
   });
 
   return { prims, labels, marks, cam: cams[preset], state: st, anonymousCount: placed };

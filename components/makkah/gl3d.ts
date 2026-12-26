@@ -14,9 +14,9 @@ type Opts = {
 };
 
 const SKY_TOP = 0x6b9ed0;
-const SKY_BOT = 0xf0e3c8;
+const SKY_BOT = 0xdcc9a6;
 
-function tex(draw: (g: CanvasRenderingContext2D, S: number) => void, S = 256) {
+function tex(draw: (g: CanvasRenderingContext2D, S: number) => void, S = 512) {
   const c = document.createElement('canvas');
   c.width = S;
   c.height = S;
@@ -77,9 +77,28 @@ function textures(THREE: typeof import('three')) {
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(rx, ry);
     t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
     return t;
   };
-  return { brick: mk(brick), palm: mk(palm, 1, 1), sand: mk(sand, 24, 24), stone: mk(stone) };
+  // طبقة تانية كبيرة فوق الرمل: تكسر تكرار البلاطة عند مستوى العين
+  const blotch = tex((g, S) => {
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, S, S);
+    for (let i = 0; i < 90; i++) {
+      const r = 30 + Math.random() * 90;
+      const x = Math.random() * S;
+      const y = Math.random() * S;
+      const grd = g.createRadialGradient(x, y, 0, x, y, r);
+      const dark = Math.random() > 0.5;
+      grd.addColorStop(0, dark ? 'rgba(120,96,58,.16)' : 'rgba(255,246,224,.14)');
+      grd.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = grd;
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+    }
+  });
+  return { brick: mk(brick), palm: mk(palm, 1, 1), sand: mk(sand, 14, 14), stone: mk(stone), blotch: mk(blotch, 5, 5) };
 }
 
 export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], cam0: Cam, opts: Opts = {}): Promise<Handle | null> {
@@ -96,62 +115,78 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     return null;
   }
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(SKY_BOT, 150, 900);
+  scene.fog = new THREE.Fog(SKY_BOT, 110, 700);
 
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.4, 9000);
+  // زاوية أوسع: على شاشة طولية تكون الزاوية الأفقية ضيقة جدًا عند ٤٢
+  const camera = new THREE.PerspectiveCamera(56, 1, 0.4, 9000);
 
   // سماء متدرّجة: قبة كبيرة بمادة بسيطة
   const skyGeo = new THREE.SphereGeometry(4000, 32, 18);
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
+    toneMapped: false,
     uniforms: { top: { value: new THREE.Color(SKY_TOP) }, bot: { value: new THREE.Color(SKY_BOT) } },
     vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: 'uniform vec3 top; uniform vec3 bot; varying float h; void main(){ float t = clamp(h, 0.0, 1.0); gl_FragColor = vec4(mix(bot, top, pow(t, 0.65)), 1.0); }',
+    fragmentShader: 'uniform vec3 top; uniform vec3 bot; varying float h; void main(){ float t = smoothstep(0.0, 0.42, h); gl_FragColor = vec4(mix(bot, top, t), 1.0); }',
   });
   const sky = new THREE.Mesh(skyGeo, skyMat);
   scene.add(sky);
 
   // إضاءة
-  const hemi = new THREE.HemisphereLight(0xeaf2ff, 0xd8bb92, 3.3);
+  const hemi = new THREE.HemisphereLight(0xe9e2d4, 0xd6b98c, 1.7);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xffeccb, 1.45);
+  const sun = new THREE.DirectionalLight(0xfff6e8, 1.05);
   sun.position.set(70, 120, 60);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.left = -110;
   sun.shadow.camera.right = 110;
   sun.shadow.camera.top = 110;
   sun.shadow.camera.bottom = -110;
   sun.shadow.camera.far = 400;
-  sun.shadow.bias = -0.0008;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.06;
   (sun.shadow as unknown as { intensity: number }).intensity = 0.55;
   scene.add(sun);
-  scene.add(new THREE.AmbientLight(0xfff3dd, 0.75));
+  scene.add(new THREE.AmbientLight(0xfff3dd, 0.35));
 
   const T = textures(THREE);
 
   // أرض
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  for (const k of Object.keys(T) as (keyof typeof T)[]) T[k].anisotropy = maxAniso;
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(1800, 1800),
-    new THREE.MeshLambertMaterial({ map: T.sand, color: 0xffffff }),
+    new THREE.MeshStandardMaterial({ map: T.sand, color: 0xe8d6b4, roughness: 0.97, metalness: 0 }),
   );
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
+  // طبقة تنويع كبيرة فوق الأرض: تمنع العين من التقاط دورة البلاطة
+  const groundOverlay = new THREE.Mesh(
+    new THREE.PlaneGeometry(1800, 1800),
+    new THREE.MeshStandardMaterial({ map: T.blotch, transparent: true, opacity: 0.55, roughness: 1, metalness: 0, depthWrite: false }),
+  );
+  groundOverlay.rotation.x = -Math.PI / 2;
+  groundOverlay.position.y = 0.02;
+  scene.add(groundOverlay);
 
-  const matCache = new Map<string, import('three').MeshLambertMaterial>();
+  const matCache = new Map<string, import('three').MeshStandardMaterial>();
   const matFor = (hex: number, mapKey: 'brick' | 'palm' | 'stone') => {
     const k = `${hex}:${mapKey}`;
     let m = matCache.get(k);
     if (!m) {
-      m = new THREE.MeshLambertMaterial({ color: hex, map: T[mapKey] });
+      m = new THREE.MeshStandardMaterial({ color: hex, map: T[mapKey], roughness: 0.93, metalness: 0 });
       matCache.set(k, m);
     }
     return m;
@@ -161,7 +196,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     const k = `${hex}:flat`;
     let m = matCache.get(k);
     if (!m) {
-      m = new THREE.MeshLambertMaterial({ color: hex });
+      m = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.9, metalness: 0 });
       matCache.set(k, m);
     }
     return m;
@@ -195,12 +230,30 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
       mesh.position.y = (pr.y ?? 0) + pr.h;
     }
     if (!mesh) continue;
+    mesh.userData.id = pr.id;
     if (pr.flat) mesh.material = flatMat(hex);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     group.add(mesh);
   }
   scene.add(group);
+  if (typeof location !== 'undefined' && /mk3d=1/.test(location.search)) {
+    const rows: unknown[] = [];
+    group.traverse((o) => {
+      const m = o as import('three').Mesh;
+      if (!m.isMesh) return;
+      m.geometry.computeBoundingBox();
+      const bb = m.geometry.boundingBox!;
+      const mat = m.material as import('three').MeshLambertMaterial;
+      rows.push({
+        id: m.userData.id ?? '?',
+        col: '#' + mat.color.getHexString(),
+        pos: [+m.position.x.toFixed(1), +m.position.y.toFixed(1), +m.position.z.toFixed(1)],
+        size: [+(bb.max.x - bb.min.x).toFixed(1), +(bb.max.y - bb.min.y).toFixed(1), +(bb.max.z - bb.min.z).toFixed(1)],
+      });
+    });
+    console.log('MK3D ' + JSON.stringify(rows));
+  }
 
   // كاميرا + دوران
   const state = { theta: cam0.theta, phi: cam0.phi, r: cam0.r, tx: cam0.tx, ty: cam0.ty, tz: cam0.tz };

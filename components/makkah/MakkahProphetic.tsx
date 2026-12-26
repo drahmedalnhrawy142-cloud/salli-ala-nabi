@@ -286,7 +286,7 @@ export default function MakkahProphetic() {
         <WalkTour
           prims={walkScene.prims}
           labels={walkScene.labels}
-          start={{ x: 22, z: -22, yaw: (-135 * Math.PI) / 180 }}
+          start={{ x: 40, z: -40, yaw: (-135 * Math.PI) / 180 }}
           title="مكة زمن النبوة"
           note="إعادة بناء: المواضع من المصادر والأشكال ليست كذلك • لا مسجد ولا جدار في هذا الزمن"
           onClose={() => setWalk(false)}
