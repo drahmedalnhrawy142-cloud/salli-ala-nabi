@@ -255,7 +255,7 @@ export function buildWalkWorld(): WalkWorld {
     prims,
     labels,
     notes,
-    start: { x: -L - 7, z: -W - 6, yaw: (-135 * Math.PI) / 180 + Math.PI / 4 },
+    start: { x: 1.5, z: W - 4.5, yaw: Math.PI },
     mountOpts: { light: { exposure: 0.92, hemi: 0.72, sun: 1.55 }, air: { fogNear: 22, fogFar: 260, fogColor: 0xe2c9a2, horizon: 0.62, dust: 800, overlay: false } },
   };
 }

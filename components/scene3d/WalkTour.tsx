@@ -189,7 +189,15 @@ export function WalkTour({
       if (k.q) p.yaw -= dt * 1.6;
       if (k.e) p.yaw += dt * 1.6;
       let moved = false;
-      if (mag > 0.05) {
+      // لو وقفنا جوّه جسم (بداية غلط أو جدار)، ما نمنعوش الحركة: نخرجه بدل ما يتعلّق
+      const stuck = blocked(p.x, p.z);
+      if (mag > 0.05 && stuck) {
+        const sp0 = (runRef.current ? 6 : 2.6) * mag * dt;
+        const n0 = Math.hypot(fx, sx) || 1;
+        p.x += ((fx / n0) * Math.sin(p.yaw) + (sx / n0) * Math.cos(p.yaw)) * sp0;
+        p.z += ((fx / n0) * -Math.cos(p.yaw) + (sx / n0) * Math.sin(p.yaw)) * sp0;
+        moved = true;
+      } else if (mag > 0.05) {
         const sp = (runRef.current ? 6 : 2.6) * mag * dt;
         const n = Math.hypot(fx, sx) || 1;
         const vx = (fx / n) * Math.sin(p.yaw) + (sx / n) * Math.cos(p.yaw);
