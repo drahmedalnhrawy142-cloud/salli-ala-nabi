@@ -163,10 +163,10 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   scene.add(sky);
 
   // إضاءة
-  const hemi = new THREE.HemisphereLight(0xe9e2d4, 0xd6b98c, 1.7);
+  const hemi = new THREE.HemisphereLight(0xe9e2d4, 0xd6b98c, 1.15);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff6e8, 1.05);
-  sun.position.set(95, 62, 55);
+  const sun = new THREE.DirectionalLight(0xfff6e8, 1.3);
+  sun.position.set(-92, 58, 72);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.left = -110;
@@ -176,7 +176,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   sun.shadow.camera.far = 400;
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.06;
-  (sun.shadow as unknown as { intensity: number }).intensity = 0.55;
+  (sun.shadow as unknown as { intensity: number }).intensity = 0.9;
   scene.add(sun);
   scene.add(new THREE.AmbientLight(0xfff3dd, 0.35));
 
@@ -193,6 +193,67 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
+  // ===== تفاصيل الأرض: حصى وأعشاب وبقع رطبة — الشيء اللي تحت رجلك =====
+  {
+    let seed = 20260806;
+    const rnd = () => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    };
+    const stoneGeo = new THREE.IcosahedronGeometry(0.14, 0);
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0xa89b86, roughness: 0.95, metalness: 0 });
+    const stones = new THREE.InstancedMesh(stoneGeo, stoneMat, 900);
+    const m4 = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const e = new THREE.Euler();
+    const v = new THREE.Vector3();
+    const sc = new THREE.Vector3();
+    for (let i = 0; i < 900; i++) {
+      const a = rnd() * Math.PI * 2;
+      const rr = 4 + rnd() * 92;
+      v.set(Math.cos(a) * rr, 0.03 + rnd() * 0.05, Math.sin(a) * rr);
+      e.set(rnd() * 3, rnd() * 3, rnd() * 3);
+      q.setFromEuler(e);
+      const s = 0.22 + rnd() * 0.75;
+      sc.set(s, s * (0.5 + rnd() * 0.5), s);
+      m4.compose(v, q, sc);
+      stones.setMatrixAt(i, m4);
+    }
+    stones.castShadow = true;
+    stones.receiveShadow = true;
+    scene.add(stones);
+
+    const weedGeo = new THREE.ConeGeometry(0.028, 0.24, 3);
+    const weedMat = new THREE.MeshStandardMaterial({ color: 0x9a9460, roughness: 1, metalness: 0 });
+    const weeds = new THREE.InstancedMesh(weedGeo, weedMat, 700);
+    for (let i = 0; i < 700; i++) {
+      const a = rnd() * Math.PI * 2;
+      const rr = 5 + rnd() * 90;
+      v.set(Math.cos(a) * rr, 0.2, Math.sin(a) * rr);
+      e.set((rnd() - 0.5) * 0.4, rnd() * 3, (rnd() - 0.5) * 0.4);
+      q.setFromEuler(e);
+      const s = 0.45 + rnd() * 0.7;
+      sc.set(s, s, s);
+      m4.compose(v, q, sc);
+      weeds.setMatrixAt(i, m4);
+    }
+    weeds.castShadow = true;
+    scene.add(weeds);
+
+    // بقع رطبة داكنة
+    const dampMat = new THREE.MeshStandardMaterial({ color: 0x6d5a3e, transparent: true, opacity: 0.3, roughness: 1, metalness: 0, depthWrite: false });
+    for (let i = 0; i < 14; i++) {
+      const a = rnd() * Math.PI * 2;
+      const rr = 6 + rnd() * 55;
+      const w = 1.2 + rnd() * 3.4;
+      const patch = new THREE.Mesh(new THREE.PlaneGeometry(w, w * (0.5 + rnd() * 0.8)), dampMat);
+      patch.rotation.x = -Math.PI / 2;
+      patch.rotation.z = rnd() * 3;
+      patch.position.set(Math.cos(a) * rr, 0.035, Math.sin(a) * rr);
+      scene.add(patch);
+    }
+  }
+
   // طبقة تنويع كبيرة فوق الأرض: تمنع العين من التقاط دورة البلاطة
   const groundOverlay = new THREE.Mesh(
     new THREE.PlaneGeometry(1800, 1800),
@@ -262,6 +323,22 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   }
   scene.add(group);
   if (typeof location !== 'undefined' && /mk3d=1/.test(location.search)) {
+    const sc = sun.shadow.camera;
+    console.log(
+      'MK3DSHADOW ' +
+        JSON.stringify({
+          mapSize: [sun.shadow.mapSize.x, sun.shadow.mapSize.y],
+          left: sc.left,
+          right: sc.right,
+          top: sc.top,
+          bottom: sc.bottom,
+          near: sc.near,
+          far: sc.far,
+          light: [sun.position.x, sun.position.y, sun.position.z],
+          lane: [40, -40],
+          laneDistance: Math.hypot(40, -40),
+        }),
+    );
     const rows: unknown[] = [];
     group.traverse((o) => {
       const m = o as import('three').Mesh;
