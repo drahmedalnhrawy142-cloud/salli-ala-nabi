@@ -395,7 +395,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
       ' float thick = 1.0 - smoothstep(0.0, 0.34, h);' +
       ' col = mix(col, haze, thick * 0.45);' +
       ' float sd = max(0.0, dot(vd, normalize(sunDir)));' +
-      ' col += sunCol * pow(sd, 7.0) * 0.4;' +
+      ' col += sunCol * pow(sd, 9.0) * 0.12;' +
       ' gl_FragColor = vec4(col, 1.0);' +
       '}',
   });
@@ -909,6 +909,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
           const src = await get(pr.url);
           if (!src || disposed) continue;
           const o = src.scene.clone(true);
+          o.userData.prop = pr.url.split('/').pop();
           o.position.set(pr.x, pr.y ?? 0, pr.z);
           o.rotation.y = ((pr.rot ?? 0) * Math.PI) / 180;
           o.scale.setScalar(pr.scale ?? 1);
@@ -1030,6 +1031,22 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     canvas.addEventListener('touchmove', onTouch, { passive: true });
   }
 
+  // تشخيص مؤقت: مواضع الموديلات مقابل موضع الكاميرا
+  if (typeof location !== 'undefined' && /dbg=1/.test(location.search)) {
+    setTimeout(() => {
+      const rows: unknown[] = [];
+      scene.traverse((o) => {
+        if (o.userData?.prop) rows.push([o.userData.prop, +o.position.x.toFixed(2), +o.position.z.toFixed(2)]);
+      });
+      console.log(
+        'PROPSDBG ' +
+          JSON.stringify({
+            cam: [+camera.position.x.toFixed(2), +camera.position.y.toFixed(2), +camera.position.z.toFixed(2)],
+            props: rows,
+          }),
+      );
+    }, 14000);
+  }
   let raf = 0;
   let lastT = performance.now();
   const loop = () => {

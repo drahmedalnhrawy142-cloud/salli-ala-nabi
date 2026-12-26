@@ -158,15 +158,15 @@ export function buildWalkWorld(): WalkWorld {
     prims.push({
       id: `roofFrond_${i}`,
       kind: 'box',
-      x: 3.4 + Math.cos(a) * 1.0,
-      z: 7.4 + Math.sin(a) * 1.0,
-      w: 2.6,
-      d: 0.55,
-      h: 0.045,
-      y: 5.15 - (i % 3) * 0.12,
+      x: 3.4 + Math.cos(a) * 0.42,
+      z: 7.4 + Math.sin(a) * 0.42,
+      w: 1.6,
+      d: 0.34,
+      h: 0.03,
+      y: 5.0 - (i % 3) * 0.1,
       rot: (a * 180) / Math.PI,
-      tilt: 18 + (i % 4) * 9,
-      color: i % 2 === 0 ? [0x4a, 0x44, 0x26] : [0x3d, 0x3a, 0x20],
+      tilt: 46 + (i % 4) * 8,
+      color: i % 2 === 0 ? [0x8a, 0x80, 0x4c] : [0x6f, 0x6a, 0x3c],
       card: 'frond',
     });
   }
@@ -176,15 +176,15 @@ export function buildWalkWorld(): WalkWorld {
     prims.push({
       id: `roofFrond2_${i}`,
       kind: 'box',
-      x: -3.7 + Math.cos(a) * 0.9,
-      z: 6.4 + Math.sin(a) * 0.9,
-      w: 2.3,
-      d: 0.5,
-      h: 0.04,
-      y: 3.3 - (i % 3) * 0.1,
+      x: -3.7 + Math.cos(a) * 0.4,
+      z: 6.4 + Math.sin(a) * 0.4,
+      w: 1.5,
+      d: 0.32,
+      h: 0.028,
+      y: 3.18 - (i % 3) * 0.09,
       rot: (a * 180) / Math.PI,
-      tilt: 16 + (i % 4) * 10,
-      color: i % 2 === 0 ? [0x4a, 0x44, 0x26] : [0x3d, 0x3a, 0x20],
+      tilt: 44 + (i % 4) * 9,
+      color: i % 2 === 0 ? [0x8a, 0x80, 0x4c] : [0x6f, 0x6a, 0x3c],
       card: 'frond',
     });
   }
@@ -225,6 +225,8 @@ export function buildWalkWorld(): WalkWorld {
   prims.push({ id: 'hearth', kind: 'box', x: RX1 - 1.3, z: 9.2, w: 0.5, d: 0.5, h: 0.28, y: 0.24, color: [0x33, 0x22, 0x1a], flat: true });
   prims.push({ id: 'hearth_fire', kind: 'box', x: RX1 - 1.3, z: 9.2, w: 0.22, d: 0.22, h: 0.16, y: 0.5, color: [0xff, 0xb0, 0x8a], flat: true, glow: 2.4 });
   lights.push({ x: RX1 - 1.3, z: 9.2, y: 0.75, intensity: 8, distance: 9, color: 0xffc2a4 });
+  // نور عند الباب من جوّه: الباب لازم يبان منوّر من الشارع
+  lights.push({ x: 0.35, z: 8.9, y: 1.5, intensity: 7, distance: 7, color: 0xffb877 });
 
 
   // ── إطار الباب الخشبي: عمودين وعتبة ──
@@ -303,9 +305,9 @@ export function buildWalkWorld(): WalkWorld {
         { url: '/models/well-shaduf.glb', x: -2.5, z: 3.4, rot: -24, scale: 0.42 },
         // الفناء: خيمة، تنور، رحى، حوض، جرار، شوال، سلة، قربة، حطب، سراج
         { url: '/models/tent.glb', x: -1.0, z: 6.6, rot: 8, scale: 0.65 },
-        { url: '/models/oven.glb', x: 0.6, z: 3.4, rot: 0, scale: 1.0 },
-        { url: '/models/quern.glb', x: -0.5, z: 3.0, rot: 24, scale: 1.0 },
-        { url: '/models/trough.glb', x: 0.8, z: 5.2, rot: 0, scale: 1.0 },
+        { url: '/models/oven.glb', x: 1.7, z: 3.8, rot: 0, scale: 1.0 },
+        { url: '/models/quern.glb', x: -1.6, z: 3.6, rot: 24, scale: 1.0 },
+        { url: '/models/trough.glb', x: 1.5, z: 6.6, rot: 90, scale: 1.0 },
         { url: '/models/jars-three.glb', x: -2.9, z: 4.6, rot: 0, scale: 1.0 },
         { url: '/models/sack.glb', x: -1.5, z: 2.9, rot: 12, scale: 1.0 },
         { url: '/models/basket.glb', x: -2.9, z: 5.5, rot: 0, scale: 1.0 },
@@ -319,7 +321,8 @@ export function buildWalkWorld(): WalkWorld {
         // نخلة بلدي حقيقية في الشارع، أنيميشن «tick» هوا خفيف — أعلى من البيت (٧.١م مقابل ٢.٧م)
         { url: '/models/palm-date-dactylifera.glb', x: -1.9, z: 6.6, rot: 24, scale: 0.58, anim: 'tick', animSpeed: 0.5 },
         // جمل عربي بره بعيد في الشارع، بيمشي (Walk)
-        { url: '/models/camel-dromedary.glb', x: 4.0, z: 2.2, rot: 160, scale: 0.95, anim: 'Walk', animSpeed: 0.9 },
+        // الجمل مؤقتًا بره المشهد لحد ما نضبط تحويل إحداثيات الموديلات
+        // { url: '/models/camel-dromedary.glb', x: 2.2, z: -8.2, rot: 20, scale: 0.95, anim: 'Walk', animSpeed: 0.9 },
       ],
       air: {
         fogNear: 9,
@@ -328,9 +331,9 @@ export function buildWalkWorld(): WalkWorld {
         horizon: 0.5,
         dust: 140,
         overlay: false,
-        skyTop: 0x3d5280,
-        skyBot: 0x44597f,
-        haze: 0x2f3f60,
+        skyTop: 0x2f4269,
+        skyBot: 0x36486e,
+        haze: 0x283654,
       },
     },
   };
