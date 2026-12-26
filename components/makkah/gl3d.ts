@@ -365,7 +365,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
       top: { value: new THREE.Color(SKY_TOP) },
       bot: { value: new THREE.Color(SKY_BOT) },
       hz: { value: opts.air?.horizon ?? 0.42 },
-      haze: { value: new THREE.Color(0xf3ddb4) },
+      haze: { value: new THREE.Color(0xecdcbf) },
       sunDir: { value: sunDirV },
       sunCol: { value: new THREE.Color(0xffdca8) },
     },
@@ -378,7 +378,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
       ' vec3 col = mix(bot, top, t);' +
       // دخان يثقل قرب الأرض ويرقّى فوق: الأفق ما بيمشيش خطًا حادًا
       ' float thick = 1.0 - smoothstep(0.0, 0.34, h);' +
-      ' col = mix(col, haze, thick * 0.8);' +
+      ' col = mix(col, haze, thick * 0.55);' +
       ' float sd = max(0.0, dot(vd, normalize(sunDir)));' +
       ' col += sunCol * pow(sd, 7.0) * 0.4;' +
       ' gl_FragColor = vec4(col, 1.0);' +
