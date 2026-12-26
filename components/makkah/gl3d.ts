@@ -20,6 +20,8 @@ type Opts = {
   /** هواء المشهد: ضباب أدنى وأدفأ، أفق أنعم، وغبار معلّق */
   /** يدمج الأجسام ذات الخامة الواحدة في جسم واحد: عدد رسمات أقل بكثير، للجولات على الموبايل */
   merge?: boolean;
+  /** نماذج GLB حقيقية تُحمَّل فوق المشهد (تُتجاهل بصمت إن لم يوجد الملف) */
+  props?: { url: string; x: number; z: number; rot?: number; scale?: number; y?: number }[];
   /** سقف دقة البكسل (للسلاسة على الأجهزة الضعيفة) */
   maxPixelRatio?: number;
   /** خامات مصوّرة حقيقية من مكتبة CC0 بدل الخامات المرسومة بالكود */
@@ -849,6 +851,42 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     }
   } else {
     scene.add(group);
+  }
+  if (opts.props?.length) {
+    // تحميل GLB بلا إيقاف المشهد: الملف المفقود أو التالف يُتجاهل
+    (async () => {
+      try {
+        const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
+        const loader = new GLTFLoader();
+        const cache = new Map<string, Promise<import('three').Object3D | null>>();
+        const get = (url: string) => {
+          let pr = cache.get(url);
+          if (!pr) {
+            pr = fetch(url, { method: 'HEAD' })
+              .then((r) => (r.ok ? loader.loadAsync(url).then((g) => g.scene) : null))
+              .catch(() => null);
+            cache.set(url, pr);
+          }
+          return pr;
+        };
+        for (const pr of opts.props ?? []) {
+          const src = await get(pr.url);
+          if (!src || disposed) continue;
+          const o = src.clone(true);
+          o.position.set(pr.x, pr.y ?? 0, pr.z);
+          o.rotation.y = ((pr.rot ?? 0) * Math.PI) / 180;
+          o.scale.setScalar(pr.scale ?? 1);
+          o.traverse((n) => {
+            const m = n as import('three').Mesh;
+            if (m.isMesh) {
+              m.castShadow = true;
+              m.receiveShadow = true;
+            }
+          });
+          scene.add(o);
+        }
+      } catch {}
+    })();
   }
   if (typeof location !== 'undefined' && /mk3d=1/.test(location.search)) {
     const sc = sun.shadow.camera;

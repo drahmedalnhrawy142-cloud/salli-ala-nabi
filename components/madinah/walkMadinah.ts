@@ -43,6 +43,8 @@ export type WalkWorld = {
   notes: WalkNote[];
   start: { x: number; z: number; yaw: number };
   mountOpts: Record<string, unknown>;
+  /** نماذج GLB اختيارية (تُتجاهل إن لم توجد الملفات) */
+  props: { url: string; x: number; z: number; rot?: number; scale?: number }[];
   /** مشاهد حيّة: يُنادى به كل إطار بالزمن بالثواني ويعيد مواضع الأشخاص */
   animate: (t: number) => { id: string; x: number; z: number }[];
 };
@@ -305,13 +307,24 @@ export function buildWalkWorld(): WalkWorld {
       'ألوان الثياب الفردية وعدد الآطام وأماكنها وارتفاعاتها استنتاجي، والوجوه بلا ملامح.',
   });
 
+  // مواضع النماذج الحقيقية إن وُضعت في public/models (راجع README هناك)
+  const props: WalkWorld['props'] = [];
+  prims
+    .filter((q) => /^lp_\d+_trunk_0$/.test(String(q.id)) || /^camel_\d+_body$/.test(String(q.id)))
+    .forEach((q) => {
+      const { x, z } = q as { x: number; z: number };
+      props.push(String(q.id).startsWith('camel') ? { url: '/models/camel.glb', x, z, rot: 0 } : { url: '/models/palm.glb', x, z });
+    });
+
   return {
+    props,
     animate,
     prims,
     labels,
     notes,
     start: { x: 0.5, z: -W + 6, yaw: Math.PI },
     mountOpts: {
+      props,
       pbr: true,
       env: '/tex/env.hdr',
       light: { exposure: 1.05, hemi: 0.95, sun: 2.2, sunPos: [-46, 54, 58] },
