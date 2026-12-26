@@ -8,6 +8,7 @@ import { anonHouses, buildMasjid1, chambers, market, palmsAround, people, suffa,
 import { drawLabels, drawScene, makeProjector, type Cam } from '../scene3d/renderer';
 import type { Handle } from '../makkah/gl3d';
 import { WalkTour } from '../scene3d/WalkTour';
+import { buildWalkWorld } from './walkMadinah';
 
 type PresetId = 'outside' | 'court' | 'above';
 
@@ -43,6 +44,7 @@ export default function MasjidNabawi1({ bare = false }: { bare?: boolean } = {})
       bounds: base.bounds,
     };
   }, []);
+  const walkW = useMemo(() => (walk ? buildWalkWorld() : null), [walk]);
   const cam = CAMS[preset];
 
   useEffect(() => {
@@ -163,14 +165,16 @@ export default function MasjidNabawi1({ bare = false }: { bare?: boolean } = {})
         الأبعاد من الوثيقة: ٦٣ × ٥٤ وثلثي الذراع، وسماكة السور ذراع ونصف (٠٫٦٩ م)، والعريش سبعة أذرع.
         ما لم يُوثَّق — عمق الظلة ومواضع الأعمدة — استنتاجي.
       </p>
-      {walk && (
+      {walk && walkW && (
         <WalkTour
-          prims={scene.prims}
-          labels={scene.labels}
+          prims={walkW.prims}
+          labels={walkW.labels}
+          notes={walkW.notes}
+          mountOpts={walkW.mountOpts}
           start={
             typeof window !== 'undefined' && /walk=court/.test(window.location.search)
               ? { x: 0, z: 2, yaw: 0 }
-              : { x: -MOSQUE.lengthM / 2 - 12, z: -MOSQUE.widthM / 2 - 12, yaw: (-135 * Math.PI) / 180 }
+              : walkW.start
           }
           title="المسجد النبوي في بنائه الأول"
           note="إعادة بناء من النصوص: لا قبة ولا مئذنة ولا رخام، وكل ما لم يُوثَّق موسوم استنتاجي"

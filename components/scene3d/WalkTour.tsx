@@ -29,6 +29,7 @@ function inPoly(x: number, z: number, pts: [number, number][]): boolean {
 /** هل النقطة داخل جسم مانع (ارتفاعه فوق ١٫٢ م)؟ والبوابات تُعبَر */
 function makeBlocker(prims: Prim[], gates: { x: number; z: number; w: number; d: number }[]) {
   const solid = prims.filter((p) => {
+    if (String(p.id).endsWith('_curtain')) return false; // الستارة تُزاح بالمرور
     if (p.kind === 'prism') return (p.y ?? 0) + p.h > 1.2 && (p.y ?? 0) < 1.2 && (p.alpha ?? 1) >= 0.35;
     return p.h > 1.2 && (p.alpha ?? 1) >= 0.35;
   });
@@ -56,6 +57,9 @@ function makeBlocker(prims: Prim[], gates: { x: number; z: number; w: number; d:
   };
 }
 
+export type WalkNote = { x: number; z: number; r: number; title: string; text: string; src: string };
+const NO_NOTES: WalkNote[] = [];
+
 const DIRS = ['شمال', 'شمال شرق', 'شرق', 'جنوب شرق', 'جنوب', 'جنوب غرب', 'غرب', 'شمال غرب'];
 
 export function WalkTour({
@@ -65,6 +69,8 @@ export function WalkTour({
   title,
   note,
   gates = NO_GATES,
+  mountOpts,
+  notes = NO_NOTES,
   onClose,
 }: {
   prims: Prim[];
@@ -73,6 +79,10 @@ export function WalkTour({
   title: string;
   note?: string;
   gates?: { x: number; z: number; w: number; d: number }[];
+  /** خيارات مشهد WebGL (إضاءة/ضباب) لتطابق المشهد الأصلي */
+  mountOpts?: Record<string, unknown>;
+  /** بطاقات وصف تظهر عند الاقتراب من موضع (وصف من الداخل بمصادره) */
+  notes?: WalkNote[];
   onClose: () => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -85,6 +95,9 @@ export function WalkTour({
   const runRef = useRef(false);
   const [hud, setHud] = useState({ near: '', dir: DIRS[0] });
   const [hint, setHint] = useState(true);
+  const [noteIdx, setNoteIdx] = useState(-1);
+  const [noteOpen, setNoteOpen] = useState(true);
+  const lastNote = useRef(-1);
   const [knob, setKnob] = useState({ x: 0, y: 0 });
   const blocked = useMemo(() => makeBlocker(prims, gates), [prims, gates]);
   runRef.current = run;
@@ -103,7 +116,7 @@ export function WalkTour({
       if (!canvas) return;
       try {
         const mod = await import('../makkah/gl3d');
-        const h = await mod.mountMakkah3D(canvas, prims, camOf(), { interactive: false });
+        const h = await mod.mountMakkah3D(canvas, prims, camOf(), { interactive: false, merge: true, maxPixelRatio: 1.5, ...(mountOpts as object) } as never);
         if (dead) {
           h?.dispose();
           return;
@@ -169,7 +182,7 @@ export function WalkTour({
       const c = camOf();
       const by = moved ? Math.sin(bob) * 0.05 : 0;
       c.ty += by;
-      if (mode === 'gl') handle.current?.setCam(c);
+      if (mode === 'gl') handle.current?.setCam(c, true);
       else if (moved || hudT === 0) {
         const cv = canvasRef.current;
         const rect = cv?.getBoundingClientRect();
@@ -195,6 +208,20 @@ export function WalkTour({
         }
         const a = (((p.yaw * 180) / Math.PI) % 360 + 360) % 360;
         const dir = DIRS[Math.round(a / 45) % 8];
+        let ni = -1;
+        let nd = 1e9;
+        notes.forEach((n, i) => {
+          const d = Math.hypot(n.x - p.x, n.z - p.z);
+          if (d < n.r && d < nd) {
+            nd = d;
+            ni = i;
+          }
+        });
+        if (ni !== lastNote.current) {
+          lastNote.current = ni;
+          setNoteIdx(ni);
+          if (ni >= 0) setNoteOpen(true);
+        }
         setHud((h) => (h.near === near && h.dir === dir ? h : { near, dir }));
       }
       raf = requestAnimationFrame(loop);
@@ -311,6 +338,14 @@ export function WalkTour({
       <button onClick={() => setRun((v) => !v)} aria-pressed={run} style={{ ...btn, position: 'absolute', right: 18, bottom: 'calc(80px + env(safe-area-inset-bottom, 0px))', background: run ? 'rgba(31,94,75,.85)' : btn.background }}>
         {run ? '🏃 هرولة' : '🚶 مشي'}
       </button>
+      {noteIdx >= 0 && noteOpen && notes[noteIdx] && (
+        <div style={{ position: 'absolute', left: 10, right: 10, top: 'calc(96px + env(safe-area-inset-top, 0px))', maxHeight: '30%', overflowY: 'auto', background: 'rgba(20,14,6,.82)', border: '1px solid rgba(255,235,190,.45)', borderRadius: 14, padding: '10px 12px', color: '#fff3d4', fontSize: 12, lineHeight: 1.7 }}>
+          <button onClick={() => setNoteOpen(false)} aria-label="إغلاق" style={{ float: 'left', background: 'none', border: 0, color: '#fff3d4', fontSize: 18 }}>✕</button>
+          <b style={{ color: '#f0d27a' }}>{notes[noteIdx].title}</b>
+          <div style={{ whiteSpace: 'pre-line' }}>{notes[noteIdx].text}</div>
+          <div style={{ fontSize: 11, opacity: 0.75, marginTop: 4 }}>المصدر: {notes[noteIdx].src}</div>
+        </div>
+      )}
       {note && (
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'calc(8px + env(safe-area-inset-bottom, 0px))', textAlign: 'center', fontSize: 11, color: '#fff3d4', textShadow: '0 1px 3px #000', padding: '0 12px', pointerEvents: 'none' }}>{note}</div>
       )}

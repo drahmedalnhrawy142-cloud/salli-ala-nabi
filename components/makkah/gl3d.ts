@@ -4,7 +4,7 @@
 import type { Cam, Prim } from '@/components/scene3d/renderer';
 
 export type Handle = {
-  setCam: (cam: Cam) => void;
+  setCam: (cam: Cam, instant?: boolean) => void;
   dispose: () => void;
 };
 
@@ -14,6 +14,10 @@ type Opts = {
   /** ضبط الإضاءة لمشهد بعينه من غير أن يتغيّر غيره */
   light?: { exposure?: number; hemi?: number; sun?: number };
   /** هواء المشهد: ضباب أدنى وأدفأ، أفق أنعم، وغبار معلّق */
+  /** يدمج الأجسام ذات الخامة الواحدة في جسم واحد: عدد رسمات أقل بكثير، للجولات على الموبايل */
+  merge?: boolean;
+  /** سقف دقة البكسل (للسلاسة على الأجهزة الضعيفة) */
+  maxPixelRatio?: number;
   air?: { fogNear?: number; fogFar?: number; fogColor?: number; horizon?: number; dust?: number; overlay?: boolean };
 };
 
@@ -190,7 +194,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   } catch {
     return null;
   }
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.setPixelRatio(Math.min(opts.maxPixelRatio ?? 2, window.devicePixelRatio || 1));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
@@ -456,7 +460,53 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     mesh.receiveShadow = true;
     group.add(mesh);
   }
-  scene.add(group);
+  if (opts.merge) {
+    try {
+      // نجمع الأجسام حسب الخامة: كل خامة جسم واحد بدل مئات الأجسام
+      const buckets = new Map<string, { mat: import('three').Material; pos: number[]; nor: number[]; uv: number[]; src: import('three').Mesh[] }>();
+      for (const ch of group.children) {
+        const m = ch as import('three').Mesh;
+        const mat = m.material as import('three').Material;
+        let b = buckets.get(mat.uuid);
+        if (!b) {
+          b = { mat, pos: [], nor: [], uv: [], src: [] };
+          buckets.set(mat.uuid, b);
+        }
+        m.updateMatrix();
+        const g0 = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+        g0.applyMatrix4(m.matrix);
+        const pa = g0.attributes.position.array as ArrayLike<number>;
+        const na = g0.attributes.normal.array as ArrayLike<number>;
+        const ua = g0.attributes.uv ? (g0.attributes.uv.array as ArrayLike<number>) : null;
+        for (let i = 0; i < pa.length; i++) {
+          b.pos.push(pa[i]);
+          b.nor.push(na[i]);
+        }
+        const n = pa.length / 3;
+        for (let i = 0; i < n * 2; i++) b.uv.push(ua ? ua[i] : 0);
+        b.src.push(m);
+        g0.dispose();
+      }
+      const merged = new THREE.Group();
+      buckets.forEach((b) => {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(b.pos), 3));
+        g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(b.nor), 3));
+        g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(b.uv), 2));
+        g.computeBoundingSphere();
+        const mm = new THREE.Mesh(g, b.mat);
+        mm.castShadow = true;
+        mm.receiveShadow = true;
+        merged.add(mm);
+      });
+      group.children.forEach((c) => (c as import('three').Mesh).geometry.dispose());
+      scene.add(merged);
+    } catch {
+      scene.add(group);
+    }
+  } else {
+    scene.add(group);
+  }
   if (typeof location !== 'undefined' && /mk3d=1/.test(location.search)) {
     const sc = sun.shadow.camera;
     console.log(
@@ -571,7 +621,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   opts.onReady?.();
 
   return {
-    setCam(cam) {
+    setCam(cam, instant) {
       goal.theta = cam.theta;
       goal.phi = cam.phi;
       goal.r = cam.r;
@@ -581,6 +631,11 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
       state.tx = cam.tx;
       state.ty = cam.ty;
       state.tz = cam.tz;
+      if (instant) {
+        state.theta = cam.theta;
+        state.phi = cam.phi;
+        state.r = cam.r;
+      }
     },
     dispose() {
       disposed = true;
