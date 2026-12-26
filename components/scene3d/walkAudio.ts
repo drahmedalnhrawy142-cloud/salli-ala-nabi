@@ -167,6 +167,45 @@ export function createWalkAudio(opts: { birds?: boolean } = {}): WalkAudio | nul
     birdT = window.setTimeout(loop, 1500);
   }
 
+  // رغاء جمل بعيد: نغمة منخفضة مهتزّة، نادرة، من اتجاه عشوائي بعيد
+  let camelT = 0;
+  const groan = () => {
+    if (ctx.state !== 'running') return;
+    const t0 = ctx.currentTime;
+    const o = ctx.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(95 + Math.random() * 25, t0);
+    o.frequency.linearRampToValueAtTime(70 + Math.random() * 15, t0 + 1.3);
+    const vib = ctx.createOscillator();
+    vib.frequency.value = 7;
+    const vg = ctx.createGain();
+    vg.gain.value = 6;
+    vib.connect(vg).connect(o.frequency);
+    const f = ctx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = 420;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(indoor ? 0.015 : 0.07, t0 + 0.25);
+    g.gain.linearRampToValueAtTime(0.0001, t0 + 1.4);
+    const pn = ctx.createPanner();
+    pn.panningModel = 'equalpower';
+    pn.distanceModel = 'inverse';
+    pn.refDistance = 6;
+    const ang = Math.random() * Math.PI * 2;
+    setP(pn, lx + Math.cos(ang) * 30, lz + Math.sin(ang) * 30);
+    o.connect(f).connect(g).connect(pn).connect(master);
+    o.start(t0);
+    vib.start(t0);
+    o.stop(t0 + 1.5);
+    vib.stop(t0 + 1.5);
+  };
+  const camelLoop = () => {
+    groan();
+    camelT = window.setTimeout(camelLoop, 14000 + Math.random() * 22000);
+  };
+  camelT = window.setTimeout(camelLoop, 9000);
+
   // خطوة: نقرة منخفضة على أرض مدكوكة (+ حصى خفيف)، وأخفّ وأقرب إلى الصمت داخل الحجرة
   const step: WalkAudio['step'] = (run, inside) => {
     if (ctx.state !== 'running') return;
@@ -185,6 +224,21 @@ export function createWalkAudio(opts: { birds?: boolean } = {}): WalkAudio | nul
     s.connect(f).connect(g).connect(master);
     s.start(t0, Math.random());
     s.stop(t0 + 0.2);
+    // فرقعة حصى خفيفة تحت القدم (أرض الأزقّة مفروشة بالحصى في المرجع)
+    if (!inside) {
+      const g2 = ctx.createBufferSource();
+      g2.buffer = noiseBuf;
+      const hf = ctx.createBiquadFilter();
+      hf.type = 'highpass';
+      hf.frequency.value = 2200 + Math.random() * 1500;
+      const gg = ctx.createGain();
+      gg.gain.setValueAtTime(0, t0 + 0.01);
+      gg.gain.linearRampToValueAtTime(0.09, t0 + 0.02);
+      gg.gain.exponentialRampToValueAtTime(0.001, t0 + 0.09);
+      g2.connect(hf).connect(gg).connect(master);
+      g2.start(t0 + 0.01, Math.random());
+      g2.stop(t0 + 0.14);
+    }
     // ثقل الخطوة
     const o = ctx.createOscillator();
     const og = ctx.createGain();
@@ -207,6 +261,7 @@ export function createWalkAudio(opts: { birds?: boolean } = {}): WalkAudio | nul
     setMuted: (v) => master.gain.setTargetAtTime(v ? 0 : 0.9, ctx.currentTime, 0.05),
     dispose: () => {
       window.clearTimeout(birdT);
+      window.clearTimeout(camelT);
       try {
         wind.stop();
         rustle.stop();

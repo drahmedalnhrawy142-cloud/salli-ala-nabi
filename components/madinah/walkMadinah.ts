@@ -4,6 +4,7 @@
 
 import type { Label, Prim } from '../scene3d/renderer';
 import type { WalkNote } from '../scene3d/WalkTour';
+import { beams, jar, lanes } from './scenes1';
 import { atam, man, type Part } from './life1';
 import { anonHouses, buildMasjid1, chambers, COLORS, figure, market, MOSQUE, palmsAround, people, suffa, wallTrim } from './masjid1';
 
@@ -66,6 +67,14 @@ export function buildWalkWorld(): WalkWorld {
     .filter((q) => /^person_\d+_body$/.test(String(q.id)))
     .map((q) => ({ x: (q as { x: number }).x, z: (q as { z: number }).z, rot: (q as { rot?: number }).rot ?? 0 }));
   spots.forEach((sp, i) => prims.push(...man(`man_${i}`, sp.x, sp.z, sp.rot, i).prims));
+  // أزقّة وسياجات وجِمال وسلالم كما في الفيديو المرجعي
+  prims.push(
+    ...lanes(
+      prims
+        .filter((q) => /^anon_\d+$/.test(String(q.id)))
+        .map((q) => ({ x: (q as { x: number }).x, z: (q as { z: number }).z, w: (q as { w: number }).w, d: (q as { d: number }).d })),
+    ),
+  );
   // آطام حجرية على أطراف العمران (استنتاجي: عددها وأماكنها وأطوالها)
   [[20, 56, 5.2, 3], [95, 54, 4.6, 2], [170, 58, 5.0, 3], [250, 55, 4.8, 2], [320, 57, 5.4, 3]].forEach(([deg, r, w, t], i) => {
     const a = (deg * Math.PI) / 180;
@@ -112,6 +121,9 @@ export function buildWalkWorld(): WalkWorld {
     if (i % 2 === 0) {
       prims.push({ id: `room${i}_hijr`, kind: 'box', x: x0 + DEPTH + 0.12, z, w: 0.1, d: WIDTH - 0.3, h: 1.9, color: [150, 128, 84], flat: true });
     }
+    // جذوع السقف تحت الجريد وجرّة فخار في الركن (من الفيديو المرجعي؛ الموضع استنتاجي)
+    prims.push(...beams(`room${i}`, xc, z, DEPTH - 0.3, WIDTH - 0.5, CH_H - 0.16));
+    prims.push(...jar(`room${i}_jar`, x0 + DEPTH - 0.45, z - WIDTH / 2 + 0.5));
     // أثاث استنتاجي
     const fz = z - 0.6;
     prims.push({ id: `room${i}_mat`, kind: 'box', x: xc + 0.2, z: fz, w: 1.5, d: 1.9, h: 0.03, y: 0.05, color: [168, 146, 98], flat: true });

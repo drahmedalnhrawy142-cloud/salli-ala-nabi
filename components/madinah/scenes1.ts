@@ -1,0 +1,126 @@
+// تفاصيل أزقّة المدينة المأخوذة من الفيديو المرجعي «أنا المدينة»: سياج جذوع نخل مرصوصة،
+// حجارة مركومة عند الأسوار، سلالم خشب على الجدران، جِمال قرب البيوت، جرار فخار وجذوع سقف.
+// المصدر هنا بصري (الفيديو المرجعي) لا نصّي؛ والمواضع والأعداد استنتاجية.
+
+import type { Prim } from '../scene3d/renderer';
+
+type Box = { x: number; z: number; w: number; d: number };
+
+/** سياج من جذوع نخل رأسية متراصّة مع عارضة علوية. axis: 'x' يمتدّ على x. */
+export function palisade(id: string, x: number, z: number, len: number, axis: 'x' | 'z', h = 1.45): Prim[] {
+  const out: Prim[] = [];
+  const n = Math.max(2, Math.round(len / 0.16));
+  for (let i = 0; i < n; i++) {
+    const t = (i / (n - 1) - 0.5) * len;
+    const jitter = (((i * 53) % 7) - 3) * 0.03;
+    out.push({
+      id: `${id}_p${i}`,
+      kind: 'cyl',
+      x: axis === 'x' ? x + t : x,
+      z: axis === 'z' ? z + t : z,
+      r: 0.055,
+      h: h + jitter,
+      seg: 6,
+      color: i % 3 === 0 ? [96, 76, 54] : [116, 92, 66],
+      tex: 'trunk',
+    });
+  }
+  out.push({ id: `${id}_rail`, kind: 'box', x, z, w: axis === 'x' ? len + 0.1 : 0.07, d: axis === 'z' ? len + 0.1 : 0.07, h: 0.08, y: h * 0.62, color: [84, 64, 44], tex: 'trunk' });
+  return out;
+}
+
+/** ركام حجارة عند أسفل سور: صخور رمادية صغيرة. */
+export function rubble(id: string, x: number, z: number, n = 6): Prim[] {
+  const out: Prim[] = [];
+  for (let i = 0; i < n; i++) {
+    const s = 0.28 + ((i * 37) % 5) * 0.1;
+    out.push({
+      id: `${id}_r${i}`,
+      kind: 'box',
+      x: x + (((i * 61) % 9) - 4) * 0.16,
+      z: z + (((i * 29) % 7) - 3) * 0.15,
+      w: s,
+      d: s * 0.8,
+      h: s * 0.7,
+      rot: (i * 47) % 90,
+      color: [122 + ((i * 13) % 20), 114 + ((i * 11) % 18), 100 + ((i * 7) % 14)],
+      tex: 'plaster',
+    });
+  }
+  return out;
+}
+
+/** سلّم خشبي مسنود إلى جدار وجهه +z أو -z أو ±x. */
+export function ladder(id: string, x: number, z: number, h: number, face: 'e' | 'w' | 's' | 'n'): Prim[] {
+  const out: Prim[] = [];
+  const along = face === 'e' || face === 'w' ? 'z' : 'x';
+  const rail = (sx: number, k: string) => {
+    out.push({ id: `${id}_${k}`, kind: 'box', x: along === 'z' ? x : x + sx, z: along === 'z' ? z + sx : z, w: 0.05, d: 0.05, h, color: [92, 70, 46], tex: 'trunk' });
+  };
+  rail(-0.22, 'l');
+  rail(0.22, 'r');
+  const rungs = Math.floor(h / 0.32);
+  for (let i = 1; i < rungs; i++) {
+    out.push({ id: `${id}_s${i}`, kind: 'box', x, z, w: along === 'z' ? 0.05 : 0.46, d: along === 'z' ? 0.46 : 0.05, h: 0.04, y: i * 0.32, color: [104, 80, 54], tex: 'trunk' });
+  }
+  return out;
+}
+
+/** جمل واقف من مجسّمات بسيطة (جسم، سنام، عنق، رأس، أربع قوائم). rot بالدرجات. */
+export function camel(id: string, x: number, z: number, rot: number): Prim[] {
+  const a = (rot * Math.PI) / 180;
+  const fx = Math.cos(a);
+  const fz = Math.sin(a);
+  const px = -fz;
+  const pz = fx;
+  const hide: [number, number, number] = [188, 150, 100];
+  const dark: [number, number, number] = [160, 124, 82];
+  const at = (f: number, s: number) => ({ x: x + fx * f + px * s, z: z + fz * f + pz * s });
+  const out: Prim[] = [];
+  out.push({ id: `${id}_body`, kind: 'box', ...at(0, 0), w: 1.9, d: 0.7, h: 0.8, y: 0.95, rot, color: hide, flat: true });
+  out.push({ id: `${id}_hump`, kind: 'cyl', ...at(-0.1, 0), r: 0.3, h: 0.35, y: 1.7, seg: 8, color: dark, flat: true });
+  out.push({ id: `${id}_neck`, kind: 'box', ...at(1.05, 0), w: 0.3, d: 0.26, h: 1.0, y: 1.3, rot, color: hide, flat: true });
+  out.push({ id: `${id}_head`, kind: 'box', ...at(1.28, 0), w: 0.46, d: 0.2, h: 0.22, y: 2.18, rot, color: dark, flat: true });
+  for (const [f, s, k] of [[0.7, 0.24, 'fl'], [0.7, -0.24, 'fr'], [-0.7, 0.24, 'bl'], [-0.7, -0.24, 'br']] as [number, number, string][]) {
+    out.push({ id: `${id}_leg_${k}`, kind: 'box', ...at(f, s), w: 0.13, d: 0.13, h: 0.98, rot, color: dark, flat: true });
+  }
+  return out;
+}
+
+/** جرّة فخار بجانب جدار الحجرة. */
+export function jar(id: string, x: number, z: number, r = 0.2): Prim[] {
+  return [
+    { id: `${id}_belly`, kind: 'cyl', x, z, r, h: 0.34, y: 0, seg: 10, color: [158, 92, 60], flat: true },
+    { id: `${id}_neck`, kind: 'cyl', x, z, r: r * 0.55, h: 0.14, y: 0.34, seg: 10, color: [150, 86, 56], flat: true },
+  ];
+}
+
+/** أحمال السقف: جذوع النخل عارضة تحت سطح الجريد. */
+export function beams(id: string, x: number, z: number, wx: number, dz: number, y: number): Prim[] {
+  const out: Prim[] = [];
+  for (let i = 0; i < 3; i++) {
+    out.push({ id: `${id}_b${i}`, kind: 'box', x, z: z + (i - 1) * (dz / 3), w: wx, d: 0.14, h: 0.14, y, color: [102, 80, 56], tex: 'trunk' });
+  }
+  return out;
+}
+
+export function lanes(anon: Box[]): Prim[] {
+  const out: Prim[] = [];
+  const free = (x: number, z: number, r: number) => anon.every((b) => Math.abs(x - b.x) > b.w / 2 + r && Math.abs(z - b.z) > b.d / 2 + r);
+  anon.slice(0, 30).forEach((b, i) => {
+    if (i % 3 === 0) out.push(...ladder(`lad_${i}`, b.x + b.w / 2 + 0.06, b.z + 0.4, 2.3, 'e'));
+    if (i % 2 === 0) {
+      const fz = b.z + b.d / 2 + 1.6;
+      if (free(b.x, fz, 0.6)) {
+        out.push(...palisade(`pal_${i}`, b.x, fz, Math.min(5, b.w + 1.2), 'x'));
+        out.push(...rubble(`rub_${i}`, b.x - b.w / 2 - 0.4, fz, 5));
+      }
+    }
+    if (i % 5 === 1) {
+      const cx = b.x - b.w / 2 - 2.2;
+      const cz = b.z + 0.5;
+      if (free(cx, cz, 1.4)) out.push(...camel(`camel_${i}`, cx, cz, (i * 70) % 360));
+    }
+  });
+  return out;
+}
