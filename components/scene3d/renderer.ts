@@ -246,17 +246,27 @@ export function drawLabels(
     if (drawn >= max) break;
     const p = project([l.x, l.y, l.z]);
     if (!p) continue;
-    const w = ctx.measureText(l.text).width + 8;
-    const h = 14;
+    const w = ctx.measureText(l.text).width + 14;
+    const h = 19;
     const box = { x1: p.x - w / 2, y1: p.y - h / 2, x2: p.x + w / 2, y2: p.y + h / 2 };
     if (boxes.some((b) => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2))) continue;
     boxes.push(box);
-    ctx.globalAlpha = plate;
-    ctx.fillStyle = plate >= 1 ? '#fffcf4' : 'rgba(255,252,244,0.9)';
-    ctx.fillRect(box.x1, box.y1, w, h);
+    // خيط رفيع من اللوحة لموضعها في الأرض: اللوحة معلّقة على مكانها لا على الشاشة
+    ctx.globalAlpha = 0.55;
+    ctx.strokeStyle = strong;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(p.x, box.y2);
+    ctx.lineTo(p.x, p.y + 26);
+    ctx.stroke();
     ctx.globalAlpha = 1;
+    ctx.fillStyle = '#fffcf4';
+    ctx.fillRect(box.x1, box.y1, w, h);
+    ctx.strokeStyle = 'rgba(120,100,70,0.45)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(box.x1 + 0.5, box.y1 + 0.5, w - 1, h - 1);
     ctx.fillStyle = l.strong ? strong : color;
-    ctx.fillText(l.text, p.x, p.y);
+    ctx.fillText(l.text, p.x, p.y + 0.5);
     drawn++;
   }
 }
