@@ -273,7 +273,7 @@ export function buildWalkWorld(): WalkWorld {
     mountOpts: {
       pbr: true,
       env: '/tex/env.hdr',
-      light: { exposure: 1.05, hemi: 0.8, sun: 2.2, sunPos: [-46, 36, 58] },
+      light: { exposure: 1.05, hemi: 0.95, sun: 2.2, sunPos: [-46, 54, 58] },
       air: { fogNear: 22, fogFar: 260, fogColor: 0xe2c9a2, horizon: 0.78, dust: 520, overlay: false },
     },
   };

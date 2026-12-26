@@ -108,14 +108,14 @@ function textures(THREE: typeof import('three')) {
   // طين ملبَّن بمدامك حقيقية: اللبنة ٠٫٤٦ × ٠٫١١ م (نفس مقاس الوثيقة)، والبلاطة ١٫٨٤ × ٠٫٨٨ م
   // = أربع لبنات عرضًا وثماني مدامك طولًا. قبل كده كانت الدورة ٠٫٢٧ م فكانت الحيط بتتقرأ خشب.
   const plaster = tex((g, S) => {
-    g.fillStyle = '#c2ab86';
+    g.fillStyle = '#d3bd9a';
     g.fillRect(0, 0, S, S);
     const COLS = 4;
     const ROWS = 8;
     const bw = S / COLS;
     const bh = S / ROWS;
     // ملاط: خلفية أفتح قليلًا تبان في اللحامات
-    g.fillStyle = '#cdb997';
+    g.fillStyle = '#dcc9a8';
     g.fillRect(0, 0, S, S);
     let seed = 7717;
     const rnd = () => {
@@ -131,12 +131,12 @@ function textures(THREE: typeof import('three')) {
         const x0 = c * bw + off;
         const ww = bw - (1.5 + rnd() * 2.6);
         const v = rnd();
-        const base = 176 + Math.floor(rnd() * 26);
+        const base = 196 + Math.floor(rnd() * 26);
         g.fillStyle = `rgb(${base},${base - 18 - Math.floor(v * 10)},${base - 46 - Math.floor(v * 14)})`;
         g.fillRect(x0 + 0.8, y0 + 0.8, ww, hh);
         // لبنة مشطوبة أو مرمّمة هنا وهناك
         if (rnd() < 0.1) {
-          g.fillStyle = `rgba(${150 + Math.floor(rnd() * 30)},${132 + Math.floor(rnd() * 26)},${104 + Math.floor(rnd() * 22)},0.9)`;
+          g.fillStyle = `rgba(${172 + Math.floor(rnd() * 30)},${152 + Math.floor(rnd() * 26)},${120 + Math.floor(rnd() * 22)},0.9)`;
           g.fillRect(x0 + 0.8 + ww * 0.15, y0 + 0.8, ww * (0.3 + rnd() * 0.4), hh * 0.8);
         }
         // بقع ملح وطين جاف
@@ -165,7 +165,7 @@ function textures(THREE: typeof import('three')) {
       const rw = 40 + rnd() * 190;
       const rh = 22 + rnd() * 110;
       const g2 = g.createRadialGradient(cx, cyy, 2, cx, cyy, Math.max(rw, rh) / 2);
-      const v = 168 + Math.floor(rnd() * 26);
+      const v = 190 + Math.floor(rnd() * 24);
       g2.addColorStop(0, `rgba(${v},${v - 22},${v - 56},0.92)`);
       g2.addColorStop(1, `rgba(${v},${v - 22},${v - 56},0)`);
       g.fillStyle = g2;
@@ -585,13 +585,23 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   };
   let matSeq = 0;
   const plasterCache = new Map<string, import('three').MeshStandardMaterial>();
+  // أربع نسخ من بلاطة الطين بإزاحات مختلفة: تكسر تكرار الـ١٫٨٤ م على حيط ٣٠ م
+  const plasterV: import('three').Texture[] = [T.plaster];
+  for (let i = 1; i < 4; i++) {
+    const c = T.plaster.clone();
+    c.wrapS = c.wrapT = THREE.RepeatWrapping;
+    c.needsUpdate = true;
+    c.offset.set((i * 0.31) % 1, (i * 0.47) % 1);
+    plasterV.push(c);
+  }
   const plasterMat = (hex: number, w: number, h: number) => {
     const rx = Math.max(1, Math.round((w / 1.84) * 2) / 2);
     const ry = Math.max(1, Math.round((h / 0.88) * 2) / 2);
-    const k = `${hex}|${rx}|${ry}`;
+    const v = matSeq++ % 4;
+    const k = `${hex}|${rx}|${ry}|${v}`;
     let m = plasterCache.get(k);
     if (!m) {
-      const map = T.plaster.clone();
+      const map = plasterV[v].clone();
       map.wrapS = map.wrapT = THREE.RepeatWrapping;
       map.repeat.set(rx, ry);
       map.needsUpdate = true;

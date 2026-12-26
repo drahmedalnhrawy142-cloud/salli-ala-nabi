@@ -22,7 +22,7 @@ export const MOSQUE = {
 
 export const COLORS = {
   mudbrick: [214, 194, 162] as [number, number, number],
-  mudbrick2: [204, 182, 148] as [number, number, number],
+  mudbrick2: [186, 166, 134] as [number, number, number],
   trunk: [158, 142, 116] as [number, number, number],
   frond: [150, 134, 88] as [number, number, number],
   clay: [172, 142, 104] as [number, number, number],
@@ -497,13 +497,13 @@ export function anonHouses(): Prim[] {
     const d = 3.4 + rnd() * 3.2;
     const h = 2.1 + rnd() * 1.5;
     // طين حجازي: مغرة إلى رمادي-بني. التغيّر في الإضاءة والدفء، لا في درجة اللون.
-    const light = 0.78 + rnd() * 0.3; // إضاءة البناء
+    const light = 0.82 + rnd() * 0.2; // إضاءة البناء: سقفها منخفض حتى لا تُبيّض الشمس الجدار
     const warm = 0.9 + rnd() * 0.18; // دفء الطين
     const grey = rnd() < 0.28 ? 0.9 : 1; // بعض الدور أرمد
     const tint: [number, number, number] = [
-      Math.min(236, Math.round(212 * light * warm * grey)),
-      Math.min(216, Math.round(196 * light * (0.96 + (warm - 0.9) * 0.6) * grey)),
-      Math.min(184, Math.round(170 * light * (0.9 + (warm - 0.9) * 0.3) * grey)),
+      Math.min(222, Math.round(206 * light * warm * grey)),
+      Math.min(204, Math.round(190 * light * (0.96 + (warm - 0.9) * 0.6) * grey)),
+      Math.min(174, Math.round(164 * light * (0.9 + (warm - 0.9) * 0.3) * grey)),
     ];
     out.push({ id: `anon_${placed}`, kind: 'box', x, z, w, d, h, color: tint, tex: 'plaster' });
     // باب: فتحة داكنة على أحد الجانبين
@@ -531,7 +531,7 @@ export function anonHouses(): Prim[] {
     ] as [number, number, number, number][]) {
       out.push({ id: `anon_${placed}_par_${px.toFixed(1)}_${pz.toFixed(1)}`, kind: 'box', x: px, z: pz, w: pw, d: pd, h: 0.34, y: h + 0.08, color: tint, tex: 'plaster' });
     }
-    out.push({ id: `anon_${placed}_roof`, kind: 'box', x, z, w: w + 0.22, d: d + 0.22, h: 0.08, y: h, color: [176, 150, 112], flat: true });
+    out.push({ id: `anon_${placed}_roof`, kind: 'box', x, z, w: w + 0.22, d: d + 0.22, h: 0.08, y: h, color: [188, 168, 126], tex: 'trunk' });
     placed++;
   }
   return out;
