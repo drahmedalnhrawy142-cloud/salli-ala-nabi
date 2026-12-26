@@ -13,7 +13,12 @@ export type WalkAudio = {
   dispose: () => void;
 };
 
+// مفتاح الصوت: مقفول لحد ما المستخدم يوافق على أي صوت. قاعدته «مفيش موسيقى نهائي»،
+// والمؤثرات مش موسيقى بس مش حاجة وافق عليها. الرجوع سطر واحد.
+export const WALK_AUDIO_ON = false;
+
 export function createWalkAudio(opts: { birds?: boolean } = {}): WalkAudio | null {
+  if (!WALK_AUDIO_ON) return null;
   if (typeof window === 'undefined') return null;
   const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AC) return null;
