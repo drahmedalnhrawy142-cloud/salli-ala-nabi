@@ -49,7 +49,7 @@ function leanWall(
   for (let i = 0; i < layers; i++) {
     const off = step * i;
     // فرق بسيط في الدرجة بين الطبقات: خطوط المدماك وتباين رأسي خفيف من غير أي خامة
-    const k = 1 + (i % 2 === 0 ? 0.05 : -0.045) + (i === layers - 1 ? 0.03 : 0);
+    const k = 1 + (i % 2 === 0 ? 0.12 : -0.11) + (i === layers - 1 ? 0.05 : 0);
     const tint = [
       Math.min(255, Math.round(MUD[0] * k)),
       Math.min(255, Math.round(MUD[1] * k)),
@@ -69,6 +69,23 @@ function leanWall(
       flat: true,
       rough: 0.98,
     });
+    // خط المداميك: شريحة غامقة رقيقة بين كل طبقة والتانية
+    if (i > 0) {
+      out.push({
+        id: `${id}_J${i}`,
+        kind: 'box',
+        x: (from[0] + to[0]) / 2 + nx * off,
+        z: (from[1] + to[1]) / 2 + nz * off,
+        w: len,
+        d: thick + 0.03,
+        h: 0.035,
+        y: (h / layers) * i - 0.017,
+        rot: -ang,
+        color: [Math.round(MUD[0] * 0.55), Math.round(MUD[1] * 0.55), Math.round(MUD[2] * 0.55)],
+        flat: true,
+        rough: 1,
+      });
+    }
   }
 }
 
@@ -86,6 +103,27 @@ export function buildWalkWorld(): WalkWorld {
 
   // الأرض: رمل دافي، خشونة عالية عشان ما تلمعش زي البلاط
   prims.push({ id: 'ground', kind: 'box', x: 0, z: 0, w: 46, d: 46, h: 0.2, y: 0.02, color: GROUND, flat: true, rough: 0.99 });
+  // الأرض مش مستوية ولا لون واحد: بقع طين، خطوط عجل، حصى صغير، وظل ملازق للحيطان
+  const patch: [number, number, number, number, number][] = [
+    [0.9, -3.2, 3.4, 2.2, 0x6a3a26],
+    [-1.4, -0.6, 2.6, 1.8, 0x542a1c],
+    [1.6, 2.2, 2.2, 1.4, 0x6f4029],
+    [-0.6, 4.6, 3.0, 1.6, 0x5a2d1e],
+    [0.4, -6.4, 4.0, 1.8, 0x63351f],
+    [-2.0, -8.0, 2.4, 1.4, 0x57291a],
+  ];
+  patch.forEach(([x, z, w, d, c], i) =>
+    prims.push({ id: `gp_${i}`, kind: 'box', x, z, w, d, h: 0.015, y: 0.125, color: [(c >> 16) & 255, (c >> 8) & 255, c & 255], flat: true, rough: 1, rot: i * 11 }),
+  );
+  // خطين عجل في نص الشارع
+  prims.push({ id: 'rut1', kind: 'box', x: 0.55, z: -1.0, w: 0.16, d: 13.0, h: 0.012, y: 0.128, color: [0x46, 0x24, 0x18], flat: true, rough: 1, rot: 1.5 });
+  prims.push({ id: 'rut2', kind: 'box', x: 1.15, z: -1.0, w: 0.14, d: 13.0, h: 0.012, y: 0.128, color: [0x46, 0x24, 0x18], flat: true, rough: 1, rot: 1.5 });
+  // حصى
+  for (let i = 0; i < 26; i++) {
+    const a = (i * 2.399) % (Math.PI * 2);
+    const rr = 1.2 + ((i * 7) % 9) * 0.55;
+    prims.push({ id: `st_${i}`, kind: 'box', x: Math.cos(a) * rr, z: Math.sin(a) * rr - 1.5, w: 0.1 + (i % 3) * 0.05, d: 0.09 + (i % 4) * 0.04, h: 0.05, y: 0.125, color: [0x3a, 0x22, 0x18], flat: true, rough: 1, rot: i * 17 });
+  }
 
   // الشارع: حيطان على الجنبين بزوايا مكسورة (مش 90°) وميل 1.5-2.5°
   // الجنب الغربي: ثلاث قطع بزوايا مختلفة، عشان الشارع ما يبقاش خط مستقيم
@@ -98,6 +136,58 @@ export function buildWalkWorld(): WalkWorld {
   leanWall('e3', [4.5, 2.4], [4.2, 8.2], 2.4, 0.5, 1.9, prims);
 
   // بيت على الجنب الشرقي: بلوك طين وباب خشبي مفتوح بنور من جوّه
+  // مداميك طوب على واجهة بيت الدورين (النموذج خامته ناعمة زي الجبس) — شرائح رقيقة بارزة
+  for (let i = 1; i <= 9; i++) {
+    prims.push({
+      id: `course_${i}`,
+      kind: 'box',
+      x: 3.36,
+      z: 7.4,
+      w: 0.1,
+      d: 2.55,
+      h: 0.055,
+      y: 0.28 + i * 0.5,
+      color: i % 2 === 0 ? [0x4c, 0x2e, 0x24] : [0x59, 0x38, 0x2b],
+      flat: true,
+      rot: -80,
+    });
+  }
+  // سعف فوق سقف البيت: كروت مش مستقيمة ومتدلّية بدل الهيكل الخشبي النضيف
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2;
+    prims.push({
+      id: `roofFrond_${i}`,
+      kind: 'box',
+      x: 3.4 + Math.cos(a) * 1.0,
+      z: 7.4 + Math.sin(a) * 1.0,
+      w: 2.6,
+      d: 0.55,
+      h: 0.045,
+      y: 5.15 - (i % 3) * 0.12,
+      rot: (a * 180) / Math.PI,
+      tilt: 18 + (i % 4) * 9,
+      color: i % 2 === 0 ? [0x4a, 0x44, 0x26] : [0x3d, 0x3a, 0x20],
+      card: 'frond',
+    });
+  }
+  // سعف فوق سقف البيت الدور الواحد كمان
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    prims.push({
+      id: `roofFrond2_${i}`,
+      kind: 'box',
+      x: -3.7 + Math.cos(a) * 0.9,
+      z: 6.4 + Math.sin(a) * 0.9,
+      w: 2.3,
+      d: 0.5,
+      h: 0.04,
+      y: 3.3 - (i % 3) * 0.1,
+      rot: (a * 180) / Math.PI,
+      tilt: 16 + (i % 4) * 10,
+      color: i % 2 === 0 ? [0x4a, 0x44, 0x26] : [0x3d, 0x3a, 0x20],
+      card: 'frond',
+    });
+  }
   // البيوت بقت موديلات GLB حقيقية (شوف props تحت): دورين ٥.٤م ودور واحد ٣.٤م على scale 0.65
   lights.push({ x: 3.4, z: 4.6, y: 1.5, intensity: 3.5, distance: 6, color: 0xffa860 });
 
@@ -166,7 +256,7 @@ export function buildWalkWorld(): WalkWorld {
         'Oil-Lamp Stand by Polyfork (polyfork.dev/asset/oil-lamp-stand-737e86), CC BY 4.0\n' +
         'Clay Wine Jar by Polyfork (polyfork.dev/asset/clay-wine-jar-8eea26), CC BY 4.0\n' +
         'Clay Wine Jug by Polyfork (polyfork.dev/asset/clay-wine-jug-b4ebd3), CC BY 4.0\n' +
-        'Water Trough by Polyfork (polyfork.dev), CC BY 4.0\n' +
+        'Water Trough by Polyfork (polyfork.dev/asset/water-trough-318ee1), CC BY 4.0\n' +
         'Mud-Brick Bread Oven by Polyfork (polyfork.dev/asset/mud-brick-bread-oven-c8e06b), CC BY 4.0\n' +
         'Wool Rug by Polyfork (polyfork.dev/asset/wool-rug-ab2bd1), CC BY 4.0 (ألوانها متغيّرة: مكان الأبيض والرمادي)\n' +
         'Woven Storage Basket by Polyfork (polyfork.dev/asset/woven-storage-basket-983d80), CC BY 4.0\n' +
@@ -192,36 +282,36 @@ export function buildWalkWorld(): WalkWorld {
     labels: [],
     notes,
     // الزائر بيبدأ في الشارع بره البيت وبيبص على الباب، وبعدين يخش — مش بيبدأ جوّه
-    start: { x: 1.9, z: -5.0, yaw: Math.atan2(0.35 - 1.9, -5.0 - 8.0) },
+    start: { x: 0.9, z: -5.5, yaw: Math.atan2(0.35 - 0.9, -5.5 - 8.0) },
     mountOpts: {
       pbr: false,
       light: {
-        exposure: 1.15,
-        hemi: 1.0,
+        exposure: 1.05,
+        hemi: 0.55,
         sun: 0.10,
         sunPos: [-18, 42, 26],
         sunColor: 0x9fb4d8,
-        hemiSky: 0x39456f,
+        hemiSky: 0x2a3350,
         hemiGround: 0x3a2018,
         lanterns: lights,
       },
       props: [
         // بيوت الطين: دورين ٥.٤م على شرق الشارع، دور واحد ٣.٤م على غربه
-        { url: '/models/house-2storey.glb', x: 3.4, z: 7.4, rot: -80, scale: 0.65 },
-        { url: '/models/house-1storey.glb', x: -3.7, z: 6.4, rot: 96, scale: 0.65 },
-        // بئر الساقية في الشارع
-        { url: '/models/well-shaduf.glb', x: 2.6, z: -2.6, rot: -24, scale: 0.45 },
+        { url: '/models/house-2storey.glb', x: 3.4, z: 7.4, rot: -80, scale: 0.65, tint: 0x7d5f45 },
+        { url: '/models/house-1storey.glb', x: -3.7, z: 6.4, rot: 96, scale: 0.65, tint: 0x7d5f45 },
+        // بئر الساقية جوّه الفناء (كان في الشارع وكان بيبان كعمود غامق)
+        { url: '/models/well-shaduf.glb', x: -2.5, z: 3.4, rot: -24, scale: 0.42 },
         // الفناء: خيمة، تنور، رحى، حوض، جرار، شوال، سلة، قربة، حطب، سراج
-        { url: '/models/tent.glb', x: -2.3, z: 6.4, rot: 8, scale: 0.65 },
-        { url: '/models/oven.glb', x: 0.2, z: 3.4, rot: 0, scale: 1.0 },
-        { url: '/models/quern.glb', x: -1.2, z: 3.2, rot: 24, scale: 1.0 },
-        { url: '/models/trough.glb', x: 0.7, z: 5.4, rot: 0, scale: 1.0 },
-        { url: '/models/jars-three.glb', x: -2.9, z: 4.2, rot: 0, scale: 1.0 },
-        { url: '/models/sack.glb', x: -2.9, z: 3.0, rot: 12, scale: 1.0 },
-        { url: '/models/basket.glb', x: -2.9, z: 5.2, rot: 0, scale: 1.0 },
-        { url: '/models/waterskin.glb', x: -2.9, z: 6.0, rot: 0, scale: 1.0 },
-        { url: '/models/firewood.glb', x: -1.0, z: 7.2, rot: 20, scale: 0.6 },
-        { url: '/models/lamp-stand.glb', x: -0.8, z: 6.8, rot: 0, scale: 0.75 },
+        { url: '/models/tent.glb', x: -1.0, z: 6.6, rot: 8, scale: 0.65 },
+        { url: '/models/oven.glb', x: 0.6, z: 3.4, rot: 0, scale: 1.0 },
+        { url: '/models/quern.glb', x: -0.5, z: 3.0, rot: 24, scale: 1.0 },
+        { url: '/models/trough.glb', x: 0.8, z: 5.2, rot: 0, scale: 1.0 },
+        { url: '/models/jars-three.glb', x: -2.9, z: 4.6, rot: 0, scale: 1.0 },
+        { url: '/models/sack.glb', x: -1.5, z: 2.9, rot: 12, scale: 1.0 },
+        { url: '/models/basket.glb', x: -2.9, z: 5.5, rot: 0, scale: 1.0 },
+        { url: '/models/waterskin.glb', x: -2.9, z: 6.2, rot: 0, scale: 1.0 },
+        { url: '/models/firewood.glb', x: 0.4, z: 6.6, rot: 20, scale: 0.6 },
+        { url: '/models/lamp-stand.glb', x: -0.6, z: 7.3, rot: 0, scale: 0.75 },
         // جوّه البيت: سجادة، سرير، جرار
         { url: '/models/rug.glb', x: 0.2, z: 10.6, rot: 0, scale: 0.8 },
         { url: '/models/bed-cot.glb', x: -1.3, z: 12.0, rot: 0, scale: 0.8, anim: 'tick', animSpeed: 0.35 },
@@ -229,18 +319,18 @@ export function buildWalkWorld(): WalkWorld {
         // نخلة بلدي حقيقية في الشارع، أنيميشن «tick» هوا خفيف — أعلى من البيت (٧.١م مقابل ٢.٧م)
         { url: '/models/palm-date-dactylifera.glb', x: -1.9, z: 6.6, rot: 24, scale: 0.58, anim: 'tick', animSpeed: 0.5 },
         // جمل عربي بره بعيد في الشارع، بيمشي (Walk)
-        { url: '/models/camel-dromedary.glb', x: 2.4, z: 3.2, rot: 100, scale: 0.95, anim: 'Walk', animSpeed: 0.9 },
+        { url: '/models/camel-dromedary.glb', x: 4.0, z: 2.2, rot: 160, scale: 0.95, anim: 'Walk', animSpeed: 0.9 },
       ],
       air: {
         fogNear: 9,
         fogFar: 78,
-        fogColor: 0x22304e,
+        fogColor: 0x1b2740,
         horizon: 0.5,
         dust: 140,
         overlay: false,
-        skyTop: 0x51688b,
-        skyBot: 0x57708f,
-        haze: 0x4e6486,
+        skyTop: 0x2b3a58,
+        skyBot: 0x31415f,
+        haze: 0x26324a,
       },
     },
   };

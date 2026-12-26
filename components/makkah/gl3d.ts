@@ -32,7 +32,7 @@ type Opts = {
   /** يدمج الأجسام ذات الخامة الواحدة في جسم واحد: عدد رسمات أقل بكثير، للجولات على الموبايل */
   merge?: boolean;
   /** نماذج GLB حقيقية تُحمَّل فوق المشهد (تُتجاهل بصمت إن لم يوجد الملف) */
-  props?: { url: string; x: number; z: number; rot?: number; scale?: number; y?: number; anim?: string; animSpeed?: number }[];
+  props?: { url: string; x: number; z: number; rot?: number; scale?: number; y?: number; anim?: string; animSpeed?: number; tint?: number }[];
   /** سقف دقة البكسل (للسلاسة على الأجهزة الضعيفة) */
   maxPixelRatio?: number;
   /** خامات مصوّرة حقيقية من مكتبة CC0 بدل الخامات المرسومة بالكود */
@@ -917,6 +917,14 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
             if (m.isMesh) {
               m.castShadow = true;
               m.receiveShadow = true;
+              // تغميق/تلوين خامة النموذج نفسه (مش الإضاءة بس) — مثلًا طين محروق بدل وردي فاتح
+              if (pr.tint) {
+                const mats = Array.isArray(m.material) ? m.material : [m.material];
+                for (const mm of mats) {
+                  const st = mm as import('three').MeshStandardMaterial;
+                  if (st && st.color) st.color.multiply(new THREE.Color(pr.tint));
+                }
+              }
             }
           });
           // أنيميشن النموذج (مثلًا هوا النخل أو مشي الجمل): يعمل في مكانه
