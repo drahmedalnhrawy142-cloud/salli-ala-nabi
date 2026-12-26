@@ -26,6 +26,21 @@ const CAMS: Record<PresetId, Cam> = {
 
 const C = { sand: '#efe6d2', ink: '#2c2318', ink2: '#6b5c46', line: '#e5d9c0', card: '#fffaf0', doc: '#1f5e4b' };
 
+// خامات مصوّرة حقيقية (CC0) بحسب نوع الجسم — المصدر في public/tex/SOURCES.md
+const PBR_RULES: [RegExp, 'mud' | 'earth' | 'sand' | 'trunk' | 'reed' | 'wood' | 'cloth', number][] = [
+  [/^(wall|door_|chamber_|anon_|suffa_post_|masjid|shelter|east_uthman|west_atika|north|south)/, 'mud', 1.6],
+  [/^(earth|market_ground)$/, 'earth', 2.6],
+  [/^drift_/, 'sand', 1.4],
+  [/^trunk_/, 'trunk', 1.1],
+  [/^(roof_|rib_|ribu_|deck_under|suffa_roof|eave)/, 'reed', 0.9],
+  [/^person_/, 'cloth', 0.6],
+];
+const withPbr = (prims: import('../scene3d/renderer').Prim[]) =>
+  prims.map((pr) => {
+    const hit = PBR_RULES.find(([re]) => re.test(pr.id));
+    return hit ? { ...pr, pbr: hit[1], tile: hit[2] } : pr;
+  });
+
 export default function MasjidNabawi1({ bare = false }: { bare?: boolean } = {}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const labelRef = useRef<HTMLCanvasElement | null>(null);
@@ -47,7 +62,7 @@ export default function MasjidNabawi1({ bare = false }: { bare?: boolean } = {})
       if (!canvas) return;
       try {
         const mod = await import('../makkah/gl3d');
-        const h = await mod.mountMakkah3D(canvas, scene.prims, cam, { interactive: true, merge: true, maxPixelRatio: 1.75, light: { exposure: 0.92, hemi: 0.72, sun: 1.55 }, air: { fogNear: 22, fogFar: 260, fogColor: 0xe2c9a2, horizon: 0.78, dust: 520, overlay: false } });
+        const h = await mod.mountMakkah3D(canvas, withPbr(scene.prims), cam, { interactive: true, merge: true, maxPixelRatio: 1.75, pbr: true, env: '/tex/env.hdr', light: { exposure: 0.92, hemi: 0.72, sun: 1.55 }, air: { fogNear: 22, fogFar: 260, fogColor: 0xe2c9a2, horizon: 0.78, dust: 520, overlay: false } });
         if (dead) {
           h?.dispose();
           return;

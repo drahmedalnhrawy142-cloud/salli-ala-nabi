@@ -20,6 +20,10 @@ type Opts = {
   merge?: boolean;
   /** سقف دقة البكسل (للسلاسة على الأجهزة الضعيفة) */
   maxPixelRatio?: number;
+  /** خامات مصوّرة حقيقية من مكتبة CC0 بدل الخامات المرسومة بالكود */
+  pbr?: boolean;
+  /** خريطة بيئة HDR (CC0) تضيء المشهد من كل جهة بدل الضوء المسطّح */
+  env?: string;
   air?: { fogNear?: number; fogFar?: number; fogColor?: number; horizon?: number; dust?: number; overlay?: boolean };
 };
 
@@ -306,9 +310,78 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   sun.shadow.normalBias = 0.06;
   (sun.shadow as unknown as { intensity: number }).intensity = 0.9;
   scene.add(sun);
-  scene.add(new THREE.AmbientLight(0xfff3dd, 0.35));
+  const ambient = new THREE.AmbientLight(0xfff3dd, 0.35);
+  scene.add(ambient);
+
+  // بيئة HDR: سماء حقيقية تضيء المشهد، ومعها يخفّ الضوء المسطّح
+  let envOn = false;
+  if (opts.env) {
+    try {
+      const { RGBELoader } = await import('three/examples/jsm/loaders/RGBELoader.js');
+      const hdr = await new RGBELoader().loadAsync(opts.env);
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      pmrem.compileEquirectangularShader();
+      const rt = pmrem.fromEquirectangular(hdr);
+      scene.environment = rt.texture;
+      hdr.dispose();
+      pmrem.dispose();
+      envOn = true;
+    } catch {
+      /* بلا HDR نمشي على الإضاءة القديمة */
+    }
+  }
+  if (envOn) {
+    hemi.intensity = (opts.light?.hemi ?? 1.15) * 0.35;
+    ambient.intensity = 0.12;
+  }
 
   const T = textures(THREE);
+
+  // ===== خامات مصوّرة حقيقية (CC0 من Poly Haven) =====
+  // المصدر والترخيص مكتوبان في public/tex/SOURCES.md
+  type PbrKey = 'mud' | 'earth' | 'sand' | 'trunk' | 'reed' | 'wood' | 'cloth';
+  const PBR_FILES: Record<PbrKey, [string, string, string]> = {
+    mud: ['/tex/mud_diff.jpg', '/tex/mud_nor.jpg', '/tex/mud_rough.jpg'],
+    earth: ['/tex/earth_diff.jpg', '/tex/earth_nor.jpg', '/tex/earth_rough.jpg'],
+    sand: ['/tex/sand_diff.jpg', '/tex/sand_nor.jpg', '/tex/sand_rough.jpg'],
+    trunk: ['/tex/trunk_diff.jpg', '/tex/trunk_nor.jpg', '/tex/trunk_rough.jpg'],
+    reed: ['/tex/reed_diff.jpg', '/tex/reed_nor.jpg', '/tex/reed_rough.jpg'],
+    wood: ['/tex/wood_diff.jpg', '/tex/wood_nor.jpg', '/tex/wood_rough.jpg'],
+    cloth: ['/tex/cloth_diff.jpg', '/tex/cloth_nor.jpg', '/tex/cloth_rough.jpg'],
+  };
+  type PbrSet = { map: import('three').Texture; nor: import('three').Texture; rough: import('three').Texture };
+  const pbrSets: Partial<Record<PbrKey, PbrSet>> = {};
+  if (opts.pbr !== false) {
+    const tl = new THREE.TextureLoader();
+    const one = (url: string, srgb: boolean) =>
+      new Promise<import('three').Texture>((res, rej) => {
+        tl.load(
+          url,
+          (t) => {
+            t.wrapS = THREE.RepeatWrapping;
+            t.wrapT = THREE.RepeatWrapping;
+            if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+            t.anisotropy = 8;
+            res(t);
+          },
+          undefined,
+          rej,
+        );
+      });
+    await Promise.all(
+      (Object.keys(PBR_FILES) as PbrKey[]).map(async (k) => {
+        const [d, n, r] = PBR_FILES[k];
+        try {
+          const map = await one(d, true);
+          const nor = await one(n, false);
+          const rough = await one(r, false);
+          pbrSets[k] = { map, nor, rough };
+        } catch {
+          /* خامة ناقصة: نرجع للخامة المرسومة */
+        }
+      }),
+    );
+  }
 
   // أرض
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
@@ -476,6 +549,38 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     }
     return m;
   };
+  const pbrCache = new Map<string, import('three').MeshStandardMaterial>();
+  const pbrMat = (key: PbrKey, hex: number, tileM: number, w: number, h: number, roughAdj: number) => {
+    const set = pbrSets[key];
+    if (!set) return flatMat(hex, 0.95);
+    const rx = Math.max(1, Math.round(Math.max(0.2, w) / tileM));
+    const ry = Math.max(1, Math.round(Math.max(0.2, h) / tileM));
+    const ck = `${key}:${hex}:${rx}:${ry}:${roughAdj}`;
+    let m = pbrCache.get(ck);
+    if (!m) {
+      const map = set.map.clone();
+      map.needsUpdate = true;
+      map.repeat.set(rx, ry);
+      const nor = set.nor.clone();
+      nor.needsUpdate = true;
+      nor.repeat.set(rx, ry);
+      const rough = set.rough.clone();
+      rough.needsUpdate = true;
+      rough.repeat.set(rx, ry);
+      m = new THREE.MeshStandardMaterial({
+        color: hex,
+        map,
+        normalMap: nor,
+        roughnessMap: rough,
+        roughness: roughAdj,
+        metalness: 0,
+      });
+      pbrCache.set(ck, m);
+    }
+    return m;
+  };
+  // الأرض الواسعة تاخد خامة الرمل الحقيقية بعد ما تكون محمّلة
+  if (pbrSets.sand) ground.material = pbrMat('sand', 0xe8d6b4, 3.5, 60, 60, 1);
   const flatMat = (hex: number, rough = 0.9) => {
     const k = `${hex}:flat:${rough}`;
     let m = matCache.get(k);
@@ -517,6 +622,12 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     if (!mesh) continue;
     mesh.userData.id = pr.id;
     if (pr.flat) mesh.material = flatMat(hex, pr.rough ?? 0.9);
+    if (pr.pbr && pbrSets[pr.pbr]) {
+      const prAny = pr as unknown as { w?: number; d?: number; r?: number; h?: number };
+      const wMetres = pr.kind === 'cyl' ? Math.PI * 2 * (prAny.r ?? 0.3) : Math.max(prAny.w ?? 1, prAny.d ?? 1);
+      const hMetres = prAny.h ?? 1;
+      mesh.material = pbrMat(pr.pbr, hex, pr.tile ?? 1.4, wMetres, hMetres, pr.rough ?? 1);
+    }
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     group.add(mesh);
