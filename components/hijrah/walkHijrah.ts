@@ -209,7 +209,7 @@ export function buildWalkWorld(): WalkWorld {
   // شرط ثابت: مفيش أي شكل ممكن يتلخبط مع إنسان — صخور عريضة أقصر من عرضها، رمل، عتمة.
   // الصخر كله شبكة صخور صغيرة متراكمة مش بلوكات كبيرة: عشان ما يبانش أوضة.
   const CX = -16.0, CZ = 2.0;
-  const ROCK = [0x6a, 0x4c, 0x34] as [number, number, number];
+  const ROCK = [0x9a, 0x78, 0x56] as [number, number, number];
   // تبديد ثابت (مش عشوائي) عشان الكادر يبقى زي ما هو كل مرة
   const jit = (n: number) => {
     const s = Math.sin(n * 12.9898) * 43758.5453;
@@ -233,7 +233,7 @@ export function buildWalkWorld(): WalkWorld {
       const rr = 0.7 + jit(n0 * 11.3 + i) * 0.55;
       pts.push([x + Math.cos(a) * (w / 2) * rr, z + Math.sin(a) * (d / 2) * rr]);
     }
-    prims.push({ id, kind: 'prism', pts, h, y, color: rockTint(k), flat: true, rough: 1 });
+    prims.push({ id, kind: 'prism', pts, h, y, color: rockTint(k), flat: true, rough: 1, pbr: 'earth', tile: 1.2 });
   };
 
   // صحرا مفتوحة ورا المدخل: الأرض الأساسية بتخلص عند -23، فبنمدّها لغرب
@@ -258,85 +258,78 @@ export function buildWalkWorld(): WalkWorld {
     });
   }
 
-  // كتلة الصخر: شبكة ٠.٩م. الخلايا اللي جوّه التجويف أو في ممر المدخل بتتساب فاضية.
-  // كل ما نبعد عن التجويف عدد المداميك يقل، فيطلع تل صخر مش حيطة.
-  const STEP = 0.9;
-  for (let ix = -4; ix <= 6; ix++) {
-    for (let iz = -5; iz <= 5; iz++) {
-      const x = CX + ix * STEP;
-      const z = CZ + iz * STEP;
-      const dx = (x - CX) / 2.9;
-      const dz = (z - CZ) / 2.4;
-      const inside = dx * dx + dz * dz < 1;
-      const corridor = x < CX - 1.7 && Math.abs(z - CZ) < 0.5;
-      const n = ix * 31 + iz * 17;
-      if (inside) {
-        // سقف التجويف
-        for (let k = 0; k < 2; k++) {
-          const m = n * 9 + k * 71;
-          rock(
-            `cv_c${ix}_${iz}_${k}`,
-            x + (jit(m + 1) - 0.5) * STEP * 0.7,
-            z + (jit(m + 2) - 0.5) * STEP * 0.7,
-            STEP * (0.75 + jit(m + 3) * 0.4),
-            STEP * (0.75 + jit(m + 4) * 0.4),
-            0.35 + jit(m + 5) * 0.25,
-            3.0 + jit(m + 6) * 0.4,
-            (jit(m + 7) - 0.5) * 110,
-            0.55 + jit(m + 8) * 0.4,
-          );
-        }
-        continue;
-      }
-      if (corridor) continue;
-      const dist = Math.hypot(x - CX, z - CZ);
-      const layers = Math.max(1, Math.min(7, Math.round(7 - (dist - 2.6) * 1.15)));
-      for (let L = 0; L < layers; L++) {
-        // ٣ حجرات صغيرة في الخلية الواحدة، كل واحد بعمق ودور وحجم مختلف
-        for (let k = 0; k < 3; k++) {
-          const m = n * 13 + L * 7 + k * 101;
-          rock(
-            `cv_${ix}_${iz}_${L}_${k}`,
-            x + (jit(m + 1) - 0.5) * STEP * 0.85,
-            z + (jit(m + 2) - 0.5) * STEP * 0.85,
-            STEP * (0.3 + jit(m + 3) * 0.62),
-            STEP * (0.3 + jit(m + 4) * 0.62),
-            0.18 + jit(m + 5) * 0.52,
-            0.2 + L * 0.46 + (jit(m + 6) - 0.5) * 0.3,
-            (jit(m + 7) - 0.5) * 150,
-            0.35 + jit(m + 8) * 0.75,
-          );
-        }
-      }
+  // ── حيطة الكهف من كتل صخرية كبيرة غير منتظمة (مش كومة مكعبات) ──
+  // كل كتلة مضلّع ٧-١٠ أضلاع بنصف قطر متغيّر لكل رأس، بارتفاع كامل، فوشوشها بزوايا مختلفة
+  // والنور بيقع عليها بتفاوت، والفراغات بينها بتفضل عتمة.
+  const slab = (id: string, cx: number, cz: number, rx: number, rz: number, h: number, y: number, k: number, seed: number) => {
+    const sides = 7 + Math.floor(jit(seed + 0.7) * 4);
+    const pts: [number, number][] = [];
+    for (let i = 0; i < sides; i++) {
+      const a = (i / sides) * Math.PI * 2 + (jit(seed + i) - 0.5) * 0.4;
+      const rr = 0.62 + jit(seed + i + 40) * 0.62;
+      pts.push([cx + Math.cos(a) * rx * rr, cz + Math.sin(a) * rz * rr]);
     }
-  }
-  // عقد المدخل: صخور بتعدّي فوق الممر وتقف على الصخر على الجانبين — سقف الممر مش فتحة مفتوحة
-  for (let k = 0; k < 2; k++) {
-    const xa = CX - 2.1 - k * 0.95;
-    for (let L = 0; L < 2; L++) {
-      const n = k * 41 + L * 17 + 501;
-      rock(
-        `cv_arch${k}_${L}`,
-        xa + (jit(n + 1) - 0.5) * 0.3,
-        CZ + (jit(n + 2) - 0.5) * 0.3,
-        1.05 + jit(n + 3) * 0.35,
-        2.2 + jit(n + 4) * 0.5,
-        0.45 + jit(n + 5) * 0.2,
-        2.75 + L * 0.55 + jit(n + 6) * 0.1,
-        (jit(n + 7) - 0.5) * 22,
-        0.64 + jit(n + 8) * 0.32,
+    prims.push({ id, kind: 'prism', pts, h, y, color: rockTint(k), flat: true, rough: 1, pbr: 'earth', tile: 1.2 });
+  };
+
+  // الحيطة الشمالية (z-) والجنوبية (z+): ٣ كتل كبيرة لكل حيطة، متداخلة وبأعماق مختلفة
+  for (const sgn of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      const n = i * 37 + (sgn > 0 ? 211 : 0);
+      slab(
+        `cv_side${sgn > 0 ? 'p' : 'n'}${i}`,
+        CX - 2.2 + i * 2.3 + (jit(n + 1) - 0.5) * 0.7,
+        CZ + sgn * (2.35 + jit(n + 2) * 0.5),
+        1.5 + jit(n + 3) * 0.5,
+        1.1 + jit(n + 4) * 0.5,
+        3.3 + jit(n + 5) * 0.6,
+        -0.05,
+        0.5 + jit(n + 6) * 0.45,
+        n,
       );
     }
   }
+  // الحيطة اللي ورا (شرق): كتلتين كبيرتين
+  for (let i = 0; i < 2; i++) {
+    const n = i * 53 + 401;
+    slab(
+      `cv_back${i}`,
+      CX + 2.9 + jit(n + 1) * 0.4,
+      CZ - 1.3 + i * 2.6,
+      1.5 + jit(n + 2) * 0.4,
+      1.8 + jit(n + 3) * 0.4,
+      3.4 + jit(n + 4) * 0.5,
+      -0.05,
+      0.48 + jit(n + 5) * 0.4,
+      n,
+    );
+  }
+  // حيطة المدخل (غرب): كتلتين على الجنبين، والفتحة بينهم ~١.٩م
+  for (const sgn of [-1, 1]) {
+    const n = sgn > 0 ? 601 : 653;
+    slab(
+      `cv_front${sgn > 0 ? 'p' : 'n'}`,
+      CX - 2.9 + jit(n + 1) * 0.3,
+      CZ + sgn * (2.05 + jit(n + 2) * 0.3),
+      1.2 + jit(n + 3) * 0.4,
+      1.05 + jit(n + 4) * 0.35,
+      3.2 + jit(n + 5) * 0.5,
+      -0.05,
+      0.5 + jit(n + 6) * 0.4,
+      n,
+    );
+  }
+  // العتبة: كتلة واحدة كبيرة غير منتظمة بتعدّي فوق الفتحة (تحتها ٢.٣م خلوص)
+  slab('cv_head', CX - 3.0, CZ, 1.3, 2.5, 1.3, 2.3, 0.5, 707);
   // تكسير حرف الفتحة: صخور صغيرة ناتية على الجناب وعلى العتبة — عشان الفتحة ما تبقاش مستطيل
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 6; i++) {
     const n = i * 29 + 907;
     const sgn = i % 2 === 0 ? -1 : 1;
     const h = 0.3 + Math.floor(i / 2) * 0.34;
     rock(
       `cave_lip${i}`,
       CX - 2.4 - jit(n + 1) * 1.9,
-      CZ + sgn * (0.52 + jit(n + 2) * 0.3),
+      CZ + sgn * (0.95 + jit(n + 2) * 0.3),
       0.3 + jit(n + 3) * 0.4,
       0.3 + jit(n + 4) * 0.35,
       0.22 + jit(n + 5) * 0.2,
@@ -345,10 +338,20 @@ export function buildWalkWorld(): WalkWorld {
       0.6 + jit(n + 8) * 0.3,
     );
   }
-  // صخرتين معلّقين من العتبة نفسها
-  for (let i = 0; i < 3; i++) {
+  // صخور معلّقة تحت العتبة: تكسر سطحها المستوي وتعمل ظل متكسّر
+  for (let i = 0; i < 2; i++) {
     const n = i * 53 + 1301;
-    rock(`cave_hang${i}`, CX - 2.6 - i * 0.8, CZ + (jit(n + 1) - 0.5) * 0.9, 0.45, 0.5, 0.3 + jit(n + 2) * 0.15, 2.45 + jit(n + 3) * 0.1, jit(n + 4) * 60, 0.62 + jit(n + 5) * 0.25);
+    rock(
+      `cave_hang${i}`,
+      CX - 2.3 - jit(n + 1) * 1.3,
+      CZ + (jit(n + 2) - 0.5) * 1.5,
+      0.3 + jit(n + 3) * 0.45,
+      0.28 + jit(n + 4) * 0.4,
+      0.22 + jit(n + 5) * 0.3,
+      2.05 + jit(n + 6) * 0.22,
+      jit(n + 7) * 160,
+      0.5 + jit(n + 8) * 0.4,
+    );
   }
   // ركام برّه المدخل
   for (let i = 0; i < 8; i++) {
@@ -383,8 +386,8 @@ export function buildWalkWorld(): WalkWorld {
     });
   }
   // النور كله جاي من برّه المدخل: بارد، ومنخفض، عشان يبان على الأرض ويضيع في السقف
-  lights.push({ x: CX - 6.6, z: CZ + 0.3, y: 1.5, intensity: 6.5, distance: 17, color: 0xcdbfa8 });
-  lights.push({ x: CX - 2.4, z: CZ, y: 2.1, intensity: 2.0, distance: 8, color: 0xc9b394 });
+  lights.push({ x: CX - 8.0, z: CZ + 0.3, y: 1.7, intensity: 11, distance: 22, color: 0xd6c8b0 });
+  lights.push({ x: CX - 2.4, z: CZ, y: 2.1, intensity: 3.5, distance: 10, color: 0xc9b394 });
 
   const notes: WalkNote[] = [
     {
@@ -431,7 +434,7 @@ export function buildWalkWorld(): WalkWorld {
     // الزائر بيبدأ في الشارع بره البيت وبيبص على الباب، وبعدين يخش — مش بيبدأ جوّه
     start: { x: 0.9, z: -5.5, yaw: Math.atan2(0.35 - 0.9, -5.5 - 8.0) },
     mountOpts: {
-      pbr: false,
+      pbr: true,
       light: {
         exposure: 1.05,
         hemi: 0.55,
