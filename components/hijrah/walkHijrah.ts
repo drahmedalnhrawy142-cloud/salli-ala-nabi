@@ -1,7 +1,7 @@
 // مشهد الهجرة — الأساس: ليل، طين دافي، فوانيس هي مصدر الدفء الوحيد، حيطان مايلة وزوايا مكسورة.
 // الألوان مقاسة من إطارات المرجع (كليب «الهجرة النبوية Video360 VR»):
 // سما #152342 · طين #61393a (في نور الفانوس #d77e75) · أرض #5e2e22.
-// لا شخص ولا شكل بشري في المشهد. الأماكن والطين والنخل بس.
+// أشكال آدمية بعيدة في الشارع (حركة وحياة) — من غير وشوش خالص، ولا شخصية معروفة، ولا النبي ﷺ ولا صحابته.
 
 import type { Label, Prim } from '../scene3d/renderer';
 import type { WalkNote } from '../scene3d/WalkTour';
@@ -159,6 +159,31 @@ export function buildWalkWorld(): WalkWorld {
   lantern('lan1', -1.85, -2.6, prims, lights);
   lantern('lan2', 2.45, 0.2, prims, lights);
   lantern('lan3', -2.95, 4.6, prims, lights);
+
+  // ── أشكال آدمية في الشارع: حركة وحياة، من غير وشوش خالص ──
+  // بلبس تقليدي (أثواب وأردية) وألوان ترابية، أحجام مختلفة، ماشية في اتجاهين.
+  // الرأس كتلة واحدة بلا أي ملامح، والمسافة تخلي الشكل silhouette مش وش.
+  const figs: { x: number; z0: number; dir: number; speed: number; s: number; robe: [number, number, number] }[] = [
+    { x: -1.05, z0: -3.5, dir: 1, speed: 0.28, s: 0.97, robe: [0xa8, 0x95, 0x79] },
+    { x: 1.2, z0: -0.6, dir: 1, speed: 0.32, s: 1.0, robe: [0x45, 0x2f, 0x24] },
+    { x: 0.2, z0: 1.9, dir: -1, speed: 0.24, s: 0.92, robe: [0x62, 0x36, 0x2d] },
+    { x: -1.7, z0: 4.4, dir: 1, speed: 0.2, s: 0.86, robe: [0x7a, 0x5c, 0x42] },
+    { x: 1.9, z0: 6.2, dir: -1, speed: 0.22, s: 0.82, robe: [0x4c, 0x3a, 0x2f] },
+    { x: 0.9, z0: 7.4, dir: 1, speed: 0.18, s: 0.78, robe: [0x8c, 0x76, 0x5c] },
+    { x: -0.85, z0: -2.3, dir: 1, speed: 0, s: 1.0, robe: [0x9a, 0x86, 0x6c] },
+  ];
+  const SKIN: [number, number, number] = [0xa2, 0x7e, 0x5e];
+  const figIds = (i: number) => [`fig${i}_robe`, `fig${i}_sh`, `fig${i}_a0`, `fig${i}_a1`, `fig${i}_hd`, `fig${i}_cap`];
+  figs.forEach((f, i) => {
+    const s2 = f.s;
+    const w = 0.36 * s2;
+    prims.push({ id: figIds(i)[0], kind: 'box', x: f.x, z: f.z0, w: w, d: 0.24 * s2, h: 1.3 * s2, y: 0.08, color: f.robe, flat: true, rough: 1 });
+    prims.push({ id: figIds(i)[1], kind: 'box', x: f.x, z: f.z0, w: 0.44 * s2, d: 0.26 * s2, h: 0.15 * s2, y: 1.2 * s2, color: f.robe, flat: true, rough: 1 });
+    prims.push({ id: figIds(i)[2], kind: 'box', x: f.x - w / 2 - 0.03 * s2, z: f.z0, w: 0.08 * s2, d: 0.12 * s2, h: 0.62 * s2, y: 0.78 * s2, color: f.robe, flat: true, rough: 1 });
+    prims.push({ id: figIds(i)[3], kind: 'box', x: f.x + w / 2 + 0.03 * s2, z: f.z0, w: 0.08 * s2, d: 0.12 * s2, h: 0.62 * s2, y: 0.78 * s2, color: f.robe, flat: true, rough: 1 });
+    prims.push({ id: figIds(i)[4], kind: 'box', x: f.x, z: f.z0, w: 0.17 * s2, d: 0.17 * s2, h: 0.19 * s2, y: 1.34 * s2, color: SKIN, flat: true, rough: 1 });
+    prims.push({ id: figIds(i)[5], kind: 'box', x: f.x, z: f.z0, w: 0.2 * s2, d: 0.2 * s2, h: 0.05 * s2, y: 1.52 * s2, color: f.robe, flat: true, rough: 1 });
+  });
 
   // عتبات وأحجار عند الأرض: تكسر الخط المستقيم للحيطة
   prims.push({ id: 'plinth_w', kind: 'box', x: -3.0, z: -1.0, w: 0.75, d: 12.0, h: 0.24, y: 0.2, color: [0x4d, 0x2e, 0x2b], flat: true });
@@ -463,7 +488,15 @@ export function buildWalkWorld(): WalkWorld {
   ];
 
   return {
-    animate: () => [],
+    animate: (t: number) => {
+      const out: { id: string; x: number; z: number }[] = [];
+      figs.forEach((f, i) => {
+        const L = 14;
+        const z = ((((f.z0 + f.dir * f.speed * t + 7) % L) + L) % L) - 7;
+        figIds(i).forEach((id) => out.push({ id, x: f.x, z }));
+      });
+      return out;
+    },
     prims,
     labels: [],
     notes,
