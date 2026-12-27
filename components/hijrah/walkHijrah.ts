@@ -172,17 +172,31 @@ export function buildWalkWorld(): WalkWorld {
     { x: 0.9, z0: 7.4, dir: 1, speed: 0.18, s: 0.78, robe: [0x8c, 0x76, 0x5c] },
     { x: -0.85, z0: -2.3, dir: 1, speed: 0, s: 1.0, robe: [0x9a, 0x86, 0x6c] },
   ];
+  // شكل آدمي من بدائيات: رجلين منفصلتين، توب بيتسع من تحت، كتف أعرض من الوسط،
+  // دراعين مجسمين بره الجسم، وراس بغطا مستدير — بلا أي ملامح وش.
   const SKIN: [number, number, number] = [0xa2, 0x7e, 0x5e];
-  const figIds = (i: number) => [`fig${i}_robe`, `fig${i}_sh`, `fig${i}_a0`, `fig${i}_a1`, `fig${i}_hd`, `fig${i}_cap`];
+  const FIG_PARTS = ['leg0', 'leg1', 'tunic', 'sh', 'arm0', 'arm1', 'neck', 'head', 'wrap', 'drape'] as const;
+  const figIds = (i: number) => FIG_PARTS.map((k) => `fig${i}_${k}`);
   figs.forEach((f, i) => {
-    const s2 = f.s;
-    const w = 0.36 * s2;
-    prims.push({ id: figIds(i)[0], kind: 'box', x: f.x, z: f.z0, w: w, d: 0.24 * s2, h: 1.3 * s2, y: 0.08, color: f.robe, flat: true, rough: 1 });
-    prims.push({ id: figIds(i)[1], kind: 'box', x: f.x, z: f.z0, w: 0.44 * s2, d: 0.26 * s2, h: 0.15 * s2, y: 1.2 * s2, color: f.robe, flat: true, rough: 1 });
-    prims.push({ id: figIds(i)[2], kind: 'box', x: f.x - w / 2 - 0.03 * s2, z: f.z0, w: 0.08 * s2, d: 0.12 * s2, h: 0.62 * s2, y: 0.78 * s2, color: f.robe, flat: true, rough: 1 });
-    prims.push({ id: figIds(i)[3], kind: 'box', x: f.x + w / 2 + 0.03 * s2, z: f.z0, w: 0.08 * s2, d: 0.12 * s2, h: 0.62 * s2, y: 0.78 * s2, color: f.robe, flat: true, rough: 1 });
-    prims.push({ id: figIds(i)[4], kind: 'box', x: f.x, z: f.z0, w: 0.17 * s2, d: 0.17 * s2, h: 0.19 * s2, y: 1.34 * s2, color: SKIN, flat: true, rough: 1 });
-    prims.push({ id: figIds(i)[5], kind: 'box', x: f.x, z: f.z0, w: 0.2 * s2, d: 0.2 * s2, h: 0.05 * s2, y: 1.52 * s2, color: f.robe, flat: true, rough: 1 });
+    const u = f.s; // 1.0 = 1.70 م
+    const c = f.robe;
+    const X = f.x, Z = f.z0;
+    const push = (k: string, o: Record<string, unknown>) => prims.push({ id: `fig${i}_${k}`, flat: true, rough: 1, color: c, ...o } as Prim);
+    // رجلين: كل واحدة مجسم لوحده بفرجة ٩ سم
+    push('leg0', { kind: 'cyl', x: X - 0.085 * u, z: Z, r: 0.058 * u, h: 0.72 * u, y: 0.04, color: c });
+    push('leg1', { kind: 'cyl', x: X + 0.085 * u, z: Z, r: 0.058 * u, h: 0.72 * u, y: 0.04, color: c });
+    // توب بيتسع من تحت (مخروط قاعدته تحت) ويضيق عند الوسط
+    push('tunic', { kind: 'cone', x: X, z: Z, r: 0.26 * u, h: 0.64 * u, y: 0.62, seg: 12 });
+    // كتف أعرض من الوسط
+    push('sh', { kind: 'box', x: X, z: Z, w: 0.42 * u, d: 0.17 * u, h: 0.1 * u, y: 1.22 * u });
+    // دراعين بره الجسم بانحناء بسيط (فوق لتحت مع ميل للقدّام)
+    push('arm0', { kind: 'cyl', x: X - 0.235 * u, z: Z + 0.02, r: 0.048 * u, h: 0.48 * u, y: 0.78 * u, color: c });
+    push('arm1', { kind: 'cyl', x: X + 0.235 * u, z: Z - 0.02, r: 0.048 * u, h: 0.48 * u, y: 0.78 * u, color: c });
+    // رقبة قصيرة، وراس مستدير بغطا (عمامة + طرف شال من ورا)
+    push('neck', { kind: 'cyl', x: X, z: Z, r: 0.045 * u, h: 0.07 * u, y: 1.32 * u, color: SKIN });
+    push('head', { kind: 'cyl', x: X, z: Z, r: 0.088 * u, h: 0.2 * u, y: 1.38 * u, seg: 12, color: SKIN });
+    push('wrap', { kind: 'cyl', x: X, z: Z, r: 0.098 * u, h: 0.1 * u, y: 1.5 * u, seg: 12, color: c });
+    push('drape', { kind: 'box', x: X, z: Z - 0.075 * u, w: 0.17 * u, d: 0.05 * u, h: 0.22 * u, y: 1.34 * u, color: c });
   });
 
   // عتبات وأحجار عند الأرض: تكسر الخط المستقيم للحيطة
