@@ -161,18 +161,26 @@ export function HijrahFilm() {
 
   // المشغّل لازم ياخد مقاس الشاشة بالظبط: على الموبايل كان بيرسم نفسه في مربع صغير فوق
   const fit = useCallback(() => {
-    const el = host.current;
     const p = player.current;
-    const w = Math.round(el?.clientWidth || window.innerWidth);
-    const h = Math.round(el?.clientHeight || window.innerHeight);
+    const box = wrap.current?.getBoundingClientRect();
+    const W = Math.round(box?.width || window.innerWidth);
+    const H = Math.round(box?.height || window.innerHeight);
+    // مربع ١٦:٩ متمركز جوّه الشاشة: مشغّل يوتيوب بيرسم ١٦:٩ جوّه الـiframe،
+    // فلو الـiframe ملي الشاشة بالطول بيرسم الشريط فوق ويسيب الباقي أسود
+    const w = Math.max(160, Math.min(W, Math.round((H * 16) / 9)));
+    const h = Math.round((w * 9) / 16);
+    const left = Math.round((W - w) / 2);
+    const top = Math.round((H - h) / 2);
     try {
       p?.setSize?.(w, h);
       const f = p?.getIframe?.();
       if (f) {
         f.style.position = 'absolute';
-        f.style.inset = '0';
-        f.style.width = '100%';
-        f.style.height = '100%';
+        f.style.inset = 'auto';
+        f.style.left = left + 'px';
+        f.style.top = top + 'px';
+        f.style.width = w + 'px';
+        f.style.height = h + 'px';
       }
     } catch {}
   }, []);
