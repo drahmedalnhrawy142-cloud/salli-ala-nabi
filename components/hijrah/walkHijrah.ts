@@ -241,18 +241,18 @@ export function buildWalkWorld(): WalkWorld {
 
   // أرض التجويف: رمل أغمق من الشارع، مش مستوية
   prims.push({ id: 'cave_floor', kind: 'box', x: CX, z: CZ, w: 6.6, d: 6.0, h: 0.14, y: 0.07, color: [0x4a, 0x3b, 0x2e], flat: true, rough: 1 });
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 4; i++) {
     prims.push({
       id: `cave_gp_${i}`,
       kind: 'box',
-      x: CX + (jit(i + 1) - 0.5) * 4.4,
-      z: CZ + (jit(i + 11) - 0.5) * 4.0,
-      w: 1.0 + jit(i + 21) * 0.8,
-      d: 0.8 + jit(i + 31) * 0.7,
+      x: CX + (jit(i + 1) - 0.5) * 4.6,
+      z: CZ + (jit(i + 11) - 0.5) * 4.2,
+      w: 0.55 + jit(i + 21) * 1.5,
+      d: 0.45 + jit(i + 31) * 1.2,
       h: 0.012,
       y: 0.142,
       rot: jit(i + 41) * 60,
-      color: [0x3d, 0x30, 0x25],
+      color: [0x43, 0x35, 0x29],
       flat: true,
       rough: 1,
     });
@@ -354,18 +354,18 @@ export function buildWalkWorld(): WalkWorld {
     );
   }
   // صخور معلّقة تحت العتبة: تكسر سطحها المستوي وتعمل ظل متكسّر
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < 4; i++) {
     const n = i * 53 + 1301;
     rock(
       `cave_hang${i}`,
-      CX - 2.3 - jit(n + 1) * 1.3,
-      CZ + (jit(n + 2) - 0.5) * 1.5,
-      0.3 + jit(n + 3) * 0.45,
-      0.28 + jit(n + 4) * 0.4,
-      0.22 + jit(n + 5) * 0.3,
-      2.05 + jit(n + 6) * 0.22,
+      CX - 2.95 - jit(n + 1) * 0.35,
+      CZ + (jit(n + 2) - 0.5) * 3.0,
+      0.55 + jit(n + 3) * 0.6,
+      0.45 + jit(n + 4) * 0.5,
+      0.3 + jit(n + 5) * 0.4,
+      1.99 + jit(n + 6) * 0.22,
       jit(n + 7) * 160,
-      0.5 + jit(n + 8) * 0.4,
+      0.34 + jit(n + 8) * 0.22,
     );
   }
   // ركام برّه المدخل
@@ -384,18 +384,18 @@ export function buildWalkWorld(): WalkWorld {
     );
   }
   // حصى وصخور صغيرة على أرض التجويف — مضلّعة وواقفة، مش بلاطات
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 12; i++) {
     const n = i * 41 + 1701;
     rock(
       `cave_st_${i}`,
-      CX + (jit(n + 1) - 0.5) * 4.2,
-      CZ + (jit(n + 2) - 0.5) * 3.8,
-      0.24 + jit(n + 3) * 0.34,
-      0.22 + jit(n + 4) * 0.3,
-      0.16 + jit(n + 5) * 0.26,
-      0.15,
+      CX + (jit(n + 1) - 0.5) * 4.8,
+      CZ + (jit(n + 2) - 0.5) * 4.2,
+      0.34 + jit(n + 3) * 0.5,
+      0.3 + jit(n + 4) * 0.45,
+      0.09 + jit(n + 5) * 0.12,
+      0.13,
       jit(n + 6) * 180,
-      0.55 + jit(n + 7) * 0.45,
+      0.5 + jit(n + 7) * 0.45,
     );
   }
   // النور كله جاي من برّه المدخل: بارد، ومنخفض، عشان يبان على الأرض ويضيع في السقف
