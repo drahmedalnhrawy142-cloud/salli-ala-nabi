@@ -1,10 +1,10 @@
 'use client';
 
-// الهجرة إلى المدينة — الصفحة نفسها بقت الفيلم.
-// فيلم المرجع شغّال جوّه الصفحة بمشغّل يوتيوب (IFrame API) مليان الشاشة من الحرف للحرف،
-// وعليه طبقة ترجمة من عندنا: مسارات في subs.ts، والمشاهد بيختار اللغة من قائمة صغيرة.
-// التوقيت بيتقرأ من المشغّل نفسه (getCurrentTime) كل ٢٠٠ مللي، مش تخمين.
-// الصوت مكتوم افتراضيًا (المتصفحات بتمنع التشغيل التلقائي بالصوت) وبزرار واضح يشغّله.
+// الهجرة إلى المدينة — صفحة الفيلم.
+// مشغّل يوتيوب (IFrame API، على youtube-nocookie) في مربع ١٦:٩ في نص الشاشة،
+// وفوقه العنوان والوصف، وتحته أدوات الصوت وملء الشاشة والترجمة — مش شاشة سودا.
+// كابشن يوتيوب نفسه مقفول دايمًا: الترجمة الوحيدة اللي تظهر هي بتاعتنا (subs.ts).
+// الفيلم ١٦:٩ أفقي، فمش بنقصّ الصورة عشان تملأ شاشة بالطول.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -18,7 +18,6 @@ type YTPlayer = {
   unMute: () => void;
   getCurrentTime: () => number;
   destroy: () => void;
-  /** إلغاء تحميل موديول (captions/cc): بيقفل كابشن يوتيوب نفسه */
   unloadModule?: (m: string) => void;
   setOption?: (module: string, option: string, value: unknown) => void;
   setSize?: (w: number, h: number) => void;
@@ -26,9 +25,7 @@ type YTPlayer = {
   getPlayerState?: () => number;
 };
 
-type YTGlobal = {
-  Player: new (el: HTMLElement, opts: Record<string, unknown>) => YTPlayer;
-};
+type YTGlobal = { Player: new (el: HTMLElement, opts: Record<string, unknown>) => YTPlayer };
 
 let apiPromise: Promise<void> | null = null;
 function loadApi(): Promise<void> {
@@ -61,11 +58,11 @@ function killYouTubeCaptions(p: YTPlayer) {
 }
 
 const btn: React.CSSProperties = {
-  border: '1px solid rgba(255,235,190,.45)',
-  background: 'rgba(12,10,8,.62)',
+  border: '1px solid rgba(255,235,190,.4)',
+  background: 'rgba(20,26,40,.72)',
   color: '#f4e7c8',
   borderRadius: 12,
-  padding: '8px 12px',
+  padding: '9px 14px',
   fontSize: 13,
   fontFamily: 'inherit',
   cursor: 'pointer',
@@ -77,29 +74,52 @@ export function HijrahFilm() {
   const [sound, setSound] = useState(false);
   const [trackId, setTrackId] = useState('ar');
   const [cap, setCap] = useState('');
-  const host = useRef<HTMLDivElement | null>(null);
-  const wrap = useRef<HTMLDivElement | null>(null);
-  // لو الـAPI ما جاش أصلًا (شبكة بتحجب youtube.com/iframe_api) الفيلم لازم يشتغل برضه
   const [apiFailed, setApiFailed] = useState(false);
-  /** المشغّل فتح بس الفيلم مش شغّال (autoplay اتمنع أو الشبكة بطيئة): بنعرض زرار تشغيل بتاعنا */
+  /** المشغّل فتح بس الفيلم مش شغّال: بنعرض زرار تشغيل بتاعنا */
   const [stalled, setStalled] = useState(false);
+  const wrap = useRef<HTMLDivElement | null>(null);
+  const slot = useRef<HTMLDivElement | null>(null);
+  const host = useRef<HTMLDivElement | null>(null);
   const player = useRef<YTPlayer | null>(null);
   const trackRef = useRef(trackId);
   trackRef.current = trackId;
+
+  /** المشغّل لازم ياخد مقاس مربع ١٦:٩ بالبكسل — يوتيوب بيرسم ١٦:٩ جوّه الـiframe،
+   *  فلو الـiframe ملي شاشة بالطول بيرسم شريط صغير فوق ويسيب الباقي أسود. */
+  const fit = useCallback(() => {
+    const p = player.current;
+    const r = slot.current?.getBoundingClientRect();
+    const W = Math.round(r?.width || window.innerWidth);
+    const H = Math.round(r?.height || window.innerHeight);
+    const w = Math.max(160, Math.min(W, Math.round((H * 16) / 9)));
+    const h = Math.round((w * 9) / 16);
+    const left = Math.round((W - w) / 2);
+    const top = Math.round((H - h) / 2);
+    try {
+      p?.setSize?.(w, h);
+      const f = p?.getIframe?.();
+      if (f) {
+        f.style.position = 'absolute';
+        f.style.inset = 'auto';
+        f.style.left = left + 'px';
+        f.style.top = top + 'px';
+        f.style.width = w + 'px';
+        f.style.height = h + 'px';
+      }
+    } catch {}
+  }, []);
 
   // المشغّل + قراءة الوقت منه
   useEffect(() => {
     if (!open) return;
     let dead = false;
     let tick = 0;
-    // مهلة قصيرة: لو الـAPI ما جهزش، نعرض iframe عادي بدل شاشة سودا
     const guard = window.setTimeout(() => {
       if (!dead && !player.current) setApiFailed(true);
     }, 7000);
     loadApi().then(() => {
       if (dead || !host.current) return;
       const YT = (window as unknown as { YT: YTGlobal }).YT;
-      // مقاس صريح بالبكسل قبل الخلق: المشغّل بياخد مقاسه من الحاوية في لحظة الإنشاء
       host.current.style.width = window.innerWidth + 'px';
       host.current.style.height = window.innerHeight + 'px';
       player.current = new YT.Player(host.current, {
@@ -122,7 +142,6 @@ export function HijrahFilm() {
             window.clearTimeout(guard);
             player.current = e.target;
             fit();
-            // إعادة الضبط بعد لحظة: بعض المتصفحات بتخطّط الحاوية متأخر
             window.setTimeout(fit, 350);
             window.setTimeout(fit, 1400);
             killYouTubeCaptions(e.target);
@@ -157,33 +176,7 @@ export function HijrahFilm() {
       } catch {}
       player.current = null;
     };
-  }, [open]);
-
-  // المشغّل لازم ياخد مقاس الشاشة بالظبط: على الموبايل كان بيرسم نفسه في مربع صغير فوق
-  const fit = useCallback(() => {
-    const p = player.current;
-    const box = wrap.current?.getBoundingClientRect();
-    const W = Math.round(box?.width || window.innerWidth);
-    const H = Math.round(box?.height || window.innerHeight);
-    // مربع ١٦:٩ متمركز جوّه الشاشة: مشغّل يوتيوب بيرسم ١٦:٩ جوّه الـiframe،
-    // فلو الـiframe ملي الشاشة بالطول بيرسم الشريط فوق ويسيب الباقي أسود
-    const w = Math.max(160, Math.min(W, Math.round((H * 16) / 9)));
-    const h = Math.round((w * 9) / 16);
-    const left = Math.round((W - w) / 2);
-    const top = Math.round((H - h) / 2);
-    try {
-      p?.setSize?.(w, h);
-      const f = p?.getIframe?.();
-      if (f) {
-        f.style.position = 'absolute';
-        f.style.inset = 'auto';
-        f.style.left = left + 'px';
-        f.style.top = top + 'px';
-        f.style.width = w + 'px';
-        f.style.height = h + 'px';
-      }
-    } catch {}
-  }, []);
+  }, [open, fit]);
 
   useEffect(() => {
     if (!open) return;
@@ -196,7 +189,16 @@ export function HijrahFilm() {
     };
   }, [open, fit]);
 
-  /** ملء الشاشة + قفل الاتجاه على الأفقي لو المتصفح بيسمح (أندرويد بيسيبه، iOS غالبًا لأ) */
+  useEffect(() => {
+    const onFs = () => {
+      window.setTimeout(fit, 250);
+      window.setTimeout(fit, 900);
+    };
+    document.addEventListener('fullscreenchange', onFs);
+    return () => document.removeEventListener('fullscreenchange', onFs);
+  }, [fit]);
+
+  /** ملء الشاشة + قفل الاتجاه على الأفقي لو المتصفح بيسمح */
   const goFullscreen = useCallback(async () => {
     const el = wrap.current as (HTMLDivElement & { webkitRequestFullscreen?: () => Promise<void> }) | null;
     try {
@@ -210,15 +212,6 @@ export function HijrahFilm() {
     } catch {}
     window.setTimeout(fit, 250);
     window.setTimeout(fit, 900);
-  }, [fit]);
-
-  useEffect(() => {
-    const onFs = () => {
-      window.setTimeout(fit, 250);
-      window.setTimeout(fit, 900);
-    };
-    document.addEventListener('fullscreenchange', onFs);
-    return () => document.removeEventListener('fullscreenchange', onFs);
   }, [fit]);
 
   const toggleSound = useCallback(() => {
@@ -244,115 +237,139 @@ export function HijrahFilm() {
 
   const track = TRACKS.find((x) => x.id === trackId);
 
-  // على body مباشرةً: الفيلم لازم يغطي شريط التنقّل السفلي كمان، مش بس محتوى القسم
   return createPortal(
-    <div ref={wrap} dir="rtl" style={{ position: 'fixed', inset: 0, zIndex: 50000, background: '#000' }}>
-      {/* الفيلم ١٦:٩ أفقي: على شاشة بالطول بيبقى شريط متمركز بخلفية سودا — مش مليان مستحيل */}
-      <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#000' }}>
-        <div ref={host} style={{ width: 'min(100%, calc(100dvh * 16 / 9))', aspectRatio: '16 / 9', maxHeight: '100%' }} />
-      </div>
-      {stalled && !apiFailed && (
-        <button
-          onClick={() => {
-            try {
-              player.current?.playVideo();
-              player.current?.unMute();
-            } catch {}
-            setSound(true);
-            setStalled(false);
-          }}
-          style={{
-            position: 'absolute',
-            left: '50%',
-            top: '50%',
-            transform: 'translate(-50%, -50%)',
-            padding: '16px 30px',
-            borderRadius: 16,
-            border: '1.5px solid rgba(227,201,139,.9)',
-            background: 'rgba(12,10,8,.88)',
-            color: '#f4e7c8',
-            fontFamily: 'inherit',
-            fontSize: 17,
-            lineHeight: 1.5,
-            cursor: 'pointer',
-            boxShadow: '0 6px 26px rgba(0,0,0,.6)',
-            textAlign: 'center',
-          }}
-        >
-          <span style={{ display: 'block', fontFamily: 'var(--f-amiri), serif', fontSize: 19, color: '#e3c98b' }}>▶ شغّل الفيلم</span>
-          <span style={{ display: 'block', fontSize: 12, color: '#a49b86', marginTop: 4 }}>الفيلم جاهز — اضغط للتشغيل</span>
+    <div
+      ref={wrap}
+      dir="rtl"
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 50000,
+        display: 'flex',
+        flexDirection: 'column',
+        background: 'radial-gradient(120% 85% at 50% 0%, #16203a 0%, #0d1220 46%, #06080f 100%)',
+      }}
+    >
+      {/* فوق: العنوان والوصف */}
+      <header style={{ padding: 'calc(12px + env(safe-area-inset-top, 0px)) 16px 8px', display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+        <button onClick={() => setOpen(false)} style={{ ...btn, padding: '6px 11px', fontSize: 12.5 }} aria-label="خروج من الفيلم">
+          ✕
         </button>
-      )}
-      {apiFailed && (
-        <iframe
-          src={`https://www.youtube-nocookie.com/embed/${VIDEO_ID}?autoplay=1&mute=1&controls=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&cc_load_policy=0&hl=ar`}
-          title="الهجرة إلى المدينة — الفيلم"
-          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-          allowFullScreen
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, display: 'block' }}
-        />
-      )}
-
-      {/* الترجمة: طبقة فوق الفيلم، فوق شريط المشغّل بشوية */}
-      {HAS_SUBS && cap && (
-        <div
-          dir={track?.dir ?? 'rtl'}
-          style={{
-            position: 'absolute',
-            left: '8%',
-            right: '8%',
-            bottom: 'calc(11% + env(safe-area-inset-bottom, 0px))',
-            textAlign: 'center',
-            pointerEvents: 'none',
-            fontFamily: 'inherit',
-            fontSize: 'clamp(15px, 2.1vw, 22px)',
-            lineHeight: 1.6,
-            color: '#fff',
-            textShadow: '0 2px 8px rgba(0,0,0,.9)',
-          }}
-        >
-          <span style={{ background: 'rgba(0,0,0,.66)', padding: '4px 12px', borderRadius: 8, boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>
-            {cap}
-          </span>
+        <div style={{ flex: 1, textAlign: 'center' }}>
+          <div style={{ fontFamily: 'var(--f-amiri), serif', fontSize: 'clamp(19px, 4.8vw, 30px)', color: '#e3c98b', lineHeight: 1.4 }}>
+            الهجرة إلى المدينة
+          </div>
+          <div style={{ fontSize: 'clamp(11.5px, 2.9vw, 13.5px)', color: '#9aa3b8', marginTop: 4, lineHeight: 1.7 }}>
+            رحلة النبي محمد ﷺ من مكة إلى المدينة — فيلم واقع افتراضي ٣٦٠°
+          </div>
         </div>
-      )}
+        <div style={{ width: 42 }} />
+      </header>
 
-      {/* أدوات صغيرة: خروج، الصوت، لغة الترجمة. مفيش شريط عنوان ولا حاجة بتنافس الكادر. */}
-      <div style={{ position: 'absolute', left: 10, top: 'calc(10px + env(safe-area-inset-top, 0px))', display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>
-        <button onClick={() => setOpen(false)} style={{ ...btn, pointerEvents: 'auto' }} aria-label="خروج من الفيلم">
-          ✕ خروج
-        </button>
+      {/* المشغّل: مربع ١٦:٩ في نص المساحة */}
+      <div ref={slot} style={{ position: 'relative', flex: 1, minHeight: 0, overflow: 'hidden' }}>
+        <div ref={host} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', background: '#000' }} />
+        {stalled && !apiFailed && (
+          <button
+            onClick={() => {
+              try {
+                player.current?.playVideo();
+                player.current?.unMute();
+              } catch {}
+              setSound(true);
+              setStalled(false);
+            }}
+            style={{
+              position: 'absolute',
+              left: '50%',
+              top: '50%',
+              transform: 'translate(-50%, -50%)',
+              padding: '16px 30px',
+              borderRadius: 16,
+              border: '1.5px solid rgba(227,201,139,.9)',
+              background: 'rgba(12,10,8,.88)',
+              color: '#f4e7c8',
+              fontFamily: 'inherit',
+              fontSize: 17,
+              lineHeight: 1.5,
+              cursor: 'pointer',
+              boxShadow: '0 6px 26px rgba(0,0,0,.6)',
+              textAlign: 'center',
+            }}
+          >
+            <span style={{ display: 'block', fontFamily: 'var(--f-amiri), serif', fontSize: 19, color: '#e3c98b' }}>▶ شغّل الفيلم</span>
+            <span style={{ display: 'block', fontSize: 12, color: '#a49b86', marginTop: 4 }}>الفيلم جاهز — اضغط للتشغيل</span>
+          </button>
+        )}
+        {apiFailed && (
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${VIDEO_ID}?autoplay=1&mute=1&controls=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&cc_load_policy=0&hl=ar`}
+            title="الهجرة إلى المدينة — الفيلم"
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, display: 'block' }}
+          />
+        )}
+        {/* الترجمة بتاعتنا فوق الفيلم */}
+        {HAS_SUBS && cap && (
+          <div
+            dir={track?.dir ?? 'rtl'}
+            style={{
+              position: 'absolute',
+              left: '8%',
+              right: '8%',
+              bottom: '9%',
+              textAlign: 'center',
+              pointerEvents: 'none',
+              fontFamily: 'inherit',
+              fontSize: 'clamp(15px, 2.1vw, 22px)',
+              lineHeight: 1.6,
+              color: '#fff',
+              textShadow: '0 2px 8px rgba(0,0,0,.9)',
+            }}
+          >
+            <span style={{ background: 'rgba(0,0,0,.66)', padding: '4px 12px', borderRadius: 8, boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>
+              {cap}
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* تحت: الصوت، ملء الشاشة، والترجمة */}
+      <footer style={{ padding: '10px 14px calc(12px + env(safe-area-inset-bottom, 0px))', display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap' }}>
         <button
           onClick={toggleSound}
-          style={{ ...btn, pointerEvents: 'auto', background: sound ? 'rgba(31,94,75,.78)' : 'rgba(120,64,20,.78)' }}
+          style={{ ...btn, background: sound ? 'rgba(31,94,75,.82)' : 'rgba(120,64,20,.82)' }}
           aria-pressed={sound}
-          aria-label={sound ? 'اكتم الصوت' : 'شغّل الصوت'}
         >
           {sound ? '🔊 الصوت شغال' : '🔇 شغّل الصوت'}
         </button>
-        <button onClick={goFullscreen} style={{ ...btn, pointerEvents: 'auto' }} aria-label="ملء الشاشة أفقي">
+        <button onClick={goFullscreen} style={btn}>
           ⛶ ملء الشاشة
         </button>
         {HAS_SUBS && (
-        <label style={{ ...btn, pointerEvents: 'auto', display: 'flex', alignItems: 'center', gap: 6, padding: '6px 10px' }}>
-          <span style={{ fontSize: 12, opacity: 0.85 }}>الترجمة</span>
-          <select
-            value={trackId}
-            onChange={(e) => setTrackId(e.target.value)}
-            aria-label="لغة الترجمة"
-            style={{ background: 'transparent', color: '#f4e7c8', border: 0, fontFamily: 'inherit', fontSize: 13, outline: 'none', cursor: 'pointer' }}
-          >
-            {TRACKS.map((t) => (
-              <option key={t.id} value={t.id} style={{ color: '#111' }}>
-                {t.label}
+          <label style={{ ...btn, display: 'flex', alignItems: 'center', gap: 6, padding: '8px 12px' }}>
+            <span style={{ fontSize: 12, opacity: 0.85 }}>الترجمة</span>
+            <select
+              value={trackId}
+              onChange={(e) => setTrackId(e.target.value)}
+              aria-label="لغة الترجمة"
+              style={{ background: 'transparent', color: '#f4e7c8', border: 0, fontFamily: 'inherit', fontSize: 13, outline: 'none', cursor: 'pointer' }}
+            >
+              {TRACKS.map((t) => (
+                <option key={t.id} value={t.id} style={{ color: '#111' }}>
+                  {t.label}
+                </option>
+              ))}
+              <option value="off" style={{ color: '#111' }}>
+                بدون
               </option>
-            ))}
-            <option value="off" style={{ color: '#111' }}>
-              بدون
-            </option>
-          </select>
-        </label>
+            </select>
+          </label>
         )}
+      </footer>
+      <div style={{ textAlign: 'center', fontSize: 11.5, color: '#6f7789', padding: '0 16px calc(10px + env(safe-area-inset-bottom, 0px))' }}>
+        الصوت مكتوم افتراضيًا — اضغط «🔇 شغّل الصوت» تسمعه.
       </div>
     </div>,
     document.body,
