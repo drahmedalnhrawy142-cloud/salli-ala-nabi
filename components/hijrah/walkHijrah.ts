@@ -182,7 +182,7 @@ export function buildWalkWorld(): WalkWorld {
 
   // دكة وبطانية زرقا
 
-  prims.push({ id: 'blanket', kind: 'box', x: RX0 + 0.9, z: 12.0, w: 1.2, d: 0.7, h: 0.14, y: 0.66, color: [0x2b, 0x3d, 0x5e], flat: true });
+  prims.push({ id: 'blanket', kind: 'box', x: RX0 + 1.45, z: 12.0, w: 0.8, d: 0.78, h: 0.12, y: 0.455, color: [0x6b, 0x43, 0x2c], flat: true, rough: 1 });
   // جرار فخار
 
   // نار/فانوس جوّه البيت: مصدر الدفء الوحيد جوه
@@ -423,7 +423,7 @@ export function buildWalkWorld(): WalkWorld {
   // سرير أرضي بسيط: دكة طين وحصير ومخدّة قماش — بدل موديل السرير اللي كان بيبان بمرتبة مودرن
   prims.push({ id: 'bed_base', kind: 'box', x: -1.3, z: 12.0, w: 1.9, d: 0.92, h: 0.3, y: 0.15, color: [0x6b, 0x4a, 0x36], flat: true, rough: 1 });
   prims.push({ id: 'bed_mat', kind: 'box', x: -1.3, z: 12.0, w: 1.72, d: 0.78, h: 0.07, y: 0.33, color: [0x8a, 0x6a, 0x4a], flat: true, rough: 1 });
-  prims.push({ id: 'bed_pillow', kind: 'box', x: -1.95, z: 12.0, w: 0.42, d: 0.3, h: 0.12, y: 0.42, rot: 6, color: [0x9a, 0x82, 0x62], flat: true, rough: 1 });
+  prims.push({ id: 'bed_pillow', kind: 'box', x: -1.95, z: 12.0, w: 0.42, d: 0.34, h: 0.13, y: 0.46, rot: 6, color: [0x8d, 0x76, 0x58], flat: true, rough: 1 });
 
   const notes: WalkNote[] = [
     {
@@ -497,7 +497,7 @@ export function buildWalkWorld(): WalkWorld {
         { url: '/models/sack.glb', x: -1.5, z: 2.9, rot: 12, scale: 1.0 },
         { url: '/models/basket.glb', x: -2.9, z: 5.5, rot: 0, scale: 1.0 },
         { url: '/models/waterskin.glb', x: -2.9, z: 6.2, rot: 0, scale: 1.0 },
-        { url: '/models/firewood.glb', x: 1.9, z: 9.6, rot: 20, scale: 0.6 },
+        { url: '/models/firewood.glb', x: 2.15, z: 9.15, rot: 20, scale: 0.55 },
         { url: '/models/lamp-stand.glb', x: -0.6, z: 7.3, rot: 0, scale: 0.75 },
         // جوّه البيت: سجادة، سرير، جرار
         { url: '/models/rug.glb', x: 0.2, z: 10.6, rot: 0, scale: 0.8, tint: 0xb08a5e },

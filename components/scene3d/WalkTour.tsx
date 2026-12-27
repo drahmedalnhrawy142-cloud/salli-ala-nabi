@@ -12,7 +12,7 @@ import { drawScene, type Cam, type Label, type Prim } from './renderer';
 import type { Handle } from '../makkah/gl3d';
 
 const NO_GATES: { x: number; z: number; w: number; d: number }[] = [];
-export type WalkStart = { x: number; z: number; yaw: number };
+export type WalkStart = { x: number; z: number; yaw: number; pitch?: number };
 
 const EYE = 1.65;
 const RAD = 0.45;
@@ -96,7 +96,7 @@ export function WalkTour({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const handle = useRef<Handle | null>(null);
   const [mode, setMode] = useState<'unknown' | 'gl' | '2d'>('unknown');
-  const pose = useRef({ x: start.x, z: start.z, yaw: start.yaw, pitch: 0 });
+  const pose = useRef({ x: start.x, z: start.z, yaw: start.yaw, pitch: start.pitch ?? 0 });
   const joy = useRef({ x: 0, y: 0 });
   const keys = useRef<Record<string, boolean>>({});
   const [run, setRun] = useState(false);
