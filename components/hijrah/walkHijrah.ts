@@ -516,13 +516,14 @@ export function buildWalkWorld(): WalkWorld {
         { url: '/models/rug.glb', x: 0.2, z: 10.6, rot: 0, scale: 0.8, tint: 0xb08a5e },
         
         { url: '/models/jars-three.glb', x: 2.0, z: 12.3, rot: 30, scale: 0.9 },
-        // ستة أشخاص: سواق جمل (a) ورجل بثوب (b) — تلوين الثوب بيتغيّر بالـtint
-        { url: '/models/figures/figure-a-headwrap-veiled.glb', x: -1.35, z: -2.6, rot: 20, scale: 1.0, anim: 'Idle', animSpeed: 0.9, paint: 0xe8d6b8 },
+        // ستة أشخاص. ملاحظة: سواق الجمل (a) شايل عصا طويلة في إيده — بتبان كخط رفيع
+        // من قريب، فحطّيته في المسافات البعيدة (١٠-١٤ م) والرجل بثوب (b) في القريبة.
+        { url: '/models/figures/figure-b-thobe-veiled.glb', x: -1.35, z: -2.6, rot: 20, scale: 1.0, anim: 'Idle', animSpeed: 0.9, paint: 0xe8d6b8 },
         { url: '/models/figures/figure-b-thobe-veiled.glb', x: 1.35, z: -1.6, rot: 195, scale: 0.97, anim: 'Walk', animSpeed: 1.0, paint: 0xd8c2a0 },
-        { url: '/models/figures/figure-a-headwrap-veiled.glb', x: 0.2, z: 0.4, rot: 12, scale: 1.04, anim: 'Walk', animSpeed: 0.9, paint: 0xc08a5e },
-        { url: '/models/figures/figure-b-thobe-veiled.glb', x: -1.7, z: 2.2, rot: 200, scale: 0.95, anim: 'Walk', animSpeed: 1.1, paint: 0xeae2d2 },
-        { url: '/models/figures/figure-a-headwrap-veiled.glb', x: 1.9, z: 4.2, rot: 8, scale: 1.02, anim: 'Walk', animSpeed: 0.85, paint: 0xb8906a },
-        { url: '/models/figures/figure-b-thobe-veiled.glb', x: 0.9, z: 5.4, rot: 190, scale: 0.99, anim: 'Walk', animSpeed: 1.05, paint: 0xd2b48c },
+        { url: '/models/figures/figure-b-thobe-veiled.glb', x: 0.2, z: 0.4, rot: 12, scale: 1.04, anim: 'Walk', animSpeed: 0.9, paint: 0xeae2d2 },
+        { url: '/models/figures/figure-a-headwrap-veiled.glb', x: -1.0, z: 3.0, rot: 200, scale: 0.95, anim: 'Walk', animSpeed: 1.1, paint: 0xd8c2a0 },
+        { url: '/models/figures/figure-a-headwrap-veiled.glb', x: 1.05, z: 4.6, rot: 8, scale: 1.02, anim: 'Walk', animSpeed: 0.85, paint: 0xeae2d2 },
+        { url: '/models/figures/figure-a-headwrap-veiled.glb', x: -0.15, z: 6.2, rot: 190, scale: 0.99, anim: 'Walk', animSpeed: 1.05, paint: 0xe8d6b8 },
         // زير وشوال جنب رجل الدكة: يعمّروا نص الكادر ويخلّوا الأوضة مسكونة
         { url: '/models/jar-zeer.glb', x: -0.05, z: 12.15, rot: 20, scale: 0.8 },
         { url: '/models/sack.glb', x: 0.55, z: 12.45, rot: -18, scale: 0.8 },
