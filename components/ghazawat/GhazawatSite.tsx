@@ -9,6 +9,8 @@ import { drawLabels, drawScene, makeProjector, type Cam } from '../scene3d/rende
 import type { Handle } from '../makkah/gl3d';
 import { WalkTour } from '../scene3d/WalkTour';
 import { buildShots, lerpCam } from './film';
+import { buildStory, offsetAt, storyGroups } from './story';
+import { createBattleAudio, type BattleAudio } from './battleAudio';
 
 const INK = '#2c2318';
 const INK2 = '#6b5c46';
@@ -27,6 +29,28 @@ export default function GhazawatSite() {
   const [prog, setProg] = useState(0);
   const shots = useMemo(() => buildShots(b), [b]);
   const skipRef = useRef(0);
+  const story = useMemo(() => buildStory(b), [b]);
+  const audioRef = useRef<BattleAudio | null>(null);
+  const [muted, setMuted] = useState(false);
+  const mutedRef = useRef(false);
+  const baseRef = useRef<Map<string, [number, number]>>(new Map());
+  /** يضع كل مجموعة متحركة في موضعها عند اللقطة shot وتقدّمها t */
+  const applyOffsets = (shot: number, t: number, zero = false) => {
+    for (const g of storyGroups(story)) {
+      const [ox, oz] = zero ? [0, 0] : offsetAt(story, g, shot, t);
+      handleRef.current?.move?.(`animg_${g}`, ox, oz);
+      if (mode === '2d') {
+        for (const p of b.prims) {
+          if (p.kind === 'prism' || !String(p.id).startsWith(`animg_${g}_`)) continue;
+          const base = baseRef.current.get(String(p.id));
+          if (base) {
+            p.x = base[0] + ox;
+            p.z = base[1] + oz;
+          }
+        }
+      }
+    }
+  };
   const [mode, setMode] = useState<'unknown' | 'gl' | '2d'>('unknown');
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const labelRef = useRef<HTMLCanvasElement | null>(null);
@@ -79,6 +103,12 @@ export default function GhazawatSite() {
     let i = 0;
     let t0 = performance.now();
     setShotI(0);
+    baseRef.current = new Map();
+    for (const p of b.prims) if (p.kind !== 'prism' && String(p.id).startsWith('animg_')) baseRef.current.set(String(p.id), [p.x, p.z]);
+    const au = createBattleAudio();
+    audioRef.current = au;
+    au?.setMuted(mutedRef.current);
+    applyOffsets(0, 0);
     const step = (now: number) => {
       if (skipRef.current) {
         i = Math.min(shots.length, i + skipRef.current);
@@ -100,6 +130,9 @@ export default function GhazawatSite() {
         raf = requestAnimationFrame(step);
         return;
       }
+      applyOffsets(i, el / sh.dur);
+      const snd = i >= 1 && i <= story.chapters.length ? story.chapters[i - 1].snd : undefined;
+      audioRef.current?.set(snd ?? {});
       const c = lerpCam(sh.from, sh.to, el / sh.dur);
       camRef.current = c;
       handleRef.current?.setCam(c, true);
@@ -111,7 +144,11 @@ export default function GhazawatSite() {
     return () => {
       cancelAnimationFrame(raf);
       setFade(1);
+      applyOffsets(0, 0, true);
+      audioRef.current?.dispose();
+      audioRef.current = null;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [film, mode, shots]);
 
   // اللافتات تُسقط من الكاميرا الفعلية كل إطار فتثبت على مكانها
@@ -200,6 +237,9 @@ export default function GhazawatSite() {
             <div style={{ position: 'absolute', top: '9%', left: 0, right: 0, height: 2, background: 'rgba(255,255,255,.15)' }}>
               <div style={{ width: `${prog * 100}%`, height: '100%', background: '#e4c46e', marginInlineStart: 'auto' }} />
             </div>
+            <button onClick={() => { const m = !mutedRef.current; mutedRef.current = m; setMuted(m); audioRef.current?.setMuted(m); }} style={{ position: 'absolute', top: '11%', right: 10, border: 0, background: 'rgba(0,0,0,.5)', color: '#fff', borderRadius: 8, padding: '6px 10px', fontSize: 12 }}>
+              {muted ? '🔇 الصوت' : '🔊 الصوت'}
+            </button>
             <button onClick={() => { skipRef.current = 1; }} style={{ position: 'absolute', top: '11%', left: 10, border: 0, background: 'rgba(0,0,0,.5)', color: '#fff', borderRadius: 8, padding: '6px 10px', fontSize: 12 }}>
               التالي ⏭
             </button>

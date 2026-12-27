@@ -84,6 +84,8 @@ export function block(cx: number, cz: number, w: number, d: number, n: number, s
   return out;
 }
 
+/** يسمّي مجموعة متحركة: تُدمج في جسم واحد لكل خامة ويُزاح كلها معًا في وضع الفيلم */
+export const G = (g: string, ps: Prim[]): Prim[] => ps.map((p) => ({ ...p, id: `animg_${g}_${p.id}` }));
 export const ground = (id: string, w: number, d: number, cx = 0, cz = 0): Prim => ({ id, kind: 'box', x: cx, z: cz, w, d, h: 0.1, y: -0.1, color: SAND, tex: 'plaster' });
 
 function dune(id: string, x: number, z: number, w: number, d: number, h: number): Prim[] {
@@ -103,14 +105,14 @@ function badr(): Battle {
   // حوض الحباب بن المنذر عند أدنى ماء من القوم
   prims.push({ id: 'hawd', kind: 'box', x: -40, z: -38, w: 7, d: 5, h: 0.6, color: [96, 120, 132], flat: true });
   // المسلمون (٣١٣): ١ : ٥ = ٦٣ مجسّمًا، شمال الوادي
-  prims.push(...block(-30, -80, 60, 22, 63, 'm'));
+  prims.push(...G('m', block(-30, -80, 60, 22, 63, 'm')));
   // حصانان وسبعون بعيرًا (١ : ٥ للإبل = ١٤)
-  prims.push(...horse(-52, -62, 90), ...horse(-46, -62, 90, 12));
-  for (let i = 0; i < 14; i++) prims.push(...camel(`bc${i}`, -70 + (i % 7) * 9, -108 - Math.floor(i / 7) * 7, 90));
+  prims.push(...G('mh', horse(-52, -62, 90)), ...G('mh', horse(-46, -62, 90, 12)));
+  for (let i = 0; i < 14; i++) prims.push(...G('mc', camel(`bc${i}`, -70 + (i % 7) * 9, -108 - Math.floor(i / 7) * 7, 90)));
   // قريش (٩٠٠–١٠٠٠، المرسوم ٩٥٠): ١ : ٥ = ١٩٠ مجسّمًا، جنوب الكثيب (العدوة القصوى)
-  prims.push(...block(10, 100, 150, 46, 190, 'q', 28));
-  for (let i = 0; i < 20; i++) prims.push(...horse(-60 + i * 7.5, 70, 270, (i % 3) * 8));
-  for (let i = 0; i < 34; i++) prims.push(...camel(`qc${i}`, -90 + (i % 17) * 11, 140 + Math.floor(i / 17) * 8, 270));
+  prims.push(...G('q', block(10, 100, 150, 46, 190, 'q', 28)));
+  for (let i = 0; i < 20; i++) prims.push(...G('qh', horse(-60 + i * 7.5, 70, 270, (i % 3) * 8)));
+  for (let i = 0; i < 34; i++) prims.push(...G('qc', camel(`qc${i}`, -90 + (i % 17) * 11, 140 + Math.floor(i / 17) * 8, 270)));
   const labels: Label[] = [
     { id: 'l_m', text: 'المسلمون ٣١٣', x: -30, y: 4, z: -80, strong: true },
     { id: 'l_q', text: 'قريش ٩٠٠–١٠٠٠', x: 10, y: 4, z: 100, strong: true },
@@ -160,15 +162,15 @@ function uhud(): Battle {
   // جبل الرماة (عينين): ١٥٠ م × ٤٠ م، نحو ٤٠٠ م جنوب أقرب نقطة من أحد
   prims.push({ id: 'rumat', kind: 'box', x: 0, z: -210, w: 150, d: 40, h: 9, color: [176, 130, 98], flat: true });
   // المسلمون (٧٠٠): ١ : ١٠ = ٧٠ مجسّمًا، ظهرهم لأحد ووجههم للمدينة (جنوبًا)
-  prims.push(...block(0, -330, 90, 28, 65, 'm'));
-  prims.push(...horse(-44, -305, 90), ...horse(-39, -305, 90, 14));
+  prims.push(...G('m', block(0, -330, 90, 28, 65, 'm')));
+  prims.push(...G('mh', horse(-44, -305, 90)), ...G('mh', horse(-39, -305, 90, 14)));
   // الرماة خمسون على الجبل (يُرسمون فردًا فردًا لأنهم مذكورون بالعدد)
   for (let i = 0; i < 50; i++) prims.push(...soldier(-60 + (i % 25) * 4.8, -212 + Math.floor(i / 25) * 6, 'm', i));
   // قريش (٣٠٠٠): ١ : ١٠ = ٣٠٠ مجسّم، فيهم ٧٠٠ دارع (٧٠ مجسّمًا)، عند عينين جنوبًا
-  prims.push(...block(0, -110, 170, 70, 300, 'q', 70));
+  prims.push(...G('q', block(0, -110, 170, 70, 300, 'q', 70)));
   // ميمنة خالد بن الوليد وميسرة عكرمة: ٢٠٠ فارس = ٢٠ مجسّمًا
-  for (let i = 0; i < 10; i++) prims.push(...horse(95 + i * 5, -150, 90, (i % 3) * 8));
-  for (let i = 0; i < 10; i++) prims.push(...horse(-190 + i * 5, -150, 90, (i % 3) * 8));
+  for (let i = 0; i < 10; i++) prims.push(...G('qh', horse(95 + i * 5, -150, 90, (i % 3) * 8)));
+  for (let i = 0; i < 10; i++) prims.push(...G('qh', horse(-190 + i * 5, -150, 90, (i % 3) * 8)));
   const labels: Label[] = [
     { id: 'u_m', text: 'المسلمون ٧٠٠', x: 0, y: 4, z: -330, strong: true },
     { id: 'u_r', text: 'الرماة ٥٠ (جبل عينين)', x: 0, y: 14, z: -210, strong: true },
@@ -229,10 +231,10 @@ function khandaq(): Battle {
   // سلع خلف ظهور المسلمين
   prims.push({ id: 'sal', kind: 'prism', pts: [[-160, 240], [-40, 230], [40, 235], [150, 250], [120, 330], [-130, 330]], h: 70, color: [160, 112, 84] });
   // المسلمون (٣٠٠٠): ١ : ٢٠ = ١٥٠ مجسّمًا بين الخندق وسلع
-  prims.push(...block(0, 60, 280, 70, 150, 'm'));
+  prims.push(...G('m', block(0, 60, 280, 70, 150, 'm')));
   // الأحزاب (١٠٠٠٠): ١ : ٢٠ = ٥٠٠ مجسّم شمال الخندق: قريش (٤٠٠٠) غربًا وغطفان (٦٠٠٠) شرقًا
-  prims.push(...block(-130, -120, 180, 90, 200, 'q'));
-  prims.push(...block(130, -120, 200, 100, 300, 'q'));
+  prims.push(...G('qa', block(-130, -120, 180, 90, 200, 'q')));
+  prims.push(...G('qb', block(130, -120, 200, 100, 300, 'q')));
   const labels: Label[] = [
     { id: 'k_t', text: 'الخندق: ٩ أذرع عرضًا', x: 0, y: 3, z: 0, strong: true },
     { id: 'k_m', text: 'المسلمون ٣٠٠٠', x: 0, y: 4, z: 60, strong: true },

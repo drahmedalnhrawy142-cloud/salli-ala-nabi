@@ -784,6 +784,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   };
   const group = new THREE.Group();
   const movers = new Map<string, import('three').Mesh>();
+  const gmovers = new Map<string, import('three').Group>();
   for (const pr of prims) {
     const hex = ((pr.color[0] << 16) | (pr.color[1] << 8) | pr.color[2]) >>> 0;
     const alpha = pr.alpha ?? 1;
@@ -832,6 +833,9 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     mesh.receiveShadow = true;
     group.add(mesh);
     if (String(pr.id).startsWith('anim_')) movers.set(String(pr.id), mesh);
+    // مجموعات متحركة مدموجة: ids بصيغة animg_<اسم>_… تتجمّع في جسم واحد لكل خامة ويُزاح كلها بـ move('animg_<اسم>', dx, dz)
+    const gm = /^animg_([a-z0-9]+)_/.exec(String(pr.id));
+    if (gm) mesh.userData.gname = gm[1];
   }
   if (opts.merge) {
     movers.forEach((m) => {
@@ -840,14 +844,16 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     });
     try {
       // نجمع الأجسام حسب الخامة: كل خامة جسم واحد بدل مئات الأجسام
-      const buckets = new Map<string, { mat: import('three').Material; pos: number[]; nor: number[]; uv: number[]; src: import('three').Mesh[] }>();
+      const buckets = new Map<string, { mat: import('three').Material; pos: number[]; nor: number[]; uv: number[]; src: import('three').Mesh[]; gn: string }>();
       for (const ch of group.children) {
         const m = ch as import('three').Mesh;
         const mat = m.material as import('three').Material;
-        let b = buckets.get(mat.uuid);
+        const gn = (m.userData.gname as string | undefined) ?? '';
+        const key = `${gn}|${mat.uuid}`;
+        let b = buckets.get(key);
         if (!b) {
-          b = { mat, pos: [], nor: [], uv: [], src: [] };
-          buckets.set(mat.uuid, b);
+          b = { mat, pos: [], nor: [], uv: [], src: [], gn };
+          buckets.set(key, b);
         }
         m.updateMatrix();
         const g0 = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
@@ -874,7 +880,15 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
         const mm = new THREE.Mesh(g, b.mat);
         mm.castShadow = true;
         mm.receiveShadow = true;
-        merged.add(mm);
+        if (b.gn) {
+          let gg = gmovers.get(b.gn);
+          if (!gg) {
+            gg = new THREE.Group();
+            gmovers.set(b.gn, gg);
+            scene.add(gg);
+          }
+          gg.add(mm);
+        } else merged.add(mm);
       });
       group.children.forEach((c) => (c as import('three').Mesh).geometry.dispose());
       scene.add(merged);
@@ -1135,6 +1149,12 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
 
   return {
     move(id, x, z) {
+      const gg = gmovers.get(id.replace(/^animg_/, ''));
+      if (gg) {
+        gg.position.x = x;
+        gg.position.z = z;
+        return;
+      }
       const m = movers.get(id);
       if (m) {
         m.position.x = x;

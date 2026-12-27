@@ -2,29 +2,32 @@
 // فلا نصّ هنا خارج ما له مصدر في battles. الكاميرا تتحرك وحدها والمشاهد لا يتحرك.
 
 import type { Battle } from './battles';
+import { buildStory } from './story';
 
 export type FilmCam = { theta: number; phi: number; r: number; tx: number; ty: number; tz: number };
 export type Shot = { from: FilmCam; to: FilmCam; dur: number; title: string; text: string; src?: string };
 
-/** أول فقرة من النص، مقطوعة عند نهاية جملة قبل ٢٦٠ حرفًا؛ بلا سطر «المرسوم» الاستنتاجي. */
+/** سطور النص بلا «المرسوم» الاستنتاجي، مقطوعة عند نهاية جملة قبل ٣٢٠ حرفًا. */
 function lead(t: string): string {
-  const p = t.split('\n').find((x) => x.trim() && !x.startsWith('المرسوم')) ?? t;
-  if (p.length <= 260) return p;
-  const cut = p.slice(0, 260);
-  const i = Math.max(cut.lastIndexOf('.'), cut.lastIndexOf('،'), cut.lastIndexOf('؛'));
-  return (i > 120 ? cut.slice(0, i) : cut) + '…';
+  const p = t.split('\n').filter((x) => x.trim() && !x.startsWith('المرسوم')).join('\n');
+  if (p.length <= 320) return p;
+  const cut = p.slice(0, 320);
+  const i = Math.max(cut.lastIndexOf('.'), cut.lastIndexOf('،'), cut.lastIndexOf('؛'), cut.lastIndexOf('\n'));
+  return (i > 140 ? cut.slice(0, i) : cut) + '…';
 }
 const dur = (s: string) => Math.max(7000, Math.min(15000, 5500 + s.length * 40));
 
 export function buildShots(b: Battle): Shot[] {
+  const st = buildStory(b);
   const all = b.cams[0].cam;
   const near = (b.cams[1] ?? b.cams[0]).cam;
   const top = (b.cams[b.cams.length - 1] ?? b.cams[0]).cam;
   const shots: Shot[] = [
     { from: { ...all, r: all.r * 1.35, theta: all.theta - 0.5, phi: Math.max(0.5, all.phi - 0.25) }, to: all, dur: 8500, title: b.name, text: `${b.when}\n${b.ratio}` },
   ];
-  b.notes.forEach((n, k) => {
-    const text = lead(n.text);
+  st.chapters.forEach((ch, k) => {
+    const n = { x: ch.at[0], z: ch.at[1], r: ch.at[2], title: ch.title, src: ch.src };
+    const text = lead(ch.text);
     const r = Math.max(45, n.r * 1.9);
     const sign = k % 2 ? -1 : 1;
     shots.push({

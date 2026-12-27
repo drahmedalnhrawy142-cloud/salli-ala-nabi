@@ -5,7 +5,7 @@
 import type { Label, Prim } from '../scene3d/renderer';
 import type { WalkNote } from '../scene3d/WalkTour';
 import { camel } from '../madinah/scenes1';
-import { block, ground, horse, MTN, type Battle, type BattleId } from './battles';
+import { block, G, ground, horse, MTN, type Battle, type BattleId } from './battles';
 
 type RGB = [number, number, number];
 const STONE: RGB = [150, 140, 124];
@@ -32,7 +32,7 @@ const INFER = '\nالمرسوم: كل مجسّم يمثّل عددًا ثابت�
 
 // ---------- بنو قينقاع ----------
 function qaynuqa(): Battle {
-  const prims: Prim[] = [ground('qy_g', 300, 240), ...fort('qy_f', 0, -50, 50, 30), ...block(0, 30, 70, 18, 30, 'm')];
+  const prims: Prim[] = [ground('qy_g', 300, 240), ...fort('qy_f', 0, -50, 50, 30), ...G('m', block(0, 30, 70, 18, 30, 'm'))];
   const labels: Label[] = [
     { id: 'a', text: 'حصن بني قينقاع', x: 0, y: 12, z: -50, strong: true },
     { id: 'b', text: 'المسلمون (العدد غير محدد في ما قرأت)', x: 0, y: 4, z: 30 },
@@ -53,7 +53,7 @@ function qaynuqa(): Battle {
 function nadir(): Battle {
   const prims: Prim[] = [ground('nd_g', 320, 260), ...fort('nd_f1', -30, -60, 36, 24), ...fort('nd_f2', 35, -70, 30, 22)];
   for (let i = 0; i < 18; i++) prims.push(...palmT(`nd_p${i}`, -90 + (i % 9) * 22, -20 - Math.floor(i / 9) * 14));
-  prims.push(...block(0, 50, 80, 20, 80, 'm'));
+  prims.push(...G('m', block(0, 50, 80, 20, 80, 'm')));
   const labels: Label[] = [
     { id: 'a', text: 'حصون بني النضير', x: 0, y: 12, z: -65, strong: true },
     { id: 'b', text: 'نخيلهم (قُطع بعضه)', x: 0, y: 8, z: -25 },
@@ -75,8 +75,8 @@ function nadir(): Battle {
 
 // ---------- بنو قريظة ----------
 function qurayza(): Battle {
-  const prims: Prim[] = [ground('qz_g', 360, 280), ...fort('qz_f1', -60, -60, 40, 26), ...fort('qz_f2', 0, -75, 40, 26), ...fort('qz_f3', 60, -60, 40, 26), ...block(0, 40, 140, 36, 150, 'm')];
-  for (let i = 0; i < 36; i++) prims.push(...horse(-70 + i * 4, 10, 270, (i % 3) * 8));
+  const prims: Prim[] = [ground('qz_g', 360, 280), ...fort('qz_f1', -60, -60, 40, 26), ...fort('qz_f2', 0, -75, 40, 26), ...fort('qz_f3', 60, -60, 40, 26), ...G('m', block(0, 40, 140, 36, 150, 'm'))];
+  for (let i = 0; i < 36; i++) prims.push(...G('mh', horse(-70 + i * 4, 10, 270, (i % 3) * 8)));
   const labels: Label[] = [
     { id: 'a', text: 'حصون بني قريظة (مواضعها تقريبية)', x: 0, y: 12, z: -75, strong: true },
     { id: 'b', text: 'المسلمون ٣٠٠٠ و٣٦ فرسًا', x: 0, y: 4, z: 40, strong: true },
@@ -102,8 +102,8 @@ function qurayza(): Battle {
 function muraysi(): Battle {
   const prims: Prim[] = [ground('mu_g', 360, 280), { id: 'mu_well', kind: 'cyl', x: 0, y: 0, z: -40, r: 2, h: 0.4, seg: 10, color: [60, 52, 44], flat: true } as Prim];
   for (let i = 0; i < 8; i++) prims.push(...tent(`mu_t${i}`, -70 + i * 20, -70));
-  prims.push(...block(0, 30, 90, 24, 70, 'm'));
-  for (let i = 0; i < 30; i++) prims.push(...horse(-60 + i * 4, 4, 270, (i % 3) * 8));
+  prims.push(...G('m', block(0, 30, 90, 24, 70, 'm')));
+  for (let i = 0; i < 30; i++) prims.push(...G('mh', horse(-60 + i * 4, 4, 270, (i % 3) * 8)));
   const labels: Label[] = [
     { id: 'a', text: 'ماء المريسيع', x: 0, y: 3, z: -40, strong: true },
     { id: 'b', text: 'ديار بني المصطلق (تمثيل)', x: 0, y: 6, z: -70 },
@@ -128,8 +128,8 @@ function muraysi(): Battle {
 // ---------- الحديبية ----------
 function hudaybiyah(): Battle {
   const prims: Prim[] = [ground('hd_g', 380, 300), hill('hd_h1', -150, -110, 70, 40, 14), hill('hd_h2', 140, -120, 80, 40, 12, [168, 120, 90])];
-  prims.push(...block(0, 40, 130, 36, 70, 'm'));
-  for (let i = 0; i < 14; i++) prims.push(...camel(`hd_c${i}`, -60 + (i % 7) * 18, 85 + Math.floor(i / 7) * 9, 90));
+  prims.push(...G('m', block(0, 40, 130, 36, 70, 'm')));
+  for (let i = 0; i < 14; i++) prims.push(...G('mc', camel(`hd_c${i}`, -60 + (i % 7) * 18, 85 + Math.floor(i / 7) * 9, 90)));
   prims.push({ id: 'hd_tr', kind: 'cyl', x: 0, z: -20, r: 0.35, h: 5, seg: 7, color: [100, 78, 52], flat: true } as Prim, { id: 'hd_tc', kind: 'cone', x: 0, z: -20, r: 4, h: 3, y: 5, seg: 8, color: [74, 102, 56], flat: true } as Prim);
   const labels: Label[] = [
     { id: 'a', text: 'الشجرة (بيعة الرضوان)', x: 0, y: 9, z: -20, strong: true },
@@ -159,7 +159,7 @@ function khaybar(): Battle {
   const regs: [string, number, number][] = [['النطاة', -180, -90], ['الشق', -60, -100], ['الكتيبة', 70, -95], ['الوطيح', 170, -100], ['السلالم', 230, -70]];
   regs.forEach(([n, x, z], i) => prims.push(...fort(`kb_f${i}`, x, z, 36, 26, 9)));
   for (let i = 0; i < 40; i++) prims.push(...palmT(`kb_p${i}`, -250 + (i % 20) * 26, -30 - Math.floor(i / 20) * 12));
-  prims.push(...block(-30, 60, 180, 40, 70, 'm'));
+  prims.push(...G('m', block(-30, 60, 180, 40, 70, 'm')));
   const labels: Label[] = [
     ...regs.map(([n, x, z], i) => ({ id: `r${i}`, text: n, x, y: 14, z, strong: i === 0 } as Label)),
     { id: 'm', text: 'المسلمون نحو ١٤٠٠', x: -30, y: 4, z: 60, strong: true },
@@ -181,9 +181,9 @@ function khaybar(): Battle {
 // ---------- مؤتة ----------
 function mutah(): Battle {
   const prims: Prim[] = [ground('mt_g', 700, 520), hill('mt_h', 0, -230, 600, 50, 20, [168, 132, 100])];
-  prims.push(...block(0, 100, 150, 40, 150, 'm'));
+  prims.push(...G('m', block(0, 100, 150, 40, 150, 'm')));
   // الروم ومن معهم: ٢٠٠٬٠٠٠ في بعض الروايات (١ : ١٠٠٠ = ٢٠٠ مجسّم)
-  prims.push(...block(0, -90, 360, 90, 200, 'q'));
+  prims.push(...G('q', block(0, -90, 360, 90, 200, 'q')));
   prims.push({ id: 'mt_flag', kind: 'box', x: 0, z: 78, w: 0.2, d: 0.2, h: 5, color: [120, 96, 64], flat: true } as Prim, { id: 'mt_flag2', kind: 'box', x: 0.8, z: 78, w: 1.6, d: 0.1, h: 1.1, y: 3.8, color: [240, 240, 235], flat: true } as Prim);
   const labels: Label[] = [
     { id: 'a', text: 'المسلمون ٣٠٠٠ — الراية البيضاء', x: 0, y: 8, z: 78, strong: true },
@@ -210,7 +210,7 @@ function fath(): Battle {
   const prims: Prim[] = [ground('ft_g', 700, 560, 0, 0), hill('ft_hN', -200, -190, 260, 60, 30), hill('ft_hS', 200, 200, 260, 60, 30), hill('ft_hE', 330, 0, 50, 300, 25), hill('ft_hW', -330, 0, 50, 300, 25)];
   prims.push({ id: 'ft_kaaba', kind: 'box', x: 0, z: 0, w: 12, d: 10, h: 13, color: [30, 28, 28], flat: true } as Prim);
   // أربعة أرتال تتجه إلى مكة (١ : ٥٠ = ٢٠٠ مجسّم؛ التوزيع التفصيلي تمثيلي)
-  prims.push(...block(0, 220, 70, 40, 60, 'm'), ...block(-200, 100, 60, 40, 40, 'm'), ...block(200, 100, 60, 40, 40, 'm'), ...block(0, -230, 70, 40, 60, 'm'));
+  prims.push(...G('ma', block(0, 220, 70, 40, 60, 'm')), ...G('mb', block(-200, 100, 60, 40, 40, 'm')), ...G('mc', block(200, 100, 60, 40, 40, 'm')), ...G('md', block(0, -230, 70, 40, 60, 'm')));
   const labels: Label[] = [
     { id: 'k', text: 'الكعبة (تمثيل)', x: 0, y: 16, z: 0, strong: true },
     { id: 'a', text: 'رتل الزبير (من كَداء — أعلى مكة)', x: 0, y: 4, z: 220 },
@@ -238,9 +238,9 @@ function fath(): Battle {
 function hunayn(): Battle {
   const prims: Prim[] = [ground('hn_g', 500, 520), hill('hn_cl', -110, -40, 60, 360, 40), hill('hn_cr', 110, -40, 60, 360, 40)];
   // المسلمون: ١٢٬٠٠٠ (١ : ٥٠ = ٢٤٠) في رتل ضيّق داخل الوادي
-  prims.push(...block(0, 130, 100, 130, 240, 'm'));
+  prims.push(...G('m', block(0, 130, 100, 130, 240, 'm')));
   // هوازن وثقيف: ٤٠٠٠ (١ : ٥٠ = ٨٠) كامنون على جانبي الوادي، وتقدير آخر ٢٠٬٠٠٠
-  prims.push(...block(-110, -40, 40, 140, 40, 'q'), ...block(110, -40, 40, 140, 40, 'q'));
+  prims.push(...G('qa', block(-110, -40, 40, 140, 40, 'q')), ...G('qb', block(110, -40, 40, 140, 40, 'q')));
   const labels: Label[] = [
     { id: 'a', text: 'مضيق وادي حنين', x: 0, y: 4, z: 20, strong: true },
     { id: 'b', text: 'المسلمون ١٢٬٠٠٠', x: 0, y: 4, z: 130, strong: true },
@@ -267,7 +267,7 @@ function hunayn(): Battle {
 function taif(): Battle {
   const prims: Prim[] = [ground('tf_g', 420, 340), ...fort('tf_w', 0, -90, 120, 60, 8)];
   prims.push({ id: 'tf_block', kind: 'box', x: 0, z: -90, w: 124, d: 64, h: 4, alpha: 0.05, color: [0, 0, 0] } as Prim);
-  prims.push(...block(0, 40, 120, 30, 240, 'm'));
+  prims.push(...G('m', block(0, 40, 120, 30, 240, 'm')));
   prims.push({ id: 'tf_ctp', kind: 'box', x: -30, z: -40, w: 3, d: 2, h: 3, color: [110, 84, 56], flat: true } as Prim, { id: 'tf_ctp2', kind: 'box', x: -30, z: -40, w: 0.3, d: 5, h: 5, color: [110, 84, 56], flat: true } as Prim);
   const labels: Label[] = [
     { id: 'a', text: 'حصن ثقيف (الطائف)', x: 0, y: 12, z: -90, strong: true },
@@ -295,8 +295,8 @@ function taif(): Battle {
 function tabuk(): Battle {
   const prims: Prim[] = [ground('tb_g', 700, 520), ...[0, 1, 2].map((i) => hill(`tb_h${i}`, -200 + i * 190, -200, 120, 40, 14, [172, 138, 104]))];
   // ٣٠٬٠٠٠ (١ : ١٠٠ = ٣٠٠ مجسّم) و١٠٬٠٠٠ فرس (١ : ١٠٠ = ١٠٠ فرس)
-  prims.push(...block(0, 20, 300, 140, 300, 'm'));
-  for (let i = 0; i < 100; i++) prims.push(...horse(-150 + (i % 25) * 12, 110 + Math.floor(i / 25) * 8, 270, (i % 3) * 8));
+  prims.push(...G('m', block(0, 20, 300, 140, 300, 'm')));
+  for (let i = 0; i < 100; i++) prims.push(...G('mh', horse(-150 + (i % 25) * 12, 110 + Math.floor(i / 25) * 8, 270, (i % 3) * 8)));
   const labels: Label[] = [
     { id: 'a', text: 'جيش العسرة ٣٠٬٠٠٠', x: 0, y: 5, z: 20, strong: true },
     { id: 'b', text: 'الخيل ١٠٬٠٠٠', x: 0, y: 4, z: 120 },
