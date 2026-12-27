@@ -30,6 +30,7 @@ function inPoly(x: number, z: number, pts: [number, number][]): boolean {
 /** هل النقطة داخل جسم مانع (ارتفاعه فوق ١٫٢ م)؟ والبوابات تُعبَر */
 function makeBlocker(prims: Prim[], gates: { x: number; z: number; w: number; d: number }[]) {
   const solid = prims.filter((p) => {
+    if (String(p.id).endsWith('_block')) return true; // حاجز غير مرئي (خندق…)
     if (String(p.id).endsWith('_curtain')) return false; // الستارة تُزاح بالمرور
     if (p.kind === 'prism') return (p.y ?? 0) + p.h > 1.2 && (p.y ?? 0) < 1.2 && (p.alpha ?? 1) >= 0.35;
     return p.h > 1.2 && (p.alpha ?? 1) >= 0.35;
