@@ -8,6 +8,7 @@ import { buildBattle, BATTLE_LIST, type Battle } from './battles';
 import { drawLabels, drawScene, makeProjector, type Cam } from '../scene3d/renderer';
 import type { Handle } from '../makkah/gl3d';
 import { WalkTour } from '../scene3d/WalkTour';
+import { buildShots, lerpCam } from './film';
 
 const INK = '#2c2318';
 const INK2 = '#6b5c46';
@@ -20,6 +21,12 @@ export default function GhazawatSite() {
   const b = useMemo(() => buildBattle(bid), [bid]);
   const [camId, setCamId] = useState('all');
   const [walk, setWalk] = useState(false);
+  const [film, setFilm] = useState(false);
+  const [shotI, setShotI] = useState(0);
+  const [fade, setFade] = useState(1);
+  const [prog, setProg] = useState(0);
+  const shots = useMemo(() => buildShots(b), [b]);
+  const skipRef = useRef(0);
   const [mode, setMode] = useState<'unknown' | 'gl' | '2d'>('unknown');
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const labelRef = useRef<HTMLCanvasElement | null>(null);
@@ -64,6 +71,48 @@ export default function GhazawatSite() {
     camRef.current = c.cam;
     handleRef.current?.setCam(c.cam);
   }, [camId, b]);
+
+  // وضع الفيلم: الكاميرا تتحرك وحدها بين لقطات مولَّدة من البطاقات الموثّقة
+  useEffect(() => {
+    if (!film || mode === 'unknown') return;
+    let raf = 0;
+    let i = 0;
+    let t0 = performance.now();
+    setShotI(0);
+    const step = (now: number) => {
+      if (skipRef.current) {
+        i = Math.min(shots.length, i + skipRef.current);
+        if (i < 0) i = 0;
+        skipRef.current = 0;
+        t0 = now;
+        setShotI(i);
+      }
+      if (i >= shots.length) {
+        setFilm(false);
+        return;
+      }
+      const sh = shots[i];
+      const el = now - t0;
+      if (el >= sh.dur) {
+        i++;
+        t0 = now;
+        if (i < shots.length) setShotI(i);
+        raf = requestAnimationFrame(step);
+        return;
+      }
+      const c = lerpCam(sh.from, sh.to, el / sh.dur);
+      camRef.current = c;
+      handleRef.current?.setCam(c, true);
+      setFade(Math.min(1, Math.min(el, sh.dur - el) / 700));
+      setProg((i + el / sh.dur) / shots.length);
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => {
+      cancelAnimationFrame(raf);
+      setFade(1);
+    };
+  }, [film, mode, shots]);
 
   // اللافتات تُسقط من الكاميرا الفعلية كل إطار فتثبت على مكانها
   useEffect(() => {
@@ -114,7 +163,10 @@ export default function GhazawatSite() {
   return (
     <div dir="rtl" style={{ position: 'relative', borderRadius: 14, overflow: 'hidden', background: '#efe6d2', border: `1px solid ${LINE}`, fontFamily: 'Tajawal, Tahoma, sans-serif' }}>
       <div style={{ padding: '12px 14px 6px' }}>
-        <button onClick={() => setWalk(true)} style={{ float: 'left', border: 0, background: GREEN, color: '#fff', borderRadius: 10, fontSize: 13, padding: '8px 12px', cursor: 'pointer' }}>
+        <button onClick={() => setFilm((v) => !v)} style={{ float: 'left', marginLeft: 6, border: 0, background: film ? '#8a3b3b' : '#2c2318', color: '#fff', borderRadius: 10, fontSize: 13, padding: '8px 12px', cursor: 'pointer' }}>
+          {film ? '⏹ إيقاف' : '🎬 شاهدها كفيلم'}
+        </button>
+        <button onClick={() => { setFilm(false); setWalk(true); }} style={{ float: 'left', border: 0, background: GREEN, color: '#fff', borderRadius: 10, fontSize: 13, padding: '8px 12px', cursor: 'pointer' }}>
           🚶 امشِ في الميدان
         </button>
         <h2 style={{ margin: 0, fontSize: 17, color: INK }}>{b.name}</h2>
@@ -133,9 +185,26 @@ export default function GhazawatSite() {
         <b style={{ color: '#8a3b3b' }}>مجسّم تعليمي.</b> المجسّمات بلا وجوه ولا يُصوَّر النبي ﷺ. {b.ratio}. الأرقام لها مصادر تحت، ومواضع الصفوف بالضبط استنتاجية إلا ما ذُكر في البطاقات.
       </div>
 
-      <div style={{ position: 'relative', marginTop: 8, height: 'min(52vh, 400px)', minHeight: 280 }}>
+      <div style={{ position: 'relative', marginTop: 8, height: film ? 'min(66vh, 520px)' : 'min(52vh, 400px)', minHeight: 280, background: '#000' }}>
         <canvas ref={canvasRef} aria-label={b.name} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', touchAction: 'manipulation' }} />
         <canvas ref={labelRef} aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', pointerEvents: 'none' }} />
+        {film && shots[shotI] && (
+          <div style={{ position: 'absolute', inset: 0, pointerEvents: 'auto', direction: 'rtl' }}>
+            <div style={{ position: 'absolute', inset: 0, background: '#000', opacity: 1 - fade, transition: 'opacity .1s' }} />
+            <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '9%', background: '#000' }} />
+            <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '30%', background: 'linear-gradient(transparent,#000 55%)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: '0 14px 12px', opacity: fade, color: '#f3e8cf' }}>
+              <div style={{ fontSize: 16, color: '#e4c46e', marginBottom: 3 }}>{shots[shotI].title}</div>
+              <div style={{ fontSize: 12.5, lineHeight: 1.65, whiteSpace: 'pre-line' }}>{shots[shotI].text}</div>
+              {shots[shotI].src && <div style={{ fontSize: 9.5, opacity: 0.6, marginTop: 3 }}>المصدر: {shots[shotI].src}</div>}
+            </div>
+            <div style={{ position: 'absolute', top: '9%', left: 0, right: 0, height: 2, background: 'rgba(255,255,255,.15)' }}>
+              <div style={{ width: `${prog * 100}%`, height: '100%', background: '#e4c46e', marginInlineStart: 'auto' }} />
+            </div>
+            <button onClick={() => { skipRef.current = 1; }} style={{ position: 'absolute', top: '11%', left: 10, border: 0, background: 'rgba(0,0,0,.5)', color: '#fff', borderRadius: 8, padding: '6px 10px', fontSize: 12 }}>
+              التالي ⏭
+            </button>
+          </div>
+        )}
       </div>
       <div style={{ display: 'flex', justifyContent: 'center', padding: '8px 10px 0' }}>
         <div style={{ display: 'flex', gap: 3, background: CARD, border: `1px solid ${LINE}`, borderRadius: 11, padding: 3, flexWrap: 'wrap', justifyContent: 'center' }}>
