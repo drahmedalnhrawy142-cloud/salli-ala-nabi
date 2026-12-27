@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { loadGharib } from './data';
-import { getMeaning, loadSurah, type SurahMeanings } from './meanings';
+import { MEANINGS_ON, getMeaning, loadSurah, type SurahMeanings } from './meanings';
 
 /**
  * بطاقة الكلمة: المس كلمة في المصحف فتظهر معناها (من غريب القرآن) وإعرابها وتصريفها.
@@ -56,7 +56,7 @@ export function WordCard({ sura, ayah, words, wi, onPick }: { sura: number; ayah
   }, [sura, ayah]);
 
   useEffect(() => {
-    if (sura !== 2) {
+    if (!MEANINGS_ON || sura !== 2) {
       setMData(null);
       return;
     }
@@ -70,7 +70,7 @@ export function WordCard({ sura, ayah, words, wi, onPick }: { sura: number; ayah
   }, [sura]);
 
   // معنى الكلمة من جدول البقرة المسند (كلمة برقمها في الآية)
-  const mRow = sura === 2 && mData && wi != null ? getMeaning(mData, ayah, wi + 1) : null;
+  const mRow = MEANINGS_ON && sura === 2 && mData && wi != null ? getMeaning(mData, ayah, wi + 1) : null;
   useEffect(() => setShowSrc(false), [wi, ayah]);
 
   const w = wi != null ? words[wi] : null;

@@ -10,6 +10,13 @@ export type MeaningRow = { meaning: string; flagged: boolean; status: string; so
 type Raw = { m?: string; s?: string; src?: string; q?: string };
 export type SurahMeanings = { surah: number; name?: string; count?: number; words: Record<string, Record<string, Raw>> };
 
+/**
+ * المشروع موقوف مؤقتًا بقرار المستخدم («الغي مشروع المعاني موقتا»).
+ * الكود والبيانات مكانهم — الرجوع بمفتاح واحد: MEANINGS_ON = true.
+ * ولحد ما يرجع، الكلمة اللي مش في «غريب القرآن» بترجع للرسالة القديمة زي الأول.
+ */
+export const MEANINGS_ON = false;
+
 const DATA_URL = '/quran/baqarah-meanings.json';
 let cache: SurahMeanings | null = null;
 let pending: Promise<SurahMeanings> | null = null;
