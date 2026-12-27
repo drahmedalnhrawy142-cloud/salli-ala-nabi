@@ -10,6 +10,7 @@ import { EXTRA, EXTRA_LIST } from './battles2';
 type RGB = [number, number, number];
 export type BattleId =
   | 'badr' | 'uhud' | 'khandaq'
+  | 'saweeq' | 'dhiamr' | 'hamra' | 'riqa' | 'mawid' | 'dumat' | 'qada'
   | 'qaynuqa' | 'nadir' | 'qurayza' | 'muraysi' | 'hudaybiyah' | 'khaybar' | 'mutah' | 'fath' | 'hunayn' | 'taif' | 'tabuk';
 export type Fact = { k: string; v: string; src: string };
 export type Battle = {

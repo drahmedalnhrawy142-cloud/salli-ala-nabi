@@ -57,6 +57,69 @@ function buildStory0(b: Battle): Story {
   const qAll = (o: [number, number]) => ({ q: o, qh: o, qc: o, qa: o, qb: o });
 
   switch (b.id) {
+    case 'saweeq':
+      return {
+        init: { q: [0, -300], qh: [0, -300], m: [0, 300] },
+        chapters: [
+          C('١ — الإغارة على العريض', ['ركب قريش', 'الحدث'], [0, -50, 140], { q: Z, qh: Z }, { march: 0.6, gallop: 0.5 }),
+          C('٢ — المسلمون في الأثر', ['المسلمون'], [0, 40, 180], { m: Z }, { march: 0.8 }),
+          N(0, { q: [0, -260], qh: [0, -260] }, { gallop: 0.7 }, { title: '٣ — هروب وجُرُب السويق' }),
+        ],
+      };
+    case 'dhiamr':
+      return {
+        init: { m: [0, 300], mh: [0, 300] },
+        chapters: [
+          C('١ — الخروج', ['المسلمون', 'السبب'], [0, 70, 150], { m: Z, mh: Z }, { march: 0.8, gallop: 0.3 }),
+          N(0, undefined, undefined, { title: '٢ — تفرّقوا في الجبال' }),
+        ],
+      };
+    case 'hamra':
+      return {
+        init: { m: [0, 280] },
+        chapters: [
+          C('١ — الخروج صبيحة أحد', ['المسلمون', 'الموضع', 'اللواء'], [0, 30, 150], { m: Z }, { march: 0.7 }),
+          N(0, undefined, { march: 0.1 }, { title: '٢ — ثلاث ليال والنيران' }),
+          C('٣ — النتيجة', ['نتيجتها'], [0, 0, 220], undefined, undefined),
+        ],
+      };
+    case 'riqa':
+      return {
+        init: { m: [0, 300], mc: [0, 300] },
+        chapters: [
+          C('١ — المسير الشاق', ['المسلمون', 'الرواحل'], [0, 70, 150], { m: Z, mc: Z }, { march: 0.9 }),
+          N(0, undefined, { march: 0.2 }, { title: '٢ — نخل وصلاة الخوف' }),
+          C('٣ — التسمية والنتيجة', ['التسمية', 'القتال'], [0, 0, 240], undefined, undefined),
+        ],
+      };
+    case 'mawid':
+      return {
+        init: { m: [0, -300], mh: [0, -300], q: [0, 300], qh: [0, 300] },
+        chapters: [
+          C('١ — الموعد', ['الموعد', 'المسلمون'], [0, -50, 220], { m: Z, mh: Z }, { march: 0.8, gallop: 0.4 }),
+          C('٢ — قريش في الطريق', ['قريش', 'سبب رجوع أبي سفيان'], [0, 150, 220], { q: Z, qh: Z }, { march: 0.6, gallop: 0.5 }),
+          { title: '٣ — يرجعون', text: F('سبب رجوع أبي سفيان').text, src: F('سبب رجوع أبي سفيان').src, at: [0, 120, 240], to: { q: [0, 380], qh: [0, 380] }, snd: { march: 0.5, gallop: 0.4 } },
+          C('٤ — الانتظار', ['الانتظار'], [0, -40, 200], undefined, undefined),
+        ],
+      };
+    case 'dumat':
+      return {
+        init: { m: [0, 400] },
+        chapters: [
+          C('١ — الخروج', ['المسلمون', 'المسافة', 'الدليل'], [0, 80, 200], { m: Z }, { march: 0.9 }),
+          N(0, undefined, undefined, { title: '٢ — السير ليلًا' }),
+          C('٣ — النتيجة', ['النتيجة'], [0, -40, 220], undefined, undefined),
+        ],
+      };
+    case 'qada':
+      return {
+        init: { m: [0, 320], mc: [0, 320] },
+        chapters: [
+          C('١ — الوصول إلى مكة', ['العدد', 'الهدي', 'المدة'], [0, 70, 200], { m: Z, mc: Z }, { march: 0.7 }),
+          N(0, undefined, undefined, { title: '٢ — إظهار القوة' }),
+          C('٣ — السلاح والأمن', ['السلاح', 'قريش'], [0, -30, 220], undefined, undefined),
+        ],
+      };
     case 'badr':
       return {
         init: { ...qAll([0, 260]), ...mAll([0, -230]) },
