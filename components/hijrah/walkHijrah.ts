@@ -420,6 +420,11 @@ export function buildWalkWorld(): WalkWorld {
   // انعكاس خفيف جوّه التجويف عشان خامة الصخر تبان — مش مصدر نور حقيقي
   lights.push({ x: CX + 1.4, z: CZ + 0.3, y: 1.1, intensity: 1.5, distance: 6.5, color: 0xbdac93 });
 
+  // سرير أرضي بسيط: دكة طين وحصير ومخدّة قماش — بدل موديل السرير اللي كان بيبان بمرتبة مودرن
+  prims.push({ id: 'bed_base', kind: 'box', x: -1.3, z: 12.0, w: 1.9, d: 0.92, h: 0.3, y: 0.15, color: [0x6b, 0x4a, 0x36], flat: true, rough: 1 });
+  prims.push({ id: 'bed_mat', kind: 'box', x: -1.3, z: 12.0, w: 1.72, d: 0.78, h: 0.07, y: 0.33, color: [0x8a, 0x6a, 0x4a], flat: true, rough: 1 });
+  prims.push({ id: 'bed_pillow', kind: 'box', x: -1.95, z: 12.0, w: 0.42, d: 0.3, h: 0.12, y: 0.42, rot: 6, color: [0x9a, 0x82, 0x62], flat: true, rough: 1 });
+
   const notes: WalkNote[] = [
     {
       x: 0,
@@ -495,8 +500,8 @@ export function buildWalkWorld(): WalkWorld {
         { url: '/models/firewood.glb', x: 1.9, z: 9.6, rot: 20, scale: 0.6 },
         { url: '/models/lamp-stand.glb', x: -0.6, z: 7.3, rot: 0, scale: 0.75 },
         // جوّه البيت: سجادة، سرير، جرار
-        { url: '/models/rug.glb', x: 0.2, z: 10.6, rot: 0, scale: 0.8 },
-        { url: '/models/bed-cot.glb', x: -1.3, z: 12.0, rot: 0, scale: 0.8, anim: 'tick', animSpeed: 0.35 },
+        { url: '/models/rug.glb', x: 0.2, z: 10.6, rot: 0, scale: 0.8, tint: 0xb08a5e },
+        
         { url: '/models/jars-three.glb', x: 2.0, z: 12.3, rot: 30, scale: 0.9 },
         // نخلة بلدي حقيقية في الشارع، أنيميشن «tick» هوا خفيف — أعلى من البيت (٧.١م مقابل ٢.٧م)
         { url: '/models/palm-date-dactylifera.glb', x: -1.9, z: 6.6, rot: 24, scale: 0.58, anim: 'tick', animSpeed: 0.5 },
