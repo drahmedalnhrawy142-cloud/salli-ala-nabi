@@ -23,6 +23,7 @@ type YTPlayer = {
   setOption?: (module: string, option: string, value: unknown) => void;
   setSize?: (w: number, h: number) => void;
   getIframe?: () => HTMLIFrameElement;
+  getPlayerState?: () => number;
 };
 
 type YTGlobal = {
@@ -77,8 +78,11 @@ export function HijrahFilm() {
   const [trackId, setTrackId] = useState('ar');
   const [cap, setCap] = useState('');
   const host = useRef<HTMLDivElement | null>(null);
+  const wrap = useRef<HTMLDivElement | null>(null);
   // لو الـAPI ما جاش أصلًا (شبكة بتحجب youtube.com/iframe_api) الفيلم لازم يشتغل برضه
   const [apiFailed, setApiFailed] = useState(false);
+  /** المشغّل فتح بس الفيلم مش شغّال (autoplay اتمنع أو الشبكة بطيئة): بنعرض زرار تشغيل بتاعنا */
+  const [stalled, setStalled] = useState(false);
   const player = useRef<YTPlayer | null>(null);
   const trackRef = useRef(trackId);
   trackRef.current = trackId;
@@ -109,6 +113,7 @@ export function HijrahFilm() {
           playsinline: 1,
           iv_load_policy: 3,
           cc_load_policy: 0,
+          host: 'https://www.youtube-nocookie.com',
           hl: 'ar',
           origin: window.location.origin,
         },
@@ -129,9 +134,15 @@ export function HijrahFilm() {
           },
         },
       });
+      const born = Date.now();
       tick = window.setInterval(() => {
         const p = player.current;
         if (!p || typeof p.getCurrentTime !== 'function') return;
+        try {
+          const st = p.getPlayerState?.() ?? -1;
+          if (st === 1) setStalled(false);
+          else if (st !== 3 && Date.now() - born > 6000) setStalled(true);
+        } catch {}
         const tr = TRACKS.find((x) => x.id === trackRef.current);
         const next = cueAt(tr, p.getCurrentTime() || 0);
         setCap((c) => (c === next ? c : next));
@@ -177,6 +188,31 @@ export function HijrahFilm() {
     };
   }, [open, fit]);
 
+  /** ملء الشاشة + قفل الاتجاه على الأفقي لو المتصفح بيسمح (أندرويد بيسيبه، iOS غالبًا لأ) */
+  const goFullscreen = useCallback(async () => {
+    const el = wrap.current as (HTMLDivElement & { webkitRequestFullscreen?: () => Promise<void> }) | null;
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (el?.requestFullscreen) await el.requestFullscreen();
+      else if (el?.webkitRequestFullscreen) await el.webkitRequestFullscreen();
+    } catch {}
+    try {
+      const so = (screen as unknown as { orientation?: { lock?: (o: string) => Promise<void> } }).orientation;
+      if (so?.lock && document.fullscreenElement) await so.lock('landscape');
+    } catch {}
+    window.setTimeout(fit, 250);
+    window.setTimeout(fit, 900);
+  }, [fit]);
+
+  useEffect(() => {
+    const onFs = () => {
+      window.setTimeout(fit, 250);
+      window.setTimeout(fit, 900);
+    };
+    document.addEventListener('fullscreenchange', onFs);
+    return () => document.removeEventListener('fullscreenchange', onFs);
+  }, [fit]);
+
   const toggleSound = useCallback(() => {
     setSound((v) => {
       const next = !v;
@@ -202,8 +238,43 @@ export function HijrahFilm() {
 
   // على body مباشرةً: الفيلم لازم يغطي شريط التنقّل السفلي كمان، مش بس محتوى القسم
   return createPortal(
-    <div dir="rtl" style={{ position: 'fixed', inset: 0, zIndex: 50000, background: '#000' }}>
-      <div ref={host} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
+    <div ref={wrap} dir="rtl" style={{ position: 'fixed', inset: 0, zIndex: 50000, background: '#000' }}>
+      {/* الفيلم ١٦:٩ أفقي: على شاشة بالطول بيبقى شريط متمركز بخلفية سودا — مش مليان مستحيل */}
+      <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#000' }}>
+        <div ref={host} style={{ width: 'min(100%, calc(100dvh * 16 / 9))', aspectRatio: '16 / 9', maxHeight: '100%' }} />
+      </div>
+      {stalled && !apiFailed && (
+        <button
+          onClick={() => {
+            try {
+              player.current?.playVideo();
+              player.current?.unMute();
+            } catch {}
+            setSound(true);
+            setStalled(false);
+          }}
+          style={{
+            position: 'absolute',
+            left: '50%',
+            top: '50%',
+            transform: 'translate(-50%, -50%)',
+            padding: '16px 30px',
+            borderRadius: 16,
+            border: '1.5px solid rgba(227,201,139,.9)',
+            background: 'rgba(12,10,8,.88)',
+            color: '#f4e7c8',
+            fontFamily: 'inherit',
+            fontSize: 17,
+            lineHeight: 1.5,
+            cursor: 'pointer',
+            boxShadow: '0 6px 26px rgba(0,0,0,.6)',
+            textAlign: 'center',
+          }}
+        >
+          <span style={{ display: 'block', fontFamily: 'var(--f-amiri), serif', fontSize: 19, color: '#e3c98b' }}>▶ شغّل الفيلم</span>
+          <span style={{ display: 'block', fontSize: 12, color: '#a49b86', marginTop: 4 }}>الفيلم جاهز — اضغط للتشغيل</span>
+        </button>
+      )}
       {apiFailed && (
         <iframe
           src={`https://www.youtube-nocookie.com/embed/${VIDEO_ID}?autoplay=1&mute=1&controls=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&cc_load_policy=0&hl=ar`}
@@ -250,6 +321,9 @@ export function HijrahFilm() {
           aria-label={sound ? 'اكتم الصوت' : 'شغّل الصوت'}
         >
           {sound ? '🔊 الصوت شغال' : '🔇 شغّل الصوت'}
+        </button>
+        <button onClick={goFullscreen} style={{ ...btn, pointerEvents: 'auto' }} aria-label="ملء الشاشة أفقي">
+          ⛶ ملء الشاشة
         </button>
         {HAS_SUBS && (
         <label style={{ ...btn, pointerEvents: 'auto', display: 'flex', alignItems: 'center', gap: 6, padding: '6px 10px' }}>
