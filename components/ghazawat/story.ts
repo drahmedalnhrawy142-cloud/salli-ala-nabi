@@ -237,13 +237,28 @@ function buildStory0(b: Battle): Story {
           C('٣ — الجلاء', ['الجلاء'], [0, -20, 240], undefined, undefined),
         ],
       };
-    default:
+    case 'dhiqarad':
       return {
-        init: { m: [0, 250] },
+        init: { m: [0, 330], qh: [0, 30], qc: [0, 30] },
         chapters: [
-          C('١ — الحصار', ['الحصار'], [0, 0, 200], { m: Z }, { march: 0.7, siege: 0.6 }),
+          C('١ — الإغارة على اللقاح', ['السبب', 'المغيرون', 'أول من علم'], [0, -40, 140], { qh: [0, -150], qc: [0, -150] }, { gallop: 0.8 }),
+          C('٢ — النداء والخروج', ['النداء', 'المسلمون'], [0, 60, 180], { m: Z }, { march: 0.8, gallop: 0.6 }),
+          N(0, { qh: [0, -330], qc: [0, -330] }, { gallop: 0.6 }, { title: '٣ — في الأثر' }),
+          C('٤ — المدة', ['المدة', 'الترتيب'], [0, 0, 240], undefined, undefined),
         ],
       };
+    default: {
+      // قالب عام من بيانات الغزوة نفسها: خروج، ثم الموقف الموثّق، ثم النتيجة
+      const keys = b.facts.map((f) => f.k);
+      const first = keys.slice(0, 2);
+      const last = keys.find((k) => k === 'النتيجة') ?? keys[keys.length - 1];
+      const fleeing: Chapter['to'] = { q: [0, -330], qh: [0, -330], qc: [0, -330] };
+      const chapters: Chapter[] = [C('١ — الخروج', first, [0, 40, 200], { m: Z, mh: Z, mc: Z }, { march: 0.8, gallop: 0.3 })];
+      if (b.notes.length) chapters.push(N(0, undefined, { march: 0.2 }, { title: '٢ — ' + b.notes[0].title }));
+      chapters.push(C(`${chapters.length + 1} — النتيجة`, [last], [0, 0, 240], undefined, undefined));
+      void fleeing;
+      return { init: { m: [0, 300], mh: [0, 300], mc: [0, 300] }, chapters };
+    }
   }
 }
 

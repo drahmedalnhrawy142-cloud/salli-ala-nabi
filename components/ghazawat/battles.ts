@@ -10,6 +10,7 @@ import { EXTRA, EXTRA_LIST } from './battles2';
 type RGB = [number, number, number];
 export type BattleId =
   | 'badr' | 'uhud' | 'khandaq'
+  | 'wadan' | 'buwat' | 'ushayra' | 'safwan' | 'sulaym' | 'buhran' | 'lahyan' | 'dhiqarad' | 'wadiqura'
   | 'saweeq' | 'dhiamr' | 'hamra' | 'riqa' | 'mawid' | 'dumat' | 'qada'
   | 'qaynuqa' | 'nadir' | 'qurayza' | 'muraysi' | 'hudaybiyah' | 'khaybar' | 'mutah' | 'fath' | 'hunayn' | 'taif' | 'tabuk';
 export type Fact = { k: string; v: string; src: string };
@@ -376,9 +377,11 @@ export function buildBattle(id: Battle['id']): Battle {
   if (id === 'khandaq') return dress(khandaq());
   return dress(EXTRA[id]());
 }
-export const BATTLE_LIST: { id: Battle['id']; label: string }[] = [
+const ORDER: string[] = ['wadan','buwat','ushayra','safwan','badr','sulaym','qaynuqa','saweeq','dhiamr','buhran','uhud','hamra','nadir','riqa','mawid','dumat','muraysi','khandaq','qurayza','lahyan','dhiqarad','hudaybiyah','khaybar','wadiqura','qada','mutah','fath','hunayn','taif','tabuk'];
+const UNSORTED: { id: Battle['id']; label: string }[] = [
   { id: 'badr', label: 'بدر' },
   { id: 'uhud', label: 'أحد' },
   { id: 'khandaq', label: 'الخندق' },
   ...EXTRA_LIST,
 ];
+export const BATTLE_LIST: { id: Battle['id']; label: string }[] = [...UNSORTED].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
