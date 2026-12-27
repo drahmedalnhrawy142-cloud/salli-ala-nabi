@@ -18,6 +18,9 @@ type YTPlayer = {
   unMute: () => void;
   getCurrentTime: () => number;
   destroy: () => void;
+  /** إلغاء تحميل موديول (captions/cc): بيقفل كابشن يوتيوب نفسه */
+  unloadModule?: (m: string) => void;
+  setOption?: (module: string, option: string, value: unknown) => void;
 };
 
 type YTGlobal = {
@@ -42,6 +45,16 @@ function loadApi(): Promise<void> {
     document.head.appendChild(s);
   });
   return apiPromise;
+}
+
+/** كابشن يوتيوب بيتقفل بالكامل: الترجمة الوحيدة اللي تظهر هي بتاعتنا */
+function killYouTubeCaptions(p: YTPlayer) {
+  try {
+    p.unloadModule?.('captions');
+    p.unloadModule?.('cc');
+    p.setOption?.('captions', 'track', {});
+    p.setOption?.('captions', 'reload', true);
+  } catch {}
 }
 
 const btn: React.CSSProperties = {
@@ -84,10 +97,20 @@ export function HijrahFilm() {
           modestbranding: 1,
           playsinline: 1,
           iv_load_policy: 3,
+          cc_load_policy: 0,
           hl: 'ar',
           origin: window.location.origin,
         },
-        events: { onReady: (e: { target: YTPlayer }) => e.target.playVideo() },
+        events: {
+          onReady: (e: { target: YTPlayer }) => {
+            killYouTubeCaptions(e.target);
+            e.target.playVideo();
+          },
+          // يوتيوب بيرجّع الكابشن لو المشغّل عمل reload أو الزائر غيّر الحالة — بنقفله كل مرة
+          onStateChange: (e: { target: YTPlayer; data: number }) => {
+            if (e.data === 1 || e.data === 2 || e.data === 3 || e.data === 5) killYouTubeCaptions(e.target);
+          },
+        },
       });
       tick = window.setInterval(() => {
         const p = player.current;
