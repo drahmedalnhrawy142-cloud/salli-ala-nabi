@@ -121,7 +121,7 @@ export default function GhazawatSite() {
         <p style={{ margin: '2px 0 0', fontSize: 12, color: INK2 }}>{b.when}</p>
       </div>
       <div style={{ display: 'flex', justifyContent: 'center', padding: '4px 10px' }}>
-        <div style={{ display: 'flex', gap: 3, background: CARD, border: `1px solid ${LINE}`, borderRadius: 11, padding: 3 }}>
+        <div style={{ display: 'flex', gap: 3, background: CARD, border: `1px solid ${LINE}`, borderRadius: 11, padding: 3, flexWrap: 'wrap', justifyContent: 'center' }}>
           {BATTLE_LIST.map((x) => (
             <button key={x.id} aria-pressed={bid === x.id} onClick={() => setBid(x.id)} style={seg(bid === x.id)}>
               {x.label}

@@ -5,11 +5,15 @@
 import type { Label, Prim } from '../scene3d/renderer';
 import type { WalkNote } from '../scene3d/WalkTour';
 import { camel } from '../madinah/scenes1';
+import { EXTRA, EXTRA_LIST } from './battles2';
 
 type RGB = [number, number, number];
+export type BattleId =
+  | 'badr' | 'uhud' | 'khandaq'
+  | 'qaynuqa' | 'nadir' | 'qurayza' | 'muraysi' | 'hudaybiyah' | 'khaybar' | 'mutah' | 'fath' | 'hunayn' | 'taif' | 'tabuk';
 export type Fact = { k: string; v: string; src: string };
 export type Battle = {
-  id: 'badr' | 'uhud' | 'khandaq';
+  id: BattleId;
   name: string;
   when: string;
   ratio: string;
@@ -21,15 +25,15 @@ export type Battle = {
   cams: { id: string; label: string; cam: { theta: number; phi: number; r: number; tx: number; ty: number; tz: number } }[];
 };
 
-const SAND: RGB = [214, 196, 156];
-const MTN: RGB = [150, 98, 74];
-const MUS: RGB = [238, 232, 214]; // عمائم المسلمين بيضاء
-const QUR: RGB = [92, 70, 58]; // قريش وحلفاؤها: داكن للتمييز
-const ARMOR: RGB = [128, 132, 138];
+export const SAND: RGB = [214, 196, 156];
+export const MTN: RGB = [150, 98, 74];
+export const MUS: RGB = [238, 232, 214]; // عمائم المسلمين بيضاء
+export const QUR: RGB = [92, 70, 58]; // قريش وحلفاؤها: داكن للتمييز
+export const ARMOR: RGB = [128, 132, 138];
 
 let uid = 0;
 /** مقاتل مبسّط بلا ملامح: ثوب وصدر ورأس وعمامة. */
-function soldier(x: number, z: number, side: 'm' | 'q', i: number, armored = false): Prim[] {
+export function soldier(x: number, z: number, side: 'm' | 'q', i: number, armored = false): Prim[] {
   const id = `s${uid++}`;
   const robe: RGB = side === 'm' ? [226 - (i % 3) * 10, 218 - (i % 3) * 10, 196 - (i % 3) * 8] : [176 - (i % 4) * 8, 150 - (i % 4) * 8, 118 - (i % 4) * 6];
   return [
@@ -39,7 +43,7 @@ function soldier(x: number, z: number, side: 'm' | 'q', i: number, armored = fal
   ];
 }
 
-function horse(x: number, z: number, rot: number, tone = 0): Prim[] {
+export function horse(x: number, z: number, rot: number, tone = 0): Prim[] {
   const id = `h${uid++}`;
   const a = (rot * Math.PI) / 180;
   const fx = Math.cos(a);
@@ -66,7 +70,7 @@ function horse(x: number, z: number, rot: number, tone = 0): Prim[] {
 }
 
 /** صفوف مقاتلين في مستطيل مركزه (cx,cz). */
-function block(cx: number, cz: number, w: number, d: number, n: number, side: 'm' | 'q', armoredN = 0): Prim[] {
+export function block(cx: number, cz: number, w: number, d: number, n: number, side: 'm' | 'q', armoredN = 0): Prim[] {
   const out: Prim[] = [];
   const cols = Math.max(1, Math.round(Math.sqrt((n * w) / d)));
   const rows = Math.ceil(n / cols);
@@ -80,7 +84,7 @@ function block(cx: number, cz: number, w: number, d: number, n: number, side: 'm
   return out;
 }
 
-const ground = (id: string, w: number, d: number, cx = 0, cz = 0): Prim => ({ id, kind: 'box', x: cx, z: cz, w, d, h: 0.1, y: -0.1, color: SAND, tex: 'plaster' });
+export const ground = (id: string, w: number, d: number, cx = 0, cz = 0): Prim => ({ id, kind: 'box', x: cx, z: cz, w, d, h: 0.1, y: -0.1, color: SAND, tex: 'plaster' });
 
 function dune(id: string, x: number, z: number, w: number, d: number, h: number): Prim[] {
   return [
@@ -276,10 +280,14 @@ function khandaq(): Battle {
 
 export function buildBattle(id: Battle['id']): Battle {
   uid = 0;
-  return id === 'badr' ? badr() : id === 'uhud' ? uhud() : khandaq();
+  if (id === 'badr') return badr();
+  if (id === 'uhud') return uhud();
+  if (id === 'khandaq') return khandaq();
+  return EXTRA[id]();
 }
 export const BATTLE_LIST: { id: Battle['id']; label: string }[] = [
   { id: 'badr', label: 'بدر' },
   { id: 'uhud', label: 'أحد' },
   { id: 'khandaq', label: 'الخندق' },
+  ...EXTRA_LIST,
 ];
