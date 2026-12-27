@@ -912,9 +912,14 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
           if (!src || disposed) continue;
           const o = src.scene.clone(true);
           o.userData.prop = pr.url.split('/').pop();
-          o.position.set(pr.x, pr.y ?? 0, pr.z);
-          o.rotation.y = ((pr.rot ?? 0) * Math.PI) / 180;
-          o.scale.setScalar(pr.scale ?? 1);
+          // التحويل بيتحط على Group حاوية: بعض الموديلات فيها إزاحة مدمجة على الجذر
+          // (الجمل مثلًا) فكانت بتلغي المكان والدوران والحجم اللي في الكود
+          const holder = new THREE.Group();
+          holder.userData.prop = o.userData.prop;
+          holder.position.set(pr.x, pr.y ?? 0, pr.z);
+          holder.rotation.y = ((pr.rot ?? 0) * Math.PI) / 180;
+          holder.scale.setScalar(pr.scale ?? 1);
+          holder.add(o);
           o.traverse((n) => {
             const m = n as import('three').Mesh;
             if (m.isMesh) {
@@ -945,7 +950,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
               propMixers.push(mixer);
             }
           }
-          scene.add(o);
+          scene.add(holder);
         }
       } catch {}
     })();
