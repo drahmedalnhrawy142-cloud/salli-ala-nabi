@@ -466,6 +466,8 @@ export const UI_EN: Record<string, string> = {
  "الهجرة إلى الحبشة": "Emigration to Abyssinia",
  "الهجرة إلى المدينة": "Emigration to Madinah",
  "الهجرة — المشي في الشارع": "Emigration — walk the street",
+ "رحلة النبي محمد ﷺ من مكة إلى المدينة — فيلم واقع افتراضي ٣٦٠°": "The journey of Prophet Muhammad ﷺ from Makkah to Madinah — a 360° VR film",
+ "الصوت مكتوم افتراضيًا — اضغط «🔇 شغّل الصوت» تسمعه.": "Sound is off by default — tap “🔇 Play sound” to hear it.",
  "بايع الصحابة بيعة الرضوان، وعُقد صلح مع قريش سمّاه القرآن «فتحًا مبينًا».": "The Companions pledged allegiance in the Pledge of Ridwan, and a treaty was made with Quraysh that the Quran called \"a clear victory.\"",
  "بايعه وفد من الأنصار بمنى في موسم الحج على نصرته وحمايته.": "A delegation of the Ansar pledged allegiance to him at Mina during the Hajj season to support and protect him.",
  "بعد ٣ سنوات": "After 3 years",

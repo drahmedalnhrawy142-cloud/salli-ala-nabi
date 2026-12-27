@@ -105,6 +105,9 @@ export function HijrahFilm() {
         f.style.top = top + 'px';
         f.style.width = w + 'px';
         f.style.height = h + 'px';
+        // المشغّل بيقرا مقاسه من خصائص width/height كمان، مش من الـCSS بس
+        f.setAttribute('width', String(w));
+        f.setAttribute('height', String(h));
       }
     } catch {}
   }, []);
