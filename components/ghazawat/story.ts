@@ -13,12 +13,33 @@ export type Chapter = {
   /** إزاحة كل مجموعة عند نهاية اللقطة (نسبةً لموضعها النهائي المرسوم) */
   to?: Record<string, [number, number]>;
   snd?: Snd;
+  /** منظور أول: كاميرا بعين مقاتل داخل الصف تتقدّم نحو الخصم */
+  pov?: boolean;
 };
 export type Story = { init: Record<string, [number, number]>; chapters: Chapter[] };
 
 const REP = 'حركة الصفوف هنا تمثيلية.';
 
 export function buildStory(b: Battle): Story {
+  return withPov(buildStory0(b));
+}
+
+function withPov(st: Story): Story {
+  const hasEnemy = [...storyGroups(st)].some((g) => g.startsWith('q'));
+  const k = st.chapters.findIndex((c) => (c.snd?.clash ?? 0) >= 0.8);
+  if (!hasEnemy || k < 0) return st;
+  const c = st.chapters[k];
+  const pov: Chapter = {
+    title: 'منظور أول — من داخل الصفوف',
+    text: `مشهد تمثيلي بعين مقاتل في الصف: الكاميرا تتقدّم مع الصف نحو الخصم، وأعداد الطرفين كما في اللقطة السابقة. ${REP}`,
+    at: c.at,
+    pov: true,
+    snd: { march: 0.5, clash: 1, gallop: 0.5 },
+  };
+  return { ...st, chapters: [...st.chapters.slice(0, k + 1), pov, ...st.chapters.slice(k + 1)] };
+}
+
+function buildStory0(b: Battle): Story {
   const N = (i: number, to?: Chapter['to'], snd?: Snd, over?: Partial<Chapter>): Chapter => {
     const n = b.notes[i];
     return { title: n.title, text: n.text, src: n.src, at: [n.x, n.z, n.r], to, snd, ...over };

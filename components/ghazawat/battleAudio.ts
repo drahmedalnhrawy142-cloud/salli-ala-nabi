@@ -114,6 +114,7 @@ export function createBattleAudio(): BattleAudio | null {
     while (lv.clash > 0.05 && next.clash < t + 0.25) {
       if (next.clash < t) next.clash = t;
       burst(next.clash, 2600 + Math.random() * 2400, 0.05 + Math.random() * 0.08, 0.05 + 0.1 * lv.clash, 'highpass', 1500 + Math.random() * 1800);
+      if (Math.random() < 0.22) burst(next.clash + 0.05, 3200, 0.2, 0.05 * lv.clash, 'bandpass');
       next.clash += (0.55 - 0.45 * lv.clash) * (0.4 + Math.random());
     }
     // حصار: ارتطام حجر بعيد وسهم يمرق أحيانًا

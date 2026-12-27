@@ -29,6 +29,10 @@ export default function GhazawatSite() {
   const [prog, setProg] = useState(0);
   const shots = useMemo(() => buildShots(b), [b]);
   const skipRef = useRef(0);
+  const povRef = useRef(false);
+  const grainRef = useRef<HTMLDivElement | null>(null);
+  const [bar, setBar] = useState(0);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
   const story = useMemo(() => buildStory(b), [b]);
   const audioRef = useRef<BattleAudio | null>(null);
   const [muted, setMuted] = useState(false);
@@ -70,7 +74,7 @@ export default function GhazawatSite() {
       if (!canvas) return;
       try {
         const mod = await import('../makkah/gl3d');
-        const h = await mod.mountMakkah3D(canvas, b.prims, camRef.current, { interactive: true, merge: true, maxPixelRatio: 1.75 });
+        const h = await mod.mountMakkah3D(canvas, b.prims, camRef.current, { interactive: true, merge: true, maxPixelRatio: 1.75, air: { fogNear: 260, fogFar: 2400, fogColor: 0xe8dcc0, horizon: 0.7, dust: 500, overlay: false } });
         if (dead) {
           h?.dispose();
           return;
@@ -108,6 +112,14 @@ export default function GhazawatSite() {
     const au = createBattleAudio();
     audioRef.current = au;
     au?.setMuted(mutedRef.current);
+    {
+      // شريط سينمائي: ٢٫٣٩:١ على الشاشات العريضة، وأضيق قليلًا على الهاتف الطولي
+      const r = wrapRef.current?.getBoundingClientRect();
+      if (r) {
+        const ratio = Math.max(1.5, Math.min(2.39, (r.width / r.height) * 1.6));
+        setBar(Math.max(0, (r.height - r.width / ratio) / 2));
+      }
+    }
     applyOffsets(0, 0);
     const step = (now: number) => {
       if (skipRef.current) {
@@ -133,7 +145,14 @@ export default function GhazawatSite() {
       applyOffsets(i, el / sh.dur);
       const snd = i >= 1 && i <= story.chapters.length ? story.chapters[i - 1].snd : undefined;
       audioRef.current?.set(snd ?? {});
-      const c = lerpCam(sh.from, sh.to, el / sh.dur);
+      povRef.current = !!sh.pov;
+      let c = lerpCam(sh.from, sh.to, sh.pov ? el / sh.dur + 0.06 * Math.sin((el / sh.dur) * Math.PI * 2) : el / sh.dur);
+      if (sh.pov) {
+        // كاميرا محمولة باليد: اهتزاز خفيف وارتجاج خطوات
+        const tt = now / 1000;
+        c = { ...c, theta: c.theta + 0.006 * Math.sin(tt * 1.9) + 0.004 * Math.sin(tt * 4.3), phi: c.phi + 0.006 * Math.sin(tt * 2.7), ty: c.ty + 0.05 * Math.abs(Math.sin(tt * 4.4)) };
+      }
+      if (grainRef.current && Math.floor(now / 70) % 2 === 0) grainRef.current.style.backgroundPosition = `${Math.random() * 200}px ${Math.random() * 200}px`;
       camRef.current = c;
       handleRef.current?.setCam(c, true);
       setFade(Math.min(1, Math.min(el, sh.dur - el) / 700));
@@ -144,6 +163,7 @@ export default function GhazawatSite() {
     return () => {
       cancelAnimationFrame(raf);
       setFade(1);
+      povRef.current = false;
       applyOffsets(0, 0, true);
       audioRef.current?.dispose();
       audioRef.current = null;
@@ -178,6 +198,10 @@ export default function GhazawatSite() {
         void makeProjector;
       }
       const lc = labelRef.current;
+      if (povRef.current && lc) {
+        lc.getContext('2d')?.clearRect(0, 0, lc.width, lc.height);
+        return;
+      }
       const lctx = lc ? lc.getContext('2d') : null;
       if (!lc || !lctx) return;
       if (lc.width !== W || lc.height !== H) {
@@ -222,25 +246,27 @@ export default function GhazawatSite() {
         <b style={{ color: '#8a3b3b' }}>مجسّم تعليمي.</b> المجسّمات بلا وجوه ولا يُصوَّر النبي ﷺ. {b.ratio}. الأرقام لها مصادر تحت، ومواضع الصفوف بالضبط استنتاجية إلا ما ذُكر في البطاقات.
       </div>
 
-      <div style={{ position: 'relative', marginTop: 8, height: film ? 'min(66vh, 520px)' : 'min(52vh, 400px)', minHeight: 280, background: '#000' }}>
-        <canvas ref={canvasRef} aria-label={b.name} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', touchAction: 'manipulation' }} />
+      <div style={{ position: 'relative', marginTop: 8, height: film ? 'min(66vh, 520px)' : 'min(52vh, 400px)', minHeight: 280, background: '#000' }} ref={wrapRef}>
+        <canvas ref={canvasRef} aria-label={b.name} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', touchAction: 'manipulation', filter: film ? 'contrast(1.1) saturate(.82) sepia(.16) brightness(.96)' : undefined }} />
         <canvas ref={labelRef} aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', pointerEvents: 'none' }} />
         {film && shots[shotI] && (
           <div style={{ position: 'absolute', inset: 0, pointerEvents: 'auto', direction: 'rtl' }}>
             <div style={{ position: 'absolute', inset: 0, background: '#000', opacity: 1 - fade, transition: 'opacity .1s' }} />
-            <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '9%', background: '#000' }} />
-            <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '30%', background: 'linear-gradient(transparent,#000 55%)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: '0 14px 12px', opacity: fade, color: '#f3e8cf' }}>
+            <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: bar || '9%', background: '#000' }} />
+            <div ref={grainRef} style={{ position: 'absolute', inset: 0, opacity: 0.16, mixBlendMode: 'overlay', pointerEvents: 'none', backgroundImage: "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>\")" }} />
+            <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.5) 100%)' }} />
+            <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, minHeight: bar || '30%', background: bar ? 'linear-gradient(transparent,#000 14px)' : 'linear-gradient(transparent,#000 55%)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: '0 14px 12px', opacity: fade, color: '#f3e8cf' }}>
               <div style={{ fontSize: 16, color: '#e4c46e', marginBottom: 3 }}>{shots[shotI].title}</div>
               <div style={{ fontSize: 12.5, lineHeight: 1.65, whiteSpace: 'pre-line' }}>{shots[shotI].text}</div>
               {shots[shotI].src && <div style={{ fontSize: 9.5, opacity: 0.6, marginTop: 3 }}>المصدر: {shots[shotI].src}</div>}
             </div>
-            <div style={{ position: 'absolute', top: '9%', left: 0, right: 0, height: 2, background: 'rgba(255,255,255,.15)' }}>
+            <div style={{ position: 'absolute', top: bar || '9%', left: 0, right: 0, height: 2, background: 'rgba(255,255,255,.15)' }}>
               <div style={{ width: `${prog * 100}%`, height: '100%', background: '#e4c46e', marginInlineStart: 'auto' }} />
             </div>
-            <button onClick={() => { const m = !mutedRef.current; mutedRef.current = m; setMuted(m); audioRef.current?.setMuted(m); }} style={{ position: 'absolute', top: '11%', right: 10, border: 0, background: 'rgba(0,0,0,.5)', color: '#fff', borderRadius: 8, padding: '6px 10px', fontSize: 12 }}>
+            <button onClick={() => { const m = !mutedRef.current; mutedRef.current = m; setMuted(m); audioRef.current?.setMuted(m); }} style={{ position: 'absolute', top: bar ? bar + 8 : '11%', right: 10, border: 0, background: 'rgba(0,0,0,.5)', color: '#fff', borderRadius: 8, padding: '6px 10px', fontSize: 12 }}>
               {muted ? '🔇 الصوت' : '🔊 الصوت'}
             </button>
-            <button onClick={() => { skipRef.current = 1; }} style={{ position: 'absolute', top: '11%', left: 10, border: 0, background: 'rgba(0,0,0,.5)', color: '#fff', borderRadius: 8, padding: '6px 10px', fontSize: 12 }}>
+            <button onClick={() => { skipRef.current = 1; }} style={{ position: 'absolute', top: bar ? bar + 8 : '11%', left: 10, border: 0, background: 'rgba(0,0,0,.5)', color: '#fff', borderRadius: 8, padding: '6px 10px', fontSize: 12 }}>
               التالي ⏭
             </button>
           </div>
