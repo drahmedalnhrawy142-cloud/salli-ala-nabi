@@ -484,7 +484,7 @@ export function buildWalkWorld(): WalkWorld {
         { url: '/models/palm-date-dactylifera.glb', x: -1.9, z: 6.6, rot: 24, scale: 0.58, anim: 'tick', animSpeed: 0.5 },
         // جمل عربي بره بعيد في الشارع، بيمشي (Walk)
         // الجمل متوقف لحد ما نحل إزاحة الميش عن نقطة الأصل (أنيميشن Walk فيه ٢٦ مسار إزاحة)
-        { url: '/models/camel-dromedary.glb', x: 3.2, z: 5.2, rot: 290, scale: 0.82, anim: 'Walk', animSpeed: 0.9 },
+        { url: '/models/camel-dromedary.glb', x: 0.9, z: 3.4, rot: 100, scale: 0.74, anim: 'Walk', animSpeed: 0.9 },
       ],
       air: {
         fogNear: 9,

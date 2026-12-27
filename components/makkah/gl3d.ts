@@ -907,10 +907,13 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
         // كل الملفات بالتوازي: التحميل المتسلسل بيخلي كل موديل يستنى اللي قبله
         const urls = Array.from(new Set((opts.props ?? []).map((p) => p.url)));
         await Promise.all(urls.map(get));
-        for (const pr of opts.props ?? []) {
+        // SkeletonUtils.clone: الموديلات اللي فيها هيكل عظمي (الجمل) لازم تتبني بـskinning
+        // جديد، وإلا الميش بيرسم على مكان الهيكل الأصلي (نقطة الصفر) ويلغي المكان اللي في الكود
+        const { clone: skClone } = await import('three/examples/jsm/utils/SkeletonUtils.js');
+        await Promise.all((opts.props ?? []).map(async (pr) => {
           const src = await get(pr.url);
-          if (!src || disposed) continue;
-          const o = src.scene.clone(true);
+          if (!src || disposed) return;
+          const o = skClone(src.scene) as import('three').Object3D;
           o.userData.prop = pr.url.split('/').pop();
           // التحويل بيتحط على Group حاوية: بعض الموديلات فيها إزاحة مدمجة على الجذر
           // (الجمل مثلًا) فكانت بتلغي المكان والدوران والحجم اللي في الكود
@@ -951,7 +954,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
             }
           }
           scene.add(holder);
-        }
+        }));
       } catch {}
     })();
   }
