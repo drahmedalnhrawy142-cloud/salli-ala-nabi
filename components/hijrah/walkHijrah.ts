@@ -321,6 +321,21 @@ export function buildWalkWorld(): WalkWorld {
   }
   // العتبة: كتلة واحدة كبيرة غير منتظمة بتعدّي فوق الفتحة (تحتها ٢.٣م خلوص)
   slab('cv_head', CX - 3.0, CZ, 1.3, 2.5, 1.3, 2.3, 0.5, 707);
+  // صخور تحت وش العتبة: تكسر الخط الأفقي والشريط المنوّر
+  for (let i = 0; i < 5; i++) {
+    const n = i * 73 + 2201;
+    rock(
+      `cv_under${i}`,
+      CX - 3.1 - jit(n + 1) * 0.6,
+      CZ + (jit(n + 2) - 0.5) * 3.2,
+      0.5 + jit(n + 3) * 0.5,
+      0.45 + jit(n + 4) * 0.45,
+      0.3 + jit(n + 5) * 0.35,
+      2.12 + jit(n + 6) * 0.16,
+      jit(n + 7) * 180,
+      0.45 + jit(n + 8) * 0.4,
+    );
+  }
   // تكسير حرف الفتحة: صخور صغيرة ناتية على الجناب وعلى العتبة — عشان الفتحة ما تبقاش مستطيل
   for (let i = 0; i < 6; i++) {
     const n = i * 29 + 907;
@@ -368,22 +383,20 @@ export function buildWalkWorld(): WalkWorld {
       0.66 + jit(n + 15) * 0.3,
     );
   }
-  // حصى صغير على أرض التجويف
-  for (let i = 0; i < 9; i++) {
-    prims.push({
-      id: `cave_st_${i}`,
-      kind: 'box',
-      x: CX + (jit(i + 51) - 0.5) * 4.0,
-      z: CZ + (jit(i + 61) - 0.5) * 3.6,
-      w: 0.2 + jit(i + 71) * 0.16,
-      d: 0.18 + jit(i + 81) * 0.12,
-      h: 0.08 + jit(i + 91) * 0.05,
-      y: 0.17,
-      rot: jit(i + 101) * 180,
-      color: rockTint(0.62 + jit(i + 111) * 0.24),
-      flat: true,
-      rough: 1,
-    });
+  // حصى وصخور صغيرة على أرض التجويف — مضلّعة وواقفة، مش بلاطات
+  for (let i = 0; i < 14; i++) {
+    const n = i * 41 + 1701;
+    rock(
+      `cave_st_${i}`,
+      CX + (jit(n + 1) - 0.5) * 4.2,
+      CZ + (jit(n + 2) - 0.5) * 3.8,
+      0.24 + jit(n + 3) * 0.34,
+      0.22 + jit(n + 4) * 0.3,
+      0.16 + jit(n + 5) * 0.26,
+      0.15,
+      jit(n + 6) * 180,
+      0.55 + jit(n + 7) * 0.45,
+    );
   }
   // النور كله جاي من برّه المدخل: بارد، ومنخفض، عشان يبان على الأرض ويضيع في السقف
   lights.push({ x: CX - 8.0, z: CZ + 0.3, y: 1.7, intensity: 11, distance: 22, color: 0xd6c8b0 });
@@ -435,6 +448,7 @@ export function buildWalkWorld(): WalkWorld {
     start: { x: 0.9, z: -5.5, yaw: Math.atan2(0.35 - 0.9, -5.5 - 8.0) },
     mountOpts: {
       pbr: true,
+      groundSand: false,
       light: {
         exposure: 1.05,
         hemi: 0.55,
@@ -470,7 +484,7 @@ export function buildWalkWorld(): WalkWorld {
         { url: '/models/palm-date-dactylifera.glb', x: -1.9, z: 6.6, rot: 24, scale: 0.58, anim: 'tick', animSpeed: 0.5 },
         // جمل عربي بره بعيد في الشارع، بيمشي (Walk)
         // الجمل متوقف لحد ما نحل إزاحة الميش عن نقطة الأصل (أنيميشن Walk فيه ٢٦ مسار إزاحة)
-        // { url: '/models/camel-dromedary.glb', x: 2.6, z: 3.6, rot: 150, scale: 0.95, anim: 'Walk', animSpeed: 0.9 },
+        { url: '/models/camel-dromedary.glb', x: 3.4, z: 5.0, rot: 112, scale: 0.82, anim: 'Walk', animSpeed: 0.9 },
       ],
       air: {
         fogNear: 9,

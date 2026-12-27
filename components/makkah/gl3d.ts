@@ -37,6 +37,8 @@ type Opts = {
   maxPixelRatio?: number;
   /** خامات مصوّرة حقيقية من مكتبة CC0 بدل الخامات المرسومة بالكود */
   pbr?: boolean;
+  /** خامة الرمل على الأرض الواسعة (افتراضيًا مفعّلة؛ تتقفل لو المشهد عايز أرضه بلونها) */
+  groundSand?: boolean;
   /** خريطة بيئة HDR (CC0) تضيء المشهد من كل جهة بدل الضوء المسطّح */
   env?: string;
   air?: { fogNear?: number; fogFar?: number; fogColor?: number; horizon?: number; dust?: number; overlay?: boolean; skyTop?: number; skyBot?: number; haze?: number; hazeMix?: number };
@@ -741,7 +743,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
     return m;
   };
   // الأرض الواسعة تاخد خامة الرمل الحقيقية بعد ما تكون محمّلة
-  if (pbrSets.sand) ground.material = pbrMat('sand', 0xf2e6cc, 3.5, 60, 60, 1);
+  if (pbrSets.sand && opts.groundSand !== false) ground.material = pbrMat('sand', 0xf2e6cc, 3.5, 60, 60, 1);
   // خامة الكارت: alphaTest فالحواف ما تبقاش مستطيلات رمادية على السما
   const cardCache = new Map<number, import('three').MeshStandardMaterial>();
   const cardMat = (hex: number) => {
