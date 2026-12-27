@@ -3,6 +3,7 @@
 // صفحة محلية للمعاينة فقط (تُحذف قبل أي دفع): مشهد الهجرة — أساس الليل والطين.
 import { useEffect, useMemo, useState } from 'react';
 import { WalkTour } from '../../components/scene3d/WalkTour';
+import { HijrahWalk } from '../../components/hijrah/HijrahWalk';
 import { buildWalkWorld } from '../../components/hijrah/walkHijrah';
 
 export default function HijrahPage() {
@@ -11,8 +12,10 @@ export default function HijrahPage() {
   // وضع كاميرا للتصوير من زاوية معيّنة: ?x=&z=&yaw= (معاينة محلية بس)
   // البناء بيحصل بعد التركيب عشان الـstart يتقرأ متزامن قبل أول تركيب لـWalkTour
   const [start, setStart] = useState<{ x: number; z: number; yaw: number; pitch?: number } | null>(null);
+  const [cardMode, setCardMode] = useState(false);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
+    if (q.get('card') === '1') setCardMode(true);
     const nx = q.get('x'), nz = q.get('z'), ny = q.get('yaw'), np = q.get('p');
     setStart({
       x: nx !== null ? Number(nx) : world.start.x,
@@ -21,6 +24,8 @@ export default function HijrahPage() {
       pitch: np !== null ? Number(np) : 0,
     });
   }, [world]);
+  // معاينة كارت الافتتاح بس: ?card=1
+  if (cardMode) return <HijrahWalk />;
   return (
     <div style={{ position: 'fixed', inset: 0, background: '#0d1220' }}>
       {walk && start ? (
