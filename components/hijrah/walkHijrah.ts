@@ -503,6 +503,9 @@ export function buildWalkWorld(): WalkWorld {
         { url: '/models/rug.glb', x: 0.2, z: 10.6, rot: 0, scale: 0.8, tint: 0xb08a5e },
         
         { url: '/models/jars-three.glb', x: 2.0, z: 12.3, rot: 30, scale: 0.9 },
+        // زير وشوال جنب رجل الدكة: يعمّروا نص الكادر ويخلّوا الأوضة مسكونة
+        { url: '/models/jar-zeer.glb', x: -0.05, z: 12.15, rot: 20, scale: 0.8 },
+        { url: '/models/sack.glb', x: 0.55, z: 12.45, rot: -18, scale: 0.8 },
         // نخلة بلدي حقيقية في الشارع، أنيميشن «tick» هوا خفيف — أعلى من البيت (٧.١م مقابل ٢.٧م)
         { url: '/models/palm-date-dactylifera.glb', x: -1.9, z: 6.6, rot: 24, scale: 0.58, anim: 'tick', animSpeed: 0.5 },
         // جمل عربي بره بعيد في الشارع، بيمشي (Walk)
