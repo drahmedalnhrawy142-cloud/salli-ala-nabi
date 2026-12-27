@@ -159,45 +159,11 @@ export function buildWalkWorld(): WalkWorld {
   lantern('lan1', -1.85, -2.6, prims, lights);
   lantern('lan2', 2.45, 0.2, prims, lights);
   lantern('lan3', -2.95, 4.6, prims, lights);
+  // نور خفيف في نص الشارع: يخلي الأشكال الآدمية تبان بلون الثوب مش silhouette أسود
+  // (شيلت نور الشارع الإضافي: كان بيبطّي أول فريم جدًا — نشوف بديل أخف)
 
-  // ── أشكال آدمية في الشارع: حركة وحياة، من غير وشوش خالص ──
-  // بلبس تقليدي (أثواب وأردية) وألوان ترابية، أحجام مختلفة، ماشية في اتجاهين.
-  // الرأس كتلة واحدة بلا أي ملامح، والمسافة تخلي الشكل silhouette مش وش.
-  const figs: { x: number; z0: number; dir: number; speed: number; s: number; robe: [number, number, number] }[] = [
-    { x: -1.05, z0: -3.5, dir: 1, speed: 0.28, s: 0.97, robe: [0xa8, 0x95, 0x79] },
-    { x: 1.2, z0: -0.6, dir: 1, speed: 0.32, s: 1.0, robe: [0x45, 0x2f, 0x24] },
-    { x: 0.2, z0: 1.9, dir: -1, speed: 0.24, s: 0.92, robe: [0x62, 0x36, 0x2d] },
-    { x: -1.7, z0: 4.4, dir: 1, speed: 0.2, s: 0.86, robe: [0x7a, 0x5c, 0x42] },
-    { x: 1.9, z0: 6.2, dir: -1, speed: 0.22, s: 0.82, robe: [0x4c, 0x3a, 0x2f] },
-    { x: 0.9, z0: 7.4, dir: 1, speed: 0.18, s: 0.78, robe: [0x8c, 0x76, 0x5c] },
-    { x: -0.85, z0: -2.3, dir: 1, speed: 0, s: 1.0, robe: [0x9a, 0x86, 0x6c] },
-  ];
-  // شكل آدمي من بدائيات: رجلين منفصلتين، توب بيتسع من تحت، كتف أعرض من الوسط،
-  // دراعين مجسمين بره الجسم، وراس بغطا مستدير — بلا أي ملامح وش.
-  const SKIN: [number, number, number] = [0xa2, 0x7e, 0x5e];
-  const FIG_PARTS = ['leg0', 'leg1', 'tunic', 'sh', 'arm0', 'arm1', 'neck', 'head', 'wrap', 'drape'] as const;
-  const figIds = (i: number) => FIG_PARTS.map((k) => `fig${i}_${k}`);
-  figs.forEach((f, i) => {
-    const u = f.s; // 1.0 = 1.70 م
-    const c = f.robe;
-    const X = f.x, Z = f.z0;
-    const push = (k: string, o: Record<string, unknown>) => prims.push({ id: `fig${i}_${k}`, flat: true, rough: 1, color: c, ...o } as Prim);
-    // رجلين: كل واحدة مجسم لوحده بفرجة ٩ سم
-    push('leg0', { kind: 'cyl', x: X - 0.085 * u, z: Z, r: 0.058 * u, h: 0.72 * u, y: 0.04, color: c });
-    push('leg1', { kind: 'cyl', x: X + 0.085 * u, z: Z, r: 0.058 * u, h: 0.72 * u, y: 0.04, color: c });
-    // توب بيتسع من تحت (مخروط قاعدته تحت) ويضيق عند الوسط
-    push('tunic', { kind: 'cone', x: X, z: Z, r: 0.26 * u, h: 0.64 * u, y: 0.62, seg: 12 });
-    // كتف أعرض من الوسط
-    push('sh', { kind: 'box', x: X, z: Z, w: 0.42 * u, d: 0.17 * u, h: 0.1 * u, y: 1.22 * u });
-    // دراعين بره الجسم بانحناء بسيط (فوق لتحت مع ميل للقدّام)
-    push('arm0', { kind: 'cyl', x: X - 0.235 * u, z: Z + 0.02, r: 0.048 * u, h: 0.48 * u, y: 0.78 * u, color: c });
-    push('arm1', { kind: 'cyl', x: X + 0.235 * u, z: Z - 0.02, r: 0.048 * u, h: 0.48 * u, y: 0.78 * u, color: c });
-    // رقبة قصيرة، وراس مستدير بغطا (عمامة + طرف شال من ورا)
-    push('neck', { kind: 'cyl', x: X, z: Z, r: 0.045 * u, h: 0.07 * u, y: 1.32 * u, color: SKIN });
-    push('head', { kind: 'cyl', x: X, z: Z, r: 0.088 * u, h: 0.2 * u, y: 1.38 * u, seg: 12, color: SKIN });
-    push('wrap', { kind: 'cyl', x: X, z: Z, r: 0.098 * u, h: 0.1 * u, y: 1.5 * u, seg: 12, color: c });
-    push('drape', { kind: 'box', x: X, z: Z - 0.075 * u, w: 0.17 * u, d: 0.05 * u, h: 0.22 * u, y: 1.34 * u, color: c });
-  });
+  // ── أشكال آدمية: موديلات GLB حقيقية (Polyfork، الوش مغطّى بقماش جوّه الموديل نفسه) ──
+  // ستة: واحد واقف (Idle) وخمسة ماشيين (Walk) بسرعات وأحجام وتلوين ثوب مختلفة، مسافات ٦-١٤ م.
 
   // عتبات وأحجار عند الأرض: تكسر الخط المستقيم للحيطة
   prims.push({ id: 'plinth_w', kind: 'box', x: -3.0, z: -1.0, w: 0.75, d: 12.0, h: 0.24, y: 0.2, color: [0x4d, 0x2e, 0x2b], flat: true });
@@ -507,15 +473,7 @@ export function buildWalkWorld(): WalkWorld {
   ];
 
   return {
-    animate: (t: number) => {
-      const out: { id: string; x: number; z: number }[] = [];
-      figs.forEach((f, i) => {
-        const L = 14;
-        const z = ((((f.z0 + f.dir * f.speed * t + 7) % L) + L) % L) - 7;
-        figIds(i).forEach((id) => out.push({ id, x: f.x, z }));
-      });
-      return out;
-    },
+    animate: () => [],
     prims,
     labels: [],
     notes,
@@ -558,6 +516,13 @@ export function buildWalkWorld(): WalkWorld {
         { url: '/models/rug.glb', x: 0.2, z: 10.6, rot: 0, scale: 0.8, tint: 0xb08a5e },
         
         { url: '/models/jars-three.glb', x: 2.0, z: 12.3, rot: 30, scale: 0.9 },
+        // ستة أشخاص: سواق جمل (a) ورجل بثوب (b) — تلوين الثوب بيتغيّر بالـtint
+        { url: '/models/figures/figure-a-headwrap-veiled.glb', x: -1.35, z: -2.6, rot: 20, scale: 1.0, anim: 'Idle', animSpeed: 0.9, tint: 0xd8c3a4 },
+        { url: '/models/figures/figure-b-thobe-veiled.glb', x: 1.35, z: -1.6, rot: 195, scale: 0.97, anim: 'Walk', animSpeed: 1.0, tint: 0xa8875f },
+        { url: '/models/figures/figure-a-headwrap-veiled.glb', x: 0.2, z: 0.4, rot: 12, scale: 1.04, anim: 'Walk', animSpeed: 0.9, tint: 0x8a5a44 },
+        { url: '/models/figures/figure-b-thobe-veiled.glb', x: -1.7, z: 2.2, rot: 200, scale: 0.95, anim: 'Walk', animSpeed: 1.1, tint: 0x9c7a58 },
+        { url: '/models/figures/figure-a-headwrap-veiled.glb', x: 1.9, z: 4.2, rot: 8, scale: 1.02, anim: 'Walk', animSpeed: 0.85, tint: 0x6d5340 },
+        { url: '/models/figures/figure-b-thobe-veiled.glb', x: 0.9, z: 5.4, rot: 190, scale: 0.99, anim: 'Walk', animSpeed: 1.05, tint: 0xbfa987 },
         // زير وشوال جنب رجل الدكة: يعمّروا نص الكادر ويخلّوا الأوضة مسكونة
         { url: '/models/jar-zeer.glb', x: -0.05, z: 12.15, rot: 20, scale: 0.8 },
         { url: '/models/sack.glb', x: 0.55, z: 12.45, rot: -18, scale: 0.8 },

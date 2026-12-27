@@ -928,6 +928,9 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
             if (m.isMesh) {
               m.castShadow = true;
               m.receiveShadow = true;
+              // ميش متحرك (skinned): الـbounding box مش بيتحدّث مع الأنيميشن، فبيتقصّ
+              // لما الكاميرا تقرب منه — الشكل كان بيختفي من قريب
+              m.frustumCulled = false;
               // تغميق/تلوين خامة النموذج نفسه (مش الإضاءة بس) — مثلًا طين محروق بدل وردي فاتح
               if (pr.tint) {
                 const mats = Array.isArray(m.material) ? m.material : [m.material];
