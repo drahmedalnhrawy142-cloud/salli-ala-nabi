@@ -21,6 +21,8 @@ type YTPlayer = {
   /** إلغاء تحميل موديول (captions/cc): بيقفل كابشن يوتيوب نفسه */
   unloadModule?: (m: string) => void;
   setOption?: (module: string, option: string, value: unknown) => void;
+  setSize?: (w: number, h: number) => void;
+  getIframe?: () => HTMLIFrameElement;
 };
 
 type YTGlobal = {
@@ -75,6 +77,8 @@ export function HijrahFilm() {
   const [trackId, setTrackId] = useState('ar');
   const [cap, setCap] = useState('');
   const host = useRef<HTMLDivElement | null>(null);
+  // لو الـAPI ما جاش أصلًا (شبكة بتحجب youtube.com/iframe_api) الفيلم لازم يشتغل برضه
+  const [apiFailed, setApiFailed] = useState(false);
   const player = useRef<YTPlayer | null>(null);
   const trackRef = useRef(trackId);
   trackRef.current = trackId;
@@ -84,9 +88,16 @@ export function HijrahFilm() {
     if (!open) return;
     let dead = false;
     let tick = 0;
+    // مهلة قصيرة: لو الـAPI ما جهزش، نعرض iframe عادي بدل شاشة سودا
+    const guard = window.setTimeout(() => {
+      if (!dead && !player.current) setApiFailed(true);
+    }, 7000);
     loadApi().then(() => {
       if (dead || !host.current) return;
       const YT = (window as unknown as { YT: YTGlobal }).YT;
+      // مقاس صريح بالبكسل قبل الخلق: المشغّل بياخد مقاسه من الحاوية في لحظة الإنشاء
+      host.current.style.width = window.innerWidth + 'px';
+      host.current.style.height = window.innerHeight + 'px';
       player.current = new YT.Player(host.current, {
         videoId: VIDEO_ID,
         playerVars: {
@@ -103,6 +114,12 @@ export function HijrahFilm() {
         },
         events: {
           onReady: (e: { target: YTPlayer }) => {
+            window.clearTimeout(guard);
+            player.current = e.target;
+            fit();
+            // إعادة الضبط بعد لحظة: بعض المتصفحات بتخطّط الحاوية متأخر
+            window.setTimeout(fit, 350);
+            window.setTimeout(fit, 1400);
             killYouTubeCaptions(e.target);
             e.target.playVideo();
           },
@@ -122,6 +139,7 @@ export function HijrahFilm() {
     });
     return () => {
       dead = true;
+      window.clearTimeout(guard);
       window.clearInterval(tick);
       try {
         player.current?.destroy();
@@ -129,6 +147,35 @@ export function HijrahFilm() {
       player.current = null;
     };
   }, [open]);
+
+  // المشغّل لازم ياخد مقاس الشاشة بالظبط: على الموبايل كان بيرسم نفسه في مربع صغير فوق
+  const fit = useCallback(() => {
+    const el = host.current;
+    const p = player.current;
+    const w = Math.round(el?.clientWidth || window.innerWidth);
+    const h = Math.round(el?.clientHeight || window.innerHeight);
+    try {
+      p?.setSize?.(w, h);
+      const f = p?.getIframe?.();
+      if (f) {
+        f.style.position = 'absolute';
+        f.style.inset = '0';
+        f.style.width = '100%';
+        f.style.height = '100%';
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onResize = () => fit();
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+    };
+  }, [open, fit]);
 
   const toggleSound = useCallback(() => {
     setSound((v) => {
@@ -157,6 +204,15 @@ export function HijrahFilm() {
   return createPortal(
     <div dir="rtl" style={{ position: 'fixed', inset: 0, zIndex: 50000, background: '#000' }}>
       <div ref={host} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
+      {apiFailed && (
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${VIDEO_ID}?autoplay=1&mute=1&controls=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&cc_load_policy=0&hl=ar`}
+          title="الهجرة إلى المدينة — الفيلم"
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, display: 'block' }}
+        />
+      )}
 
       {/* الترجمة: طبقة فوق الفيلم، فوق شريط المشغّل بشوية */}
       {HAS_SUBS && cap && (
