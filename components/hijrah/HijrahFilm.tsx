@@ -1,0 +1,199 @@
+'use client';
+
+// الهجرة إلى المدينة — الصفحة نفسها بقت الفيلم.
+// فيلم المرجع شغّال جوّه الصفحة بمشغّل يوتيوب (IFrame API) مليان الشاشة من الحرف للحرف،
+// وعليه طبقة ترجمة من عندنا: مسارات في subs.ts، والمشاهد بيختار اللغة من قائمة صغيرة.
+// التوقيت بيتقرأ من المشغّل نفسه (getCurrentTime) كل ٢٠٠ مللي، مش تخمين.
+// الصوت مكتوم افتراضيًا (المتصفحات بتمنع التشغيل التلقائي بالصوت) وبزرار واضح يشغّله.
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { HAS_SUBS, TRACKS, cueAt } from './subs';
+
+const VIDEO_ID = 'LpLJgmeXf5M';
+
+type YTPlayer = {
+  playVideo: () => void;
+  mute: () => void;
+  unMute: () => void;
+  getCurrentTime: () => number;
+  destroy: () => void;
+};
+
+type YTGlobal = {
+  Player: new (el: HTMLElement, opts: Record<string, unknown>) => YTPlayer;
+};
+
+let apiPromise: Promise<void> | null = null;
+function loadApi(): Promise<void> {
+  if (typeof window === 'undefined') return Promise.resolve();
+  const w = window as unknown as { YT?: YTGlobal; onYouTubeIframeAPIReady?: () => void };
+  if (w.YT?.Player) return Promise.resolve();
+  if (apiPromise) return apiPromise;
+  apiPromise = new Promise<void>((resolve) => {
+    const prev = w.onYouTubeIframeAPIReady;
+    w.onYouTubeIframeAPIReady = () => {
+      prev?.();
+      resolve();
+    };
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.async = true;
+    document.head.appendChild(s);
+  });
+  return apiPromise;
+}
+
+const btn: React.CSSProperties = {
+  border: '1px solid rgba(255,235,190,.45)',
+  background: 'rgba(12,10,8,.62)',
+  color: '#f4e7c8',
+  borderRadius: 12,
+  padding: '8px 12px',
+  fontSize: 13,
+  fontFamily: 'inherit',
+  cursor: 'pointer',
+  backdropFilter: 'blur(6px)',
+};
+
+export function HijrahFilm() {
+  const [open, setOpen] = useState(true);
+  const [sound, setSound] = useState(false);
+  const [trackId, setTrackId] = useState('ar');
+  const [cap, setCap] = useState('');
+  const host = useRef<HTMLDivElement | null>(null);
+  const player = useRef<YTPlayer | null>(null);
+  const trackRef = useRef(trackId);
+  trackRef.current = trackId;
+
+  // المشغّل + قراءة الوقت منه
+  useEffect(() => {
+    if (!open) return;
+    let dead = false;
+    let tick = 0;
+    loadApi().then(() => {
+      if (dead || !host.current) return;
+      const YT = (window as unknown as { YT: YTGlobal }).YT;
+      player.current = new YT.Player(host.current, {
+        videoId: VIDEO_ID,
+        playerVars: {
+          autoplay: 1,
+          mute: 1,
+          controls: 1,
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1,
+          iv_load_policy: 3,
+          hl: 'ar',
+          origin: window.location.origin,
+        },
+        events: { onReady: (e: { target: YTPlayer }) => e.target.playVideo() },
+      });
+      tick = window.setInterval(() => {
+        const p = player.current;
+        if (!p || typeof p.getCurrentTime !== 'function') return;
+        const tr = TRACKS.find((x) => x.id === trackRef.current);
+        const next = cueAt(tr, p.getCurrentTime() || 0);
+        setCap((c) => (c === next ? c : next));
+      }, 200);
+    });
+    return () => {
+      dead = true;
+      window.clearInterval(tick);
+      try {
+        player.current?.destroy();
+      } catch {}
+      player.current = null;
+    };
+  }, [open]);
+
+  const toggleSound = useCallback(() => {
+    setSound((v) => {
+      const next = !v;
+      try {
+        if (next) player.current?.unMute();
+        else player.current?.mute();
+      } catch {}
+      return next;
+    });
+  }, []);
+
+  if (!open) {
+    return (
+      <div style={{ padding: '26px 14px', textAlign: 'center' }}>
+        <button onClick={() => setOpen(true)} style={{ ...btn, border: '1px solid #c9b18a', background: '#fffaf0', color: '#4a3a22', padding: '12px 22px', fontSize: 15 }}>
+          افتح الفيلم
+        </button>
+      </div>
+    );
+  }
+
+  const track = TRACKS.find((x) => x.id === trackId);
+
+  // على body مباشرةً: الفيلم لازم يغطي شريط التنقّل السفلي كمان، مش بس محتوى القسم
+  return createPortal(
+    <div dir="rtl" style={{ position: 'fixed', inset: 0, zIndex: 50000, background: '#000' }}>
+      <div ref={host} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
+
+      {/* الترجمة: طبقة فوق الفيلم، فوق شريط المشغّل بشوية */}
+      {HAS_SUBS && cap && (
+        <div
+          dir={track?.dir ?? 'rtl'}
+          style={{
+            position: 'absolute',
+            left: '8%',
+            right: '8%',
+            bottom: 'calc(11% + env(safe-area-inset-bottom, 0px))',
+            textAlign: 'center',
+            pointerEvents: 'none',
+            fontFamily: 'inherit',
+            fontSize: 'clamp(15px, 2.1vw, 22px)',
+            lineHeight: 1.6,
+            color: '#fff',
+            textShadow: '0 2px 8px rgba(0,0,0,.9)',
+          }}
+        >
+          <span style={{ background: 'rgba(0,0,0,.66)', padding: '4px 12px', borderRadius: 8, boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>
+            {cap}
+          </span>
+        </div>
+      )}
+
+      {/* أدوات صغيرة: خروج، الصوت، لغة الترجمة. مفيش شريط عنوان ولا حاجة بتنافس الكادر. */}
+      <div style={{ position: 'absolute', left: 10, top: 'calc(10px + env(safe-area-inset-top, 0px))', display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>
+        <button onClick={() => setOpen(false)} style={{ ...btn, pointerEvents: 'auto' }} aria-label="خروج من الفيلم">
+          ✕ خروج
+        </button>
+        <button
+          onClick={toggleSound}
+          style={{ ...btn, pointerEvents: 'auto', background: sound ? 'rgba(31,94,75,.78)' : 'rgba(120,64,20,.78)' }}
+          aria-pressed={sound}
+          aria-label={sound ? 'اكتم الصوت' : 'شغّل الصوت'}
+        >
+          {sound ? '🔊 الصوت شغال' : '🔇 شغّل الصوت'}
+        </button>
+        {HAS_SUBS && (
+        <label style={{ ...btn, pointerEvents: 'auto', display: 'flex', alignItems: 'center', gap: 6, padding: '6px 10px' }}>
+          <span style={{ fontSize: 12, opacity: 0.85 }}>الترجمة</span>
+          <select
+            value={trackId}
+            onChange={(e) => setTrackId(e.target.value)}
+            aria-label="لغة الترجمة"
+            style={{ background: 'transparent', color: '#f4e7c8', border: 0, fontFamily: 'inherit', fontSize: 13, outline: 'none', cursor: 'pointer' }}
+          >
+            {TRACKS.map((t) => (
+              <option key={t.id} value={t.id} style={{ color: '#111' }}>
+                {t.label}
+              </option>
+            ))}
+            <option value="off" style={{ color: '#111' }}>
+              بدون
+            </option>
+          </select>
+        </label>
+        )}
+      </div>
+    </div>,
+    document.body,
+  );
+}

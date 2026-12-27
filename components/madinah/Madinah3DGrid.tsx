@@ -5,6 +5,7 @@ import { SectionGrid, type Sec } from '@/components/SectionGrid';
 import { MadinahOneAH } from './MadinahOneAH';
 import MakkahProphetic from '@/components/makkah/MakkahProphetic';
 import AqsaSite from '@/components/aqsa/AqsaSite';
+import { HijrahFilm } from '@/components/hijrah/HijrahFilm';
 import { HijrahWalk } from '@/components/hijrah/HijrahWalk';
 import GhazawatSite from '@/components/ghazawat/GhazawatSite';
 
@@ -26,7 +27,8 @@ type Scene = {
 const SCENES: Scene[] = [
   { id: 'madinah', label: 'المدينة المنورة', icon: '🕌', view: () => <MadinahOneAH /> },
   { id: 'makkah', label: 'مكة المكرمة', icon: '🕋', view: () => <MakkahProphetic /> },
-  { id: 'hijrah', label: 'الهجرة إلى المدينة', icon: '🐪', view: () => <HijrahWalk /> },
+  { id: 'hijrah', label: 'الهجرة إلى المدينة', icon: '🐪', view: () => <HijrahFilm /> },
+  { id: 'hijrah-walk', label: 'الهجرة — المشي في الشارع', icon: '🚶', view: () => <HijrahWalk /> },
   { id: 'aqsa', label: 'المسجد الأقصى وقبة الصخرة', icon: '🕌', view: () => <AqsaSite /> },
   { id: 'ghazawat', label: 'الغزوات (بدر · أحد · الخندق)', icon: '⚔️', view: () => <GhazawatSite /> },
 ];

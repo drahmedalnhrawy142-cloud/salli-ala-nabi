@@ -465,6 +465,7 @@ export const UI_EN: Record<string, string> = {
  "المولد": "The birth",
  "الهجرة إلى الحبشة": "Emigration to Abyssinia",
  "الهجرة إلى المدينة": "Emigration to Madinah",
+ "الهجرة — المشي في الشارع": "Emigration — walk the street",
  "بايع الصحابة بيعة الرضوان، وعُقد صلح مع قريش سمّاه القرآن «فتحًا مبينًا».": "The Companions pledged allegiance in the Pledge of Ridwan, and a treaty was made with Quraysh that the Quran called \"a clear victory.\"",
  "بايعه وفد من الأنصار بمنى في موسم الحج على نصرته وحمايته.": "A delegation of the Ansar pledged allegiance to him at Mina during the Hajj season to support and protect him.",
  "بعد ٣ سنوات": "After 3 years",
