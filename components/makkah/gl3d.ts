@@ -14,6 +14,8 @@ export type Handle = {
 
 type Opts = {
   onReady?: () => void;
+  /** تقدّم تحميل موديلات GLB: (اللي وصل، الإجمالي، خلص؟) — لشاشة «بنجهّز المشهد» */
+  onAssets?: (loaded: number, total: number, done: boolean, failed: number) => void;
   interactive?: boolean;
   /** ضبط الإضاءة لمشهد بعينه من غير أن يتغيّر غيره */
   light?: {
@@ -906,7 +908,19 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
         };
         // كل الملفات بالتوازي: التحميل المتسلسل بيخلي كل موديل يستنى اللي قبله
         const urls = Array.from(new Set((opts.props ?? []).map((p) => p.url)));
-        await Promise.all(urls.map(get));
+        const total = urls.length;
+        let loaded = 0;
+        let failed = 0;
+        opts.onAssets?.(0, total, false, 0);
+        const track = (u: string) =>
+          get(u).then((r) => {
+            loaded += 1;
+            if (!r) failed += 1;
+            opts.onAssets?.(loaded, total, false, failed);
+            return r;
+          });
+        await Promise.all(urls.map(track));
+        opts.onAssets?.(total, total, true, failed);
         // SkeletonUtils.clone: الموديلات اللي فيها هيكل عظمي (الجمل) لازم تتبني بـskinning
         // جديد، وإلا الميش بيرسم على مكان الهيكل الأصلي (نقطة الصفر) ويلغي المكان اللي في الكود
         const { clone: skClone } = await import('three/examples/jsm/utils/SkeletonUtils.js');
