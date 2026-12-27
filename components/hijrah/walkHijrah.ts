@@ -355,11 +355,11 @@ export function buildWalkWorld(): WalkWorld {
     );
   }
   // صخور معلّقة تحت العتبة: تكسر سطحها المستوي وتعمل ظل متكسّر
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 8; i++) {
     const n = i * 53 + 1301;
     rock(
       `cave_hang${i}`,
-      CX - 2.95 - jit(n + 1) * 0.35,
+      CX - 2.8 - jit(n + 1) * 0.5,
       CZ + (jit(n + 2) - 0.5) * 3.0,
       0.55 + jit(n + 3) * 0.6,
       0.45 + jit(n + 4) * 0.5,
@@ -416,7 +416,7 @@ export function buildWalkWorld(): WalkWorld {
   }
   // النور كله جاي من برّه المدخل: بارد، ومنخفض، عشان يبان على الأرض ويضيع في السقف
   lights.push({ x: CX - 8.0, z: CZ + 0.3, y: 1.7, intensity: 11, distance: 22, color: 0xd6c8b0 });
-  lights.push({ x: CX - 2.4, z: CZ, y: 2.1, intensity: 3.5, distance: 10, color: 0xc9b394 });
+  lights.push({ x: CX - 2.4, z: CZ, y: 1.8, intensity: 3.4, distance: 10, color: 0xc9b394 });
 
   const notes: WalkNote[] = [
     {
