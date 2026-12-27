@@ -36,11 +36,16 @@ let uid = 0;
 export function soldier(x: number, z: number, side: 'm' | 'q', i: number, armored = false): Prim[] {
   const id = `s${uid++}`;
   const robe: RGB = side === 'm' ? [226 - (i % 3) * 10, 218 - (i % 3) * 10, 196 - (i % 3) * 8] : [176 - (i % 4) * 8, 150 - (i % 4) * 8, 118 - (i % 4) * 6];
-  return [
+  const out: Prim[] = [
     { id: `${id}_a`, kind: 'cyl', x, z, r: 0.25, h: 0.95, seg: 7, color: robe, flat: true },
     { id: `${id}_b`, kind: 'cyl', x, z, r: 0.2, h: 0.55, y: 0.95, seg: 7, color: armored ? ARMOR : robe, flat: true },
     { id: `${id}_h`, kind: 'cyl', x, z, r: 0.12, h: 0.28, y: 1.5, seg: 7, color: side === 'm' ? MUS : QUR, flat: true },
+    // رمح (يظهر فوق الكتف) ودرقة خشب مستديرة مغطّاة بالجلد (تقريبًا بمستطيل رقيق)
+    { id: `${id}_sp`, kind: 'box', x: x + 0.32, z, w: 0.05, d: 0.05, h: 2.4, color: [96, 74, 50], flat: true },
+    { id: `${id}_sh`, kind: 'box', x: x - 0.28, z: z + (side === 'm' ? 0.12 : -0.12), w: 0.08, d: 0.46, h: 0.46, y: 0.85, color: side === 'm' ? [122, 88, 56] : [92, 52, 44], flat: true },
   ];
+  if (armored) out.push({ id: `${id}_hl`, kind: 'cone', x, z, r: 0.14, h: 0.16, y: 1.78, seg: 7, color: [150, 154, 160], flat: true });
+  return out;
 }
 
 export function horse(x: number, z: number, rot: number, tone = 0): Prim[] {
@@ -85,7 +90,24 @@ export function block(cx: number, cz: number, w: number, d: number, n: number, s
 }
 
 /** يسمّي مجموعة متحركة: تُدمج في جسم واحد لكل خامة ويُزاح كلها معًا في وضع الفيلم */
-export const G = (g: string, ps: Prim[]): Prim[] => ps.map((p) => ({ ...p, id: `animg_${g}_${p.id}` }));
+export const G = (g: string, ps: Prim[]): Prim[] => {
+  const out: Prim[] = [];
+  for (const p of ps) {
+    out.push({ ...p, id: `animg_${g}_${p.id}` });
+    // فارس على كل فرس: جذع ورأس وعمامة ورمح، بلون حسب الجانب (m = المسلمون)
+    if (/^h\d+_b$/.test(String(p.id)) && p.kind === 'box') {
+      const m = g[0] === 'm';
+      const b = String(p.id).replace('_b', '');
+      const robe: RGB = m ? [230, 222, 200] : [150, 120, 92];
+      out.push(
+        { id: `animg_${g}_${b}_r1`, kind: 'cyl', x: p.x, z: p.z, r: 0.22, h: 0.7, y: 1.1, seg: 7, color: robe, flat: true },
+        { id: `animg_${g}_${b}_r2`, kind: 'cyl', x: p.x, z: p.z, r: 0.12, h: 0.28, y: 1.8, seg: 7, color: m ? MUS : QUR, flat: true },
+        { id: `animg_${g}_${b}_r3`, kind: 'box', x: p.x + 0.2, z: p.z, w: 0.05, d: 0.05, h: 2.8, y: 0.4, color: [96, 74, 50], flat: true },
+      );
+    }
+  }
+  return out;
+};
 export const ground = (id: string, w: number, d: number, cx = 0, cz = 0): Prim => ({ id, kind: 'box', x: cx, z: cz, w, d, h: 0.1, y: -0.1, color: SAND, tex: 'plaster' });
 
 function dune(id: string, x: number, z: number, w: number, d: number, h: number): Prim[] {
@@ -280,12 +302,78 @@ function khandaq(): Battle {
   };
 }
 
+function rng(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a * 1664525 + 1013904223) >>> 0;
+    return a / 4294967296;
+  };
+}
+
+/** رايات تتحرك مع جيوشها، وصخور وشجيرات ونخيل وتلال بعيدة تحيط بالميدان (تزيين استنتاجي). */
+function dress(b: Battle): Battle {
+  const prims = b.prims;
+  const groups = new Map<string, { x: number; z: number; n: number }>();
+  for (const p of prims) {
+    const m = /^animg_([a-z0-9]+)_s\d+_a$/.exec(String(p.id));
+    if (!m || p.kind === 'prism') continue;
+    const g = groups.get(m[1]) ?? { x: 0, z: 0, n: 0 };
+    g.x += p.x; g.z += p.z; g.n++;
+    groups.set(m[1], g);
+  }
+  groups.forEach((c, g) => {
+    const x = c.x / c.n, z = c.z / c.n;
+    const mus = g[0] === 'm';
+    prims.push(
+      { id: `animg_${g}_flagp`, kind: 'box', x, z, w: 0.14, d: 0.14, h: 7, color: [88, 66, 44], flat: true },
+      { id: `animg_${g}_flagc`, kind: 'box', x: x + 1, z, w: 2, d: 0.06, h: 1.3, y: 5.6, color: mus ? [240, 238, 228] : [128, 36, 36], flat: true },
+    );
+  });
+  const gr = prims.find((p) => String(p.id).endsWith('_g') && p.kind === 'box');
+  if (gr && gr.kind === 'box') {
+    const R = rng(b.name.length * 7919);
+    const hw = gr.w / 2, hd = gr.d / 2;
+    const edge = () => {
+      for (let k = 0; k < 20; k++) {
+        const x = gr.x + (R() * 2 - 1) * hw, z = gr.z + (R() * 2 - 1) * hd;
+        if (Math.abs(x - gr.x) > hw * 0.62 || Math.abs(z - gr.z) > hd * 0.62) return [x, z] as const;
+      }
+      return [gr.x + hw * 0.8, gr.z] as const;
+    };
+    for (let i = 0; i < 70; i++) {
+      const [x, z] = edge();
+      const s2 = 0.5 + R() * 1.6;
+      prims.push({ id: `env_r${i}`, kind: 'box', x, z, w: s2 * 1.4, d: s2, h: s2 * 0.7, rot: R() * 90, color: [150 + R() * 30, 128 + R() * 20, 102 + R() * 16], flat: true });
+    }
+    for (let i = 0; i < 60; i++) {
+      const [x, z] = edge();
+      prims.push({ id: `env_s${i}`, kind: 'cone', x, z, r: 0.5 + R() * 0.6, h: 0.5 + R() * 0.6, seg: 6, color: [98 + R() * 20, 104 + R() * 20, 64], flat: true });
+    }
+    for (let k = 0; k < 4; k++) {
+      const [cx, cz] = edge();
+      for (let i = 0; i < 6; i++) {
+        const x = cx + (R() * 2 - 1) * 14, z = cz + (R() * 2 - 1) * 14;
+        prims.push({ id: `env_pt${k}_${i}`, kind: 'cyl', x, z, r: 0.28, h: 6.5, seg: 6, color: [112, 84, 56], flat: true });
+        prims.push({ id: `env_pc${k}_${i}`, kind: 'cone', x, z, r: 2.4, h: 2.4, y: 6.5, seg: 7, color: [64, 96, 52], flat: true });
+      }
+    }
+    // تلال بعيدة تحيط بالأفق
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      const rr = Math.max(hw, hd) + 160 + R() * 120;
+      const w = 160 + R() * 180;
+      prims.push({ id: `env_h${i}`, kind: 'box', x: gr.x + Math.cos(a) * rr, z: gr.z + Math.sin(a) * rr, w, d: 60 + R() * 60, h: 30 + R() * 50, rot: (a * 180) / Math.PI + 90, color: [158 + R() * 20, 112 + R() * 14, 84 + R() * 10], flat: true });
+    }
+  }
+  return b;
+}
+
 export function buildBattle(id: Battle['id']): Battle {
   uid = 0;
-  if (id === 'badr') return badr();
-  if (id === 'uhud') return uhud();
-  if (id === 'khandaq') return khandaq();
-  return EXTRA[id]();
+  if (id === 'badr') return dress(badr());
+  if (id === 'uhud') return dress(uhud());
+  if (id === 'khandaq') return dress(khandaq());
+  return dress(EXTRA[id]());
 }
 export const BATTLE_LIST: { id: Battle['id']; label: string }[] = [
   { id: 'badr', label: 'بدر' },
