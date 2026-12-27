@@ -417,6 +417,8 @@ export function buildWalkWorld(): WalkWorld {
   // النور كله جاي من برّه المدخل: بارد، ومنخفض، عشان يبان على الأرض ويضيع في السقف
   lights.push({ x: CX - 8.0, z: CZ + 0.3, y: 1.7, intensity: 11, distance: 22, color: 0xd6c8b0 });
   lights.push({ x: CX - 2.4, z: CZ, y: 1.8, intensity: 3.4, distance: 10, color: 0xc9b394 });
+  // انعكاس خفيف جوّه التجويف عشان خامة الصخر تبان — مش مصدر نور حقيقي
+  lights.push({ x: CX + 1.4, z: CZ + 0.3, y: 1.1, intensity: 1.5, distance: 6.5, color: 0xbdac93 });
 
   const notes: WalkNote[] = [
     {
