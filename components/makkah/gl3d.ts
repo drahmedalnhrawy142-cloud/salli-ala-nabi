@@ -941,6 +941,11 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
               }
               // paint: يحطّ اللون مباشرة بدل ما يضربه في خامة غامقة (القماش لازم يفضل مقروء بالليل)
               if (pr.paint) {
+                // نسخة خامة لكل ميش: الخامات مشتركة بين الـclones، فكان آخر لون هو اللي
+                // بيكسب وكل الأشخاص بيطلعوا نفس اللون مهما اختلف الـpaint
+                m.material = Array.isArray(m.material)
+                  ? m.material.map((x) => x.clone())
+                  : m.material.clone();
                 const mats = Array.isArray(m.material) ? m.material : [m.material];
                 for (const mm of mats) {
                   const st = mm as import('three').MeshStandardMaterial;
