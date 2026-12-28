@@ -192,7 +192,7 @@ export function buildWalkWorld(): WalkWorld {
 
   // نار/فانوس جوّه البيت: مصدر الدفء الوحيد جوه
   prims.push({ id: 'hearth', kind: 'box', x: RX1 - 1.3, z: 9.2, w: 0.5, d: 0.5, h: 0.28, y: 0.24, color: [0x33, 0x22, 0x1a], flat: true });
-  prims.push({ id: 'hearth_fire', kind: 'box', x: RX1 - 1.3, z: 9.2, w: 0.22, d: 0.22, h: 0.16, y: 0.5, color: [0xff, 0xb0, 0x8a], flat: true, glow: 2.4 });
+  prims.push({ id: 'hearth_fire', kind: 'box', x: RX1 - 1.3, z: 9.2, w: 0.12, d: 0.12, h: 0.06, y: 0.45, color: [0xd8, 0x54, 0x1e], flat: true, glow: 1.1 });
   lights.push({ x: RX1 - 1.3, z: 9.2, y: 0.75, intensity: 8, distance: 9, color: 0xffc2a4 });
   // نور عند الباب من جوّه: الباب لازم يبان منوّر من الشارع
   lights.push({ x: 0.35, z: 8.7, y: 1.0, intensity: 13, distance: 5, color: 0xffb877 });

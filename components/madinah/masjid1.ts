@@ -82,8 +82,8 @@ export function buildMasjid1(): Masjid1Scene {
         const pos = fixed + sign * (t / 2 + d / 2);
         prims.push(
           alongX
-            ? { id: `drift_${side}_${i}`, kind: 'box', x: u, z: pos, w: len / segs + 0.3, d, h, color: col, flat: true }
-            : { id: `drift_${side}_${i}`, kind: 'box', x: pos, z: u, w: d, d: len / segs + 0.3, h, color: col, flat: true },
+            ? { id: `drift_${side}_${i}`, kind: 'box', x: u, z: pos, w: len / segs + 0.3, d, h, y: -h, color: col, flat: true }
+            : { id: `drift_${side}_${i}`, kind: 'box', x: pos, z: u, w: d, d: len / segs + 0.3, h, y: -h, color: col, flat: true },
         );
       }
       for (let c = 0; c < 2; c++) {
@@ -92,8 +92,8 @@ export function buildMasjid1(): Masjid1Scene {
         const pos = fixed + sign * (t / 2 + 0.13);
         prims.push(
           alongX
-            ? { id: `drift_${side}_c${c}`, kind: 'box', x: u, z: pos, w: 1.1 + rnd() * 1.6, d: 0.26, h, color: [188, 170, 138], flat: true }
-            : { id: `drift_${side}_c${c}`, kind: 'box', x: pos, z: u, w: 0.26, d: 1.1 + rnd() * 1.6, h, color: [188, 170, 138], flat: true },
+            ? { id: `drift_${side}_c${c}`, kind: 'box', x: u, z: pos, w: 1.1 + rnd() * 1.6, d: 0.26, h, y: -h, color: [188, 170, 138], flat: true }
+            : { id: `drift_${side}_c${c}`, kind: 'box', x: pos, z: u, w: 0.26, d: 1.1 + rnd() * 1.6, h, y: -h, color: [188, 170, 138], flat: true },
         );
       }
     };

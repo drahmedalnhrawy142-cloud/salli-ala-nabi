@@ -32,7 +32,7 @@ const PBR_RULES: [RegExp, 'mud' | 'earth' | 'sand' | 'trunk' | 'reed' | 'wood' |
   // الصورة كانت بتدّي دورة ٠٫٢٧ م فكانت الحيطة بتتقرأ خشب.
   // أرض الصحن: صورة تراب مدكوك بحصى صغير — الخامة كانت صح والغلط كان في حساب التكرار
   [/^(earth|market_ground)$/, 'earth', 2.6],
-  [/^drift_/, 'sand', 1.4],
+  [/^(drift_|apron_)/, 'sand', 1.4],
   [/^trunk_/, 'trunk', 0.55],
   [/^(roof_|rib_|ribu_|deck_under|suffa_roof|eave)/, 'reed', 0.9],
   [/^person_/, 'cloth', 0.6],

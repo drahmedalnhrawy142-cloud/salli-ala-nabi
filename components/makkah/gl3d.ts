@@ -43,7 +43,7 @@ type Opts = {
   groundSand?: boolean;
   /** خريطة بيئة HDR (CC0) تضيء المشهد من كل جهة بدل الضوء المسطّح */
   env?: string;
-  air?: { fogNear?: number; fogFar?: number; fogColor?: number; horizon?: number; dust?: number; overlay?: boolean; skyTop?: number; skyBot?: number; haze?: number; hazeMix?: number };
+  air?: { fogNear?: number; fogFar?: number; fogColor?: number; horizon?: number; dust?: number; overlay?: boolean; damp?: boolean; skyTop?: number; skyBot?: number; haze?: number; hazeMix?: number };
 };
 
 // ألوان مأخوذة من فريم «أنا المدينة» (i.ytimg.com/vi/1_ogxP-qmtc/maxresdefault.jpg):
@@ -333,14 +333,14 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
   }
   let renderer: import('three').WebGLRenderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: !(window as unknown as { __noAA?: boolean }).__noAA, powerPreference: 'high-performance' });
   } catch {
     return null;
   }
   renderer.setPixelRatio(Math.min(opts.maxPixelRatio ?? 2, window.devicePixelRatio || 1));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !(window as unknown as { __noShadow?: boolean }).__noShadow;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = opts.light?.exposure ?? 1.05;
@@ -618,7 +618,8 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
 
     // بقع رطبة داكنة
     const dampMat = new THREE.MeshStandardMaterial({ color: 0x5d4a30, transparent: true, opacity: 0.5, roughness: 1, metalness: 0, depthWrite: false });
-    for (let i = 0; i < 22; i++) {
+    const dampCount = opts.air?.damp === false ? 0 : 22;
+    for (let i = 0; i < dampCount; i++) {
       const a = rnd() * Math.PI * 2;
       const rr = 6 + rnd() * 55;
       const w = 3 + rnd() * 6;
