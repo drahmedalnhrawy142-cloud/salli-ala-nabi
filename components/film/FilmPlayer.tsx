@@ -50,7 +50,6 @@ export default function FilmPlayer() {
           controls
           playsInline
           preload="metadata"
-          crossOrigin="anonymous"
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }}
         >
           <source src="/film/hijra.mp4" type="video/mp4" />
