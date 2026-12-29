@@ -2,6 +2,11 @@
   var tables = document.querySelectorAll('table.tbl');
   Array.prototype.forEach.call(tables, function (t) {
     if (t.querySelector('[rowspan],[colspan]')) return; /* جداول مدموجة تفضل جدول */
+    /* لو فيه خانة فاضية، الجدول ده قوائم جنب بعض مش سجلات — الكروت هتخترع علاقات مش موجودة */
+    var empties = Array.prototype.some.call(t.querySelectorAll('td'), function (c) {
+      return (c.textContent || '').replace(/\u00a0/g, ' ').trim() === '';
+    });
+    if (empties) return;
     var thead = t.querySelector('thead');
     var headRow = null;
     if (thead) { var hrs = thead.querySelectorAll('tr'); if (hrs.length) headRow = hrs[hrs.length - 1]; }
