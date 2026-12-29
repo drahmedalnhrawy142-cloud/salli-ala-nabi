@@ -59,6 +59,9 @@ const sub = (html.match(/class="sub"[^>]*>([^<]*)</) || [])[1] || '';
 const bookName = h1.trim().replace(/\s*·\s*كراسة مشروحة\s*$/,'').trim();
 const title = [bookName, sub.trim()].filter(Boolean).join(' · ') + ' · كراسة مشروحة';
 html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>' + title + '</title>');
+// كروت الجداول على الموبايل
+if (!html.includes('riwaq-cards.css')) html = html.replace('</head>', '<link rel="stylesheet" href="/riwaq/riwaq-cards.css">\n</head>');
+if (!html.includes('riwaq-cards.js')) html = html.replace('</body>', '<script src="/riwaq/riwaq-cards.js" defer></script>\n</body>');
 writeFileSync(dest, html, 'utf8');
 
 // 3) الفهرس

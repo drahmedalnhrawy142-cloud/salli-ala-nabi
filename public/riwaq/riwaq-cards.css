@@ -1,0 +1,14 @@
+/* الرواق: جداول ٣ أعمدة (وأي جدول .tbl) تتحول كروت على الموبايل تحت ٤٨٠px */
+@media (max-width:480px){
+  table.tbl.cards{display:block;width:100%;border-collapse:separate;border-spacing:0;font-size:13px;line-height:1.8}
+  table.tbl.cards thead{display:none}
+  table.tbl.cards tbody{display:block}
+  table.tbl.cards tr{display:block;margin:0 0 12px;border:2px solid var(--ink,#14110e);border-radius:6px;background:#fff;overflow:hidden;box-shadow:2px 2px 0 rgba(20,17,14,.10)}
+  table.tbl.cards tr:last-child{margin-bottom:0}
+  table.tbl.cards td{display:block;border:0;border-top:1.5px dashed rgba(20,17,14,.22);padding:8px 11px;background:none!important;overflow-wrap:break-word}
+  table.tbl.cards td:first-child{border-top:0;background:var(--soft,#f4f0e2)!important;font-family:"Noto Kufi Arabic",sans-serif;font-weight:800;font-size:12.5px;line-height:1.7}
+  table.tbl.cards td[data-l]:not(:first-child){display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);column-gap:12px;align-items:start}
+  table.tbl.cards td[data-l]:not(:first-child)::before{content:attr(data-l);font-family:"Noto Kufi Arabic",sans-serif;font-size:10.5px;font-weight:800;color:var(--ink3,#8b857a);line-height:1.9}
+  table.tbl.cards td>span.cv{min-width:0;display:block;text-align:start}
+  .tblwrap.cards-wrap{border:0;border-radius:0;background:none;overflow:visible;margin-top:18px}
+}
