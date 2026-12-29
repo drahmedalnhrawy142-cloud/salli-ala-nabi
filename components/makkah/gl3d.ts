@@ -43,7 +43,7 @@ type Opts = {
   groundSand?: boolean;
   /** خريطة بيئة HDR (CC0) تضيء المشهد من كل جهة بدل الضوء المسطّح */
   env?: string;
-  air?: { fogNear?: number; fogFar?: number; fogColor?: number; horizon?: number; dust?: number; overlay?: boolean; damp?: boolean; skyTop?: number; skyBot?: number; haze?: number; hazeMix?: number };
+  air?: { fogNear?: number; fogFar?: number; fogColor?: number; horizon?: number; dust?: number; overlay?: boolean; damp?: boolean; skyTop?: number; skyBot?: number; haze?: number; hazeMix?: number; stars?: number; moon?: [number, number, number] };
 };
 
 // ألوان مأخوذة من فريم «أنا المدينة» (i.ytimg.com/vi/1_ogxP-qmtc/maxresdefault.jpg):
@@ -387,11 +387,13 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
       haze: { value: new THREE.Color(opts.air?.haze ?? 0xe4dfd1) },
       sunDir: { value: sunDirV },
       sunCol: { value: new THREE.Color(0xffdca8) },
+      moonDir: { value: new THREE.Vector3(...(opts.air?.moon ?? [0.25, 0.5, 0.83])).normalize() },
+      moonAmt: { value: opts.air?.moon ? 1.0 : 0.0 },
     },
     vertexShader:
       'varying float h; varying vec3 vd; void main(){ vd = normalize(position); h = vd.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
     fragmentShader:
-      'uniform vec3 top; uniform vec3 bot; uniform vec3 haze; uniform vec3 sunDir; uniform vec3 sunCol; uniform float hz; varying float h; varying vec3 vd;' +
+      'uniform vec3 top; uniform vec3 bot; uniform vec3 haze; uniform vec3 sunDir; uniform vec3 sunCol; uniform vec3 moonDir; uniform float moonAmt; uniform float hz; varying float h; varying vec3 vd;' +
       'void main(){' +
       ' float t = smoothstep(0.0, hz, h);' +
       ' vec3 col = mix(bot, top, t);' +
@@ -400,11 +402,48 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
       ' col = mix(col, haze, thick * 0.45);' +
       ' float sd = max(0.0, dot(vd, normalize(sunDir)));' +
       ' col += sunCol * pow(sd, 9.0) * 0.03;' +
+      // قمر: قرص حاد + هالة خفيفة حواليه
+      ' float mang = acos(clamp(dot(normalize(vd), normalize(moonDir)), -1.0, 1.0));' +
+      ' col = mix(col, vec3(1.0, 0.975, 0.92), (1.0 - smoothstep(0.021, 0.024, mang)) * moonAmt);' +
+      ' col += vec3(0.26, 0.32, 0.50) * exp(-mang * mang / 0.030) * 0.55 * moonAmt;' +
       ' gl_FragColor = vec4(col, 1.0);' +
       '}',
   });
   const sky = new THREE.Mesh(skyGeo, skyMat);
   scene.add(sky);
+
+  // نجوم: نقاط على قبة نصف قطرها 3000، من غير ضباب
+  let starField: import('three').Points | null = null;
+  const starCount = opts.air?.stars ?? 0;
+  if (starCount > 0) {
+    const pos = new Float32Array(starCount * 3);
+    const col = new Float32Array(starCount * 3);
+    let ss = 7717;
+    const sr = () => {
+      ss = (ss * 1103515245 + 12345) & 0x7fffffff;
+      return ss / 0x7fffffff;
+    };
+    for (let i = 0; i < starCount; i++) {
+      const u = sr() * Math.PI * 2;
+      const v = Math.acos(1 - sr() * 0.9);
+      const R = 3000;
+      pos[i * 3] = Math.sin(v) * Math.cos(u) * R;
+      pos[i * 3 + 1] = Math.cos(v) * R;
+      pos[i * 3 + 2] = Math.sin(v) * Math.sin(u) * R;
+      const b = 0.35 + sr() * 0.65;
+      col[i * 3] = b;
+      col[i * 3 + 1] = b * (0.94 + sr() * 0.06);
+      col[i * 3 + 2] = Math.min(1, b * 1.05);
+    }
+    const sg = new THREE.BufferGeometry();
+    sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    sg.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const sm = new THREE.PointsMaterial({ size: 1.7, sizeAttenuation: false, vertexColors: true, fog: false, transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false });
+    starField = new THREE.Points(sg, sm);
+    starField.frustumCulled = false;
+    starField.renderOrder = -1;
+    scene.add(starField);
+  }
 
   // إضاءة
   const hemi = new THREE.HemisphereLight(opts.light?.hemiSky ?? 0xe9e2d4, opts.light?.hemiGround ?? 0xd6b98c, opts.light?.hemi ?? 1.15);
@@ -1138,6 +1177,7 @@ export async function mountMakkah3D(canvas: HTMLCanvasElement, prims: Prim[], ca
       camera.updateProjectionMatrix();
     }
     sky.position.copy(camera.position);
+    if (starField) starField.position.copy(camera.position);
     if (dust) {
       dust.rotation.y += 0.00012;
       dust.position.y = Math.sin(performance.now() * 0.00007) * 0.15;

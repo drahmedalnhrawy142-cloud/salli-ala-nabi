@@ -77,6 +77,7 @@ const Madinah3DGrid = lz(() => import('@/components/madinah/Madinah3DGrid'), 'Ma
 const ProphetNames = lz(() => import('@/components/ProphetNames'), 'ProphetNames');
 const AzharRiwaq = lz(() => import('@/components/azhar/AzharRiwaq'), 'AzharRiwaq');
 const RefHub = lz(() => import('@/components/refs/RefHub'), 'RefHub');
+const RefOne = lz(() => import('@/components/refs/RefHub'), 'RefOne');
 const AzharExams = lz(() => import('@/components/azhar/AzharRiwaq'), 'AzharExams');
 const LangsHub = lz(() => import('@/components/lang/LangsHub'), 'LangsHub');
 const AzharBooklet = lz(() => import('@/components/azhar/AzharRiwaq'), 'AzharBooklet');
@@ -2463,7 +2464,13 @@ export function PrayerExperience() {
                 { id: 'duas', group: 'الأدعية والهدي', label: 'الأدعية', icon: '🤲', hint: 'من القرآن ومن السنة', render: () => <DuasHub /> },
                 { id: 'colls', group: 'الأحاديث', label: 'تجميعات نبوية', icon: '🗂️', hint: 'جوامع الكلم، وصاياه، نواهيه، فضائل الأعمال…', render: () => <CollectionsHub /> },
                 { id: 'hady', group: 'الأدعية والهدي', label: 'هدي النبي ﷺ وشمائله', icon: '🌿', hint: 'كيف كان ﷺ في أحواله', render: () => <SahihCollection cfg={HADY_CFG} /> },
-                { id: 'refs', group: 'مراجع وعلوم', label: 'مراجع وعلوم', icon: '🧰', hint: 'جولة بيت النبي ﷺ، أسماء الله، بطاقة السورة، القدسية، علوم القرآن، غريب القرآن، الغزوات', render: () => <RefHub /> },
+                { id: 'ref-tour', group: 'مراجع وعلوم', label: 'جولة داخل بيت النبي ﷺ', icon: '🎥', hint: 'مقاطع مرئية كأنك هناك', render: () => <RefOne id="tour" /> },
+                { id: 'ref-asma', group: 'مراجع وعلوم', label: 'أسماء الله الحسنى', icon: '🌙', hint: 'معانيها وأدلتها', render: () => <RefOne id="asma" /> },
+                { id: 'ref-sinfo', group: 'مراجع وعلوم', label: 'بطاقة السورة', icon: '📑', hint: 'مكية/مدنية وفضلها وأسباب نزولها', render: () => <RefOne id="sinfo" /> },
+                { id: 'ref-qudsi', group: 'مراجع وعلوم', label: 'الأحاديث القدسية', icon: '📜', hint: 'من الصحيحين', render: () => <RefOne id="qudsi" /> },
+                { id: 'ref-uloom', group: 'مراجع وعلوم', label: 'علوم القرآن', icon: '🔬', hint: 'مكي ومدني وأسباب النزول', render: () => <RefOne id="uloom" /> },
+                { id: 'ref-wdict', group: 'مراجع وعلوم', label: 'معجم غريب القرآن', icon: '📖', hint: 'ابحث عن معنى كلمة', render: () => <RefOne id="wdict" /> },
+                { id: 'ref-gmap', group: 'مراجع وعلوم', label: 'الغزوات على الخريطة', icon: '🗺️', hint: 'بسنواتها من سير الذهبي', render: () => <RefOne id="gmap" /> },
               ]}
             />
           )}

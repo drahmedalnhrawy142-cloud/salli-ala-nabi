@@ -73,3 +73,9 @@ export function RefHub() {
     </div>
   );
 }
+
+/** عنصر واحد من المراجع — عشان كل واحد يبقى كارت لوحده في قسم الحديث */
+export function RefOne({ id }: { id: string }) {
+  const it = REF_ITEMS.find((x) => x.id === id);
+  return <div>{it ? it.r() : null}</div>;
+}
