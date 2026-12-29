@@ -180,7 +180,12 @@ export default function AqsaSite() {
         if (!ctx) return;
         project = drawScene(ctx, W, H, camRef.current, scene.prims, '#e9e2d2', { r: 900, color: '#efe6d2' }).project;
       } else {
-        project = makeProjector(camRef.current, W, H).project;
+        const h = handleRef.current;
+        project = (p) => {
+          const q = h?.project?.(p[0], p[1], p[2]);
+          return q && q.on ? { x: q.x, y: q.y, z: 1 } : null;
+        };
+        void makeProjector;
       }
       const lc = labelRef.current;
       const lctx = lc ? lc.getContext('2d') : null;

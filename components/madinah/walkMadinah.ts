@@ -68,9 +68,9 @@ export function buildWalkWorld(): WalkWorld {
   const spots = [...base.prims, ...people()]
     .filter((q) => /^person_\d+_body$/.test(String(q.id)))
     .map((q) => ({ x: (q as { x: number }).x, z: (q as { z: number }).z, rot: (q as { rot?: number }).rot ?? 0 }));
-  // أشكال الناس مسكوتة لحد ما تبقى تُقرأ ناسًا فعلًا: أسطوانات رمادية واقفة في الصحن
-  // أسوأ من صحن فاضي (طلب من main 19:49). الفلاج واحد، والرجوع سطر واحد.
-  const SHOW_FIGURES = false;
+  // أشكال الناس رجعت بتصميم جديد (قميص وأكمام وإزار وعمامة، بلا ملامح) بطلب المستخدم 29 ديسمبر.
+  // لو ظهرت أسطوانات تُقرأ سيئًا على هاتف حقيقي: الفلاج واحد، والإيقاف سطر واحد.
+  const SHOW_FIGURES = true;
   if (SHOW_FIGURES) spots.forEach((sp, i) => prims.push(...man(`man_${i}`, sp.x, sp.z, sp.rot, i).prims));
   // أزقّة وسياجات وجِمال وسلالم كما في الفيديو المرجعي
   prims.push(
@@ -147,7 +147,7 @@ export function buildWalkWorld(): WalkWorld {
   labels.push({ id: 'hujurat', text: 'الحجرات', x: L + 1.5, y: CH_H + 1.3, z: -W + 5, strong: true });
   labels.push({ id: 'aisha', text: 'حجرة عائشة (موضعها من السجل)', x: L + 1.5, y: CH_H + 1.1, z: chz[AISHA], strong: false });
   labels.push({ id: 'door_w', text: 'باب عاتكة', x: -L - 1, y: 2.4, z: -1.3 });
-  labels.push({ id: 'door_n', text: 'الباب الشمالي', x: 0, y: 2.4, z: -W - 1 });
+  labels.push({ id: 'door_n', text: 'المسجد النبوي — الباب الشمالي', x: 0, y: 2.6, z: -W - 1, strong: true });
 
   // ===== البطاقات: كل نص منقول من مصدر منشور، والاستنتاجي موسوم =====
   const az = chz[AISHA];
