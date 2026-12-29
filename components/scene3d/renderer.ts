@@ -78,7 +78,27 @@ export function makeProjector(cam: Cam, W: number, H: number) {
     if (vz < 0.3) return null;
     return { x: W / 2 + (dot(d, right) * f) / vz, y: H / 2 - (dot(d, up) * f) / vz, z: vz };
   };
-  return { eye, project };
+  /** مضلّع مُقصوص عند مستوى الكاميرا القريب ثم مُسقَط: يُبقي الأرض ظاهرة حتى لو خلف الكاميرا بعض أركانها. */
+  const clipProject = (poly: number[][]): Projected[] | null => {
+    const NEAR = 0.32; // أعلى قليلًا من حدّ project (0.3) كي لا تسقط نقاط القصّ بخطأ التقريب
+    const depth = (q: number[]) => dot(sub(q, eye), forward);
+    const out: number[][] = [];
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i];
+      const b = poly[(i + 1) % poly.length];
+      const da = depth(a);
+      const db = depth(b);
+      if (da >= NEAR) out.push(a);
+      if ((da >= NEAR) !== (db >= NEAR)) {
+        const t = (NEAR - da) / (db - da);
+        out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]);
+      }
+    }
+    if (out.length < 3) return null;
+    const pr = out.map(project);
+    return pr.every((q) => q) ? (pr as Projected[]) : null;
+  };
+  return { eye, project, clipProject };
 }
 
 function shade(c: RGB, n: P3): string {
@@ -171,22 +191,22 @@ export function drawScene(
   sky: string,
   ground?: { r: number; color: string },
 ) {
-  const { eye, project } = makeProjector(cam, W, H);
+  const { eye, project, clipProject } = makeProjector(cam, W, H);
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, H);
 
   if (ground) {
     const g = ground.r;
-    const gp = [
+    const gp = clipProject([
       [-g, 0, -g],
       [g, 0, -g],
       [g, 0, g],
       [-g, 0, g],
-    ].map(project);
-    if (gp.every((p) => p)) {
+    ]);
+    if (gp) {
       ctx.beginPath();
-      gp.forEach((p, i) => (i ? ctx.lineTo(p!.x, p!.y) : ctx.moveTo(p!.x, p!.y)));
+      gp.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
       ctx.closePath();
       ctx.fillStyle = ground.color;
       ctx.fill();
@@ -202,8 +222,13 @@ export function drawScene(
       f.pts.reduce((a, p) => a + p[2], 0) / f.pts.length,
     ];
     if (dot(f.n, sub(eye, c)) <= 0) continue;
-    const pr = f.pts.map(project);
-    if (pr.some((p) => !p)) continue;
+    let pr: (Projected | null)[] = f.pts.map(project);
+    // وجه كبير بعض أركانه خلف الكاميرا (أرضيات الميدان): نقصّه عند المستوى القريب بدل إسقاطه
+    if (pr.some((p) => !p)) {
+      const cl = clipProject(f.pts);
+      if (!cl) continue;
+      pr = cl;
+    }
     // تخطّي الأوجه خارج الشاشة والدقيقة جدًّا (آلاف المقاتلين البعيدين): توفير كبير بلا فرق مرئي
     let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
     for (const q of pr as Projected[]) {
