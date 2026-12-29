@@ -42,7 +42,8 @@ copyFileSync(args.src, dest);
 let html = readFileSync(dest, 'utf8');
 const h1 = (html.match(/<h1[^>]*>([^<]*)</) || [])[1] || '';
 const sub = (html.match(/class="sub"[^>]*>([^<]*)</) || [])[1] || '';
-const title = [h1.trim(), sub.trim()].filter(Boolean).join(' · ') + ' · كراسة مشروحة';
+const bookName = h1.trim().replace(/\s*·\s*كراسة مشروحة\s*$/,'').trim();
+const title = [bookName, sub.trim()].filter(Boolean).join(' · ') + ' · كراسة مشروحة';
 html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>' + title + '</title>');
 writeFileSync(dest, html, 'utf8');
 
