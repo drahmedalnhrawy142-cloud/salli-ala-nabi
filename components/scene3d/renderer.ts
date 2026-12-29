@@ -193,7 +193,7 @@ export function drawScene(
     }
   }
 
-  type Drawn = { pts: Projected[]; color: string; alpha: number; hatch: boolean; z: number };
+  type Drawn = { pts: Projected[]; color: string; alpha: number; hatch: boolean; z: number; big: boolean };
   const list: Drawn[] = [];
   for (const f of facesOf(prims)) {
     const c: P3 = [
@@ -204,11 +204,22 @@ export function drawScene(
     if (dot(f.n, sub(eye, c)) <= 0) continue;
     const pr = f.pts.map(project);
     if (pr.some((p) => !p)) continue;
+    // تخطّي الأوجه خارج الشاشة والدقيقة جدًّا (آلاف المقاتلين البعيدين): توفير كبير بلا فرق مرئي
+    let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+    for (const q of pr as Projected[]) {
+      if (q.x < x1) x1 = q.x;
+      if (q.x > x2) x2 = q.x;
+      if (q.y < y1) y1 = q.y;
+      if (q.y > y2) y2 = q.y;
+    }
+    if (x2 < -24 || x1 > W + 24 || y2 < -24 || y1 > H + 24) continue;
+    if (x2 - x1 < 0.7 && y2 - y1 < 0.7) continue;
     list.push({
       pts: pr as Projected[],
       color: shade(f.prim.color, f.n),
       alpha: f.prim.alpha ?? 1,
       hatch: !!f.prim.hatch,
+      big: x2 - x1 > 3 || y2 - y1 > 3,
       z: pr.reduce((a, p) => a + p!.z, 0) / pr.length,
     });
   }
@@ -221,6 +232,10 @@ export function drawScene(
     ctx.globalAlpha = d.alpha;
     ctx.fillStyle = d.color;
     ctx.fill();
+    if (!d.big && !d.hatch) {
+      ctx.globalAlpha = 1;
+      continue;
+    }
     ctx.strokeStyle = d.hatch ? 'rgba(90,72,48,0.6)' : 'rgba(58,44,26,0.5)';
     ctx.lineWidth = 0.7;
     if (d.hatch) ctx.setLineDash([3, 3]);
