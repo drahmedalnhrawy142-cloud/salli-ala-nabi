@@ -161,10 +161,35 @@ export function frondFence(id: string, x: number, z: number, len: number, axis: 
   return out;
 }
 
+/** باب من ألواح خشب رأسية بعارضتين أفقيتين وإطار داكن، على الوجه الجنوبي لبيت (من لقطات المرجع؛ الموضع استنتاجي). */
+export function plankDoor(id: string, x: number, z: number): Prim[] {
+  const out: Prim[] = [];
+  const W = 0.92;
+  const H = 1.9;
+  out.push({ id: `${id}_fr`, kind: 'box', x, z: z + 0.02, w: W + 0.22, d: 0.08, h: H + 0.12, color: [58, 44, 32], tex: 'trunk' });
+  for (let i = 0; i < 5; i++) {
+    out.push({
+      id: `${id}_pl${i}`,
+      kind: 'box',
+      x: x - W / 2 + (i + 0.5) * (W / 5),
+      z: z + 0.07,
+      w: W / 5 - 0.015,
+      d: 0.05,
+      h: H - 0.04 + ((i * 3) % 3) * 0.01,
+      color: i % 2 ? [128, 98, 64] : [116, 88, 58],
+      tex: 'trunk',
+    });
+  }
+  out.push({ id: `${id}_b1`, kind: 'box', x, z: z + 0.11, w: W + 0.06, d: 0.04, h: 0.09, y: 0.38, color: [84, 62, 42], tex: 'trunk' });
+  out.push({ id: `${id}_b2`, kind: 'box', x, z: z + 0.11, w: W + 0.06, d: 0.04, h: 0.09, y: 1.4, color: [84, 62, 42], tex: 'trunk' });
+  return out;
+}
+
 export function lanes(anon: Box[]): Prim[] {
   const out: Prim[] = [];
   const free = (x: number, z: number, r: number) => anon.every((b) => Math.abs(x - b.x) > b.w / 2 + r && Math.abs(z - b.z) > b.d / 2 + r);
   anon.slice(0, 30).forEach((b, i) => {
+    if (i % 2 === 1) out.push(...plankDoor(`door_${i}`, b.x + ((i % 3) - 1) * Math.min(0.6, b.w / 4), b.z + b.d / 2));
     if (i % 3 === 0) out.push(...ladder(`lad_${i}`, b.x + b.w / 2 + 0.06, b.z + 0.4, 2.3, 'e'));
     if (i % 2 === 0) {
       const fz = b.z + b.d / 2 + 1.6;
