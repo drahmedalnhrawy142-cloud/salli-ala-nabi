@@ -29,7 +29,7 @@ const P: Record<Name, React.ReactNode> = {
     <>
       <rect x="4.5" y="3" width="15" height="18" rx="2.5" />
       <path d="M9 3v18" />
-      <path d="M12.5 9h4M12.5 13h4" />
+      <path d="M12.5 9.5h4" />
     </>
   ),
   book: (
@@ -108,7 +108,7 @@ const P: Record<Name, React.ReactNode> = {
   ),
 };
 
-export function Ic({ n, size = '1.2em', style }: { n: Name; size?: number | string; style?: React.CSSProperties }) {
+export function Ic({ n, size = '1.35em', style }: { n: Name; size?: number | string; style?: React.CSSProperties }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -116,7 +116,7 @@ export function Ic({ n, size = '1.2em', style }: { n: Name; size?: number | stri
       height={size}
       fill="none"
       stroke="currentColor"
-      strokeWidth={2}
+      strokeWidth={2.2}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
