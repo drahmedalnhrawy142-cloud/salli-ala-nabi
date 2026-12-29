@@ -5,6 +5,7 @@ import { BookReader } from '@/components/BookReader';
 import { SectionGrid } from '@/components/SectionGrid';
 import { lsGet, lsSet } from '@/components/quran/data';
 import { PdfBook } from './PdfBook';
+import { useRiwaqPages, type NbMap } from '@/components/riwaq/useRiwaq';
 import { Paragraf } from './Paragraf';
 import { BOOKLET, BOOKLET_GROUPS, CURR, EXAMS, EXAM_GROUPS, GRADES, MISSING, OFFICIAL, PORTAL, type Book, type ExamSubject, type Grade, type Stage } from './data';
 
@@ -143,7 +144,7 @@ function useDone(gid: string): [string[], (n: string) => void] {
   return [done, toggle];
 }
 
-function Subjects({ g, done, toggle, files, onOpen }: { g: Grade; done: string[]; toggle: (n: string) => void; files: Record<string, string>; onOpen: (b: Book) => void }) {
+function Subjects({ g, done, toggle, files, onOpen, nbs }: { g: Grade; done: string[]; toggle: (n: string) => void; files: Record<string, string>; onOpen: (b: Book) => void; nbs: NbMap }) {
   let last: string | undefined;
   return (
     <ul className="az-list">
@@ -182,6 +183,12 @@ function Subjects({ g, done, toggle, files, onOpen }: { g: Grade; done: string[]
               ) : (
                 <span className="az-miss">{MISSING}</span>
               )}
+              {(nbs[`${g.id}|${s.n}`] || []).map((p) => (
+                <a key={p.f} className="az-pdf az-open" href={'/riwaq/' + p.f} target="_blank" rel="noopener noreferrer">
+                  📓 {p.t}
+                  {p.p ? ` · ${p.p}` : ''}
+                </a>
+              ))}
             </li>
           </Fragment>
         );
@@ -195,6 +202,7 @@ function GradeView({ g }: { g: Grade }) {
   const without = g.subjects.filter((s) => !s.b || s.b.length === 0).length;
   const [done, toggle] = useDone(g.id);
   const [openBk, setOpenBk] = useState<Book | null>(null);
+  const nbs = useRiwaqPages();
   const [par, setPar] = useState(false);
   const bookFiles = useBookFiles();
   const pct = g.subjects.length ? Math.round((done.filter((n) => g.subjects.some((s) => s.n === n)).length / g.subjects.length) * 100) : 0;
@@ -228,7 +236,7 @@ function GradeView({ g }: { g: Grade }) {
         ✍️ براجراف
         <span>جمل جاهزة وطريقة كتابة البراجراف الإنجليزي لمستوى {g.short}</span>
       </button>
-      <Subjects g={g} done={done} toggle={toggle} files={bookFiles.files} onOpen={setOpenBk} />
+      <Subjects g={g} done={done} toggle={toggle} files={bookFiles.files} onOpen={setOpenBk} nbs={nbs} />
       <div className="az-off">
         <b>خطة الدراسة ٢٠٢٦/٢٠٢٧ (ملفات المقررات الرسمية)</b>
         {CURR[g.stage].map((o) => (
