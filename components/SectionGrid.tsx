@@ -63,7 +63,7 @@ function dropEntries(gid: string) {
 export type Sec = {
   id: string;
   label: string;
-  icon: string;
+  icon: ReactNode;
   /** وصف قصير يظهر تحت اسم القسم داخل البطاقة */
   hint?: string;
   /** المحتوى: دالة علشان ما يتحمّلش غير لما القسم يتفتح */

@@ -7,6 +7,7 @@ import { lsGet, lsSet } from '@/components/quran/data';
 import { PdfBook } from './PdfBook';
 import { useRiwaqPages, type NbMap } from '@/components/riwaq/useRiwaq';
 import { Paragraf } from './Paragraf';
+import { Ic } from './Icons';
 import { BOOKLET, BOOKLET_GROUPS, CURR, EXAMS, EXAM_GROUPS, GRADES, MISSING, OFFICIAL, PORTAL, type Book, type ExamSubject, type Grade, type Stage } from './data';
 
 // نسختنا من كتب الصفوف: manifest يسجّل ملف كل كتاب رسمي بعد تنزيله إلى التطبيق
@@ -22,18 +23,18 @@ function useBookFiles(): BookFiles {
   return m;
 }
 
-const STAGES: { id: Stage; label: string; icon: string; hint: string }[] = [
-  { id: 'تمهيدي', label: 'رياض الأطفال', icon: '🧸', hint: 'مستويان' },
-  { id: 'ابتدائي', label: 'المرحلة الابتدائية', icon: '🌱', hint: 'ستة صفوف' },
-  { id: 'إعدادي', label: 'المرحلة الإعدادية', icon: '📗', hint: 'ثلاثة صفوف' },
-  { id: 'ثانوي', label: 'المرحلة الثانوية', icon: '🎓', hint: 'ثلاثة صفوف' },
+const STAGES: { id: Stage; label: string; icon: React.ReactNode; hint: string }[] = [
+  { id: 'تمهيدي', label: 'رياض الأطفال', icon: <Ic n="kids" />, hint: 'مستويان' },
+  { id: 'ابتدائي', label: 'المرحلة الابتدائية', icon: <Ic n="sprout" />, hint: 'ستة صفوف' },
+  { id: 'إعدادي', label: 'المرحلة الإعدادية', icon: <Ic n="book" />, hint: 'ثلاثة صفوف' },
+  { id: 'ثانوي', label: 'المرحلة الثانوية', icon: <Ic n="cap" />, hint: 'ثلاثة صفوف' },
 ];
 const NUM = ['١', '٢', '٣', '٤', '٥', '٦'];
 
 function Portal() {
   return (
     <a className="az-portal" href={PORTAL} target="_blank" rel="noopener noreferrer">
-      📥 تحميل الكتب الرسمية (PDF) من بوابة الأزهر
+      <Ic n="download" /> تحميل الكتب الرسمية (PDF) من بوابة الأزهر
     </a>
   );
 }
@@ -96,7 +97,7 @@ function Related({ g }: { g: Grade }) {
       <p className="az-note">ليست نفس الكتاب المقرر، لكنها في الموضوع نفسه وتُقرأ داخل التطبيق.</p>
       {list.map((b) => (
         <button key={b.id} type="button" className="az-rel" onClick={() => setOpen(b)}>
-          📚 {b.title} <span>— {b.author}</span>
+          <Ic n="books" /> {b.title} <span>— {b.author}</span>
         </button>
       ))}
     </div>
@@ -157,7 +158,7 @@ function Subjects({ g, done, toggle, files, onOpen, nbs }: { g: Grade; done: str
             <li className={done.includes(s.n) ? 'az-done' : ''}>
               <b>{s.n}</b>
               <button type="button" className="az-ck" onClick={() => toggle(s.n)} aria-pressed={done.includes(s.n)}>
-                {done.includes(s.n) ? '✅ أنهيتها' : '⬜ علّمها كمنتهية'}
+                {done.includes(s.n) ? <><Ic n="check" /> أنهيتها</> : <><Ic n="box" /> علّمها كمنتهية</>}
               </button>
               {s.h && <span className="az-h">{s.h}</span>}
               {s.b && s.b.length > 0 ? (
@@ -172,11 +173,11 @@ function Subjects({ g, done, toggle, files, onOpen, nbs }: { g: Grade; done: str
                     </span>
                   ) : files[bk.u] ? (
                     <button key={bk.u} type="button" className="az-pdf az-open" onClick={() => onOpen(bk)}>
-                      📖 {bk.t === s.n ? 'افتح الكتاب داخل التطبيق' : bk.t}
+                      <Ic n="book" /> {bk.t === s.n ? 'افتح الكتاب داخل التطبيق' : bk.t}
                     </button>
                   ) : (
                     <a key={bk.u} className="az-pdf" href={bk.u} target="_blank" rel="noopener noreferrer">
-                      📄 {bk.t === s.n ? 'افتح الكتاب (PDF رسمي)' : bk.t}
+                      <Ic n="file" /> {bk.t === s.n ? 'افتح الكتاب (PDF رسمي)' : bk.t}
                     </a>
                   ),
                 )
@@ -185,7 +186,7 @@ function Subjects({ g, done, toggle, files, onOpen, nbs }: { g: Grade; done: str
               )}
               {(nbs[`${g.id}|${s.n}`] || []).map((p) => (
                 <a key={p.f} className="az-pdf az-open" href={'/riwaq/' + p.f} target="_blank" rel="noopener noreferrer">
-                  📓 {p.t}
+                  <Ic n="notebook" /> {p.t}
                   {p.p ? ` · ${p.p}` : ''}
                 </a>
               ))}
@@ -233,7 +234,7 @@ function GradeView({ g }: { g: Grade }) {
       </div>
       {g.note && <p className="az-note">{g.note}</p>}
       <button type="button" className="az-par" onClick={() => setPar(true)}>
-        ✍️ براجراف
+        <Ic n="pen" /> براجراف
         <span>جمل جاهزة وطريقة كتابة البراجراف الإنجليزي لمستوى {g.short}</span>
       </button>
       <Subjects g={g} done={done} toggle={toggle} files={bookFiles.files} onOpen={setOpenBk} nbs={nbs} />
@@ -415,7 +416,7 @@ export function AzharBooklet() {
               secs={BOOKLET.filter((e) => e.g === g.id).map((s) => ({
                 id: `bks-${s.id}`,
                 label: s.n,
-                icon: '📄',
+                icon: <Ic n="file" />,
                 hint: `${s.m.length} ملفات`,
                 render: () => <ExamView s={s} note={note} unit="ملف" />,
               }))}
@@ -442,7 +443,7 @@ export function AzharExams() {
             secs={EXAMS.filter((e) => e.g === g.id).map((s) => ({
               id: `exs-${s.id}`,
               label: s.n,
-              icon: '📄',
+              icon: <Ic n="file" />,
               hint: `${s.m.length} نماذج`,
               render: () => <ExamView s={s} />,
             }))}
@@ -467,15 +468,15 @@ function TodayPlan({ g }: { g: Grade }) {
   const st = streakOf(days);
   return (
     <div className="az-plan">
-      <b>📅 خطة اليوم</b>
-      {st > 0 && <span className="az-streak">🔥 {st.toLocaleString('ar-EG')} {st === 1 ? 'يوم' : 'أيام'} متتالية</span>}
+      <b><Ic n="calendar" /> خطة اليوم</b>
+      {st > 0 && <span className="az-streak"><Ic n="flame" /> {st.toLocaleString('ar-EG')} {st === 1 ? 'يوم' : 'أيام'} متتالية</span>}
       {uniq.length === 0 ? (
-        <p className="az-note">أنهيت كل مواد {g.name}، بارك الله فيك 🌟</p>
+        <p className="az-note">أنهيت كل مواد {g.name}، بارك الله فيك <Ic n="sparkle" /></p>
       ) : (
         uniq.map((s) => (
           <div key={s.n} className="az-pl">
             <span>{s.n}</span>
-            <button type="button" onClick={() => toggle(s.n)}>✅ أنهيتها</button>
+            <button type="button" onClick={() => toggle(s.n)}><Ic n="check" /> أنهيتها</button>
           </div>
         ))
       )}
@@ -517,7 +518,7 @@ export function AzharRiwaq() {
         {mine ? (
           <>
             <button type="button" className="az-mybtn" onClick={() => setPanel({ k: 'grade', g: mine })}>
-              ⭐ صفّي: {mine.name}
+              <Ic n="star" /> صفّي: {mine.name}
               <span>كتبي ومواد صفي وتقدّمي</span>
             </button>
             <button type="button" className="az-chg" onClick={() => pickMy('')}>تغيير الصف</button>
