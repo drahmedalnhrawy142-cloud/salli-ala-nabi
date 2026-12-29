@@ -30,7 +30,7 @@ const SCENES: Scene[] = [
   { id: 'hijrah', label: 'الهجرة إلى المدينة', icon: '🐪', view: () => <HijrahFilm /> },
   { id: 'hijrah-walk', label: 'الهجرة — المشي في الشارع', icon: '🚶', view: () => <HijrahWalk /> },
   { id: 'aqsa', label: 'المسجد الأقصى وقبة الصخرة', icon: '🕌', view: () => <AqsaSite /> },
-  { id: 'ghazawat', label: 'الغزوات (بدر · أحد · الخندق)', icon: '⚔️', view: () => <GhazawatSite /> },
+  { id: 'ghazawat', label: 'الغزوات والسرايا (٣٠ موضعًا بأعدادها)', icon: '⚔️', view: () => <GhazawatSite /> },
 ];
 
 function Soon({ label }: { label: string }) {
