@@ -12,6 +12,7 @@ import { SurahInfo } from '@/components/quran/SurahInfo';
 import { WordDictionary } from '@/components/lugha/WordDictionary';
 import { QuranSciencesHub } from '@/components/QuranSciencesHub';
 import { AsmaAllah } from '@/components/AsmaAllah';
+import { RiwaqNotebooks } from '@/components/riwaq/RiwaqNotebooks';
 
 /**
  * المكتبة العلمية لطالب العلم: كتب متفق عليها عند أهل السنة (عقيدة، حديث ومصطلح، أصول فقه، علم وآداب، لغة).
@@ -20,6 +21,7 @@ import { AsmaAllah } from '@/components/AsmaAllah';
  */
 type B = { id: string; cat: string; title: string; author: string; sub: string; via: string; dir?: string; fiqh?: boolean };
 const TOOLS: { id: string; icon: string; t: string; h: string; r: () => React.ReactNode }[] = [
+  { id: 'riwaq', icon: '📓', t: 'كراسات الرواق المشروحة', h: 'النص وتحته الشرح بالمصري — أوفلاين', r: () => <RiwaqNotebooks /> },
   { id: 'asma', icon: '🌙', t: 'أسماء الله الحسنى', h: 'معانيها وأدلتها', r: () => <AsmaAllah /> },
   { id: 'tour', icon: '🎥', t: 'جولة داخل بيت النبي ﷺ', h: 'مقاطع مرئية كأنك هناك', r: () => <Tour /> },
   { id: 'qudsi', icon: '📜', t: 'الأحاديث القدسية', h: 'من الصحيحين', r: () => <HadithQudsi /> },

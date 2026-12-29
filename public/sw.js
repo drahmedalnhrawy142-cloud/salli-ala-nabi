@@ -1,10 +1,27 @@
 /* خدمة عمل بسيطة للنسخة المثبّتة على الشاشة الرئيسية (PWA): تسرّع الفتح وتتيح ما فُتح سابقًا بلا نت. */
-const V = 'sn-my51bfcf';
+const V = 'sn-my8n42qi';
 const STATIC = /^\/(_next\/static|fonts|images|icons)\//;
 const DATA = /^\/(quran|library|fiqh|hadith|sahih|sira|tafsir|ulum|adhkar|saadi|lugha|gharib|arkan|audio|english)\/|^\/(qudsi|tuhfa)\.json$/;
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(V).then((c) => c.add('/').catch(() => {})).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches
+      .open(V)
+      .then((c) => c.add('/').catch(() => {}))
+      // نسخّر صفحات الكراسة والفهرس وقت التثبيت عشان تشتغل أوفلاين من أول مرة
+      .then(() =>
+        fetch('/riwaq/index.json')
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => {
+            if (!d || !d.books) return;
+            const urls = ['/riwaq/index.json'];
+            for (const b of d.books) for (const u of b.units || []) for (const p of u.pages || []) urls.push('/riwaq/' + p.f);
+            return Promise.all(urls.map((x) => c.add(x).catch(() => {})));
+          })
+          .catch(() => {}),
+      )
+      .then(() => self.skipWaiting()),
+  );
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(
@@ -20,6 +37,18 @@ self.addEventListener('fetch', (e) => {
   if (r.method !== 'GET' || r.headers.has('range')) return;
   const u = new URL(r.url);
   if (u.origin !== self.location.origin) return;
+  // كراسات الرواق: صفحات HTML مستقلة — تتخزّن وتُقدَّم من الكاش (بتشتغل أوفلاين حتى لو اتفتحت في تاب جديد)
+  if (u.pathname.startsWith('/riwaq/')) {
+    e.respondWith(
+      caches.open(V).then((c) =>
+        c.match(r).then((m) => {
+          const net = fetch(r).then((res) => { if (res.ok) c.put(r, res.clone()); return res; }).catch(() => m);
+          return m || net;
+        }),
+      ),
+    );
+    return;
+  }
   if (r.mode === 'navigate') {
     e.respondWith(
       fetch(r).then((res) => {
