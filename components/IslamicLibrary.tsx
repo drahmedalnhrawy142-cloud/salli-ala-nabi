@@ -13,6 +13,60 @@ import { lsGet, lsSet, toAr } from '@/components/quran/data';
  * لإضافة كتاب: أضفه إلى BOOKS في tools/build_library.py وأعد التوليد. تعمل بلا نت داخل التطبيق.
  */
 type B = { id: string; cat: string; title: string; author: string; sub: string; via: string; dir?: string; fiqh?: boolean };
+const TABS: [string, string][] = [['shelves', '🏛️ الرفوف'], ['search', '🔎 بحث شامل'], ['last', '🔖 أكمل القراءة'], ['fav', '⭐ المفضلة']];
+const CATS = ['العقيدة', 'علوم القرآن', 'الحديث وعلومه', 'السيرة والتراجم', 'الفقه والعبادات', 'الفقه المقارن', 'أصول الفقه', 'القواعد الفقهية', 'العلم وآدابه', 'اللغة العربية'];
+
+/** مشاهد تفصل بين الخزائن لتبدو القاعة مكتبة حقيقية: نافذة مقوّسة، مكتب قراءة بمصباح، ساعة وسلّم */
+function Nook({ k }: { k: number }) {
+  const wood = '#6a4620', brass = '#c99a2e';
+  return (
+    <div className="lib-nook" aria-hidden="true">
+      <svg viewBox="0 0 320 124" width="100%">
+        <defs>
+          <linearGradient id={`nk-sky${k}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0b1530" /><stop offset="1" stopColor="#2b2a52" /></linearGradient>
+          <radialGradient id={`nk-gl${k}`}><stop offset="0" stopColor="#ffd98a" stopOpacity=".95" /><stop offset="1" stopColor="#ffd98a" stopOpacity="0" /></radialGradient>
+          <linearGradient id={`nk-bm${k}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffe9a8" stopOpacity=".28" /><stop offset="1" stopColor="#ffe9a8" stopOpacity="0" /></linearGradient>
+        </defs>
+        <rect width="320" height="124" fill="#1a0e08" />
+        <rect y="96" width="320" height="28" fill="#3a2210" />
+        {[...Array(20)].map((_, i) => <path key={i} d={`M${i * 16 + 4} 96 L${i * 16 - 6} 124`} stroke="#25150a" strokeWidth="1.4" />)}
+        {k === 0 && (
+          <g>
+            <path d="M112 100 V48 a48 48 0 0 1 96 0 V100 Z" fill={`url(#nk-sky${k})`} stroke={brass} strokeWidth="4" />
+            <path d="M160 0 V100 M112 56 H208" stroke={brass} strokeWidth="2.2" />
+            <circle cx="186" cy="34" r="9" fill="#fff4c8" /><circle cx="191" cy="31" r="8" fill="#2a2850" />
+            {[[130, 30], [140, 66], [176, 62], [196, 78], [126, 80]].map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r="1.4" fill="#fff"><animate attributeName="opacity" values=".3;1;.3" dur={`${2 + i * 0.4}s`} repeatCount="indefinite" /></circle>)}
+            <path d="M100 40 Q112 70 104 104 L88 104 Q92 60 86 36 Z" fill="#6a1622" /><path d="M220 40 Q208 70 216 104 L232 104 Q228 60 234 36 Z" fill="#6a1622" />
+            <path d="M120 100 H200 L250 124 H70 Z" fill={`url(#nk-bm${k})`} />
+          </g>
+        )}
+        {k === 1 && (
+          <g>
+            <rect x="60" y="76" width="200" height="9" rx="2" fill={wood} /><rect x="68" y="85" width="7" height="30" fill="#4a2c12" /><rect x="245" y="85" width="7" height="30" fill="#4a2c12" />
+            <path d="M138 76 L158 70 L182 76 L182 69 L158 63 L138 69 Z" fill="#f3ead2" /><path d="M160 63 V76" stroke="#bda774" strokeWidth="1" />
+            <rect x="214" y="64" width="34" height="6" fill="#7a1f2c" /><rect x="217" y="58" width="30" height="6" fill="#1f4a6a" /><rect x="212" y="70" width="38" height="6" fill="#3a6a3a" />
+            <circle cx="104" cy="56" r="34" fill={`url(#nk-gl${k})`}><animate attributeName="opacity" values=".8;1;.7;1;.85" dur="3.2s" repeatCount="indefinite" /></circle>
+            <ellipse cx="104" cy="75" rx="13" ry="3.2" fill={brass} /><path d="M104 74 V54" stroke={brass} strokeWidth="3" /><path d="M90 56 L118 56 L112 40 L96 40 Z" fill="#0f6a4a" stroke={brass} strokeWidth="1.5" />
+            <circle cx="218" cy="42" r="0" />
+          </g>
+        )}
+        {k === 2 && (
+          <g>
+            <rect x="124" y="22" width="44" height="92" rx="5" fill="#5a3818" stroke="#a87438" strokeWidth="2" />
+            <circle cx="146" cy="42" r="15" fill="#f3ead2" stroke={brass} strokeWidth="2" />
+            <path d="M146 42 V32 M146 42 L153 46" stroke="#2a1809" strokeWidth="2" strokeLinecap="round" />
+            <rect x="132" y="62" width="28" height="44" rx="3" fill="#2a170a" />
+            <line x1="146" y1="64" x2="146" y2="98" stroke={brass} strokeWidth="2"><animateTransform attributeName="transform" type="rotate" values="-9 146 64;9 146 64;-9 146 64" dur="2s" repeatCount="indefinite" /></line>
+            <circle cx="146" cy="100" r="5" fill={brass}><animateTransform attributeName="transform" type="rotate" values="-9 146 64;9 146 64;-9 146 64" dur="2s" repeatCount="indefinite" /></circle>
+            <path d="M214 112 L236 20 M246 112 L262 24" stroke="#8a5a28" strokeWidth="4" strokeLinecap="round" />
+            {[96, 78, 60, 42].map((y, i) => <path key={i} d={`M${218 + (112 - y) * 0.11} ${y} L${247 + (112 - y) * 0.1} ${y - 2}`} stroke="#a87438" strokeWidth="3" />)}
+          </g>
+        )}
+      </svg>
+    </div>
+  );
+}
+
 /** تطبيع البحث العربي: يزيل التشكيل والتطويل ويوحّد الألف والهمزة والياء والتاء المربوطة والأرقام */
 const normAr = (s: string) =>
   s
