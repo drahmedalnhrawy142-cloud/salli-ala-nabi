@@ -26,10 +26,24 @@ if (!existsSync(args.src)) {
 const root = process.cwd();
 const idxPath = join(root, 'public/riwaq/index.json');
 const idx = JSON.parse(readFileSync(idxPath, 'utf8'));
-const book = (idx.books || []).find((b) => b.id === args.book);
+let book = (idx.books || []).find((b) => b.id === args.book);
 if (!book) {
-  console.error('unknown book in index: ' + args.book);
-  process.exit(1);
+  // كتاب جديد (مادة جديدة أو صف جديد): لازم --grade (id الصف في data.ts) و--subject (اسم المادة زي ما هو في data.ts)
+  if (!args.grade || !args.subject) {
+    console.error('unknown book: ' + args.book + ' — add --grade <gradeId> --subject <subject name> to create it');
+    process.exit(1);
+  }
+  book = {
+    id: args.book,
+    grade: args['grade-label'] || '',
+    gradeId: args.grade,
+    subject: args.subject,
+    title: args['book-title'] || args.subject,
+    sub: 'النص وتحته الشرح بالمصري',
+    units: [],
+  };
+  idx.books = [...(idx.books || []), book];
+  console.log('new book: ' + args.book + ' -> ' + args.grade + ' | ' + args.subject);
 }
 
 // 1) الملف
