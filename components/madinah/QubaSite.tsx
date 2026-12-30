@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { drawLabels, drawScene, type Cam, type Label, type Prim } from '../scene3d/renderer';
 import type { Handle } from '../makkah/gl3d';
+import { WalkTour } from '../scene3d/WalkTour';
 
 type Info = { id: string; title: string; text: string; kind: 'مصدر' | 'استنتاجي'; src: string };
 
@@ -24,7 +25,7 @@ const WHITE: [number, number, number] = [236, 230, 214];
 
 function build() {
   const prims: Prim[] = [];
-  prims.push({ id: 'ground', kind: 'box', x: 0, z: 0, w: 140, d: 120, h: 0.4, color: SAND });
+  prims.push({ id: 'ground', kind: 'box', x: 0, z: 0, w: 140, d: 120, h: 0.4, color: [214, 188, 140] });
   // استنتاجي: ساحة مسوّرة وبيت صلاة مظلّل بجذوع ونخل — بلا مقاييس موثّقة
   const wall = (id: string, x: number, z: number, w: number, d: number) => prims.push({ id, kind: 'box', x, z, w, d, h: 2.4, color: STONE });
   wall('wn', 0, -30, 60, 1);
@@ -60,6 +61,7 @@ export default function QubaSite() {
   const hits = useRef<{ id: string; x: number; y: number }[]>([]);
   const [mode, setMode] = useState<'unknown' | 'gl' | '2d'>('unknown');
   const [sel, setSel] = useState<string>('hall');
+  const [walk, setWalk] = useState(false);
   const scene = useMemo(() => build(), []);
   const camRef = useRef<Cam>(CAM);
 
@@ -131,6 +133,7 @@ export default function QubaSite() {
   return (
     <div dir="rtl" style={{ borderRadius: 14, overflow: 'hidden', background: '#efe6d2', border: '1px solid #e5d9c0', fontFamily: 'Tajawal, Tahoma, sans-serif' }}>
       <div style={{ padding: '12px 14px 6px' }}>
+        <button onClick={() => setWalk(true)} style={{ float: 'left', border: 0, background: '#1f5e4b', color: '#fff', borderRadius: 10, fontSize: 13, padding: '8px 12px', cursor: 'pointer' }}>🚶 امشِ في الساحة</button>
         <h2 style={{ margin: 0, fontSize: 17, color: '#2c2318' }}>مسجد قباء — أول مسجد في الإسلام</h2>
         <p style={{ margin: '4px 0 0', fontSize: 11.5, color: '#8a3b3b' }}>مشهد رمزي: تخطيط البناء الأول وأبعاده غير معروفة، فكل ما في الرسم من الشكل والمواضع استنتاجي.</p>
       </div>
@@ -151,6 +154,7 @@ export default function QubaSite() {
         <p style={{ margin: '6px 0 4px', fontSize: 13, color: '#2c2318', lineHeight: 1.7 }}>{info.text}</p>
         <p style={{ margin: 0, fontSize: 11, color: '#6b5c46' }}>المصدر: {info.src}</p>
       </div>
+      {walk && <WalkTour prims={scene.prims} labels={scene.labels} start={{ x: 0, z: -22, yaw: Math.PI }} title="ساحة مسجد قباء (رمزي)" note="مجسّم رمزي • التخطيط استنتاجي" onClose={() => setWalk(false)} />}
     </div>
   );
 }
