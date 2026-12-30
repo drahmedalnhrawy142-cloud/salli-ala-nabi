@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { Component, type ReactNode } from 'react';
 import { SectionGrid, type Sec } from '@/components/SectionGrid';
 import { MadinahOneAH } from './MadinahOneAH';
 import MakkahProphetic from '@/components/makkah/MakkahProphetic';
@@ -45,13 +45,32 @@ function Soon({ label }: { label: string }) {
   );
 }
 
+// لو مشهد وقع (مثلًا WebGL مش شغّال) تظهر رسالة بدل ما الصفحة كلها تبيض
+class SceneGuard extends Component<{ children: ReactNode; label: string }, { err: boolean }> {
+  state = { err: false };
+  static getDerivedStateFromError() {
+    return { err: true };
+  }
+  render() {
+    if (!this.state.err) return this.props.children;
+    return (
+      <div style={{ textAlign: 'center', padding: '26px 14px', color: '#5b4a33' }}>
+        <p style={{ margin: 0, fontSize: 15 }}>تعذّر تشغيل مشهد «{this.props.label}» على جهازك.</p>
+        <button onClick={() => this.setState({ err: false })} style={{ marginTop: 10, border: 0, background: '#1f5e4b', color: '#fff', borderRadius: 10, padding: '8px 14px', fontSize: 13, cursor: 'pointer' }}>
+          حاول مرة أخرى
+        </button>
+      </div>
+    );
+  }
+}
+
 export function Madinah3DGrid() {
   const secs: Sec[] = SCENES.map((s) => ({
     id: s.id,
     label: s.label,
     icon: s.icon,
     hint: s.view ? undefined : 'قريبًا',
-    render: s.view ?? (() => <Soon label={s.label} />),
+    render: s.view ? () => <SceneGuard label={s.label}>{s.view!()}</SceneGuard> : () => <Soon label={s.label} />,
   }));
   return <SectionGrid secs={secs} />;
 }
