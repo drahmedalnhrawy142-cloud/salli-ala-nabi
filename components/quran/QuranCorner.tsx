@@ -128,7 +128,7 @@ export function QuranCorner() {
             hint: data ? `ص ${toAr(page)}` : undefined,
             render: () =>
               need((d) => (
-                <MushafReader data={d} page={page} setPage={setPage} focus={focus} setFocus={setFocus} marks={marks} toggleMark={toggleMark} />
+                <MushafReader data={d} page={page} setPage={setPage} focus={focus} setFocus={setFocus} marks={marks} toggleMark={toggleMark} onSection={(id) => setCmd((c) => ({ id, n: (c?.n ?? 0) + 1 }))} />
               )),
           },
           { id: 'index', group: 'المصحف', label: 'الفهرس', icon: '🗂️', hint: 'السور والأجزاء', render: () => need((d) => <QuranIndex data={d} onGo={openAt} />) },

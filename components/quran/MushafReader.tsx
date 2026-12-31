@@ -54,6 +54,7 @@ export function MushafReader({
   setFocus,
   marks,
   toggleMark,
+  onSection,
 }: {
   data: QData;
   page: number;
@@ -62,6 +63,8 @@ export function MushafReader({
   setFocus?: (i: number | null) => void;
   marks: number[];
   toggleMark: (i: number) => void;
+  /** فتح قسم آخر من ركن القرآن (الفهرس/علاماتي…) من داخل القارئ */
+  onSection?: (id: string) => void;
 }) {
   useEffect(() => { noteMushafPage(page); }, [page]);
   const [rw, setRw] = useState<string>(() => String(lsGet('quran_riwaya', 'hafs')));
@@ -637,11 +640,28 @@ export function MushafReader({
             />
           </label>
         )}
-        <div className="mr-acts">
+        <div className="mr-grp"><span className="mr-gl">تنقّل</span>
+          <div className="mr-acts">
           <button type="button" className="mr-act" onClick={() => setSrch(true)} aria-label="ابحث عن آية">
             <b>🔎</b>
             <small>بحث</small>
           </button>
+          {onSection && (
+            <button type="button" className="mr-act" onClick={() => { if (fit) toggleFit(); onSection('index'); }} aria-label="فهرس السور والأجزاء">
+              <b>🗂️</b>
+              <small>الفهرس</small>
+            </button>
+          )}
+          {onSection && (
+            <button type="button" className="mr-act" onClick={() => { if (fit) toggleFit(); onSection('marks'); }} aria-label="علاماتي">
+              <b>🔖</b>
+              <small>علاماتي{marks.length ? ` ${toAr(marks.length)}` : ''}</small>
+            </button>
+          )}
+          </div>
+        </div>
+        <div className="mr-grp"><span className="mr-gl">العرض</span>
+          <div className="mr-acts">
           <button type="button" className="mr-act" onClick={() => changeFs(-1)} aria-label="تصغير الخط">
             <b>أ−</b>
             <small>تصغير</small>
@@ -650,6 +670,18 @@ export function MushafReader({
             <b>أ+</b>
             <small>تكبير</small>
           </button>
+          <button type="button" className="mr-act" onClick={changeTheme} aria-label="تغيير الخلفية">
+            <b>{theme === 'night' ? '☀' : '☾'}</b>
+            <small>الخلفية</small>
+          </button>
+          <button type="button" className={`mr-act${fontsOpen ? ' mr-on' : ''}`} onClick={() => setFontsOpen((o) => !o)} aria-label="الرواية وخط المصحف">
+            <b>⚙</b>
+            <small>الرواية</small>
+          </button>
+          </div>
+        </div>
+        <div className="mr-grp"><span className="mr-gl">القراءة والتجويد</span>
+          <div className="mr-acts">
           <button type="button" className={`mr-act${auto ? ' mr-on' : ''}`} onClick={() => setAuto(!auto)} aria-label="تمرير تلقائي">
             <b>⏬</b>
             <small>{auto ? 'إيقاف' : 'تلقائي'}</small>
@@ -691,14 +723,7 @@ export function MushafReader({
               </button>
             </>
           )}
-          <button type="button" className={`mr-act${fontsOpen ? ' mr-on' : ''}`} onClick={() => setFontsOpen((o) => !o)} aria-label="الرواية وخط المصحف">
-            <b>⚙</b>
-            <small>الرواية</small>
-          </button>
-          <button type="button" className="mr-act" onClick={changeTheme} aria-label="تغيير الخلفية">
-            <b>{theme === 'night' ? '☀' : '☾'}</b>
-            <small>الخلفية</small>
-          </button>
+          </div>
         </div>
       </div>
 
@@ -1071,6 +1096,8 @@ export function MushafReader({
         .mr-bub small { display: block; font-size: 11px; opacity: .75; }
         .mr-autosp { display: flex; align-items: center; gap: 8px; color: #f7ebc1; font-family: var(--font-kufi), sans-serif; font-size: 12.5px; }
         .mr-autosp input { flex: 1; accent-color: #e8c25a; }
+        .mr-grp { display: grid; gap: 4px; }
+        .mr-gl { font-family: var(--font-kufi), sans-serif; font-size: 10.5px; color: rgba(255,241,196,.55); padding-inline-start: 4px; }
         .mr-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
         .mr-btn {
           height: 42px; border-radius: 14px; border: 1px solid rgba(232,194,90,.4); background: rgba(232,194,90,.1);
