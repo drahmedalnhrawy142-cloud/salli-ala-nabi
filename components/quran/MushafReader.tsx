@@ -570,6 +570,9 @@ export function MushafReader({
   const toolsPanel = (
     <>
       <div className="mr-tools">
+        <div className="mr-where" aria-live="polite">
+          {suraNames} · الجزء {toAr(juz)} · صفحة {toAr(page)} من ٦٠٤
+        </div>
         <div className="mr-nav">
           <button type="button" className="mr-btn" onClick={() => go(page - 1)} disabled={page <= 1} aria-label="الصفحة السابقة">
             ›
@@ -595,7 +598,7 @@ export function MushafReader({
             ‹
           </button>
           <button type="button" className="mr-btn mr-fitb" onClick={toggleFit} aria-label="ملء الشاشة بالصفحة">
-            ملء
+            {fit ? 'عادي' : 'ملء الشاشة'}
           </button>
         </div>
         <div className="mr-scrub">
@@ -1096,6 +1099,7 @@ export function MushafReader({
         .mr-bub small { display: block; font-size: 11px; opacity: .75; }
         .mr-autosp { display: flex; align-items: center; gap: 8px; color: #f7ebc1; font-family: var(--font-kufi), sans-serif; font-size: 12.5px; }
         .mr-autosp input { flex: 1; accent-color: #e8c25a; }
+        .mr-where { font-family: var(--font-kufi), sans-serif; font-size: 12.5px; color: #f7ebc1; text-align: center; padding: 2px 4px 0; }
         .mr-grp { display: grid; gap: 4px; }
         .mr-gl { font-family: var(--font-kufi), sans-serif; font-size: 10.5px; color: rgba(255,241,196,.55); padding-inline-start: 4px; }
         .mr-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
