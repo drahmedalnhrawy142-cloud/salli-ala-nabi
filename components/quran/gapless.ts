@@ -43,6 +43,7 @@ export class GaplessPlayer {
   private cur = -1;
   private playing = false;
   private raf = 0;
+  private timer = 0;
   private armed = -1;
   private hooks: Hooks;
   private resolve: (url: string) => string;
@@ -64,7 +65,62 @@ export class GaplessPlayer {
     const el = new Audio();
     el.preload = 'auto';
     (el as HTMLAudioElement & { playsInline?: boolean }).playsInline = true;
+    // شبكة أمان للخلفية: لو الشاشة اتقفلت وتوقّف مؤقّت الرسم، ننتقل للآية التالية عند ended
+    el.addEventListener('ended', () => this.onEnded(el));
     return el;
+  }
+
+  /** يجدول نبضة المتابعة: رسم عادي في المقدمة، ومؤقّت لما الصفحة تكون مخفية (الشاشة مطفية) */
+  private schedule() {
+    cancelAnimationFrame(this.raf);
+    if (this.timer) {
+      clearTimeout(this.timer);
+      this.timer = 0;
+    }
+    if (typeof document !== 'undefined' && document.hidden) {
+      this.timer = window.setTimeout(this.tick, 250);
+    } else {
+      this.raf = requestAnimationFrame(this.tick);
+    }
+  }
+
+  /** الآية خلصت فعليًا (حتى لو النبضة متأخرة في الخلفية): نسلّم للآية المجهّزة */
+  private onEnded(el: HTMLAudioElement) {
+    if (!this.playing) return;
+    if (this.els[this.active] !== el) return;
+    const n = this.cur + 1;
+    if (n < this.segs.length && this.armed === n) {
+      const other = this.els[1 - this.active];
+      this.armed = -1;
+      other.playbackRate = el.playbackRate;
+      const lead = this.leadOf(n) / 1000;
+      if (lead > 0) {
+        try {
+          other.currentTime = lead;
+        } catch {}
+      }
+      other
+        .play()
+        .then(() => {
+          this.active = 1 - this.active;
+          this.cur = n;
+          this.index = n;
+          this.hooks.onSegment?.(n);
+          this.arm();
+          this.warmAhead();
+        })
+        .catch(() => {});
+      return;
+    }
+    if (n >= this.segs.length) {
+      this.playing = false;
+      cancelAnimationFrame(this.raf);
+      if (this.timer) {
+        clearTimeout(this.timer);
+        this.timer = 0;
+      }
+      this.hooks.onEnd?.();
+    }
   }
 
   get currentIndex() {
@@ -120,6 +176,10 @@ export class GaplessPlayer {
     this.els[this.active].pause();
     cancelAnimationFrame(this.raf);
     this.raf = 0;
+    if (this.timer) {
+      clearTimeout(this.timer);
+      this.timer = 0;
+    }
   }
 
   seek(i: number) {
@@ -159,6 +219,10 @@ export class GaplessPlayer {
     this.trimmedIdx.clear();
     cancelAnimationFrame(this.raf);
     this.raf = 0;
+    if (this.timer) {
+      clearTimeout(this.timer);
+      this.timer = 0;
+    }
     this.armed = -1;
     this.els.forEach((el) => {
       el.pause();
@@ -360,7 +424,7 @@ export class GaplessPlayer {
       this.hooks.onEnd?.();
       return;
     }
-    this.raf = requestAnimationFrame(this.tick);
+    this.schedule();
   };
 
   private fail(i: number) {

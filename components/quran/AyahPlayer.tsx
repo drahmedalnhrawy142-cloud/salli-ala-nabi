@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { RECITERS, ayahUrl, audioSrc, prefetchAyah, deleteSurah, downloadSurah, surahDownloaded } from './audio';
 import { GaplessPlayer, type Segment } from './gapless';
+import { SurahPlayer } from './SurahPlayer';
+import { surahAudio } from './surahAudio';
 import { toAr, type QData } from './data';
 
 const REPEATS = [1, 3, 5, 10, 0]; // 0 = بلا حد
@@ -53,6 +55,8 @@ export function AyahPlayer({
   const [sleep, setSleep] = useState(0);
   // مصغّر افتراضيًا حتى لا يغطي المصحف، وزر ▾/▴ يغيّر الحجم دون إيقاف التلاوة
   const [mini, setMini] = useState<boolean>(() => lsGet('quran_ap_mini', '1') !== '0');
+  // وضع التشغيل: آية بآية (للحفظ) أو السورة كاملة من ملف واحد (يكمل والشاشة مطفية)
+  const [mode, setMode] = useState<'ayah' | 'sura'>(() => (lsGet('quran_play_mode', 'ayah') === 'sura' ? 'sura' : 'ayah'));
   useEffect(() => {
     lsSet('quran_ap_mini', mini ? '1' : '0');
   }, [mini]);
@@ -235,6 +239,42 @@ export function AyahPlayer({
     setMsg('حُذفت السورة من جهازك');
   }
 
+  function toSura() {
+    pl.current?.pause();
+    setPlaying(false);
+    lsSet('quran_play_mode', 'sura');
+    setMode('sura');
+  }
+
+  // السورة كاملة: ملف واحد لكل سورة + Media Session، فيكمل الصوت والشاشة مطفية
+  if (mode === 'sura') {
+    return (
+      <SurahPlayer
+        data={data}
+        sura={a[0]}
+        variant="fixed"
+        showList
+        onSura={(n) => {
+          const i = data.ayas.findIndex((x) => x[0] === n);
+          if (i >= 0) {
+            auto.current = -1;
+            setIdx(i);
+            goPage(data.ayas[i][2]);
+          }
+        }}
+        onClose={() => {
+          surahAudio.pause();
+          onClose();
+        }}
+        onAyahMode={() => {
+          surahAudio.pause();
+          lsSet('quran_play_mode', 'ayah');
+          setMode('ayah');
+        }}
+      />
+    );
+  }
+
   return (
     <div className={'ap' + (mini ? ' ap-mini' : '')} role="region" aria-label="التلاوة">
 
@@ -251,6 +291,7 @@ export function AyahPlayer({
           </span>
         )}
         <span className="ap-tb">
+          <button type="button" className="ap-x ap-full" onClick={toSura} aria-label="تشغيل السورة كاملة من ملف واحد">🎵 كاملة</button>
           <button type="button" className="ap-x" onClick={() => setMini(!mini)} aria-label={mini ? 'تكبير المشغّل' : 'تصغير المشغّل مع استمرار التلاوة'}>
             {mini ? '▴' : '▾'}
           </button>
@@ -363,6 +404,7 @@ export function AyahPlayer({
         .ap-tb { display: flex; }
         .ap-stop { color: #ffb4a0; }
         .ap-x { background: none; border: 0; color: #f1d77a; font-size: 16px; padding: 4px 8px; }
+        .ap-full { font-size: 12px; border: 1px solid rgba(232,194,90,.45); border-radius: 10px; background: rgba(232,194,90,.12); white-space: nowrap; }
         .ap-ctl { display: flex; justify-content: center; gap: 18px; margin: 6px 0; }
         .ap-ctl button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(232,194,90,.45); background: rgba(232,194,90,.08); color: #f1d77a; font-size: 18px; }
         .ap-ctl .ap-play { width: 54px; height: 54px; background: rgba(232,194,90,.25); font-size: 22px; }

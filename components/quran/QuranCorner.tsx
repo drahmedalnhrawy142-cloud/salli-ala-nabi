@@ -18,6 +18,7 @@ import { ProphetStories } from '@/components/ProphetStories';
 import { lsGet, lsSet, toAr, useQuran } from './data';
 import { EgyptianRecitations } from './EgyptianRecitations';
 import { EgyptianIbtihalat } from './EgyptianIbtihalat';
+import { SurahSection } from './SurahPlayer';
 
 export function QuranCorner() {
   const { data, error } = useQuran();
@@ -170,6 +171,7 @@ export function QuranCorner() {
                 </div>
               )),
           },
+          { id: 'fullsura', group: 'استماع', label: 'السور كاملة', icon: '🎵', hint: 'السورة كلها من ملف واحد · تكمل والشاشة مطفية', render: () => need((d) => <SurahSection data={d} />) },
           { id: 'egrec', group: 'استماع', label: 'تلاوات مختارة', icon: '🎧', hint: 'مقاطع مشهورة بأصوات القرّاء المصريين · تحميل بلا نت', render: () => <EgyptianRecitations data={data} /> },
           { id: 'ibtihal', group: 'استماع', label: 'الابتهالات', icon: '🤲', hint: 'ابتهالات مصرية بأصوات مبتهليها · تحميل بلا نت', render: () => <EgyptianIbtihalat /> },
           { id: 'wird', group: 'الورد والختمة', label: 'ورد القرآن', icon: '🗓️', hint: 'خطة الختمة', render: () => need((d) => <QuranWird data={d} currentPage={page} onOpenAt={openAt} />) },
