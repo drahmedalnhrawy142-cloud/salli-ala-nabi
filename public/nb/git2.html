@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf6e8">
+<title>🚧 الطريق اتقفل في الأمعاء</title>
+<style>
+:root{--cream:#faf6e8;--ink:#17130f;--ink2:#2b241d;--grey:#6d635a;--pink:#ee4684;
+--pinksoft:#fbe6ee;--yellow:#ffe94a;--card:#fdfbf4;--line:#d9d0bd}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);direction:rtl;
+font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",system-ui,-apple-system,sans-serif;
+font-size:16.5px;line-height:2;padding:0 16px 40px}
+.wrap{max-width:520px;margin:0 auto}
+.chap{padding:20px 0 4px}
+.kick{font-size:12.5px;color:var(--grey);margin:0 0 8px;letter-spacing:.01em}
+h1{font-size:22px;line-height:1.6;margin:0;font-weight:800;letter-spacing:-.2px}
+.sen{font-size:13px;color:var(--grey);direction:ltr;text-align:right;margin:4px 0 0;font-weight:600;letter-spacing:.02em}
+.squig{display:block;margin:8px 0 0}
+.pillwrap{margin:10px 0 0}
+.pill{display:inline-block;background:var(--pink);color:#fff;font-weight:700;font-size:13px;
+padding:2px 12px;border-radius:7px;letter-spacing:.02em}
+.src{font-size:12.5px;color:var(--grey);line-height:1.9;margin:14px 0 0;padding-top:12px;border-top:1.5px solid var(--line)}
+.src p{margin:0}
+.src .en{text-align:left;font-size:12px}
+.sec{display:flex;align-items:center;gap:11px;margin:36px 0 6px}
+.sec .num{flex:0 0 auto;width:34px;height:34px;border:2.5px solid var(--ink);border-radius:50%;
+display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;line-height:1}
+.sec .txt{font-size:19px;font-weight:800;line-height:1.45}
+.sec .en{display:block;font-size:12.5px;font-weight:600;color:var(--grey);direction:ltr;text-align:right;letter-spacing:.02em;margin-top:1px}
+.sec .squig{margin:3px 0 0}
+.scene{background:var(--cream);border:3px solid var(--ink);border-radius:14px;padding:13px 15px 15px;margin:20px 0 16px}
+.chip{display:inline-block;background:var(--yellow);border:2px solid var(--ink);border-radius:5px;
+padding:0 9px;font-size:12.5px;font-weight:800;margin:0 0 9px}
+.chip .lat{direction:ltr;unicode-bidi:isolate;font-family:inherit}
+.chip.dark{background:var(--ink);color:var(--yellow);border-color:var(--ink)}
+.chip.dark .lat{color:var(--yellow)}
+.scene h2{font-size:17px;font-weight:800;margin:0;line-height:1.5}
+.scene .sen{margin:3px 0 0}
+.open{font-size:16.5px;margin:11px 0 0;color:var(--ink2)}
+.sum{border:3px dashed var(--ink);border-radius:14px;padding:13px 15px 15px;margin:24px 0;background:#f7f2e0}
+.sumtxt{margin:8px 0 0;font-size:16.5px}
+.lead{font-size:16.5px;color:var(--ink2);margin:12px 0}
+ul.l0,ul.l1,ul.l2,ul.ol{list-style:none;margin:0;padding:0}
+ul.l0>li{margin:0 0 14px;padding:0}
+span.mk{color:var(--pink);font-weight:800;margin-inline-end:6px}
+ul.l0>li>span.mk{font-size:18px}
+ul.l0>li.eng{font-size:16px;font-weight:800}
+li.ltr{direction:ltr;text-align:left}
+li.ltr>span.mk{float:right;margin-left:8px}
+li.ltr>span.on{color:var(--pink);font-weight:800;margin-right:4px}
+mark.run{direction:ltr;unicode-bidi:isolate;display:inline;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+ul.l1{margin:9px 0 0}
+ul.l1>li{margin:0 0 9px;padding:0 0 0 2px;font-size:15.5px;line-height:1.95;color:var(--ink2)}
+ul.l1>li>span.mk{font-size:15.5px;opacity:.85}
+ul.l1 ul.l1,ul.l2{margin:7px 0 0}
+ul.l2>li{margin:0 0 7px;padding:0;font-size:15px;line-height:1.9;color:var(--ink2)}
+ul.l2>li>span.mk{font-size:15px;opacity:.7}
+.on{display:inline-block;min-width:18px;font-weight:800;color:var(--pink);margin-inline-end:4px}
+mark{background:var(--yellow);color:var(--ink);padding:0 2px;border-radius:2px;font-weight:700}
+.lat,[dir=ltr]{direction:ltr;unicode-bidi:isolate}
+.tstack{margin:14px 0}
+.tblock{border:2.5px solid var(--ink);border-radius:12px;padding:11px 13px;margin:0 0 12px;background:var(--card)}
+.tblock .th1{font-weight:800;font-size:15px;line-height:1.7;margin:0 0 7px;padding:0 0 7px;border-bottom:1.5px dashed var(--line)}
+.tblock .tl{display:flex;gap:10px;align-items:flex-start;padding:5px 0;border-bottom:1px dotted var(--line)}
+.tblock .tl:last-child{border-bottom:0;padding-bottom:0}
+.tk{flex:0 0 auto;font-size:13px;color:var(--grey);line-height:1.9}
+.tv{flex:1 1 auto;font-size:15px;font-weight:700;text-align:left;line-height:1.85}
+.glist{margin:10px 0}
+.gitem{padding:11px 0;border-bottom:1.5px dashed var(--line)}
+.gterm{font-size:15px;font-weight:800;direction:ltr;text-align:right;line-height:1.7}
+.gdef{font-size:15.5px;color:var(--ink2);line-height:1.9;margin-top:1px}
+.mapblk{margin:16px 0 8px}
+.maplabel{font-size:12.5px;font-weight:800;color:var(--pink);margin:0 0 10px;letter-spacing:.01em}
+.hub{background:var(--ink);color:var(--yellow);border-radius:12px;padding:11px 14px;margin:0 0 14px}
+.hub .har{display:block;font-size:16px;font-weight:800}
+.hub .hen{display:block;font-size:12px;letter-spacing:.08em;opacity:.9;direction:ltr;text-align:right;margin-top:2px}
+.mcard{border:2.5px solid var(--ink);border-radius:12px;padding:11px 13px 12px;margin:0 0 11px;background:var(--card);direction:ltr;text-align:left}
+.mch{display:flex;align-items:center;gap:9px;margin:0 0 7px;justify-content:flex-start}
+.mnum{flex:0 0 auto;width:25px;height:25px;border-radius:50%;background:var(--pink);color:#fff;
+font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center;line-height:1}
+.mt{font-size:15px;font-weight:800;direction:ltr;text-align:left;line-height:1.6}
+.mi{position:relative;padding:0 0 0 13px;margin:0 0 5px;font-size:14px;line-height:1.8;direction:ltr;text-align:left;color:var(--ink2)}
+.mi:before{content:"";position:absolute;left:1px;top:11px;width:5px;height:5px;border-radius:50%;background:var(--pink);opacity:.75}
+.mi.d2{font-size:13.5px;opacity:.95;padding-left:26px}
+.q{border:2.5px solid var(--ink);border-radius:12px;padding:12px 13px 13px;margin:0 0 12px;background:var(--card)}
+.qh{margin:0 0 6px;font-size:12.5px;color:var(--grey);font-weight:700;display:flex;align-items:center;gap:7px}
+.qnum{display:inline-flex;width:23px;height:23px;border-radius:50%;background:var(--pink);color:#fff;
+font-size:12px;font-weight:800;align-items:center;justify-content:center;line-height:1;flex:0 0 auto}
+.st{font-size:15.5px;font-weight:800;direction:ltr;text-align:left;line-height:1.65;margin:0 0 8px}
+ul.opts{list-style:none;margin:0;padding:0;direction:ltr;text-align:left}
+ul.opts li{font-size:15px;line-height:1.8;margin:0 0 4px;color:var(--ink2)}
+.anslist{margin:6px 0 0}
+.ansq .qh{gap:8px}
+.ansq .ak{background:var(--pink);color:#fff;border-radius:6px;padding:0 8px;font-weight:800;font-size:12.5px}
+.ansq .ans{margin:0;font-size:15.5px;line-height:1.95}
+.end{margin:34px 0 0;padding:14px 0 0;border-top:1.5px solid var(--line);text-align:center;font-size:12.5px;color:var(--grey)}
+.maphead{display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--yellow);
+border-radius:14px;padding:12px 15px;margin:34px 0 20px;scroll-margin-top:12px}
+.maphead .mhn{flex:0 0 auto;width:34px;height:34px;border:2.5px solid var(--yellow);border-radius:50%;
+display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;line-height:1;color:var(--yellow)}
+.mhar{font-size:18px;font-weight:800;line-height:1.4;color:var(--yellow)}
+.mhen{font-size:10.5px;letter-spacing:.14em;direction:ltr;text-align:right;opacity:.85;margin-top:3px;color:var(--yellow)}
+.mapblk{margin:24px 0 30px;scroll-margin-top:12px}
+.maph{display:flex;align-items:center;gap:9px;margin:0 0 12px}
+.maphn{background:var(--pink);color:#fff;border-radius:7px;padding:1px 9px;font-size:12px;font-weight:800;direction:ltr}
+.mapt{font-size:13.5px;font-weight:800;color:var(--pink)}
+.spine{position:relative;margin-top:14px}
+.spine:before{content:"";position:absolute;left:12px;top:8px;bottom:18px;width:3px;border-radius:3px;background:var(--pink)}
+.node{position:relative;margin:0 0 13px;padding-left:42px}
+.node .bn{position:absolute;left:0;top:13px;width:27px;height:27px;border-radius:50%;background:var(--pink);color:#fff;
+font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center;line-height:1;
+box-shadow:0 0 0 4px var(--cream);z-index:2}
+.node .stub{position:absolute;left:25px;top:25px;width:16px;height:3px;background:var(--pink);border-radius:2px}
+.mcard{margin:0}
+.subs{position:relative;margin:7px 0 2px;padding-left:14px;border-left:2.5px solid rgba(238,70,132,.5)}
+.subs .mi{padding-left:11px;font-size:13.5px}
+.subs .mi:before{left:-14px;top:13px;width:12px;height:2.5px;border-radius:2px;background:rgba(238,70,132,.55);opacity:1}
+.sec{scroll-margin-top:12px}
+.bnav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;align-items:center;
+background:#f4eeda;border-top:2px solid var(--ink);padding:10px 8px calc(10px + env(safe-area-inset-bottom));
+font-size:12.5px;font-weight:800;z-index:50}
+.bnav a{color:var(--pink);text-decoration:none;padding:3px 7px;border-radius:6px}
+.bnav a:first-child{color:var(--ink2)}
+body{padding-bottom:86px}
+@media (max-width:400px){body{font-size:16px;padding:0 14px 82px}h1{font-size:20px}.sec .txt{font-size:18px}}
+
+.treebox{background:var(--card);border:2.5px solid var(--ink);border-radius:12px;padding:11px 12px;margin:8px 0 4px;overflow-x:auto}
+.treebox pre{margin:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.75;direction:ltr;text-align:left;white-space:pre;color:var(--ink2)}
+.opt{font-size:15px;line-height:1.9;margin:2px 0;direction:ltr;text-align:left}
+.ain{padding:4px 0;font-size:16px;direction:ltr;text-align:left}
+.qt{font-size:16px;line-height:1.95;margin:0 0 6px}
+.qt.ltr{direction:ltr;text-align:left}
+.wchip{display:inline-block;background:var(--yellow);color:var(--ink);border:2px solid var(--ink);border-radius:8px;font-weight:800;font-size:13px;padding:4px 10px;margin:0 0 10px}
+
+/* سطر إنجليزي جوه صفحة عربية: سياق LTR معزول عشان النقطة والشرطة ما يتنقلوش */
+ul.l0>li.eng:not(:has(ul.l1)){direction:ltr;unicode-bidi:isolate;text-align:left}
+ul.l0>li.eng:not(:has(ul.l1))>.mk{float:right;margin-left:8px;margin-right:0}
+ul.l0>li.eng:not(:has(ul.l1))>mark.run{unicode-bidi:normal}
+.emo{direction:ltr;unicode-bidi:isolate;margin-inline-end:5px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}</style>
+</head>
+<body>
+<div class="wrap">
+<header class="chap" id="top"><p class="kick">المرحلة ١٩ · جزء ١</p><h1><span class="emo" dir="ltr">🚧</span>الطريق اتقفل في الأمعاء</h1><svg class="squig" width="118" height="11" viewBox="0 0 118 11" aria-hidden="true"><path d="M3 7 C 13 2, 22 10, 32 6 S 52 2, 62 7 S 82 10, 92 5 S 110 3, 115 7" fill="none" stroke="#ee4684" stroke-width="3.2" stroke-linecap="round"/></svg><div class="pillwrap"><span class="pill">Stage 19 · جزء ١</span></div><div class="src"><p class="ar"><mark class="run">Module SM502</mark> · صفحات <span dir="ltr">١٥٦–١٦٢</span> · <mark class="run">Nahro Dev Duet</mark></p></div></header>
+<div class="sec"><span class="num">١</span><div class="txt"><span class="emo" dir="ltr">📖</span>المشهد الأول: كتلة تحت إيدك</div></div><svg class="squig" width="118" height="11" viewBox="0 0 118 11" aria-hidden="true"><path d="M3 7 C 13 2, 22 10, 32 6 S 52 2, 62 7 S 82 10, 92 5 S 110 3, 115 7" fill="none" stroke="#ee4684" stroke-width="3.2" stroke-linecap="round"/></svg>
+<ul class="l0"><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🛏️</span>إنت في العيادة، حطيت إيدك على <b><mark class="run">right iliac fossa</mark></b> (تحت في البطن يمين) وخبطت في <b><mark class="run">mass</mark></b> (كتلة). ساكنة فين؟</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🧱</span><b>في الجدار</b> (<mark class="run">parietal</mark>): <mark class="run">lipoma</mark> (ورم دهني)، <mark class="run">desmoid tumor</mark> (ورم ليفي).</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">📦</span><b>جوه البطن</b> (<mark class="run">intra-abdominal</mark>):</li><ul class="l1"><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🪱</span><mark class="run">appendicular lump</mark> (كتلة حوالين الزايدة)</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🟢</span><mark class="run">appendicular abscess</mark> (خراج الزايدة)</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🦠</span><mark class="run">ileocecal tuberculosis</mark> (درن)</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🔥</span><mark class="run">Crohn's ileitis</mark> (التهاب <mark class="run">Crohn</mark> في آخر الأمعاء)</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🎗️</span><mark class="run">carcinoma cecum</mark> / <mark class="run">ascending colon</mark> (سرطان الأعور أو القولون الصاعد)</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🫧</span><mark class="run">lymph node mass</mark> (كتلة غدد)</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">👩</span><mark class="run">adnexal mass</mark> (كتلة توابع الرحم)</li></ul><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🔙</span><b>ورا البريتون</b> (<mark class="run">retroperitoneal</mark>):</li><ul class="l1"><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🫘</span><mark class="run">hydronephrosis</mark> (كلية متمددة) أو <mark class="run">tumor</mark> في كلية <mark class="run">unascended</mark> (ما طلعتش) أو <mark class="run">dropped</mark> (نزلت)</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🪨</span><mark class="run">retroperitoneal sarcoma</mark> (ساركوما)</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">💪</span><mark class="run">iliopsoas abscess</mark> (خراج العضلة)</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🥚</span><mark class="run">tumor in undescended right testis</mark> (ورم خصية ما نزلتش)</li></ul></ul>
+<div class="sec"><span class="num">٢</span><div class="txt"><span class="emo" dir="ltr">🚦</span>المشهد التاني: المرور وقف</div></div><svg class="squig" width="118" height="11" viewBox="0 0 118 11" aria-hidden="true"><path d="M3 7 C 13 2, 22 10, 32 6 S 52 2, 62 7 S 82 10, 92 5 S 110 3, 115 7" fill="none" stroke="#ee4684" stroke-width="3.2" stroke-linecap="round"/></svg>
+<ul class="l0"><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🛣️</span>الأمعاء طريق اتجاه واحد. أي حاجة تعطل المرور الطبيعي لقدام اسمها <b><mark class="run">intestinal obstruction</mark></b> (انسداد الأمعاء).</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">❓</span>المرور يسأل أربع أسئلة:</li><ul class="l1"><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🔧</span>السبب؟ <b><mark class="run">mechanical</mark></b> (سدة فعلية قفلت الـ <mark class="run">lumen</mark> أي التجويف) أو <b><mark class="run">functional</mark></b> (اسمه <mark class="run">ileus</mark>، الأمعاء واقفة من غير سدة).</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">⏱️</span>المدة؟ <mark class="run">acute</mark> (حاد، في الأمعاء الدقيقة) أو <mark class="run">chronic</mark> (مزمن، في القولون).</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">📏</span>الدرجة؟ <mark class="run">partial</mark> (جزئي) أو <mark class="run">complete</mark> (كامل).</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">⚠️</span>المضاعفات؟ <mark class="run">simple</mark> (الدم واصل والجدار سليم) أو <mark class="run">complicated</mark>: <mark class="run">closed loop</mark> (مقفولة من ناحيتين، زي <mark class="run">volvulus</mark>)، <mark class="run">strangulation</mark> (اختناق الدم)، <mark class="run">perforation</mark> (ثقب).</li></ul><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">📌</span>حقايق الحارة:</li><ul class="l1"><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🪢</span><mark class="run">adhesion</mark> (التصاقات) أشهر سبب.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">📊</span>المذكرة كاتبة 05% لانسداد الدقيقة و20% للقولون؛ الرقم الأول شكله غلطة طباعة، راجعه.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🔗</span>الدقيقة: <mark class="run">adhesions</mark> و <mark class="run">hernias</mark>، وأقل منهم <mark class="run">neoplasms</mark> (أورام).</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🎗️</span>القولون: <mark class="run">colorectal cancer</mark> 60–70%، و 30% <mark class="run">diverticular disease</mark> و <mark class="run">volvulus</mark> وغيرهم.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">💔</span>الوفاة 3% في البسيط، ولحد 30% مع <mark class="run">strangulation</mark> أو <mark class="run">perforation</mark>.</li></ul></ul>
+<div class="sec"><span class="num">٣</span><div class="txt"><span class="emo" dir="ltr">🕵️</span>المشهد التالت: المتهمين</div></div><svg class="squig" width="118" height="11" viewBox="0 0 118 11" aria-hidden="true"><path d="M3 7 C 13 2, 22 10, 32 6 S 52 2, 62 7 S 82 10, 92 5 S 110 3, 115 7" fill="none" stroke="#ee4684" stroke-width="3.2" stroke-linecap="round"/></svg>
+<ul class="l0"><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🪡</span><b>حارة الأمعاء الدقيقة:</b></li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🪢</span><mark class="run">adhesion</mark> 60% (<mark class="run">postoperative</mark> بعد عملية أو <mark class="run">congenital</mark> خلقي)</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🥎</span><mark class="run">hernia</mark> 20% (<mark class="run">femoral</mark> فخذي، <mark class="run">inguinal</mark> إربي)</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🎗️</span><mark class="run">neoplasm</mark> 5%</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🌀</span><mark class="run">volvulus</mark> 5%</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🧩</span><mark class="run">intussusception</mark> (دخول جزء في جزء)، <mark class="run">foreign bodies</mark> (أجسام غريبة)، <mark class="run">gallstones</mark> (حصوات)</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🟤</span><b>حارة القولون:</b></li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🎗️</span><mark class="run">cancer</mark> 60%</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">👝</span><mark class="run">diverticular disease</mark> (جيوب القولون) 15%</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🌀</span><mark class="run">volvulus</mark> 15% (<mark class="run">sigmoid</mark> أو <mark class="run">cecum</mark>)</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🪨</span><mark class="run">hernia</mark>، <mark class="run">fecal impaction</mark> (براز متحجر)، <mark class="run">inflammatory strictures</mark> (ضيق التهابي)</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">😴</span><b>الأمعاء النايمة</b> (<mark class="run">adynamic</mark> = <mark class="run">paralytic ileus</mark>):</li><ul class="l1"><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🔪</span>بعد العمليات، خصوصًا البطن (الأشهر)</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">⚗️</span><mark class="run">DKA</mark> (حموضة السكر)، <mark class="run">hyponatremia</mark> (نقص صوديوم)، <mark class="run">hypokalemia</mark> (نقص بوتاسيوم)</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🔥</span><mark class="run">sepsis</mark> و <mark class="run">peritonitis</mark> (التهاب البريتون)</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🩸</span><mark class="run">retroperitoneal hematoma</mark> (تجمع دم ورا البريتون)</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🚱</span><mark class="run">mesenteric vascular occlusion</mark> (انسداد أوعية الأمعاء)</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🦴</span><mark class="run">fracture spine</mark> (كسر العمود الفقري)</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🫘</span><mark class="run">uremia</mark> (تراكم البولينا)</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">💊</span>أدوية: <mark class="run">morphine</mark> و <mark class="run">anticonvulsants</mark></li></ul></ul>
+<div class="sec"><span class="num">٤</span><div class="txt"><span class="emo" dir="ltr">😣</span>المشهد الرابع: عم رجب في الطوارئ</div></div><svg class="squig" width="118" height="11" viewBox="0 0 118 11" aria-hidden="true"><path d="M3 7 C 13 2, 22 10, 32 6 S 52 2, 62 7 S 82 10, 92 5 S 110 3, 115 7" fill="none" stroke="#ee4684" stroke-width="3.2" stroke-linecap="round"/></svg>
+<ul class="l0"><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">⚡</span>"بطني بتتقطع وتسيب": <b><mark class="run">colicky pain</mark></b> لأن الجزء اللي قبل السدة (<mark class="run">proximal</mark>) بيتقبض جامد. في نص البطن، نوبات بينها دقايق، وبتزيد.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🤮</span>"وبرجّع": شائع وبدري في السدة العالية، متأخر في القولون.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🎨</span>اللون: ⚪ أبيض = معدة، 🟢 أخضر = أمعاء علوية، 🟤 بني أو <mark class="run">feculent</mark> (شبه البراز) = قولون.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🎈</span>بطنه منفوخة (<mark class="run">distension</mark>).</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🚫</span>ولو السدة كاملة: <b><mark class="run">absolute constipation</mark></b> (إمساك تام).</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🗣️</span>إنت بتسأله:</li><ul class="l1"><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🔪</span>عملية قديمة؟ <mark class="run">adhesive obstruction</mark>.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🍓</span>براز <mark class="run">red currant jelly</mark> (جيلي أحمر)؟ <mark class="run">intussusception</mark>.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🎗️</span>أعراض ورم مع انسداد قولون؟ <mark class="run">obstructed carcinoma</mark>.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🥎</span>تورم فتق بيوجع؟ <mark class="run">obstructed hernia</mark>.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🩺</span><b>بتفحصه:</b></li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🏜️</span>جفاف لو اتأخر: لسان ناشف وعين غايرة.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🌡️</span>سخونية ونبض سريع و <mark class="run">toxic look</mark> مع <mark class="run">strangulation</mark> و <mark class="run">peritonitis</mark>.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">👀</span><mark class="run">Inspection</mark>: ندبة، فتق، انتفاخ.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">✋</span><mark class="run">Palpation</mark>: دور على فتق؛ <mark class="run">tenderness</mark> و <mark class="run">rebound</mark> و <mark class="run">rigidity</mark> = <mark class="run">peritonitis</mark>؛ كتلة = ممكن <mark class="run">carcinoma</mark>.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🥁</span><mark class="run">Percussion</mark>: <mark class="run">hyper-resonance</mark> (رنين زيادة).</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🎧</span><mark class="run">Auscultation</mark>: أصوات عالية في <mark class="run">mechanical</mark>، ساكتة مع <mark class="run">peritonitis</mark>.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🕳️</span><mark class="run">P/R</mark>: <mark class="run">empty rectum</mark> (مستقيم فاضي).</li></ul></ul>
+<div class="sec"><span class="num">٥</span><div class="txt"><span class="emo" dir="ltr">🔬</span>المشهد الخامس: الأدلة</div></div><svg class="squig" width="118" height="11" viewBox="0 0 118 11" aria-hidden="true"><path d="M3 7 C 13 2, 22 10, 32 6 S 52 2, 62 7 S 82 10, 92 5 S 110 3, 115 7" fill="none" stroke="#ee4684" stroke-width="3.2" stroke-linecap="round"/></svg>
+<ul class="l0"><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🧜</span><mark class="run">Na</mark> و <mark class="run">K</mark> قليلين.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🫘</span><mark class="run">pre-renal failure</mark> (فشل كلوي سببه قبل الكلى) في المهملين.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🩸</span><mark class="run">CBC</mark>: <mark class="run">leucocytosis</mark> مع <mark class="run">strangulation</mark> أو <mark class="run">perforation</mark> و <mark class="run">peritonitis</mark>.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🩻</span><mark class="run">X-ray</mark> <b><mark class="run">supine</mark></b>: لفات متمددة؛ 🪗 <mark class="run">concertina</mark> = <mark class="run">jejunum</mark>، ➰ <mark class="run">featureless</mark> = <mark class="run">ileum</mark>، 📶 <mark class="run">haustrations</mark> = <mark class="run">colon</mark>.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🧍</span><mark class="run">X-ray</mark> <b><mark class="run">erect</mark></b>: <mark class="run">multiple air-fluid levels</mark>، وهوا تحت الحجاب الحاجز مع <mark class="run">perforated viscus</mark> (<mark class="run">closed loop</mark> أو <mark class="run">strangulation</mark>).</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🍩</span><mark class="run">CT</mark>: الانسداد، والـ <mark class="run">strangulation</mark>، والسوائل؛ دقته 94%.</li></ul>
+<div class="sec"><span class="num">٦</span><div class="txt"><span class="emo" dir="ltr">🛠️</span>المشهد الأخير: فتح الطريق</div></div><svg class="squig" width="118" height="11" viewBox="0 0 118 11" aria-hidden="true"><path d="M3 7 C 13 2, 22 10, 32 6 S 52 2, 62 7 S 82 10, 92 5 S 110 3, 115 7" fill="none" stroke="#ee4684" stroke-width="3.2" stroke-linecap="round"/></svg>
+<div class="scene"><span class="chip">المشهد <span class="lat">(scene ١)</span></span><h2><span class="emo" dir="ltr">🕊️</span><mark class="run">Conservative</mark> (تحفظي) لمدة 48 ساعة</h2></div>
+<ul class="l0"><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">✅</span>كل حالات <mark class="run">adhesive obstruction</mark>، وكتحضير قبل العملية.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">⛔</span>ممنوع مع: <mark class="run">peritonitis</mark> أو <mark class="run">strangulation</mark>، <mark class="run">obstructing carcinoma</mark>، <mark class="run">obstructed hernia</mark>.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">💧</span><mark class="run">IV fluids</mark> (<mark class="run">Ringer</mark>) للجفاف وحماية الكلى.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🪛</span><mark class="run">NG tube</mark>: شفط، وتقليل انتفاخ ومغص، وفكرة عن مستوى السدة من اللون.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">💉</span>3<mark class="run">rd gen cephalosporin</mark> + <mark class="run">metronidazole</mark> (ضد <mark class="run">gram</mark> -<mark class="run">ve</mark> و <mark class="run">anaerobes</mark> أساسًا).</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🚰</span>قسطرة بول لمتابعة الكمية.</li></ul>
+<div class="scene"><span class="chip">المشهد <span class="lat">(scene ٢)</span></span><h2><span class="emo" dir="ltr">🔪</span>إمتى نفتح؟</h2></div>
+<ul class="l0"><li class="ar"><span class="mk">«</span>⌛ فشل التحفظي بعد 48 ساعة</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🔥</span><mark class="run">peritonitis</mark></li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🨢</span><mark class="run">strangulation</mark> مؤكد أو مشكوك</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🥎</span><mark class="run">obstructed hernia</mark></li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🎗️</span><mark class="run">obstructed cancer</mark></li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">💥</span><mark class="run">gut perforation</mark></li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🔒</span><mark class="run">closed loop</mark></li></ul>
+<div class="scene"><span class="chip">المشهد <span class="lat">(scene ٣)</span></span><h2><span class="emo" dir="ltr">🩺</span>في العملية</h2></div>
+<ul class="l0"><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">✂️</span><b><mark class="run">exploration and adhesiolysis</mark></b> (استكشاف وفك الالتصاق).</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🗺️</span>من <mark class="run">duodeno-jejunal flexure</mark> لحد <mark class="run">ileo-cecal junction</mark>.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🎯</span>الحبل عند الحد بين الجزء المتمدد والجزء المنكمش.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">⚫</span><mark class="run">strangulation</mark> أو <mark class="run">perforation</mark> في الدقيقة أو <mark class="run">right/transverse colon</mark>: <mark class="run">resection and anastomosis</mark> (استئصال وتوصيل).</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">⬅️</span>خرم في <mark class="run">left colon</mark>: <mark class="run">resection</mark> + <mark class="run">temporary colostomy</mark> (فتحة مؤقتة)، وبعدين قفلها.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">🥎</span><mark class="run">obstructed hernia</mark>: نشوف المحتوى؛ <mark class="run">viable</mark> (حي) يرجع ونصلح الفتق، <mark class="run">non-viable</mark> يتشال ويتوصل ونصلح الفتق.</li><li class="ar"><span class="mk">«</span><span class="emo" dir="ltr">📌</span>أسباب تانية: <mark class="run">obstructed colon carcinoma</mark> (في درس <mark class="run">cancer colon</mark>)، <mark class="run">intussusception</mark>، <mark class="run">sigmoid volvulus</mark>، <mark class="run">Hirschsprung</mark>.</li></ul>
+<div class="sec" id="maps"><span class="num">٧</span><div class="txt"><span class="emo" dir="ltr">🧠</span><mark class="run">Mind Map</mark>: <mark class="run">Pre-exam review</mark></div></div><svg class="squig" width="118" height="11" viewBox="0 0 118 11" aria-hidden="true"><path d="M3 7 C 13 2, 22 10, 32 6 S 52 2, 62 7 S 82 10, 92 5 S 110 3, 115 7" fill="none" stroke="#ee4684" stroke-width="3.2" stroke-linecap="round"/></svg>
+<div class="treebox"><pre>RIF MASS
+├── 🧱 Parietal: lipoma, desmoid
+├── 📦 Intra: appendix lump/abscess,
+│     TB, Crohn, Ca, nodes, adnexa
+└── 🔙 Retro: kidney, sarcoma,
+      psoas abscess, testis tumor
+
+INTESTINAL OBSTRUCTION
+├── 🔧 Mechanical / functional
+├── ⚠️ Simple / closed loop,
+│     strangulated, perforated
+├── 🪢 SB: adhesion 60, hernia 20
+├── 🎗️ LB: Ca 60, divert 15, volv 15
+├── 😴 Ileus: post-op, metabolic,
+│     sepsis, vascular, drugs
+├── 😣 Pain, vomiting, distension,
+│     constipation
+├── 🔬 Na/K, CBC, X-ray, CT 94%
+├── 🕊️ 48 h: fluids, NGT, Abx,
+│     catheter
+└── 🔪 Failure, peritonitis,
+      strangulation, hernia, cancer,
+      perforation, closed loop</pre></div>
+<div class="sec" id="questions"><span class="num">٨</span><div class="txt"><span class="emo" dir="ltr">✏️</span>الأسئلة</div></div><svg class="squig" width="118" height="11" viewBox="0 0 118 11" aria-hidden="true"><path d="M3 7 C 13 2, 22 10, 32 6 S 52 2, 62 7 S 82 10, 92 5 S 110 3, 115 7" fill="none" stroke="#ee4684" stroke-width="3.2" stroke-linecap="round"/></svg>
+<ul class="l0"><li class="ar"><span class="mk">«</span>نص <mark class="run">Stage</mark> 19 اللي وصل ما فيهوش أسئلة بنك، فتتضاف لما توصل.</li></ul>
+<div class="end">آخر الجزء</div>
+</div>
+<nav class="bnav"><a href="#top">البداية</a><a href="#maps">الخرايط</a><a href="#questions">الأسئلة</a></nav>
+</body>
+</html>
