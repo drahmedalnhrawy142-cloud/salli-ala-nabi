@@ -111,6 +111,7 @@ export function MushafReader({
   }, [sel]);
   const [mfont, setMfont] = useState<string>(() => String(lsGet('quran_mfont', 'hafs')));
   const [fontsOpen, setFontsOpen] = useState(false);
+  const [tgrp, setTgrp] = useState<'nav' | 'view' | 'read'>(() => (lsGet<string>('mr.tgrp', 'nav') as 'nav' | 'view' | 'read'));
   const [playIdx, setPlayIdx] = useState<number | null>(null);
   const [taf, setTaf] = useState<string | null>(null);
   const [tafSrc, setTafSrc] = useState<'mu' | 'sa'>(() => lsGet<'mu' | 'sa'>('mr.tafsrc', 'mu'));
@@ -643,7 +644,14 @@ export function MushafReader({
             />
           </label>
         )}
-        <div className="mr-grp"><span className="mr-gl">تنقّل</span>
+        <div className="mr-gtabs" role="tablist" aria-label="أقسام الأدوات">
+          {([['nav', '🧭 تنقّل'], ['view', '🎨 العرض'], ['read', '📖 القراءة']] as const).map(([id, t]) => (
+            <button key={id} type="button" role="tab" aria-selected={tgrp === id} className={tgrp === id ? 'on' : ''} onClick={() => { setTgrp(id); lsSet('mr.tgrp', id); }}>
+              {t}
+            </button>
+          ))}
+        </div>
+        <div className="mr-grp" hidden={tgrp !== 'nav'}>
           <div className="mr-acts">
           <button type="button" className="mr-act" onClick={() => setSrch(true)} aria-label="ابحث عن آية">
             <b>🔎</b>
@@ -663,7 +671,7 @@ export function MushafReader({
           )}
           </div>
         </div>
-        <div className="mr-grp"><span className="mr-gl">العرض</span>
+        <div className="mr-grp" hidden={tgrp !== 'view'}>
           <div className="mr-acts">
           <button type="button" className="mr-act" onClick={() => changeFs(-1)} aria-label="تصغير الخط">
             <b>أ−</b>
@@ -683,7 +691,7 @@ export function MushafReader({
           </button>
           </div>
         </div>
-        <div className="mr-grp"><span className="mr-gl">القراءة والتجويد</span>
+        <div className="mr-grp" hidden={tgrp !== 'read'}>
           <div className="mr-acts">
           <button type="button" className={`mr-act${auto ? ' mr-on' : ''}`} onClick={() => setAuto(!auto)} aria-label="تمرير تلقائي">
             <b>⏬</b>
@@ -1100,6 +1108,10 @@ export function MushafReader({
         .mr-autosp { display: flex; align-items: center; gap: 8px; color: #f7ebc1; font-family: var(--font-kufi), sans-serif; font-size: 12.5px; }
         .mr-autosp input { flex: 1; accent-color: #e8c25a; }
         .mr-where { font-family: var(--font-kufi), sans-serif; font-size: 12.5px; color: #f7ebc1; text-align: center; padding: 2px 4px 0; }
+        .mr-gtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px; border-radius: 14px; background: rgba(232,194,90,.08); border: 1px solid rgba(232,194,90,.22); }
+        .mr-gtabs button { border: 0; border-radius: 11px; padding: 8px 2px; background: transparent; color: rgba(255,241,196,.75); font-family: var(--font-kufi), sans-serif; font-size: 13px; cursor: pointer; }
+        .mr-gtabs button.on { background: linear-gradient(180deg, rgba(232,194,90,.42), rgba(232,194,90,.2)); color: #fff1c4; }
+        .mr-grp[hidden] { display: none; }
         .mr-grp { display: grid; gap: 4px; }
         .mr-gl { font-family: var(--font-kufi), sans-serif; font-size: 10.5px; color: rgba(255,241,196,.55); padding-inline-start: 4px; }
         .mr-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
