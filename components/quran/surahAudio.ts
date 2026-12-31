@@ -393,18 +393,25 @@ class SurahAudio {
   private updateMeta() {
     const ms = this.ms;
     if (!ms || typeof window === 'undefined') return;
+    const o = window.location.origin;
+    const data = {
+      title: this.names(this.state.sura),
+      artist: fullReciter(this.state.rid).name,
+      album: 'القرآن الكريم — صلي على النبي',
+      artwork: [
+        { src: `${o}/icons/icon-192.png`, sizes: '192x192', type: 'image/png' },
+        { src: `${o}/icons/icon-512.png`, sizes: '512x512', type: 'image/png' },
+      ],
+    };
+    // لازم MediaMetadata: تعيين كائن عادي بيرمي TypeError في كروم وبيسيب شاشة القفل فاضية
+    const MM = (window as unknown as { MediaMetadata?: new (i: typeof data) => unknown }).MediaMetadata;
     try {
-      const o = window.location.origin;
-      ms.metadata = {
-        title: this.names(this.state.sura),
-        artist: fullReciter(this.state.rid).name,
-        album: 'القرآن الكريم — صلي على النبي',
-        artwork: [
-          { src: `${o}/icons/icon-192.png`, sizes: '192x192', type: 'image/png' },
-          { src: `${o}/icons/icon-512.png`, sizes: '512x512', type: 'image/png' },
-        ],
-      };
-    } catch {}
+      ms.metadata = MM ? new MM(data) : data;
+    } catch {
+      try {
+        ms.metadata = data;
+      } catch {}
+    }
   }
 }
 
